@@ -6,6 +6,8 @@
 在这个简化场景里，雨天路面湿，无雨时路面干。把这两种允许的情况放在同一个焦元中，
 表示只知道这条关系，尚未选定其中一种情况。
 
+[![Rain implies a wet road. No rain implies a dry road.](../assets/wet-road.png){ .lesson-figure }](../assets/wet-road.png)
+
 ```pycon
 >>> from dstz import Element, Evidence
 >>> from dstz.evpiece import infer_marginal

@@ -2,6 +2,8 @@
 
 明天有一次户外配送。改用有顶棚的车辆需多花 7.5 个成本单位。敞篷车遇雨会损失 10，无雨损失 0。决策者用 BetP 计算期望成本。你收到了雷达、地面站和平台推送的三条消息。平台推送来自同一条雷达记录。
 
+[![Radar report R7 arrives twice, directly and through the platform. Station report S3 arrives once.](../../assets/forwarded.png){ .lesson-figure }](../../assets/forwarded.png)
+
 请交出三个可以复核的结果。
 
 1. 用两条独立记录求出冲突、雨天的上下界和预期成本。
@@ -134,6 +136,8 @@ True
 ```
 
 以 $p$ 记 R8 情形的概率。敞篷车的预期成本是 $(1-p)C_2+pC_3$，其中 $C_2$ 和 $C_3$ 分别由两次、三次独立观测得到。令它等于 7.5，用未舍入的成本求出临界点。
+
+[![The expected costs cross at a probability of 0.3767 that the platform has an independent observation.](../../assets/vehicle-cost.png){ .lesson-figure }](../../assets/vehicle-cost.png)
 
 ```pycon
 >>> threshold = (7.5 - cost_two) / (cost_three - cost_two)

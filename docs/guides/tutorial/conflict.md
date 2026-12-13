@@ -2,6 +2,8 @@
 
 两台设备给了完全相同的报告，各自一半支持 a、一半支持 b。比较报告时，它们之间的距离是零。分别从两台设备独立抽一个候选集，抽到互斥结果的概率却是二分之一。两个说法可以同时成立。
 
+[![The two off-diagonal outcomes each contribute 0.25 to the conflict.](../../assets/pairing.png){ .lesson-figure }](../../assets/pairing.png)
+
 ```pycon
 >>> from dstz import Element, Evidence, ds_rule
 >>> from dstz.evpiece import conflict_mass, jousselme_distance

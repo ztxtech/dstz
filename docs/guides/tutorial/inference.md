@@ -12,6 +12,8 @@
 | 2、3 | B | A | 新 |
 | 4 | B | B | 空集 |
 
+[![Draw 1 allows both machines, draws 2 and 3 allow only the new machine, and draw 4 is incompatible with A.](../../assets/machines.png){ .lesson-figure }](../../assets/machines.png)
+
 把三个非空结果等权保留，两个只支持新机，一个仍容许两台。这个构造先规定机器如何使用随机数，然后求解与数据相容的参数。选集的[第 2 章](https://doi.org/10.1007/978-3-540-44792-4_2)、[第 10 章](https://doi.org/10.1007/978-3-540-44792-4_10)和[第 30 章](https://doi.org/10.1007/978-3-540-44792-4_30)可以带着这张表对读。
 
 ```pycon

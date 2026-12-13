@@ -6,6 +6,8 @@
 
 包裹在 A、B 两个站之一。第一位分拣员给 A 的支持为 0.6，其余留给全集。第二位给 B 的支持为 0.5，其余也留给全集。各自只点名一个真子集，这样的报告叫**简单支持函数**。用 $w$ 记留给全集的质量，两个因子的 $w$ 分别为 0.4 和 0.5。
 
+[![The two supports assign 0.30 to conflict, 0.30 to A, 0.20 to B and 0.20 to the full frame.](../../assets/factors.png){ .lesson-figure }](../../assets/factors.png)
+
 ```pycon
 >>> import numpy as np
 >>> from dstz import Element, Evidence, ds_rule, mass_vector

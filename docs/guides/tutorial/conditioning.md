@@ -43,6 +43,8 @@ $$
 
 分式随 $x$ 增大，所以所有相容概率更新后的范围是 $[0.4,0.7]$。Fagin 和 Halpern 研究的条件信念以这组条件概率的下确界为起点。若 $\operatorname{Bel}(E)>0$，下界可以直接用原表计算。
 
+[![Conditioning each probability gives a rising curve from 0.4 to 0.7. Intersecting every record gives 0.7.](../../assets/conditioning.png){ .lesson-figure }](../../assets/conditioning.png)
+
 $$
 \operatorname{Bel}_{FH}(A\mid E)=
 \frac{\operatorname{Bel}(A\cap E)}

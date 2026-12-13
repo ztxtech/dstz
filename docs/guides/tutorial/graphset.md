@@ -8,6 +8,8 @@
 | 站点出现的次序 | (A,B,C) | (A,C) | A 在 C 之前 |
 | 亲眼观测到的直达段 | A → B → C | A → C | 两个顶点，零条共同直达边 |
 
+[![Both routes visit A and C, but only the second has a direct edge from A to C.](../../assets/routes.png){ .lesson-figure }](../../assets/routes.png)
+
 第一行用集合即可。第二行需要保留顺序。第三行要区分“先后到达”和“直接相连”，即使两个端点都出现，边也未必存在。上一单元[去掉次序](information.md#forget-order)改变了最大熵分布。这里再看一次，去掉中间节点会怎样改变一条边的含义。
 
 ## 排列交保留谁的顺序

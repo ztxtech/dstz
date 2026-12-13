@@ -11,6 +11,8 @@
 
 如果只修正时效报告的可信程度，乘以 0.8 后，两个单点各剩 0.64、0.16，另有 0.20 留给全集。若服务可信度只有 0.5，就留一半给全集。对两份已折扣证据再用 Dempster 组合，仍可能给全集留下质量。
 
+[![Reliability discounting leaves 0.20 uncommitted for speed and 0.50 for service.](../../assets/discount.png){ .lesson-figure }](../../assets/discount.png)
+
 ```pycon
 >>> from dstz import Element, Evidence, ds_rule
 >>> from dstz.evpiece import shafer_discounting

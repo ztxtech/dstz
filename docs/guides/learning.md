@@ -24,6 +24,10 @@
 
 两次预测都给下雨 75% 的概率。第一份证据有一半质量留给全集，第二份只留下六分之一。只保存概率就丢失了这个区别。
 
+[![Beta(3, 1) and Beta(9, 3) have the same mean of 0.75. The second distribution is more concentrated.](../assets/forecast-density.png){ .lesson-figure }](../assets/forecast-density.png)
+
+二分类时，取出雨天概率这一个分量，就能用 Beta 分布画出它的密度。虚线标出两次预测共同的均值。
+
 | 量 | 公式 | 用在哪里 |
 | --- | --- | --- |
 | 单类质量 `belief` | `e / S` | 支持某一类的部分 |

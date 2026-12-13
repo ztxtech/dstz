@@ -6,6 +6,8 @@
 
 把每条关系写成一个由允许行组成的集合。第一条允许（雨，湿）、（晴，干），第二条允许（湿，慢）、（干，慢）、（干，快）。一整张关系表得到质量 1，表示知道这条约束。若给每行单独分质量，就额外规定了行之间的相对支持。
 
+[![A wet road allows only slow traffic. A dry road allows both slow and fast traffic.](../../assets/traffic.png){ .lesson-figure }](../../assets/traffic.png)
+
 ```pycon
 >>> from dstz import Element, Evidence
 >>> from dstz.evpiece import infer_marginal

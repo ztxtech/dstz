@@ -6,6 +6,8 @@
 
 把每个树节点写成它下面的叶子集合。同一条祖先链上的两节点取交得到较小的那一个，不同分支的节点取交得到空集。四个叶子通常有 16 个子集，这棵树只需七个非空节点和一个空集。
 
+[![The root covers all depots. The north branch contains A and B, the south branch C and D.](../../assets/depots.png){ .lesson-figure }](../../assets/depots.png)
+
 ```pycon
 >>> from itertools import product
 >>> nodes = [frozenset(s) for s in ('ABCD', 'AB', 'CD', 'A', 'B', 'C', 'D')]

@@ -14,6 +14,10 @@
 
 例如 $Q$ 在矩形上积分，$\int_0^a\int_b^1 2\,dr\,dl=2a(1-b)$。Pl 从 1 中扣掉完全偏左和完全偏右的两个三角形。换成其他密度时，区域相同，积分值会变。[Smets 2005，式 (5)–(7)](https://doi.org/10.1016/j.ijar.2005.04.001)
 
+[![For the interval from 0.25 to 0.75 the three shaded regions yield Bel 0.25, Pl 0.875 and Q 0.125.](../../assets/intervals.png){ .lesson-figure }](../../assets/intervals.png)
+
+图中取 $a=0.25$、$b=0.75$。横轴是左端点，纵轴是右端点。每个三角形内的密度都是 2，所以将深色部分的面积乘以 2 就得到图上的数值。
+
 ```pycon
 >>> from dstz import IntervalEvidence
 >>> sensor = IntervalEvidence(0, 1, lambda l, r: 2.0)

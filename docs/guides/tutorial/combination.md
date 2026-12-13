@@ -15,6 +15,10 @@ $$
 | 雨，0.6 | 空集，0.18 | 雨，0.42 |
 | 全集，0.4 | 晴，0.12 | 全集，0.28 |
 
+[![Four intersections have masses 0.18, 0.42, 0.12 and 0.28.](../../assets/intersection.png){ .lesson-figure }](../../assets/intersection.png)
+
+行高表示雷达给出的质量，列宽表示地面站给出的质量。左上角的面积就是冲突质量 $0.6\times0.3=0.18$。
+
 第三步才涉及如何处理冲突。记 $K=m_{\cap}(\varnothing)$。若以双方相容为条件，保留总质量 $1-K$，将其缩放到 1。这是归一化的 Dempster 规则，要求 $K<1$。
 
 $$

@@ -30,6 +30,10 @@ $$
 
 两行浓度分别是 $(1,1)$ 和 $(10,10)$。第一行的概率向量均匀分布在二分类线段上，第二行集中在中点附近。它们都给甲 50% 的预测概率。若只拿到一条类别标签，按边际似然给这两次预测打分，分数一样。将较小的 $u$ 解释为更可靠，还需要独立验证。[Sensoy、Kaplan 与 Kandemir 2018，式 (1)–(5)](https://arxiv.org/abs/1806.01768v3)
 
+[![Beta(1, 1) is uniform. Beta(10, 10) concentrates around the same mean of 0.5.](../../assets/dirichlet.png){ .lesson-figure }](../../assets/dirichlet.png)
+
+横轴表示模型给甲类的概率，纵轴表示概率密度。二分类时，甲类概率的边缘分布就是图中的 Beta 分布。
+
 ### 主观逻辑里的基率 {#opinion}
 
 二元意见把支持、反对、未决量写成 $(b,d,u)$，三者之和为 1。若把未决部分按基率 $a$ 分给甲，投影概率为 $b+au$。比较两份等分后都给甲 0.5 的意见。把甲的基率从 0.5 调到 0.8，谁受影响更大？[Jøsang，Subjective Logic](https://doi.org/10.1007/978-3-319-42337-1)

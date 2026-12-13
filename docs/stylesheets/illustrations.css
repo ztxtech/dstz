@@ -1,0 +1,33 @@
+.md-typeset h1.dstz-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6em;
+  align-items: center;
+  margin-bottom: .5em;
+  color: #172e50;
+  font-size: clamp(1.15rem, 4vw, 1.6rem);
+}
+
+.md-typeset .dstz-title img {
+  width: min(43%, 10rem);
+}
+
+.md-typeset .dstz-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: 0;
+}
+
+.md-typeset .dstz-badges img {
+  display: block;
+  height: 1.25rem;
+  width: auto;
+}
+
+.md-typeset .lesson-figure {
+  display: block;
+  width: min(100%, 40rem);
+  margin: 1.25em auto;
+  cursor: zoom-in;
+}

@@ -14,6 +14,8 @@ $$
 
 用 $u_{ik}$ 表示原型 $i$ 对类别 $k$ 的隶属度，各类之和为 1。单类收到 $s_i u_{ik}$，全集收到 $1-s_i$。让两边最大支持均为 1，衰减强度取 $\ln 2$。中点离两边的距离都是 1，所以每个原型给自己的类别一半质量。
 
+[![The two prototype support curves meet at position 1 with support 0.5 each.](../../assets/prototypes.png){ .lesson-figure }](../../assets/prototypes.png)
+
 ```pycon
 >>> from math import log
 >>> from dstz import Element, Evidence, ds_rule

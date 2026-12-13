@@ -34,6 +34,10 @@ $$
 
 第三行的真实天气若全是晴，雨天只占 0.42。若全是雨，就占 0.82。把第三行中实际下雨的比例记为 $t\in[0,1]$，每一个相容的雨天概率都能写成 $0.42+0.40t$。区间描述的是选取真实天气的自由度，来自记录的分辨率。若想给抽样误差作置信区间，还需要一个重复抽样模型。
 
+[![The unresolved mass spans the interval from 0.42 to 0.82. Splitting it evenly gives 0.62.](../../assets/rain-bounds.png){ .lesson-figure }](../../assets/rain-bounds.png)
+
+图中的 BetP 对应 $t=0.5$，即把分辨率不足的记录平分给雨天和无雨天。
+
 ```pycon
 >>> from dstz import Element, Evidence, bel, pl
 >>> rain, dry, sky = Element({"雨"}), Element({"晴"}), Element({"雨", "晴"})
@@ -76,6 +80,8 @@ p=(x,1-x-z,z),\qquad 0\le x\le0.6,\quad 0\le z\le0.4.
 $$
 
 只画横轴 $x$ 和纵轴 $z$ 时，这是一个矩形。把乙的概率也写出来，四个顶点都在三个概率之和为 1 的平面上。试着把每个焦元的整份质量交给其中一个地点，列出这四种极端分配。
+
+[![The four corners show the extreme allocations to A, B and C. At the top right, B receives zero.](../../assets/corners.png){ .lesson-figure }](../../assets/corners.png)
 
 ```pycon
 >>> corners = [(x, round(1 - x - z, 2), z) for x in (0.0, 0.6) for z in (0.0, 0.4)]

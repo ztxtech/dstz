@@ -9,6 +9,10 @@
 
 如果把最后一列平分，两个站给出的数字一样。如果只能再调查一个站，你更想知道哪一个站的设备出了什么状况？
 
+[![Both stations report a probability of 0.5. The compatible rain probabilities are 0.5 at A and 0 to 1 at B.](../../assets/two-stations.png){ .lesson-figure }](../../assets/two-stations.png)
+
+看每条色带下方的线。甲站的降雨概率只能落在中点，乙站从 0 到 1 都有可能。
+
 在仓库根目录运行 `python -m pip install -e .`，打开 Python。按顺序输入 `>>>` 后的代码，续行提示符 `...` 也可以略去。每页从新会话开始，页内代码逐段接着运行。基础练习只用 NumPy 和 DSTZ。[安装说明](../index.md)列出了绘图、训练和其他后端所需的扩展。
 
 ```pycon

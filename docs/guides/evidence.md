@@ -23,6 +23,8 @@
 
 `Bel` 只累计完全支持下雨的质量，得到 0.42。`Pl` 还会把没有排除下雨的 0.40 算进去，得到 0.82。赌徒概率 `BetP` 平分那 0.40，给下雨增加 0.20。这里 `BetP` 恰在区间中点，换成三个以上的原子就未必如此。
 
+[![Rain has belief 0.42, plausibility 0.82 and pignistic probability 0.62.](../assets/rain-bounds.png){ .lesson-figure }](../assets/rain-bounds.png)
+
 安装绘图扩展 `python -m pip install -e '.[plot]'`，然后执行下面一行。
 
 ```pycon
@@ -39,6 +41,8 @@
 ## 两份预报冲突时，质量去哪了 {#forecast-conflict}
 
 另取两个来源。雷达支持下雨的质量为 0.6，地面站支持不下雨的质量为 0.3，双方剩下的质量都给全集。逐对求交只有四项。
+
+[![The area of each cell equals the product of the two source masses.](../assets/intersection.png){ .lesson-figure }](../assets/intersection.png)
 
 | 雷达 | 地面站 | 交集 | 质量乘积 |
 | --- | --- | --- | ---: |

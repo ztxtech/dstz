@@ -16,6 +16,10 @@ $$
 
 这里 $\Pi$ 叫可能性测度，$N$ 叫必然性测度。要让 c 达到 0.2，全集必须拿到 0.2。b 还差 0.4，给 {a,b}。余下 0.4 给 a。一般地，按单点值从大到小排列，用相邻高度差给相应的嵌套集合分配质量。[Zadeh 1978](https://doi.org/10.1016/0165-0114%2878%2990029-5) · [Dubois 与 Prade，选集第 14 章](https://doi.org/10.1007/978-3-540-44792-4_14)
 
+[![Column heights give plausibilities 1, 0.6 and 0.2. The three layers have masses 0.4, 0.4 and 0.2.](../../assets/nested.png){ .lesson-figure }](../../assets/nested.png)
+
+横着看，每种颜色代表一个焦元，色带厚度表示质量。竖着看，把经过同一列的色带厚度加起来，就得到该原子的 Pl。
+
 ```pycon
 >>> from dstz import Element, Evidence, pl
 >>> from dstz.evpiece import contour_transformation

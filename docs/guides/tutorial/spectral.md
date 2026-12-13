@@ -33,6 +33,8 @@ $$
 
 A 这一行算的是 $0.2-0.8$。最后一行的 0 表示奇、偶两组质量各占一半，此时 AB 本身仍有 0.5。上表的符号矩阵自乘得到四倍单位阵，所以逆变换再做一次加减并除以 4。浮点相消会留下约 $10^{-17}$ 的尾数，核对原向量时用绝对误差；舍入只用于显示。[Cheng 与 Deng，Walsh–Hadamard 变换](https://doi.org/10.1007/978-3-032-41960-6_30)
 
+[![Even overlap contributes 0.2 and odd overlap contributes −0.8, giving a Walsh coefficient of −0.6.](../../assets/parity.png){ .lesson-figure }](../../assets/parity.png)
+
 ## 傅里叶变换的一个频点能恢复什么 {#fourier}
 
 给 A、B 各一个角频率，单位为弧度。每个焦元按它包含的原子累加相位。以本例为例，

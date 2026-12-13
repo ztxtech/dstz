@@ -6,6 +6,8 @@
 
 两台传感器监测 A、B、C 三个开关。第一条记录只知道 A 和 B 中有一个打开，第二条记录确认 A、B 都打开。两条记录都排除了 C。如果只写下涉及的开关 `{A, B}`，就会丢掉两条记录的区别。
 
+[![The “A or B” row has features (0, 0, −1) and mass 0.2. The “A and B” row has features (+1, +1, −1) and mass 0.8.](../assets/features.png){ .lesson-figure }](../assets/features.png)
+
 按 [Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913) 第 2.4 节的平衡三进制约定，`−1` 表示假，`0` 表示半真，`1` 表示真。只知道一个判断没有达到 `1` 时，它仍有 `0` 和 `−1` 两种可能。下面将表 2 中的待分辨状态和式 (14) 中的同时发生状态放在同一个例子里。
 
 | 记录 | A | B | C | 分配给整条记录的质量 |

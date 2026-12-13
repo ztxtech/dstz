@@ -4,6 +4,8 @@ repo_url: https://github.com/ztxtech/dstz
 repo_name: ztxtech/dstz
 theme:
   name: material
+  logo: assets/logo.png
+  favicon: assets/favicon.png
   palette:
     scheme: default
     primary: indigo
@@ -166,6 +168,7 @@ markdown_extensions:
     generic: true
 extra_css:
 - stylesheets/sidebar.css
+- stylesheets/illustrations.css
 extra_javascript:
 - https://unpkg.com/mathjax@3.2.2/es5/tex-svg.js
 validation:

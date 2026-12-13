@@ -30,6 +30,8 @@ $$
 
 第一列和第二列恰好把两份证据排成相反的顺序。若下游只关心“我还需要排查几个候选”，第二列更直接。[Shannon 1948](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x) · [Dubois 与 Prade 1987](https://doi.org/10.1016/0165-0114%2887%2990088-1)
 
+[![Shannon entropy and nonspecificity rank the pair and the two singletons in opposite orders.](../../assets/entropy.png){ .lesson-figure }](../../assets/entropy.png)
+
 ## 把内部结构放进公式
 
 一个大小为 $k$ 的集合有 $2^k-1$ 个非空子集。Deng 熵把这个数放入信息量定义。以 $g(A)$ 表示选定的内部状态数，把下面这个式子展开，就能看到刚才的 Shannon 项和一项平均对数规模。

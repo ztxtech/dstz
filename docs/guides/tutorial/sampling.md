@@ -25,6 +25,8 @@
 
 左边只支持 A，右边以 0.999 支持 B，以 0.001 保留全集。一百次都碰到 B 的概率高达 $0.999^{100}$。
 
+[![With conflict probability 0.999 per draw, all 100 draws conflict with probability 0.9048.](../../assets/rare-events.png){ .lesson-figure }](../../assets/rare-events.png)
+
 ```pycon
 >>> certain = Evidence({a: 1.0})
 >>> rare = Evidence({b: 0.999, both: 0.001})

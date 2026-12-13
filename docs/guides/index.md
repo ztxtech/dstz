@@ -28,6 +28,8 @@ python -m pip install -e .
 
 雷达把 0.6 的质量给了下雨，其余 0.4 留给两种天气。地面站有 0.3 的质量支持不下雨。先看两份预报有多少冲突。
 
+[![Radar and station reports overlap in four ways. Rain and no rain conflict with mass 0.18.](../assets/intersection.png){ .lesson-figure }](../assets/intersection.png)
+
 ```pycon
 >>> from dstz import Element, Evidence, bel, ds_rule, pl
 >>> from dstz.evpiece import conflict_mass

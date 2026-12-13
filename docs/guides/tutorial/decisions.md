@@ -2,6 +2,8 @@
 
 出门时要不要带伞？设带伞的麻烦折算成 6 个损失单位，无论下不下雨都要付出。不带伞遇雨损失 10，无雨损失 0。如果已经知道雨天概率 $p$，只需比较 6 和 $10p$。临界值是 0.6。
 
+[![At a rain probability of 0.6 the expected loss is 6 for either choice.](../../assets/umbrella.png){ .lesson-figure }](../../assets/umbrella.png)
+
 ## Smets 与 Kennes 的两个层次
 
 可转移信念模型（Transferable Belief Model，TBM）把判断分为两个层次。在**信念层**保留支持及其转移，可以让空集承载质量。在**决策层**需要对具体选项计价，才把每个非空焦元的质量均分给其中的原子。这给出赌徒概率 BetP。固定决策框架，假设总质量为 1，空集质量小于 1。对原子 $x$ 有

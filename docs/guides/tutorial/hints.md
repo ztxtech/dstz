@@ -6,6 +6,8 @@
 
 Kohlas 与 Monney 的提示模型用一组带概率的假设和相容关系来描述证据。这里正常时只剩 A、B，停滞时三个站都可能。把同一答案集合对应的状态概率相加，就得到基本信念分配。[选集第 26 章](https://doi.org/10.1007/978-3-540-44792-4_26)
 
+[![A working scanner permits A or B. A stuck scanner also permits C.](../../assets/scanner.png){ .lesson-figure }](../../assets/scanner.png)
+
 ```pycon
 >>> from dstz import Element, Evidence, bel, pl
 >>> states = [('正常', 0.8, set('AB')), ('停滞', 0.2, set('ABC'))]

@@ -6,6 +6,8 @@ A、B、C 是三个可以同时打开的开关。一次检查只知道 A 或 B �
 
 按 A、B、C 的顺序，用 $-1$ 表示假，0 表示半真，$+1$ 表示真。给每个图焦元单独保存一行。下面的 0.2 和 0.8 是抽到整条记录的概率。
 
+[![The same three vertices support two feature vectors, (0, 0, −1) and (+1, +1, −1).](../../assets/features.png){ .lesson-figure }](../../assets/features.png)
+
 ```pycon
 >>> from dstz import Element, Evidence, Graph, ternary_features, graph_rule
 >>> from dstz.evpiece import ternary_mass

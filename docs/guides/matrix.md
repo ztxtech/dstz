@@ -30,6 +30,8 @@ Smets 的办法是换一个问题。对每个集合 $A$，先问交集是否**�
 
 ## 为什么换成公共函数就能直接乘
 
+[![Multiplying the commonalities row by row and inverting yields masses 0.18, 0.42, 0.12 and 0.28.](../assets/vectors.png){ .lesson-figure }](../assets/vectors.png)
+
 用 $B,C$ 表示两份报告给出的候选集。想让交集包含指定集合 $A$，两边都得包含 $A$。
 
 $$

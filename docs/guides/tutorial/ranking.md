@@ -6,6 +6,8 @@
 
 行和列都按框架 `ABC` 排列。对角线上的 1 表示该站出现过。其余位置的 1 表示从行对应的站直接走到列对应的站。B 后面是 C，在第 2 行第 3 列写 1。C 后面是 A，在第 3 行第 1 列写 1。
 
+[![The route B to C to A has two off-diagonal entries at row B column C and row C column A.](../../assets/adjacency.png){ .lesson-figure }](../../assets/adjacency.png)
+
 ```pycon
 >>> import dstz
 >>> frame = ('A', 'B', 'C')

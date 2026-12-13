@@ -27,6 +27,8 @@ $$
 
 问单点时，“相交”和“包含”相同。问两个原子时，Pl 要求至少出现一个，$Q$ 要求全部出现。对独立来源作未归一化合取，两个候选集的交包含 $A$，恰好等价于双方各自包含 $A$。于是两个公共函数可以逐项相乘，再做一次反演。
 
+[![Bel sums over subsets of {a}. Q sums over supersets of {a}. The two sums are 0.4 and 0.9.](../../assets/subset-sums.png){ .lesson-figure }](../../assets/subset-sums.png)
+
 ```pycon
 >>> from dstz.math.matrix.transforms import belief_transform, powerset_transform
 >>> mass = [0.0, 0.4, 0.1, 0.5]

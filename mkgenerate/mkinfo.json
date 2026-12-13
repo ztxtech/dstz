@@ -100,13 +100,16 @@
     {"pymdownx.arithmatex": {"generic": true}}
   ],
   "extra_css": [
-    "stylesheets/sidebar.css"
+    "stylesheets/sidebar.css",
+    "stylesheets/illustrations.css"
   ],
   "extra_javascript": [
     "https://unpkg.com/mathjax@3.2.2/es5/tex-svg.js"
   ],
   "theme": {
     "name": "material",
+    "logo": "assets/logo.png",
+    "favicon": "assets/favicon.png",
     "palette": {
       "scheme": "default",
       "primary": "indigo",

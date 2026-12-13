@@ -1,12 +1,20 @@
-# DSTZ 证据理论
+# ![DSTZ](assets/dstz.png) 证据理论 {#dstz .dstz-title}
 
-在[证据理论方法库](https://ztxtech.github.io/dstz/)中按论文或函数名查找算法，查看原文图表、数学推导和函数实现，复制 Python 示例与测试。试试从[证据深度学习分类](https://ztxtech.github.io/dstz/#method/edl)读起，在[论文脉络图](https://ztxtech.github.io/dstz/#map/edl)中追踪引用，或检索[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)。
+[![Python 3.9+](assets/python.png)](guides/index.md)
+[![Package on PyPI](assets/package.png)](https://pypi.org/project/dstz/)
+[![MIT License](assets/license.png)](https://github.com/ztxtech/dstz/blob/main/LICENSE)
+[![Source on GitHub](assets/source.png)](https://github.com/ztxtech/dstz)
+{: .dstz-badges }
 
 气象站有 0.42 的证据支持下雨，0.18 支持不下雨，剩下的 0.40 暂时分不清。该怎样保留这部分信息？另一台设备给出相反的判断时，怎样计算冲突？
+
+[![Weather station with 0.42 for rain, 0.40 for either outcome and 0.18 for no rain](assets/weather.png){ .lesson-figure }](assets/weather.png)
 
 从[一份天气预报](guides/evidence.md)开始，可以用同一组数据算出信任区间、比较融合规则，再把结果画出来。DSTZ 也支持随机排列集、随机图集和证据深度学习。
 
 想系统学习，可以从[动手学证据理论](guides/tutorial/index.md)开始。先解释两份同样报出 50% 降雨概率的记录有什么区别，再沿着示例读到函数实现。最后在[配送实验](guides/tutorial/lab.md)里找出一条改变决策的重复消息。
+
+在[证据理论方法库](https://ztxtech.github.io/dstz/)中按论文或函数名查找算法，查看原文图表、数学推导和函数实现，复制 Python 示例与测试。试试从[证据深度学习分类](https://ztxtech.github.io/dstz/#method/edl)读起，在[论文脉络图](https://ztxtech.github.io/dstz/#map/edl)中追踪引用，或检索[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)。
 
 | 入口 | 在这里可以找到 |
 | --- | --- |

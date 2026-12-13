@@ -581,6 +581,9 @@ def main() -> None:
                 or target.is_relative_to(package)):
             parser.error("独立导出请使用单独的目录。更新当前项目请用 --sync")
         shutil.copyfile(homepage, generated / "docs/index.md")
+        assets = project / "docs/assets"
+        if assets.is_dir():
+            shutil.copytree(assets, generated / "docs/assets")
         # 旧配置随使用文档复制课程，配置独立教程栏后只在导出该栏时复制。
         excluded_guides = {"functions"}
         if "tutorial_navigation" in config:
