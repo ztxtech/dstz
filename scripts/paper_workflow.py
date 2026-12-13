@@ -20,6 +20,10 @@ from scripts.paper_text import locate_equation, select_pages
 _ROOT = Path(__file__).resolve().parents[1]
 
 
+class _TruncatedOutput(ValueError):
+    """推理结束前未收到完整的 JSON 对象。"""
+
+
 def _sandbox(folder: Path, command: list[str], seconds: int, memory: str = "1g") -> subprocess.CompletedProcess:
     """以无特权用户在只读容器中运行固定命令，仅挂载当前阶段的输入。
 
@@ -141,8 +145,9 @@ def _decode(stdout: bytes) -> dict:
         draft, end = json.JSONDecoder().raw_decode(text, offset)
     except (json.JSONDecodeError, RecursionError) as error:
         position = error.pos if isinstance(error, json.JSONDecodeError) else offset
-        reason = "输出可能被截断" if "[end of text]" not in text else "对象格式错误"
-        raise ValueError(f"模型未返回完整 JSON，{reason}，位置 {position}/{len(text)}。") from None
+        if "[end of text]" not in text and isinstance(error, json.JSONDecodeError):
+            raise _TruncatedOutput(f"模型未返回完整 JSON，输出可能被截断，位置 {position}/{len(text)}。") from None
+        raise ValueError(f"模型未返回完整 JSON，对象格式错误，位置 {position}/{len(text)}。") from None
     if end - offset > 24000 or "{" in text[end:] or "}" in text[end:]:
         raise ValueError("模型输出过长或含有多个 JSON 对象。")
     return draft
@@ -226,7 +231,14 @@ def generate(work: Path, doi: str, focus: str) -> None:
         for attempt in (1, 2):
             report.update(attempt=attempt, stage="model")
             _save(report_path, report)
-            draft = _infer(work / "engine", pages, focus, correction)
+            try:
+                draft = _infer(work / "engine", pages, focus, correction)
+            except _TruncatedOutput as error:
+                report["validation_errors"].append(str(error))
+                if attempt == 2:
+                    raise
+                correction = {"error": "Output cut off. Restart with a shorter complete JSON object."}
+                continue
             report.update(stage="validate")
             try:
                 files = draft_files(draft, doi, pages)

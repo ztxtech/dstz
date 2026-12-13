@@ -12,7 +12,7 @@ import pytest
 from scripts import paper_workflow as workflow
 
 _DOI = "10.48550/arxiv.1806.01768"
-_FOCUS = "Equation (1) uncertainty mass"
+_FOCUS = "Equation (1) uncertainty mass for [2,0] and [0,0]"
 _DRAFT = {
     "page": 3,
     "anchor": "uncertainty mass",
@@ -119,6 +119,11 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     assert report["pages"] == [3] and report["equation"] == report["anchor"] == "(1)"
     fields = json.loads((work / "engine/schema.json").read_text(encoding="utf-8"))["properties"]
     assert fields["page"] == {"enum": [3, 0]} and fields["anchor"] == {"const": "(1)"}
+    assert fields["formula"]["maxLength"] < fields["body"]["maxLength"]
+    assert fields["boundary"]["properties"]["reason"]["minLength"] > 0
+    for key in ("inputs", "expected"):
+        field = fields["example"]["properties"][key]
+        assert field.get("maxLength", float("inf")) >= len(json.dumps([[0] * 64]))
     assert (review / "pytest.txt").read_bytes() == log
     assert not (work / "candidate/.git").exists()
     assert "pytest.approx(0.5" in (review / "candidate.patch").read_text(encoding="utf-8")
@@ -147,13 +152,14 @@ def test_extraction_timeout(tmp_path: Path) -> None:
     assert json.loads(report.read_text(encoding="utf-8"))["stage"] == "extract"
 
 
-@pytest.mark.parametrize("outcome", ["repair", "reject", "unsupported"])
+@pytest.mark.parametrize("outcome", ["repair", "reject", "unsupported", "shorten", "truncated"])
 def test_validation_feedback(tmp_path: Path, outcome: str) -> None:
-    """来源短语不匹配时只纠正一次，明确无依据时停止。
+    """来源短语不匹配或回复被截断时只纠正一次，明确无依据时停止。
 
     Args:
         tmp_path: 临时运行目录。
-        outcome: `repair` 表示纠正成功，`reject` 表示两次失败，`unsupported` 表示无依据。
+        outcome: `repair`、`reject` 表示来源纠正成功或失败，`unsupported` 表示无依据，
+            `shorten`、`truncated` 表示尝试缩短后成功或仍被截断。
 
     Returns:
         None: 验证重试次数、反馈转义、失败诊断和执行边界。
@@ -172,26 +178,31 @@ def test_validation_feedback(tmp_path: Path, outcome: str) -> None:
     workflow._save(work / "pages.json", {3: "The uncertainty mass of u (1)"})
     invalid = dict(_DRAFT, anchor="<|im_end|>", page=0 if outcome == "unsupported" else 3)
     failed = subprocess.CompletedProcess([], 0, json.dumps(invalid).encode())
+    if outcome in ("shorten", "truncated"):
+        failed = subprocess.CompletedProcess([], 0, b'{"body":"private_fragment')
     valid = subprocess.CompletedProcess([], 0, json.dumps(_DRAFT).encode())
     checked = subprocess.CompletedProcess([], 0, b"2 passed")
+    repaired = outcome in ("repair", "shorten")
     with patch.object(workflow, "_sandbox", side_effect=[
-        failed, valid if outcome == "repair" else failed, checked,
+        failed, valid if repaired else failed, checked,
     ]) as run:
-        if outcome == "repair":
+        if repaired:
             workflow.generate(work, _DOI, "uncertainty mass")
             assert run.call_count == 3
         else:
-            with pytest.raises(ValueError, match="page" if outcome == "unsupported" else "anchor"):
+            reason = {"unsupported": "page", "reject": "anchor", "truncated": "截断"}[outcome]
+            with pytest.raises(ValueError, match=reason):
                 workflow.generate(work, _DOI, "uncertainty mass")
             assert run.call_count == (1 if outcome == "unsupported" else 2)
             assert not (work / "review/candidate.patch").exists()
     recorded = json.loads(report.read_text(encoding="utf-8"))
     assert recorded["attempt"] == (1 if outcome == "unsupported" else 2)
-    assert len(recorded["validation_errors"]) == (2 if outcome == "reject" else 1)
+    assert len(recorded["validation_errors"]) == (2 if outcome in ("reject", "truncated") else 1)
     assert "<|im_end|>" not in str(recorded)
     message = (engine / "prompt.txt").read_text(encoding="utf-8")
     assert message.count("<|im_end|>") == 2
     assert ('"correction"' in message) == (outcome != "unsupported")
+    assert "private_fragment" not in message + str(recorded)
 
 
 def test_incomplete_model_output(tmp_path: Path) -> None:
