@@ -12,8 +12,16 @@ from dstz.element.graph import Graph
 def _label(value: Any, *, decoding: bool = False) -> Any:
     """校验标签，将 JSON 数组还原成可哈希的元组。
 
+    Usage:
+        恢复可用作字典键的组合标签
+
+        从 JSON 读出由地区和编号构成的标签时，开启解码选项以接收数组。
+        示例保留了甲和数字 2 的先后顺序，得到的元组可以直接放进集合。
+        反向写出时应传元组并保留默认选项。
+
     Args:
-        value (Any): 字符串、整数、有限浮点数或嵌套数组。
+        value (Any): UTF-8 可编码字符串、整数、有限浮点数或这些标签的嵌套序列。
+            只接受内置类型，不接受布尔值。
         decoding (bool): True 时读取 JSON 数组，默认 False 只接受 Python 元组作为序列。
 
     Returns:
@@ -22,7 +30,11 @@ def _label(value: Any, *, decoding: bool = False) -> Any:
     Raises:
         ValueError: 标签类型或数值无效。
 
+    References:
+        `dstz/serialization.py @ v0.0.8` 的版本 1 标签规则，供 `_encode` 和 `_members` 使用。
+
     Examples:
+        >>> from dstz.serialization import _label
         >>> _label(['甲', 2], decoding=True)
         ('甲', 2)
     """
@@ -39,17 +51,30 @@ def _label(value: Any, *, decoding: bool = False) -> Any:
 def _encode(value: Any) -> Any:
     """编码焦元并对无序成员排序。
 
+    Usage:
+        检查无序焦元写入前的表示
+
+        比较两次导出的记录时，可先检查集合如何转成带类型标记的对象。
+        例中输入的两个数字出现在 set 字段下，按编码文本排成 1、2。
+        多位数字的文本排序可能与数值排序不同。
+
     Args:
-        value (Any): 原始焦元取值。
+        value (Any): `_label` 支持的标量或元组，以及由合法标签组成的 `set`、
+            `frozenset` 或 `Graph`。无序成员按 `json.dumps` 生成的文本排序。
 
     Returns:
-        Any: 可交给 JSON 编码器的取值。
+        Any: 标量和元组保持原类型，集合转为含 `set` 的字典，图转为含
+            `vertices`、`edges` 和可选的 `features` 的字典。
 
     Raises:
         TypeError: 不支持的焦元类型。
         ValueError: 标签类型或数值无效。
 
+    References:
+        `dstz/serialization.py @ v0.0.8` 的 `dumps` 记录格式与 Python `json.dumps`。
+
     Examples:
+        >>> from dstz.serialization import _encode
         >>> _encode({2, 1})
         {'set': [1, 2]}
     """
@@ -73,8 +98,16 @@ def dumps(ev: Evidence) -> str:
 
     带特征的图另存 `features` 键值对数组。普通图只保存顶点与边。
 
+    Usage:
+        将空分布保存为可读取的文本
+
+        尚未收到观测时，可以先保存空分布，供下次读取后继续添加记录。
+        例中版本号为 1，记录数组为空，说明没有写入任何焦元。
+        保存到文件时用 UTF-8 写入返回的字符串。
+
     Args:
-        ev (Evidence): 以 Element 为键的稀疏证据。字符串标签须可编码为 UTF-8。
+        ev (Evidence): 以 `Element` 为键的稀疏证据。焦元须符合 `_encode` 的类型约束。
+            权重为有限浮点数，允许零、负值和大于 1 的值。
 
     Returns:
         str: 含版本号与焦元权重记录的 JSON 文本。
@@ -83,7 +116,12 @@ def dumps(ev: Evidence) -> str:
         TypeError: 证据、键、焦元或权重类型无效。
         ValueError: 标签无效或权重非有限。
 
+    References:
+        `docs/guides/serialization.md @ v0.0.8` 的版本 1 格式与 Python `json.dumps`。
+
     Examples:
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.serialization import dumps
         >>> dumps(Evidence())
         '{"version":1,"records":[]}'
     """
@@ -102,6 +140,13 @@ def dumps(ev: Evidence) -> str:
 def _object(pairs: list) -> dict:
     """在 JSON 解析时检查对象重名字段。
 
+    Usage:
+        在解析时识别重复的字段名
+
+        检查外部 JSON 时，先让解析器保留原始字段对，避免同名字段被后一个值覆盖。
+        例中版本字段只有一份，所以能还原成字典。
+        若重复出现，即使两次都填 1 也会报错。
+
     Args:
         pairs (list): 保留重复项的键值对列表。
 
@@ -111,7 +156,11 @@ def _object(pairs: list) -> dict:
     Raises:
         ValueError: 存在重名字段。
 
+    References:
+        Python `json.loads` 的 `object_pairs_hook`，见 `dstz/serialization.py @ v0.0.8` 的 `loads`。
+
     Examples:
+        >>> from dstz.serialization import _object
         >>> _object([('version', 1)])
         {'version': 1}
     """
@@ -124,8 +173,16 @@ def _object(pairs: list) -> dict:
 def _members(items: list) -> set:
     """解析无序成员并检查重复。
 
+    Usage:
+        把嵌套数组还原为集合成员
+
+        读取积空间标签时，外层数组列出成员，内层数组表示一个组合标签。
+        示例只还原出一个由 1 和 2 组成的元组。
+        若希望表示两个独立原子，应将它们并排放在外层数组中。
+
     Args:
-        items (list): 集合成员、顶点或边数组。
+        items (list): 集合成员、顶点、边或顶点特征数组，允许为空。嵌套数组解码为元组，
+            按 Python 集合相等规则检查重复。
 
     Returns:
         set: 已还原标签的集合。
@@ -133,7 +190,11 @@ def _members(items: list) -> set:
     Raises:
         ValueError: 标签无效或成员重复。
 
+    References:
+        `dstz/serialization.py @ v0.0.8` 的 `loads` 与 `_label` 共同约定无序成员表示。
+
     Examples:
+        >>> from dstz.serialization import _members
         >>> _members([[1, 2]])
         {(1, 2)}
     """
@@ -146,8 +207,17 @@ def _members(items: list) -> set:
 def loads(text: str) -> Evidence:
     """从版本 1 的 JSON 文本恢复证据，集合统一恢复为 set。
 
+    Usage:
+        读取外部证据并核对单项权重
+
+        收到证据文件后，先按 UTF-8 读取全文，再把文本交给解析器。
+        示例按字符串标签甲查得 0.5，说明原权重得到保留。
+        若要作为完整概率分配使用，还需核对缺少的另一半质量。
+
     Args:
-        text (str): 包含 version 和 records 的 JSON 文本。
+        text (str): 仅含整数 `version`（必须为 1）和数组 `records` 的 JSON 对象文本。
+            每条记录依次给出焦元和有限浮点权重，整数权重无效。焦元可为标签、
+            排列数组、`set` 对象或带 `vertices`、`edges` 和可选 `features` 的图对象。
 
     Returns:
         Evidence: 保留显式零权重的独立证据对象。
@@ -156,7 +226,12 @@ def loads(text: str) -> Evidence:
         TypeError: 输入不是字符串。
         ValueError: 格式、版本、图或数值无效，或存在重复记录。
 
+    References:
+        `docs/guides/serialization.md @ v0.0.8` 的版本 1 格式与本包 `dumps`。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.serialization import loads
         >>> loads('{"version":1,"records":[["甲",0.5]]}')[Element('甲')]
         0.5
     """

@@ -21,24 +21,44 @@ from dstz.element.combination import powerset
 
 
 def high_order_moment(ev, func, order, *args) -> float:
-    """计算以 mass 为权重的广义 `order` 阶矩。
+    r"""计算焦元取值函数以质量为权重的指定阶矩。
 
-        E[f ** order] = Σ_{A} m(A) * f(A, m(A), *args) ** order
+    设 $A$ 为焦元，$m(A)$ 为其质量，$r$ 为阶数，$a$ 为附加参数。
+    每个条目都会调用一次 $f$，包括质量为零的条目。结果不除以总质量。
 
-    `func` 的签名必须与 `(element, mass, *args)` 一致：每次求值都会把焦点元素和它
-    自己的质量一起传进去，所以 `func` 既可以是原始信息量，也可以是中心化后的量。
+    $$
+    M_r=\sum_A m(A)\,f(A,m(A),a)^r.
+    $$
+
+    Usage:
+        计算信息量平方的加权平均值
+
+        要让高信息量的焦元在统计中占更大比重，可以选信息量作为取值函数，把阶数设为 2。
+        示例中三个焦元的信息量分别是 1、2 和 2，比特数平方后按质量加权得到 2.5。
+        如果关心信息量围绕均值的波动，改用 information_var，它会先减去均值。
 
     Args:
-        ev (Evidence): mass 函数，键为焦点元素。
-        func (callable): 取值函数，签名为 `func(element, mass, *args)`，返回数值。
-        order (int): 矩的阶数。
-        *args (object): 原样转发给 `func` 的额外参数。
+        ev (Evidence): `Element` 到浮点质量的映射。作为期望时应非负且总和为 1。
+        func (Callable): `func(element, mass, *args)`，返回可取幂的数值。
+        order (int): 矩的阶数，通常为非负整数。实现不限制指数，按 Python 幂运算求值。
+        *args (object): 原样转发给 `func` 的额外位置参数，可省略。
 
     Returns:
-        float: 各焦点元素 `func` 取值的加权幂和；`ev` 为空时返回整数 `0`（累加
-            初始值），否则返回累加结果的类型。
+        float: 各焦元取值的加权幂和。空映射返回整数 `0`，其他情况由数值运算决定类型。
+
+    Raises:
+        ZeroDivisionError: 取值为 Python 数值零且指数为负。回调抛出的异常也会直接传出。
+
+    References:
+        `dstz/math/stat/moment.py @ v0.0.8` 的 `deng_entropy` 和
+        `central_information_content` 共用离散加权求和，回调决定是否中心化。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import high_order_moment, information_content
+        >>> ev = {Element('A'): 0.5, Element('B'): 0.25, Element('C'): 0.25}
+        >>> high_order_moment(ev, information_content, 2)
+        2.5
         >>> high_order_moment({}, information_content, 1)
         0
     """
@@ -49,14 +69,25 @@ def high_order_moment(ev, func, order, *args) -> float:
 
 
 def deng_entropy(ev) -> float:
-    """计算 mass 函数的 Deng 熵。
+    r"""计算质量分配的 Deng 熵。
 
-        E_d = Σ_{A} m(A) * log2((2 ** |A| - 1) / m(A))
+    对焦元 $A$，$2^{|A|}-1$ 是其非空子集数。以质量 $m(A)$ 为权重，
+    对 `information_content` 求一阶矩。所有焦元均为单原子时等于 Shannon 熵。
 
-    即焦点元素信息量 `information_content` 的一阶矩，用 mass 作权重取期望。
+    $$
+    E_d(m)=\sum_A m(A)\log_2\frac{2^{|A|}-1}{m(A)}.
+    $$
+
+    Usage:
+        衡量候选类别尚未区分时的不确定性
+
+        当一条记录只能确定类别在 A 和 B 之间时，把质量全部放到包含两者的集合上。
+        这个集合有三个非空子集，因此即使只有一个焦元，邓熵仍约为 1.585 比特。
+        输入前先删去零质量占位项，否则计算单个焦元的信息量时会报错。
 
     Args:
-        ev (Evidence): mass 函数。
+        ev (Evidence): 非空焦元到正质量的映射。通常总和为 1，实现不做归一化，
+            需要调用方事先移除零质量项。
 
     Returns:
         float: Deng 熵，单位为 bit；`ev` 为空时返回整数 `0`（累加初始值）。
@@ -65,7 +96,15 @@ def deng_entropy(ev) -> float:
         ValueError: 某个焦点元素的质量不为正，或焦点元素为空集（内部状态数为 0）
             时，`information_content` 抛出的异常会原样传上来。
 
+    References:
+        Deng（2016），Deng entropy，DOI 10.1016/j.chaos.2016.07.014。
+        对零质量项报错是本包 `information_content` 的约定。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import deng_entropy
+        >>> round(deng_entropy({Element({'A', 'B'}): 1.0}), 4)
+        1.585
         >>> deng_entropy({})
         0
     """
@@ -146,21 +185,44 @@ def max_deng_entropy(n: int) -> float:
 
 
 def _positive_items(ev) -> Iterator[tuple]:
-    """略过零质量项，按输入顺序读取质量。
+    r"""按输入顺序逐项校验质量，仅产出正质量条目。
+
+    每次迭代才检查当前质量是否在 $[0,1]$ 内，不检查总质量。
+    筛选后的条目满足
+
+    $$
+    0<m(A)\le1.
+    $$
+
+    Usage:
+        排查熵计算时被跳过的零质量条目
+
+        调试统计函数时，遍历这个内部生成器，可以看到哪些条目会真正参与求和。
+        例中 A 的质量为零，输出只剩质量为 1 的 B，空映射则没有任何输出项。
+        检查整份数据时要遍历到底，后面条目的非法取值只有读到时才会报错。
 
     Args:
-        ev (Evidence): 不自动归一化的质量分配。
+        ev (Evidence): `Element` 到浮点质量的映射，允许空集焦元。
 
     Returns:
-        None: 所有正质量项产出后结束。
+        None: 调用得到 `Iterator[tuple]` 生成器，迭代结束时无额外返回值。
 
     Yields:
-        tuple: 每个焦元和它的正质量。
+        tuple: 每个 `(element, mass)` 对，依次为原焦元和对应的正质量。
 
     Raises:
-        ValueError: 质量不在闭区间 [0, 1] 内。
+        ValueError: 遍历到超出闭区间 `[0, 1]` 的质量或 NaN。
+
+    References:
+        `dstz/math/stat/moment.py @ v0.0.8` 的 `shannon_entropy`、`nonspecificity`
+        和 `rps_entropy` 共用此筛选，以免对零质量取对数或检查其焦元。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import _positive_items
+        >>> ev = {Element('A'): 0.0, Element('B'): 1.0}
+        >>> [(key.value, mass) for key, mass in _positive_items(ev)]
+        [('B', 1.0)]
         >>> list(_positive_items({}))
         []
     """
@@ -172,19 +234,37 @@ def _positive_items(ev) -> Iterator[tuple]:
 
 
 def shannon_entropy(ev) -> float:
-    """计算质量分布的 Shannon 熵，每个键（包括空集）视为独立类别。
+    r"""计算质量分布的 Shannon 熵，每个键（包括空集）各算一个类别。
+
+    记键 $A$ 的质量为 $m(A)$。仅对正质量项求和，不计焦元内部的原子数。
+
+    $$
+    H(m)=-\sum_{A:m(A)>0}m(A)\log_2 m(A).
+    $$
+
+    Usage:
+        比较质量在不同焦元之间的分散程度
+
+        如果只关心质量分给了多少个不同的选项、分得是否均匀，就把每个选项作为一个键。
+        下例两个单类各占一半，熵为 1 比特。
+        如果把全部质量改放在包含两类的同一个集合上，这里只剩一个选项，熵会降为零。
 
     Args:
-        ev (Evidence): 归一化质量分配，零质量项贡献为零。
+        ev (Evidence): 质量在 `[0, 1]` 内的分配，通常总和为 1，函数不做归一化。
 
     Returns:
-        float: 以 bit 为单位的负质量对数加权和。
+        float: 以 bit 为单位的熵。没有正质量项时返回 `0.0`。
 
     Raises:
         ValueError: 质量不在 [0, 1] 内。
 
+    References:
+        Shannon（1948），A Mathematical Theory of Communication，
+        DOI 10.1002/j.1538-7305.1948.tb01338.x。本包以焦元为类别。
+
     Examples:
         >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import shannon_entropy
         >>> shannon_entropy({Element('A'): 0.5, Element('B'): 0.5})
         1.0
     """
@@ -192,19 +272,38 @@ def shannon_entropy(ev) -> float:
 
 
 def nonspecificity(ev) -> float:
-    """计算 Hartley 非特异性的质量加权和 Σ m(A) log₂|A|。
+    r"""计算质量加权的 Hartley 非特异性，衡量焦元内部的选择范围。
+
+    令 $|A|$ 为焦元中不同原子的数量，单原子贡献为零。排列的顺序不影响基数。
+
+    $$
+    N(m)=\sum_{A:m(A)>0} m(A)\log_2 |A|.
+    $$
+
+    Usage:
+        量化每条证据还留下多少选择
+
+        当标注者只能给出一组备选标签时，把备选标签放在同一个集合里，保留这组标签的整体质量。
+        例中全部质量都指向一个二选一的集合，非特异性为 1 比特。
+        若拆成两个单类各占一半，每条证据都只留下一个选择，这项指标会变成零。
 
     Args:
-        ev (Evidence): 归一化质量分配，零质量项贡献为零。
+        ev (Evidence): 质量在 `[0, 1]` 内的分配，正质量焦元须非空。
+            通常质量和为 1，函数跳过零质量项，不做归一化。
 
     Returns:
-        float: 非特异性，单位为 bit。
+        float: 非特异性，单位为 bit。没有正质量项时返回 `0.0`。
 
     Raises:
         ValueError: 质量不在 [0, 1] 内或空集质量为正。
 
+    References:
+        Dubois 与 Prade（1987），Properties of measures of information in evidence
+        and possibility theories，DOI 10.1016/0165-0114(87)90088-1。
+
     Examples:
         >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import nonspecificity
         >>> nonspecificity({Element({'A', 'B'}): 1.0})
         1.0
     """
@@ -251,22 +350,43 @@ def _rps_state_count(size: int) -> int:
 
 
 def rps_entropy(ev) -> float:
-    """计算排列熵 Σ m(A) log₂(N(|A|) / m(A))。
+    r"""计算随机排列集的熵，对不同次序分别计权。
 
-    长度为 k 的焦元包含 N(k) = Σ_{j=1}^k k!/(k-j)! 个非空子排列。
-    先选首元素，再接空序列或剩余元素的非空子排列，得到递推式。
+    长度为 $k$ 的排列 $A$ 含有 $k$ 个不同原子。从这些原子中任选非空子集
+    并排列，所得状态数记为 $N(k)$。先选首元素，再接空序列或剩余原子的排列。
+
+    $$
+    N(0)=0,\qquad N(k)=\sum_{j=1}^k\frac{k!}{(k-j)!}=k[1+N(k-1)].
+    $$
+
+    $$
+    H_{\mathrm{RPS}}(m)=\sum_{A:m(A)>0}m(A)\log_2\frac{N(|A|)}{m(A)}.
+    $$
+
+    Usage:
+        评估排序证据中的不确定性
+
+        记录排序结果时，用元组保存先后次序，并给相反的次序分别分配质量。
+        例中全部质量落在 A 排在 B 前的元组上，这两个原子可组成两个单元素排列和两个完整排列。
+        四种内部状态对应 2 比特，计算时无需手动把这一条记录拆成四条。
 
     Args:
-        ev (Evidence): 排列质量分配。不同顺序分别计权，零质量项贡献为零。
+        ev (Evidence): 质量在 `[0, 1]` 内的排列分配。用非空无重复元组表示排列，
+            标量视为单原子。通常质量和为 1，函数跳过零质量项，不做归一化。
 
     Returns:
-        float: RPS 熵，单位为 bit。
+        float: RPS 熵，单位为 bit。没有正质量项时返回 `0.0`。
 
     Raises:
-        ValueError: 质量不在 [0, 1] 内，或正质量排列为空、含重复原子。
+        ValueError: 质量不在 `[0, 1]` 内，或正质量焦元为空、正质量元组含重复原子。
+
+    References:
+        Chen 与 Deng（2023），Entropy of Random Permutation Set，
+        DOI 10.1080/03610926.2023.2173975。递推计数避免显式生成排列。
 
     Examples:
         >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import rps_entropy
         >>> rps_entropy({Element(('A', 'B')): 1.0})
         2.0
     """
@@ -328,15 +448,26 @@ def max_rps_entropy(n: int) -> float:
 
 
 def information_var(ev) -> float:
-    """计算信息量的二阶中心矩。
+    r"""计算 Deng 信息量的二阶中心矩。
 
-        Var = Σ_{A} m(A) * (I(A) - E_d) ** 2
+    令 $I(A)=\log_2((2^{|A|}-1)/m(A))$ 为焦元信息量，
+    $E_d=\sum_A m(A)I(A)$ 为 Deng 熵。函数只计算一次中心 $E_d$。
 
-    其中 `E_d` 是 Deng 熵。得到的矩不再除以总质量 Σ m(A)，只有输入本身是归一化的
-    mass 函数时才等同于通常意义下的方差。
+    $$
+    \operatorname{Var}_m(I)=\sum_A m(A)\bigl(I(A)-E_d\bigr)^2.
+    $$
+
+    结果不再除以总质量，只有质量和为 1 时才等于通常意义下的方差。
+
+    Usage:
+        检查不同焦元的信息量相差多大
+
+        比较两份平均信息量相近的分布时，先确认各自质量和为 1，再对照信息量方差。
+        例中三个单类的信息量为 1、2 和 2 比特，与加权均值 1.5 都相差半比特，因此方差为 0.25 平方比特。
+        空映射也会返回零，所以看到零方差时要先确认输入中确实有数据。
 
     Args:
-        ev (Evidence): mass 函数。
+        ev (Evidence): 非空焦元到正质量的映射，计算前需移除零质量项。
 
     Returns:
         float: 信息量的二阶中心矩，单位为 bit²；`ev` 为空时返回整数 `0`（累加
@@ -346,7 +477,16 @@ def information_var(ev) -> float:
         ValueError: 质量不为正或焦点元素为空集时，`information_content` 抛出的
             异常会原样传上来。
 
+    References:
+        Deng（2016），Deng entropy，DOI 10.1016/j.chaos.2016.07.014。
+        `dstz/math/stat/moment.py @ v0.0.8` 以该熵为均值计算加权平方偏差。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import information_var
+        >>> ev = {Element('A'): 0.5, Element('B'): 0.25, Element('C'): 0.25}
+        >>> information_var(ev)
+        0.25
         >>> information_var({})
         0
     """
@@ -360,37 +500,49 @@ def information_var(ev) -> float:
 def information_content(
     element, mass, event_generator: Callable = powerset, component_generator: Callable = set
 ) -> float:
-    """计算单个焦点元素的信息量。
+    r"""根据焦元的质量和内部状态数计算信息量。
 
-        I(A) = -log2(m(A) / N(A)),
-        其中 N(A) = len(event_generator(component_generator(A)))
+    令 $m(A)$ 为焦元 $A$ 的质量，$N(A)$ 为内部状态数。默认按 Deng 熵
+    统计非空子集，直接计算 $N(A)=2^{|A|}-1$，不枚举子集。自定义生成器
+    接收经 `atom_set` 去重后的原子集合，计算前已忽略排列顺序。
 
-    默认参数下 `N(A) = 2 ** |A| - 1`（非空子集个数），即 Deng 熵采用的信息量定义：
-    焦距越大、质量越小，信息量越大。
+    $$
+    I(A)=\log_2 N(A)-\log_2 m(A).
+    $$
+
+    Usage:
+        比较单类事件和有序事件的信息量
+
+        先确定要数哪些内部状态，再传入该焦元在原分布中的质量。
+        质量同为 0.5，单类 A 只有一种内部状态，信息量为 1 比特。
+        对有序的 A 和 B 选用排列生成器后，四种内部状态让信息量增至 3 比特，沿用默认幂集会少算一种次序。
 
     Args:
-        element (Element): 焦点元素。
-        mass (float): 该元素的质量，必须为正。
-        event_generator: 把元素集合展开成内部状态的生成器，默认
-            `powerset`。
-        component_generator: 把原子集合规整成集合，默认 `set`。处理
-            排列型元素时它起去掉顺序与重复的作用。
+        element (Element): 焦元。标量或字符串视为单原子，默认要求焦元非空。
+        mass (float): 焦元质量，通常在 `(0, 1]` 内，函数只检查非正值。
+        event_generator (Callable): 接收 `component_generator` 的输出并返回支持
+            `len()` 的内部状态集合，默认 `powerset`，排除空集。
+        component_generator (Callable): 将原子集合转换成事件生成器的输入，默认 `set`。
 
     Returns:
         float: 信息量，单位为 bit。
 
     Raises:
-        ValueError: `mass <= 0`，或 `element` 的内部状态数为 0（空集焦点元素）时
-            没有定义信息量，直接抛出并指明是哪种情况。
+        ValueError: `mass <= 0`，或内部状态数为 0。
+        TypeError: 自定义事件生成器的结果不支持 `len()`。
 
-    Note:
-        `element.value` 是标量时按单原子焦点元素处理，`N = 2 ** 1 - 1 = 1`，因此
-        对贝叶斯 mass 函数（全部为单元素命题）`deng_entropy` 退化为香农熵。
+    References:
+        Deng（2016），Deng entropy，DOI 10.1016/j.chaos.2016.07.014。
+        本包 `dstz/math/stat/moment.py @ v0.0.8` 允许调用方替换内部状态的计数方法。
 
     Examples:
         >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import information_content
         >>> information_content(Element('A'), 0.5)
         1.0
+        >>> from dstz.element.permutation import permutation_set
+        >>> information_content(Element(('A', 'B')), 0.5, event_generator=permutation_set)
+        3.0
     """
     if mass <= 0:
         raise ValueError(f"焦点元素 {element} 的质量必须为正，实际为 {mass}")
@@ -406,17 +558,27 @@ def information_content(
 
 
 def central_information_content(element, mass, ev) -> float:
-    """计算焦点元素信息量相对整个分布的偏离量。
+    r"""计算焦元信息量相对整个分布平均信息量的偏差。
 
-        ΔI(A) = I(A) - E_d
+    令 $I(A)=\log_2((2^{|A|}-1)/m(A))$。每次调用都根据 `ev` 计算
+    Deng 熵作为中心。正值表示该焦元的信息量高于平均值。
 
-    减去的 `E_d` 是整条 mass 函数的 Deng 熵，即平均信息量。结果为正表示该元素比
-    平均水平更"意外"。
+    $$
+    \Delta I(A)=I(A)-\sum_B m(B)I(B).
+    $$
+
+    Usage:
+        找出信息量高于分布平均值的焦元
+
+        从同一份质量分配中取出焦元和对应质量，并保留完整分布用于计算均值。
+        只有一个单类时，偏差为零。第二个例子里 A 的信息量为 1 比特，低于均值 1.5，所以结果是负的 0.5 比特。
+        若要挑出信息量高于平均水平的条目，保留偏差为正的焦元即可。
 
     Args:
-        element (Element): 焦点元素。
-        mass (float): 该元素的质量。
-        ev (Evidence): 用来计算平均信息量的整条 mass 函数。
+        element (Element): 待查询的非空焦元，标量视为单原子。
+        mass (float): 该焦元的正质量，通常取 `ev[element]`，函数不检查二者是否相等。
+        ev (Evidence): 用来计算平均信息量的分布，焦元非空且各质量为正，
+            通常质量和为 1，函数不做归一化。
 
     Returns:
         float: 中心化后的信息量，单位为 bit。
@@ -425,13 +587,19 @@ def central_information_content(element, mass, ev) -> float:
         ValueError: `mass` 或 `ev` 中某个质量不为正、或其中任一焦点元素为空集时，
             由 `information_content` 抛出。
 
-    Note:
-        单独调用时重新计算均值。计算整个分布的方差请用 information_var。
+    References:
+        Deng（2016），Deng entropy，DOI 10.1016/j.chaos.2016.07.014。
+        本包 `dstz/math/stat/moment.py @ v0.0.8` 以此熵中心化。
+        若需要整个分布的方差，可用 `information_var` 复用同一个均值。
 
     Examples:
         >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.moment import central_information_content
         >>> central_information_content(Element('A'), 1, {Element('A'): 1})
         0.0
+        >>> ev = {Element('A'): 0.5, Element('B'): 0.25, Element('C'): 0.25}
+        >>> central_information_content(Element('A'), 0.5, ev)
+        -0.5
     """
     center = high_order_moment(ev, information_content, 1)
     return information_content(element, mass) - center

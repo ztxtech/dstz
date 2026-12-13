@@ -1,0 +1,10 @@
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    height: auto;
+  }
+
+  .md-sidebar--primary > .md-sidebar__scrollwrap {
+    max-height: calc(100vh - 4.8rem);
+    overflow-y: auto;
+  }
+}

@@ -20,6 +20,23 @@ class Graph:
 
     `dict(graph.features)` 给出这一个焦元对各顶点的判断。真值不同的两张图
     可以分别赋予质量。顶点上没有记录的特征与显式的 0 可以区分。
+
+    Usage:
+        用有向边记录候选之间的关系
+
+        若观测同时包含先后关系和没有连线的候选，分别收集全部顶点与已知的有向边。
+        例中只有一条边，三个顶点却都在图中。
+        把图包装成元素后，即可为整张图分配质量。
+
+    References:
+        [Zhan、Li 与 Deng（2024）](https://arxiv.org/abs/2402.13058v2) 第 4 节给出图焦元的定义。
+        `Graph.__init__` 说明本包如何额外保存每个顶点的特征。
+
+    Examples:
+        >>> from dstz.element.graph import Graph
+        >>> graph = Graph(['a', 'b', 'c'], [('a', 'b')])
+        >>> len(graph.edges), sorted(graph.vertices)
+        (1, ['a', 'b', 'c'])
     """
 
     vertices: frozenset[Hashable]
@@ -34,6 +51,14 @@ class Graph:
         features: Union[Mapping[Hashable, Feature], Iterable[tuple[Hashable, Feature]]] = (),
     ) -> None:
         """构造简单有向图，保留孤立顶点并合并重复边。
+
+        Usage:
+            检查没有连边的顶点是否保留
+
+            从边表建图前先准备完整的顶点清单，尤其要列出没有出现在边表里的节点。
+            示例只连了 a 到 b，核对顶点集仍得到 `True`，说明 c 也被保存了。
+            还可以用 `features` 分别记录顶点的判断。第二次建图时，A 的值为 `0`，
+            B 的值为 `0.25`，C 没有记录。读取 A 能得到 `0`，可以和缺失的 C 区分。
 
         Args:
             vertices (Iterable[Hashable]): 所有可哈希的顶点，允许为空。
@@ -90,18 +115,36 @@ class Graph:
 
     @classmethod
     def from_order(cls, order: Iterable[Hashable]) -> 'Graph':
-        """按给定顺序连接相邻顶点。
+        r"""按给定顺序连接相邻顶点。
+
+        对长度为 $n$ 的序列，边集为
+
+        $$
+        E=\{(v_i,v_{i+1})\mid 1\le i<n\}.
+        $$
+
+        Usage:
+            把操作步骤转成相邻依赖关系
+
+            已知步骤顺序时，按执行先后传入互不重复的步骤名。
+            示例确认先 a 后 b 等价于一条从 a 指向 b 的边。
+            步骤名含多个字符时用列表传入，避免按字符拆分。
 
         Args:
-            order: 不含重复顶点的排列，允许为空。
+            order (Iterable[Hashable]): 由互异、可哈希顶点组成的序列，允许为空。
 
         Returns:
             Graph: 每条边从前一个顶点指向后一个顶点的链。
 
         Raises:
+            TypeError: 顶点不可哈希或输入不可迭代。
             ValueError: 排列中含重复顶点。
 
+        References:
+            `dstz/element/graph.py @ v0.0.8` 的 `Graph.from_order` 约定用有向链表示排列。
+
         Examples:
+            >>> from dstz.element.graph import Graph
             >>> Graph.from_order('ab') == Graph('ab', [('a', 'b')])
             True
         """
@@ -165,6 +208,13 @@ class Graph:
         G_1\cap G_2=(V_1\cap V_2,E_1\cap E_2).
         $$
 
+        Usage:
+            找出两份流程中一致的方向
+
+            比较流程之前先统一步骤名称，再取两张图的交集。
+            例中双方都有 a 和 b，但连接方向相反，因此结果与只含两个顶点的无边图相等。
+            判断是否完全没有共同步骤时要检查顶点集。
+
         Args:
             other (Graph): 参与求交的另一张图。
             feature_rule: 共有特征的运算，依次接收顶点、左值、右值。默认 `None` 要求
@@ -198,6 +248,13 @@ class Graph:
         $$
         G_1\cup G_2=(V_1\cup V_2,E_1\cup E_2).
         $$
+
+        Usage:
+            汇总多份记录中出现的步骤
+
+            整理两份局部流程时，把各自观察到的顶点和边放入不同图中，再取并集。
+            例中两个孤立顶点都得以保留，结果与仅含 a 和 b 的图相等。
+            若还要推断先后关系，需要额外证据来补边。
 
         Args:
             other (Graph): 参与求并的另一张图。

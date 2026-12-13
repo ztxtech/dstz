@@ -1,9 +1,14 @@
 """从命令行验证文档分区、同步和独立导出，所有写入均在临时项目中。"""
 
+import ast
+import doctest
+import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urljoin
 
 import pytest
 
@@ -81,6 +86,54 @@ def test_documentation_sections() -> None:
     assert check.returncode == 0, check.stderr
 
 
+def test_api_docstrings() -> None:
+    """按源码签名核对函数的参数、返回值、来源、任务说明和示例。
+
+    **Args:** 无需传参。静态读取 `dstz`，包括方法和局部函数。
+
+    Returns:
+        None: 全部函数都有完整的说明，示例含导入语句和预期输出。
+
+    References:
+        `docs/development/documentation.md @ v0.0.8` 和 Python
+        [doctest](https://docs.python.org/3/library/doctest.html)。
+
+    Examples:
+        >>> test_api_docstrings() is None
+        True
+    """
+    griffe = pytest.importorskip("griffe")
+    parser = doctest.DocTestParser()
+    for path in (ROOT / "dstz").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            location = f"{path.name}:{node.lineno} {node.name}"
+            doc = ast.get_docstring(node) or ""
+            assert doc.count("\nUsage:\n") == 1, location
+            assert "Examples:" in doc, location
+            examples = parser.get_examples(doc.partition("Examples:")[2], name=location)
+            assert any("from dstz" in example.source or "import dstz" in example.source
+                       for example in examples), location
+            assert any(example.want.strip() for example in examples), location
+            sections = griffe.Docstring(doc).parse(
+                "google", returns_named_value=False, returns_multiple_items=False,
+            )
+            assert any(section.title == "References" and section.value.contents.strip()
+                       for section in sections), location
+            if isinstance(node, ast.ClassDef):
+                continue
+            args = node.args
+            inputs = [*args.posonlyargs, *args.args, args.vararg, *args.kwonlyargs, args.kwarg]
+            expected = {arg.arg for arg in inputs if arg and arg.arg not in {"self", "cls"}}
+            documented = {param.name.lstrip("*"): param.description for section in sections
+                          if section.kind.value == "parameters" for param in section.value}
+            assert "Args:" in doc and documented.keys() == expected, location
+            assert all(documented.values()), location
+            assert any(section.kind.value == "returns" and section.value for section in sections), location
+
+
 def test_sync_and_check(tmp_path: Path) -> None:
     """模拟增加模块、遗留旧页和导航过期，检查失败时不写入项目。
 
@@ -114,17 +167,83 @@ def test_sync_and_check(tmp_path: Path) -> None:
     assert sync.returncode == 1 and "removed.md" in sync.stderr
     assert _snapshot(tmp_path) == before
     orphan.unlink()
+    orphan_guide = docs / "guides/functions/removed_guide.md"
+    orphan_guide.write_text("保留待核对的用法", encoding="utf-8")
+    sync = _run(tmp_path, "--sync")
+    assert sync.returncode == 1 and "removed_guide.md" in sync.stderr
+    assert orphan_guide.read_text(encoding="utf-8") == "保留待核对的用法"
+    orphan_guide.unlink()
     assert _run(tmp_path, "--sync").returncode == 0
     assert (docs / "api/new_module.md").read_text(encoding="utf-8") == "::: dstz.new_module\n"
     assert "new_module.md" in (docs / "api/index.md").read_text(encoding="utf-8")
+    assert "new_module.md" in (docs / "guides/functions/index.md").read_text(encoding="utf-8")
     after = _snapshot(tmp_path)
     for path, content in before.items():
+        if path == Path("docs/guides/functions/index.md"):
+            original = [line for line in after[path].splitlines() if b"(new_module.md)" not in line]
+            assert original == content.splitlines()
+            continue
         if (path.parts[:2] in (("docs", "guides"), ("docs", "development"))
                 or path == Path("docs/index.md")):
             assert after[path] == content
     assert _run(tmp_path, "--check").returncode == 0
     assert _run(tmp_path, "--sync").returncode == 0
     assert _snapshot(tmp_path) == after
+    source = tmp_path / "dstz/math/matrix/dual.py"
+    original = source.read_text(encoding="utf-8")
+    for field in ("Usage", "Examples"):
+        source.write_text(original.replace(f"{field}:", "Notes:", 1), encoding="utf-8")
+        invalid = _snapshot(tmp_path)
+        check = _run(tmp_path, "--check")
+        assert check.returncode != 0 and field in check.stderr and "_combine" in check.stderr
+        assert _snapshot(tmp_path) == invalid
+
+
+def test_export_without_usage(tmp_path: Path) -> None:
+    """旧配置保留局部函数的说明和教程中的同名目录，不生成悬空的用法链接。
+
+    Args:
+        tmp_path: pytest 提供的独立临时目录。
+
+    Returns:
+        None: 只保留手写的用法内容，局部函数的说明在 API 中可读。
+
+    References:
+        `mkgenerate/generate_docs.py @ v0.0.8` 的独立导出模式。
+
+    Examples:
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as folder:
+        ...     test_export_without_usage(Path(folder))
+        ...     print((Path(folder) / "export/docs/guides/course/functions/index.md").is_file())
+        True
+    """
+    generator = tmp_path / "mkgenerate"
+    generator.mkdir()
+    shutil.copyfile(ROOT / "mkgenerate/generate_docs.py", generator / "generate_docs.py")
+    config = json.loads((ROOT / "mkgenerate/mkinfo.json").read_text(encoding="utf-8"))
+    config.pop("usage_titles")
+    config.pop("markdown_extensions")
+    config.pop("extra_css")
+    config.pop("development_navigation")
+    lesson = Path("guides/course/functions/index.md")
+    config["guide_navigation"] = [{"课程": lesson.as_posix()}]
+    (generator / "mkinfo.json").write_text(json.dumps(config), encoding="utf-8")
+    module = Path("dstz/evpiece/frame.py")
+    (tmp_path / module).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / module, tmp_path / module)
+    docs = tmp_path / "docs"
+    (docs / lesson).parent.mkdir(parents=True)
+    (docs / lesson).write_text("# 手写教程", encoding="utf-8")
+    (docs / "index.md").write_text("# 首页", encoding="utf-8")
+    exported = _run(tmp_path, "-o", "export")
+    assert exported.returncode == 0, exported.stderr
+    output = tmp_path / "export/docs"
+    api = (output / "api/evpiece/frame.md").read_text(encoding="utf-8")
+    assert "refinement.expand(" in api and "[usage-" not in api and "{#dstz" not in api
+    assert "核对粗焦元展开后包含哪些子类" in api
+    assert not (output / "guides/functions").exists()
+    assert (output / lesson).read_bytes() == (docs / lesson).read_bytes()
 
 
 def test_export(tmp_path: Path) -> None:
@@ -153,15 +272,33 @@ def test_export(tmp_path: Path) -> None:
     assert _run(ROOT, "-o", str(preview)).returncode == 1
     assert _snapshot(preview) == original
 
+    legacy = json.loads((ROOT / "mkgenerate/mkinfo.json").read_text(encoding="utf-8"))
+    for key in ("usage_titles", "markdown_extensions", "extra_javascript", "extra_css"):
+        legacy.pop(key)
+    legacy["site_name"] = "独立预览"
+    settings = tmp_path / "legacy.json"
+    settings.write_text(json.dumps(legacy), encoding="utf-8")
+    site = tmp_path / "legacy"
+    exported = _run(ROOT, "--config", str(settings), "-o", str(site))
+    assert exported.returncode == 0, exported.stderr
+    assert _snapshot(site / "docs") == _snapshot(ROOT / "docs")
+    config = yaml.safe_load((site / "mkdocs.yml").read_text(encoding="utf-8"))
+    assert config == {**yaml.safe_load((ROOT / "mkdocs.yml").read_text(encoding="utf-8")),
+                      "site_name": "独立预览"}
+
 
 def test_readme_export(tmp_path: Path) -> None:
-    """指定仓库 README 作为独立站点首页时，检查实际构建中的链接。
+    """以仓库 README 为首页构建独立站点，检查链接、数学公式和函数详情。
 
     Args:
         tmp_path: pytest 提供的独立临时目录。
 
     Returns:
         None: 首页与原文一致且严格构建成功，未安装 MkDocs 时跳过。
+
+    References:
+        [Material for MkDocs 数学公式](https://squidfunk.github.io/mkdocs-material/reference/math/)
+        及 `mkgenerate/mkinfo.json @ v0.0.8`。
 
     Examples:
         >>> from tempfile import TemporaryDirectory
@@ -177,3 +314,43 @@ def test_readme_export(tmp_path: Path) -> None:
         cwd=ROOT, capture_output=True, text=True, timeout=90, check=False,
     )
     assert build.returncode == 0, build.stderr
+    api = custom / "site/api"
+    matrix = (api / "math/matrix/dual/index.html").read_text(encoding="utf-8")
+    assert 'id="dstz.math.matrix.dual._combine"' in matrix
+    assert 'class="references"' in matrix and "Examples:" in matrix
+    assert "mathjax@" in matrix and "tex-svg.js" in matrix
+    assert r'<div class="arithmatex">\[' in matrix
+    assert r'<span class="arithmatex">\(M_Q\)' in matrix
+    assert "<pre><code>disjunctive:" not in matrix
+    frame = (api / "evpiece/frame/index.html").read_text(encoding="utf-8")
+    assert "refinement.expand(" in frame and "marginalization.project(" in frame
+    guides = custom / "site/guides/functions"
+    dual = (guides / "evpiece/dual/index.html").read_text(encoding="utf-8")
+    assert 'class="md-sidebar md-sidebar--primary"' in dual and 'class="md-sidebar__scrollwrap"' in dual
+    assert 'href="../../../../stylesheets/sidebar.css"' in dual
+    assert 'href="../../../../stylesheets/sidebar.css"' in matrix
+    stylesheet = custom / "site/stylesheets/sidebar.css"
+    assert stylesheet.read_bytes() == (ROOT / "docs/stylesheets/sidebar.css").read_bytes()
+    index = (guides / "index.html").read_text(encoding="utf-8")
+    index_links = {urljoin("/guides/functions/", link) for link in re.findall(r'href="([^"]+)"', index)}
+    expected = set()
+    for path in (ROOT / "dstz").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        definitions = [node for node in ast.walk(tree)
+                       if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+        relative = path.relative_to(ROOT / "dstz")
+        page = relative.parent if path.name == "__init__.py" else relative.with_suffix("")
+        guide_html = (guides / page / "index.html").read_text(encoding="utf-8")
+        api_html = (api / page / "index.html").read_text(encoding="utf-8")
+        anchors = re.findall(r'<h[23] id="usage-([^"]+)"', guide_html)
+        assert len(set(anchors)) == len(anchors) == len(definitions), path
+        api_url = (Path("/api") / page).as_posix() + "/"
+        guide_url = (Path("/guides/functions") / page).as_posix() + "/"
+        api_links = {urljoin(api_url, link) for link in re.findall(r'href="([^"]+)"', api_html)}
+        guide_links = {urljoin(guide_url, link) for link in re.findall(r'href="([^"]+)"', guide_html)}
+        for anchor in anchors:
+            assert api_html.count(f'id="{anchor}"') == 1, anchor
+            assert f"{guide_url}#usage-{anchor}" in api_links & index_links, anchor
+            assert f"{api_url}#{anchor}" in guide_links & index_links, anchor
+        expected.update(anchors)
+    assert set(re.findall(r'href="[^"]*#usage-([^"]+)"', index)) == expected

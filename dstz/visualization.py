@@ -16,11 +16,27 @@ if TYPE_CHECKING:
 
 
 def plot_focals(ev: Evidence, *, title: str = "Structured evidence") -> "matplotlib.figure.Figure":
-    """按质量降序绘制小规模排列或有向图，空焦元表示冲突。
+    r"""按质量降序绘制小规模排列或有向图，空焦元表示冲突。
+
+    图中已赋值的顶点在名称下方显示特征值。排列沿水平方向连接相邻项。图有 $n>2$ 个顶点时，按 `repr` 排序，
+    从正上方顺时针排列，第 $i$ 个顶点的坐标为
+
+    $$
+    (x_i,y_i)=(\sin(2\pi i/n),\cos(2\pi i/n)),\quad 0\le i<n.
+    $$
+
+    Usage:
+        检查排名方向和图中连线
+
+        在仓库根目录运行 `python -m pip install -e '.[plot]'` 安装 Matplotlib。
+        要看排名方向时用元组记录先后次序，要看一般连接关系时则另用一份图证据。
+        例中唯一的正质量排列从 B 指向 A，所以图中只有一个子图。
+        可将返回的图保存为图片，检查方向是否符合原始记录。
 
     Args:
         ev (Evidence): 全部取值为元组或全部取值为 Graph 的 Element 及其质量。
-            质量非负且总和为 1，只展示正质量焦元。
+            每项质量在 $[0,1]$ 内，总和按 `math.isclose` 默认容差等于 1。
+            只展示正质量焦元。
         title (str): 整图标题，默认为 Structured evidence。
 
     Returns:
@@ -31,7 +47,14 @@ def plot_focals(ev: Evidence, *, title: str = "Structured evidence") -> "matplot
         TypeError: 输入类型错误或混用不同类型的焦元。
         ValueError: 质量越界或总和不为 1。
 
+    References:
+        `dstz/visualization.py @ v0.0.8` 的布局约定，使用 Matplotlib `Figure`
+        和 `FancyArrowPatch`，图的边取自 `dstz.element.graph.Graph`。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.visualization import plot_focals
         >>> figure = plot_focals(Evidence({Element(('B', 'A')): 1.0}))
         >>> len(figure.axes)
         1
@@ -104,13 +127,38 @@ def plot_focals(ev: Evidence, *, title: str = "Structured evidence") -> "matplot
 
 
 def plot_evidence(ev: Evidence, *, title: str = "Evidence profile") -> "matplotlib.figure.Figure":
-    """绘制 DST 焦元质量及单原子的信任度、似然度与赌徒概率。
+    r"""绘制 DST 焦元质量及单原子的信任度、似然度与赌徒概率。
 
     标量和同名的单元素焦元合并。上图仅列正质量焦元，下图覆盖输入中
     出现的全部原子。空集质量为正时保留原始区间，不计算 BetP。
 
+    记 $m(A)$ 为合并后的焦元质量。原子 $x$ 对应的区间端点为
+
+    $$
+    \operatorname{Bel}(\{x\})=m(\{x\}).
+    $$
+
+    $$
+    \operatorname{Pl}(\{x\})=\sum_{A\ni x}m(A).
+    $$
+
+    当 $m(\varnothing)=0$ 时，另标出各焦元将质量均分给成员后的概率。
+
+    $$
+    \operatorname{BetP}(x)=\sum_{A\ni x}\frac{m(A)}{|A|}.
+    $$
+
+    Usage:
+        对照天气判断的区间与决策概率
+
+        在仓库根目录运行 `python -m pip install -e '.[plot]'` 安装 Matplotlib。
+        把确定下雨的质量和暂时无法区分晴雨的质量分开记录。
+        示例生成上下两幅子图，下图的三个标签分别对应区间下界、上界和赌徒概率。
+        换成含正空集质量的输入后只剩两个端点，解读时要先检查冲突。
+
     Args:
-        ev (Evidence): 键为 Element，取值为集合或标量。质量非负且总和为 1。
+        ev (Evidence): 键为 `Element`，取值为集合或标量。每项质量在 $[0,1]$ 内，
+            合并后总和按 `math.isclose` 默认容差等于 1。
         title (str): 整图标题，默认为英文 Evidence profile。
 
     Returns:
@@ -122,11 +170,24 @@ def plot_evidence(ev: Evidence, *, title: str = "Evidence profile") -> "matplotl
         TypeError: 输入并非 Evidence，或焦元为 RPS 排列等不支持的类型。
         ValueError: 质量越界或总和不为 1。
 
+    References:
+        Shafer（1976），《A Mathematical Theory of Evidence》。
+        Smets 与 Kennes（1994），《The transferable belief model》。
+        `dstz/visualization.py @ v0.0.8` 在有冲突时省略赌徒概率。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.visualization import plot_evidence
         >>> ev = Evidence({Element('rain'): 0.6, Element({'dry', 'rain'}): 0.4})
         >>> fig = plot_evidence(ev, title='Forecast')
         >>> len(fig.axes)
         2
+        >>> [line.get_label() for line in fig.axes[1].lines]
+        ['Bel', 'Pl', 'BetP']
+        >>> conflict = Evidence({Element(set()): 0.2, Element('rain'): 0.8})
+        >>> [line.get_label() for line in plot_evidence(conflict).axes[1].lines]
+        ['Bel', 'Pl']
     """
     try:
         from matplotlib.figure import Figure

@@ -18,7 +18,33 @@ from dstz.math.backend import array_namespace, as_array, checked, special_functi
 
 
 class Opinion(NamedTuple):
-    """均匀基率的 Dirichlet 意见，最后一维是类别轴。"""
+    """均匀基率的 Dirichlet 意见，最后一维是类别轴。
+
+    Usage:
+        区分分类概率和直接支持各类的证据
+
+        做分类报告时，可以把预测概率和未分给具体类别的质量一起展示。
+        例中第一类直接获得的质量是 0.5，另有 0.5 留给全集。
+        两类均分这部分质量后，第一类的预测概率就变成了 0.75。
+
+    Attributes:
+        alpha (Any): 形状 `(..., K)` 的 Dirichlet 浓度数组。
+        belief (Any): 形状 `(..., K)` 的单类质量数组，列顺序与证据相同。
+        uncertainty (Any): 形状 `(..., 1)` 的全集质量数组。
+        probability (Any): 形状 `(..., K)` 的期望概率数组，每行之和为 1。
+
+    References:
+        [Sensoy 等（2018）](https://arxiv.org/abs/1806.01768v3)，式 (1)–(2)。
+        `dirichlet` 用这四个字段返回分类结果。多视图输入可先用 `fuse_views` 合并证据。
+
+    Examples:
+        >>> from dstz.edl import Opinion, dirichlet
+        >>> opinion: Opinion = dirichlet([2, 0])
+        >>> opinion.belief.tolist(), opinion.uncertainty.tolist()
+        ([0.5, 0.0], [0.5])
+        >>> opinion.probability.tolist()
+        [0.75, 0.25]
+    """
 
     alpha: Any
     belief: Any
@@ -27,7 +53,33 @@ class Opinion(NamedTuple):
 
 
 class Prediction(NamedTuple):
-    """单目标预测均值、噪声方差和均值的不确定性方差。"""
+    """单目标预测均值、噪声方差和均值的不确定性方差。
+
+    Usage:
+        为单次观测计算预测标准差
+
+        报告下一次观测的波动范围时，先把两项方差相加，再开平方。
+        下例的预测均值为 5，噪声方差为 2，均值的后验方差为 1，因此预测标准差约为 1.732。
+        若只关心均值本身的标准差，就只对后一项开平方。
+
+    Attributes:
+        mean (Any): 形状 `(...)` 的预测均值，单位与目标相同。
+        aleatoric (Any): 形状 `(...)` 的期望噪声方差，单位为目标单位的平方。
+        epistemic (Any): 形状 `(...)` 的均值后验方差，单位为目标单位的平方。
+
+    References:
+        [Amini 等（2020）](https://arxiv.org/abs/1910.02600)，式 (5)。
+        `regression_prediction` 用这三个字段分别返回均值和两项方差。
+
+    Examples:
+        >>> from math import sqrt
+        >>> from dstz.edl import Prediction, regression_prediction
+        >>> prediction: Prediction = regression_prediction([5, 2, 3, 4])
+        >>> float(prediction.mean), float(prediction.aleatoric), float(prediction.epistemic)
+        (5.0, 2.0, 1.0)
+        >>> round(sqrt(float(prediction.aleatoric + prediction.epistemic)), 3)
+        1.732
+    """
 
     mean: Any
     aleatoric: Any
@@ -35,23 +87,42 @@ class Prediction(NamedTuple):
 
 
 def dirichlet(evidence: Any) -> Opinion:
-    """从非负证据得到单类质量、全集质量和期望概率。
+    r"""从非负证据得到单类质量、全集质量和期望概率。
 
-    对 K 个类别取 `α = evidence + 1` 和 `S = sum(α)`。
-    单类质量 `b = evidence / S`，全集质量 `u = K / S`，概率 `p = b + u / K`。
+    对 $K$ 类证据 $e$ 采用均匀基率。令浓度 $\alpha_k=e_k+1$，
+    总强度 $S=\sum_{k=1}^K\alpha_k$。单类质量 $b_k$、全集质量 $u$
+    与类别概率的期望 $p_k$ 满足
+
+    $$
+    b_k=\frac{e_k}{S},\qquad u=\frac{K}{S},\qquad
+    p_k=b_k+\frac{u}{K}=\frac{\alpha_k}{S}.
+    $$
+
+    Usage:
+        将分类头的证据换算成预测概率
+
+        按训练时的类别顺序放入非负证据，保留数值大小，别先把总和缩放到 1。
+        例中只有第一类获得了 2 份证据，第二类仍然有 0.25 的预测概率，因为两类共享均匀先验。
+        需要选一个类别时，取概率最大的列，再按同一顺序查回标签。
 
     Args:
-        evidence: 形状 `(..., K)` 的非负有限数组，K 至少为 2。网络的原始分数
+        evidence (Any): 形状 `(..., K)` 的非负有限数组，$K\ge2$。网络的原始分数
             需要先经过 Softplus 或 ReLU 等非负映射。
 
     Returns:
-        Opinion: `alpha`、`belief` 和 `probability` 与输入同形，`uncertainty`
-        形状为 `(..., 1)`，每个样本的单类质量之和加全集质量为 1。
+        Opinion: 双精度数组 `alpha`、`belief` 和 `probability` 与输入同形，
+            分别给出浓度、单类质量和期望概率。`uncertainty` 为 `(..., 1)`
+            的全集质量，每个样本的单类质量之和加全集质量为 1。
 
     Raises:
         ValueError: 类别数、证据或总强度无效。
 
+    References:
+        Sensoy、Kaplan 与 Kandemir（2018），[Evidential Deep Learning to Quantify
+        Classification Uncertainty](https://arxiv.org/abs/1806.01768v3)，式 (1)–(2)。
+
     Examples:
+        >>> from dstz.edl import dirichlet
         >>> dirichlet([2, 0]).probability.tolist()
         [0.75, 0.25]
     """
@@ -67,19 +138,42 @@ def dirichlet(evidence: Any) -> Opinion:
 
 
 def to_evidence(evidence: Any, classes: Sequence) -> Evidence:
-    """将一个分类样本转换成可交给经典规则处理的质量分配。
+    r"""将一个分类样本转换成可交给经典规则处理的质量分配。
+
+    令类别集合为 $\Theta=\{c_1,\ldots,c_K\}$，证据为 $e$，
+    总强度为 $S=K+\sum_k e_k$。将 `dirichlet` 的输出映射到以下焦元。
+
+    $$
+    m(\{c_k\})=\frac{e_k}{S},\qquad m(\Theta)=\frac{K}{S}.
+    $$
+
+    Usage:
+        把天气分类结果交给证据融合规则
+
+        从批次里取出一条预测，按输出列依次填入降雨和无雨两个标签。
+        下例查到的 0.5 属于两个标签组成的全集，表示还有一半质量无法区分两种天气。
+        与另一处气象站的结果融合时，先确认双方用同一套标签。
 
     Args:
-        evidence: 一维非负证据向量，长度 K。
-        classes: 按网络输出顺序给出的 K 个不同且可哈希的类别标签。
+        evidence (Any): 形状 `(K,)` 的有限非负证据向量，$K\ge2$。
+        classes (Sequence): 按网络输出顺序给出的 $K$ 个不同且可哈希的类别标签。
 
     Returns:
-        Evidence: 单类与全集的质量分配，跳过零质量。转换到 Python 时结束求导。
+        Evidence: 以 `Element` 为键、Python `float` 为值的质量分配。
+            跳过零质量单类，保留全集。转换到 Python 时结束求导。
 
     Raises:
-        ValueError: 有批次维、标签无序或重复、标签数与输出不符。
+        ValueError: 证据或总强度无效、有批次维、标签为集合、标签重复或数目不符。
+        TypeError: 标签不可哈希。
+
+    References:
+        Sensoy 等（2018），[Evidential Deep Learning to Quantify Classification
+        Uncertainty](https://arxiv.org/abs/1806.01768v3)。稀疏存储遵循本包
+        `dstz/core/distribution.py @ v0.0.8` 的 `Evidence` 接口。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.edl import to_evidence
         >>> to_evidence([2, 0], ['rain', 'dry'])[Element({'rain', 'dry'})]
         0.5
     """
@@ -94,23 +188,40 @@ def to_evidence(evidence: Any, classes: Sequence) -> Evidence:
 
 
 def fuse_views(evidence: Any) -> Any:
-    """按 TMC 的 Dempster 规则融合多个分类视图，返回可继续求导的证据。
+    r"""按 TMC 的 Dempster 规则融合多个分类视图，返回可继续求导的证据。
 
-    各视图共享 K 个类别及均匀基率，只有单类和全集有质量。将融合后的
-    单类质量除以全集质量并乘 K，归一化分母消去，得到逐类递推
-    `e = e1 + e2 + e1 * e2 / K`。每条样本只需 `O(V * K)` 次运算。
+    各视图共享 $K$ 个类别及均匀基率，只有单类和全集有质量。将融合后的
+    单类质量除以全集质量并乘 $K$，归一化分母消去。以第一视图的证据
+    $E_k^{(1)}=e_{1k}$ 为起点，依次并入其余视图，每个样本耗时 $O(VK)$。
+
+    $$
+    E_k^{(v)}=E_k^{(v-1)}+e_{vk}+\frac{E_k^{(v-1)}e_{vk}}{K}.
+    $$
+
+    Usage:
+        合并同一样本在不同视图下的证据
+
+        把同一样本的各个视图排成行，确保同一列始终对应同一类。
+        两个视图都给第一类 2 份证据，融合后得到 6，只有第二个视图支持的另一类得到 1。
+        这两个数可以超过 1，要报告概率时再把融合结果交给 dirichlet。
 
     Args:
-        evidence: 形状 `(..., V, K)` 的有限非负证据，至少一个视图、两个类别。
+        evidence (Any): 形状 `(..., V, K)` 的有限非负证据数组，至少一个视图、两个类别。
             视图的类别顺序须相同。单个视图原样保留，零证据视图不影响结果。
 
     Returns:
-        Any: 形状 `(..., K)` 的融合证据，可传入 `dirichlet` 或 `classification_loss`。
+        Any: 当前后端形状 `(..., K)` 的双精度融合证据数组，可传入 `dirichlet`
+            或 `classification_loss`。
 
     Raises:
         ValueError: 缺少视图或类别、证据无效或融合结果溢出。
 
+    References:
+        Han 等（2021），[Trusted Multi-View Classification](https://arxiv.org/abs/2102.02051v1)，
+        式 (2)–(6)。本包将该文的两视图组合化简成逐类递推。
+
     Examples:
+        >>> from dstz.edl import fuse_views
         >>> fuse_views([[2, 0], [2, 1]]).tolist()
         [6.0, 1.0]
     """
@@ -128,28 +239,64 @@ def fuse_views(evidence: Any) -> Any:
 
 def classification_loss(evidence: Any, target: Any, *, kind: str = "mse",
                         kl_weight: float = 0.0) -> Any:
-    """计算分类风险及非真类证据相对均匀先验的 KL 散度。
+    r"""计算分类风险及非真类证据相对均匀先验的 KL 散度。
 
-    参见 Sensoy 等的式 (3) 至 (5)。`mse` 含 Dirichlet 方差项。
-    KL 项将真实类别的浓度替换为 1，退火系数由调用者按训练进度传入。
+    对证据 $e$ 和独热标签 $y$，令 $\alpha_k=e_k+1$、$S=\sum_k\alpha_k$、
+    $p_k=\alpha_k/S$。$\psi$ 表示 digamma 函数。按 `kind` 选择风险 $R$。
+
+    $$
+    R_{\mathrm{mse}}=\sum_k\left[(y_k-p_k)^2+\frac{p_k(1-p_k)}{S+1}\right].
+    $$
+
+    $$
+    R_{\mathrm{log}}=-\sum_k y_k\log p_k.
+    $$
+
+    $$
+    R_{\mathrm{digamma}}=\sum_k y_k[\psi(S)-\psi(\alpha_k)].
+    $$
+
+    KL 项用 $\tilde\alpha_k=1+(1-y_k)e_k$ 去掉真类证据。
+    调用方可按训练进度传入权重 $\lambda$。
+
+    $$
+    L=R+\lambda D_{\mathrm{KL}}\bigl(\mathrm{Dir}(\tilde\alpha)
+    \,\Vert\,\mathrm{Dir}(\mathbf{1})\bigr).
+    $$
+
+    Usage:
+        用零证据样本检查分类损失
+
+        调试二分类训练时，先用零证据和第一类的独热标签，保持正则权重为零。
+        默认平方误差包含概率的方差，得到 0.6667。改用对数损失后，真类概率为一半，对应 0.6931。
+        比较不同训练轮次的损失时要固定计算方式。用 NumPy 试 `kind="digamma"` 或非零 `kl_weight`
+        前，先在仓库根目录运行 `python -m pip install -e '.[edl]'` 安装 SciPy。
 
     Args:
-        evidence: 非负有限数组，形状 `(..., K)`，K 至少为 2。
-        target: 同形的独热标签，每个样本恰有一项为 1，其余为 0。
-        kind: `mse`（默认）为期望平方误差，`log` 为负对数边际似然，
+        evidence (Any): 非负有限数组，形状 `(..., K)`，$K\ge2$。
+        target (Any): 同形的独热标签数组，每个样本恰有一项为 1，其余为 0。
+        kind (str): `mse`（默认）为期望平方误差，`log` 为负对数边际似然，
             `digamma` 为交叉熵的期望。
-        kl_weight: 位于 `[0, 1]` 的系数，默认 0 不加 KL 项。
+        kl_weight (float): 位于 `[0, 1]` 的系数，默认 `0.0` 不加 KL 项。
 
     Returns:
-        Any: 形状为 `(...)` 的逐样本损失，使用自然对数，不对批次取平均。
+        Any: 形状为 `(...)` 的双精度逐样本损失数组，单样本返回标量。
+            使用自然对数，不对批次取平均。
 
     Raises:
         ValueError: 模式、系数、证据或标签不合法。
         ImportError: NumPy 下使用 digamma 或 KL 时缺少 `dstz[edl]`。
 
+    References:
+        Sensoy 等（2018），[Evidential Deep Learning to Quantify Classification
+        Uncertainty](https://arxiv.org/abs/1806.01768v3)，式 (3)–(5) 及 KL 正则项。
+
     Examples:
+        >>> from dstz.edl import classification_loss
         >>> round(float(classification_loss([0, 0], [1, 0])), 4)
         0.6667
+        >>> round(float(classification_loss([0, 0], [1, 0], kind="log")), 4)
+        0.6931
     """
     if not 0 <= kl_weight <= 1:
         raise ValueError("kl_weight 必须在 [0, 1] 内")
@@ -184,24 +331,44 @@ def classification_loss(evidence: Any, target: Any, *, kind: str = "mse",
 
 
 def multiview_loss(evidence: Any, target: Any, *, kl_weight: float = 0.0) -> Any:
-    """计算 TMC 的逐视图损失与融合损失之和。
+    r"""计算 TMC 的逐视图损失与融合损失之和。
 
-    每项均为 `classification_loss` 的 `digamma` 风险加非真类 KL。
-    参见 Han 等的式 (12)，https://arxiv.org/abs/2102.02051 。
+    记各视图证据为 $e_v$，`fuse_views` 给出的融合证据为 $E$，标签为 $y$。
+    每项 $\ell_\lambda$ 都是 `classification_loss` 的 `digamma` 风险加权重为
+    $\lambda$ 的非真类 KL 正则项。
+
+    $$
+    L=\ell_\lambda(E,y)+\sum_{v=1}^{V}\ell_\lambda(e_v,y).
+    $$
+
+    Usage:
+        核对多视图训练中各项损失的总和
+
+        下例用 NumPy 计算 digamma 函数，先在仓库根目录运行 `python -m pip install -e '.[edl]'` 安装 SciPy。
+        同一个样本的多个视图共用一份独热标签，标签里不需要再加视图维度。
+        例中两个视图都没有证据，各自产生 1 份损失，融合结果再贡献 1，合计 3。
+        若训练需要批次平均值，在返回结果上按样本取平均即可。
 
     Args:
-        evidence: 形状 `(..., V, K)` 的非负证据，V 至少为 2，各视图类别顺序一致。
-        target: 形状 `(..., K)` 的独热标签，每个样本一份。
-        kl_weight: 各项共用的 KL 系数，范围 `[0, 1]`，默认 0 不加正则。
+        evidence (Any): 形状 `(..., V, K)` 的有限非负证据数组，$V,K\ge2$，
+            各视图类别顺序一致。
+        target (Any): 形状 `(..., K)` 的独热标签数组，每个样本恰有一项为 1，其余为 0。
+        kl_weight (float): 各项共用的 KL 系数，范围 `[0, 1]`，默认 `0.0` 不加正则。
 
     Returns:
-        Any: 形状 `(...)` 的损失。各视图和融合结果都计入一次，未对批次取平均。
+        Any: 形状 `(...)` 的双精度损失数组，单样本返回标量。各视图和融合结果
+            都计入一次，未对批次取平均。
 
     Raises:
         ValueError: 视图数量、标签、证据或系数不符合约束。
         ImportError: NumPy 后端缺少 `dstz[edl]`。
 
+    References:
+        Han 等（2021），[Trusted Multi-View Classification](https://arxiv.org/abs/2102.02051v1)，
+        式 (8)–(11)。本包返回式 (11) 对每个样本的求和项，保留批次维度。
+
     Examples:
+        >>> from dstz.edl import multiview_loss
         >>> round(float(multiview_loss([[0, 0], [0, 0]], [1, 0])), 5)
         3.0
     """
@@ -219,21 +386,41 @@ def multiview_loss(evidence: Any, target: Any, *, kl_weight: float = 0.0) -> Any
 
 
 def nig_parameters(raw: Any) -> Any:
-    """将回归头的四个原始输出映射为正态逆伽马分布参数。
+    r"""将回归头的四个原始输出映射为正态逆伽马分布参数。
+
+    记原始输出为 $z$。本包用 $s(x)=\log(1+\exp x)+2^{-52}$，
+    在 Softplus 后加双精度机器精度，避免极负输入使正参数舍入到零。
+
+    $$
+    (\gamma,\nu,\alpha,\beta)=(z_1,s(z_2),1+s(z_3),s(z_4)).
+    $$
+
+    Usage:
+        将回归头的原始分数变成有效参数
+
+        网络最后一层为每个目标输出四个实数，把这四列一起送入转换。
+        下例保留了第一列的均值 2。后三列都输入零，转换后形状参数约为 1.6931，精度权重和尺度约为 0.6931。
+        算预测方差和训练损失时共用这组参数，避免重复转换。
 
     Args:
-        raw: 形状 `(..., 4)` 的有限实数，依次对应均值、精度权重、形状和尺度。
+        raw (Any): 形状 `(..., 4)` 的有限实数数组，依次对应均值、精度权重、形状和尺度。
 
     Returns:
-        Any: 同形的 `(γ, ν, α, β)`。后三项通过 Softplus 后加双精度机器精度，
-        避免极负输入下舍入到零。形状参数另加 1，保证方差有定义。
+        Any: 同形的双精度参数数组，$\nu,\beta>0$ 且 $\alpha>1$，保证方差有定义。
 
     Raises:
         ValueError: 末轴长度错误或输入非有限。
 
+    References:
+        Amini 等（2020），[Deep Evidential Regression](https://arxiv.org/abs/1910.02600)。
+        `dstz/edl.py @ v0.0.8` 在参数映射中额外加入机器精度。
+
     Examples:
+        >>> from dstz.edl import nig_parameters
         >>> bool(nig_parameters([0, 0, 0, 0])[2] > 1)
         True
+        >>> [round(float(value), 4) for value in nig_parameters([2, 0, 0, 0])]
+        [2.0, 0.6931, 1.6931, 0.6931]
     """
     with array_namespace() as arrays:
         values = as_array(raw)
@@ -247,18 +434,38 @@ def nig_parameters(raw: Any) -> Any:
 
 
 def _nig_components(parameters: Any) -> tuple:
-    """检查正态逆伽马参数并拆出四个分量。
+    r"""检查正态逆伽马参数并沿末轴拆出四个分量。
+
+    预测和损失共用同一参数顺序。为使期望噪声方差 $\beta/(\alpha-1)$
+    有限，逐样本要求
+
+    $$
+    (\gamma,\nu,\alpha,\beta)\in\mathbb{R}\times(0,\infty)\times(1,\infty)\times(0,\infty).
+    $$
+
+    Usage:
+        排查回归参数的列顺序和取值错误
+
+        接入外部模型时，先取一行已转换的参数，检查第三列是否放了形状参数。
+        示例拆出的第三项为 2，满足计算方差时必须大于 1 的要求。
+        若这一列还是网络的原始分数，应先用 nig_parameters 转换整行。
 
     Args:
-        parameters: 形状 `(..., 4)` 的有限 `(γ, ν, α, β)` 数组。
+        parameters (Any): 形状 `(..., 4)` 的有限实数数组，依次为均值 $\gamma$、
+            精度权重 $\nu>0$、形状 $\alpha>1$ 和尺度 $\beta>0$。
 
     Returns:
-        tuple: 四个形状为 `(...)` 的分量，ν 和 β 为正，α 大于 1。
+        tuple: 按输入顺序返回四个形状为 `(...)` 的双精度分量，单样本时各为标量。
 
     Raises:
         ValueError: 末轴长度错误或参数超出定义域。
 
+    References:
+        Amini 等（2020），[Deep Evidential Regression](https://arxiv.org/abs/1910.02600)，
+        式 (5)。本包 `dstz/edl.py @ v0.0.8` 的预测与损失函数共用此校验。
+
     Examples:
+        >>> from dstz.edl import _nig_components
         >>> float(_nig_components([0, 1, 2, 1])[2])
         2.0
     """
@@ -273,16 +480,40 @@ def _nig_components(parameters: Any) -> tuple:
 
 
 def regression_prediction(parameters: Any) -> Prediction:
-    """分开计算数据噪声方差和均值的后验方差，参见 Amini 等的式 (5)。
+    r"""按给定的正态逆伽马参数分开计算数据噪声方差和均值的后验方差。
+
+    给定均值 $\mu$ 和噪声方差 $\sigma^2$ 的联合后验，三个返回量依次为
+
+    $$
+    \mathbb{E}[\mu]=\gamma,\qquad
+    \mathbb{E}[\sigma^2]=\frac{\beta}{\alpha-1},\qquad
+    \operatorname{Var}(\mu)=\frac{\beta}{\nu(\alpha-1)}.
+    $$
+
+    Usage:
+        分开查看观测噪声和均值的不确定性
+
+        比较两个回归模型时，用相同单位的目标和已转换的四列参数，分别查看两项方差。
+        下例的 1.0 只描述均值的后验方差，数据噪声还贡献了 2.0。
+        若要评估单次观测的预测误差范围，应使用合计为 3.0 的预测方差。
 
     Args:
-        parameters: `(..., 4)` 的 `(γ, ν, α, β)` 数组，要求 ν、β 为正且 α 大于 1。
+        parameters (Any): 形状 `(..., 4)` 的有限实数数组，依次为均值 $\gamma$、
+            精度权重 $\nu>0$、形状 $\alpha>1$ 和尺度 $\beta>0$。
 
     Returns:
-        Prediction: 三个形状为 `(...)` 的数组。均值单位与目标一致，两项方差的
-        单位为目标单位的平方，两者之和为预测方差。
+        Prediction: `mean`、`aleatoric` 和 `epistemic` 形状均为 `(...)`，
+            分别为预测均值、期望噪声方差和均值的后验方差。均值单位与目标一致，
+            两项方差的单位为目标单位的平方，两者之和为预测方差。
+
+    Raises:
+        ValueError: 末轴长度错误、参数非有限或超出定义域。
+
+    References:
+        Amini 等（2020），[Deep Evidential Regression](https://arxiv.org/abs/1910.02600)，式 (5)。
 
     Examples:
+        >>> from dstz.edl import regression_prediction
         >>> float(regression_prediction([0, 2, 3, 4]).epistemic)
         1.0
     """
@@ -293,21 +524,50 @@ def regression_prediction(parameters: Any) -> Prediction:
 
 
 def regression_loss(parameters: Any, target: Any, *, regularization: float = 1.0) -> Any:
-    """计算 Student t 预测负对数似然与证据正则，参见 Amini 等的式 (8) 至 (10)。
+    r"""计算 Student t 预测分布的负对数似然与证据正则项之和。
+
+    令目标值为 $y$，残差为 $r=y-\gamma$，$\Omega=2\beta(1+\nu)$，
+    $\Gamma$ 为伽马函数。实现用自然对数计算负对数似然。
+
+    $$
+    L_{\mathrm{NLL}}=\frac12\log\frac{\pi\Omega}{\nu}
+    +\left(\alpha+\frac12\right)\log\left(1+\frac{\nu r^2}{\Omega}\right)
+    +\log\Gamma(\alpha)-\log\Gamma(\alpha+1/2).
+    $$
+
+    正则系数 $\lambda$ 控制大残差样本上对高证据的惩罚。
+
+    $$
+    L=L_{\mathrm{NLL}}+\lambda |r|(2\nu+\alpha).
+    $$
+
+    Usage:
+        检查回归预测命中目标时的损失
+
+        下例用 NumPy 计算对数伽马函数，先在仓库根目录运行 `python -m pip install -e '.[edl]'` 安装 SciPy。
+        为每组参数准备一个目标值，先让目标恰好等于预测均值。
+        下例残差为零，证据惩罚随之消失，预测分布仍有宽度，负对数似然为 0.9808。
+        要观察正则系数的作用，可把目标改成 1，再比较系数取零和默认值时的结果。
 
     Args:
-        parameters: 形状 `(..., 4)` 的 `(γ, ν, α, β)`，ν、β 为正且 α 大于 1。
-        target: 形状 `(...)` 的有限目标值，每个样本对应一个值。
-        regularization: 非负有限系数，默认 1，取 0 时只计算负对数似然。
+        parameters (Any): 形状 `(..., 4)` 的有限实数数组，依次为均值 $\gamma$、
+            精度权重 $\nu>0$、形状 $\alpha>1$ 和尺度 $\beta>0$。
+        target (Any): 形状 `(...)` 的有限目标数组，每个样本对应一个值，单样本传标量。
+        regularization (float): 非负有限系数，默认 `1.0`，取 0 时只计算负对数似然。
 
     Returns:
-        Any: 形状 `(...)` 的逐样本损失，正则项为 `λ |y - γ| (2ν + α)`。
+        Any: 形状 `(...)` 的双精度逐样本损失数组，单样本返回标量。
 
     Raises:
         ValueError: 系数、分布参数或目标值无效。
         ImportError: NumPy 下缺少 `dstz[edl]`。
 
+    References:
+        Amini 等（2020），[Deep Evidential Regression](https://arxiv.org/abs/1910.02600)，
+        式 (8)–(10)。本包将对数项合并后用 `log1p` 求值。
+
     Examples:
+        >>> from dstz.edl import regression_loss
         >>> round(float(regression_loss([0, 1, 2, 1], 0)), 4)
         0.9808
     """

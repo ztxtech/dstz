@@ -14,29 +14,51 @@ from dstz.math.func import pl
 
 
 def pignistic_probability_transformation(ev, *, normalize_conflict: bool = False) -> Evidence:
-    """把信度分布变换为赌徒概率分布（BetP）。
+    r"""把信度分布变换为赌徒概率分布（BetP）。
 
-    BetP 把每个焦元的信度质量平均分给它包含的各个单元素原子：质量为 `m(A)` 的
-    焦元 `A` 给每个 `a ∈ A` 分配 `m(A) / |A|`，再把同一原子的份额相加。这样得到
-    的分布在输入已归一化时总和为 1，可作为期望决策的依据。
+    每个非空焦元的质量均分给其成员。对集合，$n_A(a)$ 为原子 $a$ 的出现指示值。
+    对元组，本包按位置均分，$n_A(a)$ 为出现次数，$|A|$ 为元组长度。
+    默认 $Z=1$，开启冲突归一化时 $Z=\sum_{A\ne\varnothing}m(A)$。
+
+    $$
+    \operatorname{BetP}(a)=\frac{1}{Z}\sum_{A\ne\varnothing}
+    \frac{n_A(a)}{|A|}m(A)
+    $$
+
+    Usage:
+        将复合事件的支持分给单个类别
+
+        需要为每个类别计算期望收益时，可先把复合焦元的质量平均分给成员。
+        第一例中 A 已有 0.4，再分到 0.3，因此 A 和 B 分别得到 0.7 和 0.3。
+        第二例先排除 0.8 的冲突，A 在剩余部分占 1.0，报告结果时应同时说明排除了多少冲突。
 
     Args:
-        ev (Evidence): 待变换的信度分布，键为 `Element`，质量为 `float`。
-        normalize_conflict: `False`（默认）拒绝空焦元。`True` 先去掉空集，
+        ev (Evidence): 焦元为集合、标量或元组的证据，质量为非负有限浮点数。
+        normalize_conflict (bool): `False`（默认）拒绝空焦元，包括零质量空焦元。`True` 去掉空集，
             按非空质量总和归一化后计算开放世界的 BetP。
 
     Returns:
-        Evidence: 新的 `Evidence`，键是单元素 `Element`（取值只有一个原始原子），
+        Evidence: 键是以原始原子为值的 `Element`，
             默认保留输入总质量，开启冲突归一化后总和为 1。
 
     Raises:
         ValueError: 存在负质量或非有限质量，默认模式下包含空焦元，
             或去冲突后没有正质量。
 
-    Example:
+    References:
+        Smets 与 Kennes（1994），The transferable belief model，
+        DOI 10.1016/0004-3702(94)90026-4。元组计次及默认拒绝空键是本包约定。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import pignistic_probability_transformation
         >>> ev = Evidence({Element({'A'}): 0.4, Element({'A', 'B'}): 0.6})
         >>> {str(k): round(v, 2) for k, v in pignistic_probability_transformation(ev).items()}
         {'A': 0.7, 'B': 0.3}
+        >>> source = Evidence({Element(set()): 0.8, Element('A'): 0.2})
+        >>> pignistic_probability_transformation(source, normalize_conflict=True)[Element('A')]
+        1.0
     """
     res = Evidence()
     for key in ev:
@@ -64,20 +86,36 @@ def pignistic_probability_transformation(ev, *, normalize_conflict: bool = False
 
 
 def get_fod(ev) -> set:
-    """提取证据的辨识框架（Frame of Discernment, FoD）。
+    r"""从证据中出现的全部键提取辨识框架（FoD）。
 
-    遍历所有焦元，把各自的原子并起来，得到"可能出现的单个取值"集合。原子由
-    `atom_set` 规整：焦点元素的 `set`/`tuple` 取值取成员，`Element('A')` 这类
-    标量取值取自身，因此单元素焦元与多元素焦元可以混用。
+    对所有键取原子并集，包括零质量项。集合和元组取成员，标量取自身。
+
+    $$
+    \Omega_{\mathrm{obs}}=\bigcup_{A\in\operatorname{keys}(m)}\operatorname{atoms}(A)
+    $$
+
+    Usage:
+        从现有报告中整理出现过的类别
+
+        导入数据时，先检查复合类别是否用集合表示。示例中集合给出两个类别 A 和 B，
+        字符串 AB 则只给出一个类别。若业务目录还有从未出现的类别，
+        后续需要完整框架的运算应直接使用业务目录。
 
     Args:
-        ev (Evidence): 证据分布。
+        ev (Evidence): 键为 `Element` 的证据，原子须可哈希，无需归一化。
 
     Returns:
         set: 由原始原子构成的集合，不含 `Element` 包装。`Element('AB')` 视为
             单个原子 `'AB'`，不会被拆成 `'A'` 与 `'B'`。
 
-    Example:
+    References:
+        Shafer（1976），A Mathematical Theory of Evidence，DOI 10.1515/9780691214696。
+        由键推断框架是本包约定，原子解析见 `dstz/core/atom.py @ v0.0.8` 的 `atom_set`。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import get_fod
         >>> sorted(get_fod(Evidence({Element({'A', 'B'}): 1.0})))
         ['A', 'B']
         >>> sorted(get_fod(Evidence({Element('AB'): 1.0})))
@@ -90,26 +128,43 @@ def get_fod(ev) -> set:
 
 
 def shafer_discounting(ev, alpha, fod=None) -> Evidence:
-    """对证据做 Shafer 折扣，把不可信部分转给辨识框架。
+    r"""对证据做 Shafer 折扣，把不可信部分转给辨识框架。
 
-    信息源的可信度为 `alpha` 时，每个焦元的质量乘以 `alpha`，剩余
-    `1 - alpha` 整体交给全集 `fod`（表示“完全不知道”）。折扣后各质量之和仍为 1：
-    `alpha * Σm + (1 - alpha) = 1`。
+    设可信度为 $\alpha$，全集为 $\Omega$。各焦元先按可信度缩放，全集另得
+    $1-\alpha$。输入总质量为 1 时输出总质量仍为 1。
+
+    $$
+    m'(A)=\alpha m(A)+(1-\alpha)\mathbf{1}_{A=\Omega}
+    $$
+
+    Usage:
+        按信息源的可信程度降低单点支持
+
+        若决定保留某来源八成的支持，就把可信度设为 0.8，并核对全集是否包含所有可能类别。
+        示例中 A 从 0.6 降到 0.48，全集原有质量缩放后再加上 0.2，最终为 0.52。
+        增加的部分表示尚不能确定类别，不能全部算给 B。
 
     Args:
-        ev (Evidence): 待折扣的证据分布。
-        alpha (float): 可信度，取值须在 `[0, 1]` 内；1 表示完全可信，0 表示
+        ev (Evidence): 待折扣的集合证据，通常非负且总和为 1，函数不检查归一化。
+        alpha (float): 可信度，取值须在 $[0,1]$ 内。1 表示完全可信，0 表示
             完全不可信（全部质量转给全集）。
-        fod (set, optional): 预设的辨识框架（原始原子构成的集合）。为 `None` 时
-            用 `get_fod(ev)` 现算；传入时必须非空。
+        fod (set | None): 原始原子构成的非空全集。默认 `None` 时用 `get_fod(ev)`
+            推断。显式传入时由调用方保证覆盖全部焦元。
 
     Returns:
         Evidence: 折扣后的新 `Evidence`，可能多出一个取值为 `fod` 的焦元。
 
     Raises:
-        ValueError: `alpha` 不在 `[0, 1]` 内，或显式传入的 `fod` 为空集时。
+        ValueError: `alpha` 越界，或显式给出或推断出的框架为空。
 
-    Example:
+    References:
+        Shafer（1976），A Mathematical Theory of Evidence，DOI 10.1515/9780691214696。
+        本包 `alpha` 表示保留比例，折扣率为 $1-\alpha$。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import shafer_discounting
         >>> ev = Evidence({Element({'A'}): 0.6, Element({'A', 'B'}): 0.4})
         >>> sorted((sorted(k.value), round(v, 2)) for k, v in shafer_discounting(ev, 0.8).items())
         [(['A'], 0.48), (['A', 'B'], 0.52)]
@@ -138,19 +193,36 @@ def shafer_discounting(ev, alpha, fod=None) -> Evidence:
 
 
 def contour_transformation(ev) -> Evidence:
-    """把证据变换为轮廓函数（contour function）。
+    r"""把证据变换为轮廓函数（contour function）。
 
-    轮廓函数给辨识框架中的每个单元素原子赋予它的似然度 `Pl({θ})`，是
-    `pl` 在单元素集合上的映射结果；它不保证各值之和为 1，但可以看作“每个取值
-    可能成立的程度”。
+    每个原子的似然度等于包含它的所有焦元的质量之和。复合焦元会贡献给多个原子，
+    因此各项之和可以超过 1。
+
+    $$
+    c(a)=\operatorname{Pl}(\{a\})=\sum_{A:\,a\in A}m(A)
+    $$
+
+    Usage:
+        查看每个类别得到多少相容支持
+
+        想筛掉已被报告排除的类别时，可逐个查看单点似然度。
+        例中报告只支持红色，用包含 red 的单点集合查询得到 1.0。
+        若多个类别同时出现在同一焦元中，读数可能同时很高，不能直接相加当作总概率。
 
     Args:
-        ev (Evidence): 证据分布。
+        ev (Evidence): 集合或标量单点证据，允许空集质量。元组按集合成员处理。
 
     Returns:
-        Evidence: 新的 `Evidence`，键为单元素 `Element`，值为对应似然度。
+        Evidence: 键为包装单元素集合的 `Element`，值为对应似然度，未归一化。
+
+    References:
+        Shafer（1976），A Mathematical Theory of Evidence，DOI 10.1515/9780691214696。
+        本包按 `dstz/math/func.py @ v0.0.8` 的 `pl` 逐原子计算。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import contour_transformation
         >>> contour_transformation(Evidence({Element('red'): 1.0}))[Element({'red'})]
         1.0
     """
@@ -162,10 +234,22 @@ def contour_transformation(ev) -> Evidence:
 
 
 def plausibility_transformation(ev: Evidence) -> Evidence:
-    """对单原子的 Pl 做归一化，得到以标量原子为键的概率分布。
+    r"""对单原子的 Pl 做归一化，得到以标量原子为键的概率分布。
+
+    $$
+    P(a)=\frac{\operatorname{Pl}(\{a\})}{\sum_{b\in\Omega}\operatorname{Pl}(\{b\})}
+    $$
+
+    Usage:
+        按各类别的相容支持比例分配概率
+
+        希望复合焦元对每个成员都先贡献完整支持时，可先计算单点似然度，再统一归一化。
+        例中 A 的似然度为 1，B 为 0.5，因此 A 的概率约为 0.667。
+        取值时使用标量 A 包装的键，和查询轮廓函数时的集合键不同。
 
     Args:
-        ev: 非负集合证据，允许部分质量落在空集。
+        ev (Evidence): 各质量在 $[0,1]$ 内的集合证据，允许部分质量落在空集，
+            总质量无需为 1。
 
     Returns:
         Evidence: 各原子的 Pl 除以所有单原子 Pl 之和。
@@ -173,7 +257,13 @@ def plausibility_transformation(ev: Evidence) -> Evidence:
     Raises:
         ValueError: 输入包含非法质量或没有正的单原子 Pl。
 
+    References:
+        Cobb 与 Shenoy（2006），DOI 10.1016/j.ijar.2005.06.008。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import plausibility_transformation
         >>> source = Evidence({Element({'A'}): 0.5, Element({'A', 'B'}): 0.5})
         >>> round(plausibility_transformation(source)[Element('A')], 3)
         0.667
@@ -191,25 +281,44 @@ def plausibility_transformation(ev: Evidence) -> Evidence:
 def temperature_transformation(ev, t) -> Evidence:
     r"""对证据做温度变换并按焦元基数缩放。
 
-    先算“归一化质量” `m(A) / (2^{|A|} - 1)`，再取 `t` 次幂，最后乘回同一分母：
+    本包直接用 $t$ 作幂指数。对每个非空焦元 $A$，取 $s_A=2^{|A|}-1$，
+    即集合的非空子集数。元组按长度计算 $s_A$，包括重复位置。
 
-        m_t(A) ∝ (m(A) / (2 ** |A| - 1)) ** t * (2 ** |A| - 1)
+    $$
+    m_t(A)=\frac{s_A(m(A)/s_A)^t}{\sum_B s_B(m(B)/s_B)^t}
+    $$
 
-    `t = 1` 时各值与输入相同（只差归一化），`t > 1` 会放大质量分布原本的差异，
-    `t < 1` 会让分布更平。分母 `2^{|A|} - 1` 是焦元 `A` 在排除空集后的幂集
-    大小，用来抵消“大焦元天然分到更多质量”的偏置。
+    $t>1$ 放大单位子集质量的比值，$0<t<1$ 使正的单位子集质量更接近。
+    公式只遍历输入键，未列出的焦元不会自动补入。
+
+    Usage:
+        比较大小不同的焦元在变换后的权重
+
+        当单点和复合焦元质量相同，想突出按子集数平摊后支持更集中的焦元，可选大于 1 的指数。
+        例中两个焦元原本各占一半，指数取 2 后，单点 A 占 0.75，复合焦元占 0.25。
+        这里的 0.75 仍是焦元质量，需要分类概率时还要做概率变换。
 
     Args:
-        ev (Evidence): 输入证据分布。
-        t (float): 温度参数，`t = 0` 时质量正比于焦元的非空子集数。
+        ev (Evidence): 非空证据，焦元非空，质量应为有限非负数。
+        t (float): 有限实数指数。$t=1$ 时只做归一化，$t=0$ 时所有输入键
+            （包括零质量键）的输出质量正比于 $s_A$。负指数要求各质量严格为正。
 
     Returns:
         Evidence: 变换后并按总和归一化的新 `Evidence`，键与输入一致。
 
     Raises:
-        ValueError: 存在空焦元（分母为 0），或变换后总和为 0（无法归一化）时。
+        ValueError: 有空焦元、幂运算超出实数定义域或变换后总和为零。
+        OverflowError: 幂运算或基数缩放超出浮点数范围。
 
-    Example:
+    References:
+        Chen、Zhan 与 Deng（2026），Temperature-controlled power normalization
+        of belief function，DOI 10.1016/j.physa.2026.131662。
+        指数及零质量键的处理见 `dstz/evpiece/single.py @ v0.0.8`。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.single import temperature_transformation
         >>> ev = Evidence({Element({'A'}): 0.5, Element({'A', 'B'}): 0.5})
         >>> sorted((sorted(k.value), round(v, 2)) for k, v in temperature_transformation(ev, 2.0).items())
         [(['A'], 0.75), (['A', 'B'], 0.25)]

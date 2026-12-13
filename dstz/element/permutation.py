@@ -15,7 +15,7 @@
 参考：
     Deng Y. Random permutation set. International Journal of Computers,
     Communications & Control, 2022, 17(1): 4542. 其中排列事件的左交（LI）与
-    右交（RI）由定义 3.1 给出，右交是对右排列做同样过滤。
+    右交（RI）见[定义 3.3](https://doi.org/10.15837/ijccc.2022.1.4542)，右交对右排列做同样过滤。
 """
 
 import itertools
@@ -32,14 +32,25 @@ def _raw_atoms(items) -> list:
     `Element.value` 会退化成“装着 `Element` 的容器”，与
     `Element({'a'})`、`Element((1, 3, 2))` 这两类示例用法不一致。
 
+    Usage:
+        核对排列展开前的标签顺序
+
+        当排名中混有包装元素和原始标签时，检查传给排列构造器的成员是否已解包。
+        示例读出 B、A，表明第一项去掉包装后仍排在前面。
+        若输入已经是集合，无法据此恢复最初的排名。
+
     Args:
         items (Iterable): 待展开的元素序列，成员可以是 `Element` 或裸标量。
 
     Returns:
-        list: 与输入等长的列表，`Element` 成员被替换为其 `.value`，其余成员
-            原样保留。
+        list: 按输入顺序取出 `Element` 的值，枚举等原始标签原样保留。
+
+    References:
+        `dstz/element/permutation.py @ v0.0.8` 中 `permutation_set` 的单层解包约定。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.element.permutation import _raw_atoms
         >>> _raw_atoms([Element('B'), 'A'])
         ['B', 'A']
     """
@@ -47,20 +58,29 @@ def _raw_atoms(items) -> list:
 
 
 def permutation_set(simple_space, allow_empty=False) -> set:
-    """枚举给定空间中所有子集的所有排列，每个排列包装成一个 `Element`。
+    r"""枚举给定空间中所有子集的所有排列，每个排列包装成一个 `Element`。
 
     对子集大小从 `start_index` 枚举到 `len(simple_space)`，先用
     `itertools.combinations` 取子集，再对每个子集用 `itertools.permutations`
     展开其全部顺序，最后把每个顺序元组作为 `Element` 的取值。
 
-    取值的成员是**原始原子**而不是 `Element`：输入若为 `{Element('A'),
-    Element('B')}`，输出 `Element(()).value` 这一类容器里装的是 `'A'`、`'B'`
-    这样的裸标量，与 `Element(('A', 'B'))` 完全等价，因此可以互相比较、也能被
-    `len()` 与 `for` 直接消费（概率变换、信任函数都依赖这一点）。
+    对 $n$ 个互异原子，记最小排列长度为 $s$。默认 $s=1$，允许空排列时 $s=0$。
+    结果中的排列数为
+
+    $$
+    N=\sum_{k=s}^n\frac{n!}{(n-k)!}.
+    $$
+
+    Usage:
+        列出两个候选的所有非空排名
+
+        需要同时考虑只选一个和选出两个的情形时，传入两项候选并保留默认设置。
+        示例列出四种结果，其中 A 在前与 B 在前各算一种。
+        若还需表示冲突，可开启空排列选项。
 
     Args:
         simple_space (set): 待展开的元素集合，需要支持 `len()` 且可迭代；
-            成员可以是 `Element`，也可以是裸标量。
+            成员可以是 `Element` 或裸标量。解包后的原子须可哈希。
         allow_empty (bool, optional): 为 `True` 时把空排列 `()` 计入结果，此时
             子集大小从 0 开始枚举。默认为 `False`。
 
@@ -68,7 +88,16 @@ def permutation_set(simple_space, allow_empty=False) -> set:
         set: 由 `Element` 组成的集合，每个 `Element.value` 是一个原始原子构成的
             元组；重复出现的排列在集合中自动合并。
 
-    Example:
+    Raises:
+        TypeError: 输入缺少长度、不可迭代或原子不可哈希。
+
+    References:
+        Deng（2022），[Random permutation set](https://doi.org/10.15837/ijccc.2022.1.4542)，定义 3.1。空排列选项见
+        `dstz/element/permutation.py @ v0.0.8`。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.element.permutation import permutation_set
         >>> s = {Element('A'), Element('B')}
         >>> sorted(x.value for x in permutation_set(s))
         [('A',), ('A', 'B'), ('B',), ('B', 'A')]
@@ -82,23 +111,37 @@ def permutation_set(simple_space, allow_empty=False) -> set:
 
 
 def left_intersection(a, b) -> tuple:
-    """求两个排列事件的左交（left intersection, LI）。
+    r"""求两个排列事件的左交（left intersection, LI）。
 
-    按 Deng 的定义，左交保留 `a` 中所有同时出现在 `b` 里的元素，次序沿用 `a`，
-    重复次数也沿用 `a`：判据只看“元素是否在 `b` 中出现过”，因此 `a` 中重复出现
-    的元素只要在 `b` 里出现一次就全部保留。
+    从左到右保留 $a$ 中也出现在 $b$ 的项。记 $B$ 为右侧元素构成的集合。
 
-    结果一定是 `a` 的子序列（保序且不去重），但不保证是 `b` 的子序列——左交
-    本身就是左偏的，这一点与右交（RI，保留 `b` 中出现在 `a` 里的元素）对称。
+    $$
+    \operatorname{LI}(a,b)=(a_i)_{1\le i\le |a|,\ a_i\in B}.
+    $$
+
+    Usage:
+        按主名单顺序筛选共同候选
+
+        将需要保留名次的名单放在左边，另一份名单只用来筛选。
+        第一例中 3 仍在 2 前面，第二例中两个 1 都因右侧未收录而被删除。
+        若对调两份名单，保留下来的次序可能变化。
 
     Args:
-        a (Iterable): 左排列，决定结果的次序与重复次数。
-        b (Iterable): 右排列，只用于判定元素是否可出现。
+        a (Iterable): 左侧可哈希元素序列，决定结果的次序与重复次数。
+        b (Iterable): 右侧可哈希元素序列，只用于成员判断。
 
     Returns:
         tuple: 左交结果；两侧没有公共元素时返回空元组 `()`。
 
-    Example:
+    Raises:
+        TypeError: 任一侧不可迭代或元素不可哈希。
+
+    References:
+        Deng（2022），[Random permutation set](https://doi.org/10.15837/ijccc.2022.1.4542)，定义 3.3。保留重复项是
+        `dstz/element/permutation.py @ v0.0.8` 对一般序列的处理。
+
+    Examples:
+        >>> from dstz.element.permutation import left_intersection
         >>> left_intersection((1, 3, 2), (2, 3))
         (3, 2)
         >>> left_intersection((1, 1, 2), (2,))
@@ -109,10 +152,14 @@ def left_intersection(a, b) -> tuple:
 
 
 def order_code_intersection(a, b) -> list[tuple]:
-    """求两个有序序列的公共元素，并按合并后的位置码把它们排成若干顺序。
+    r"""求两个有序序列的公共元素，并按合并后的位置码把它们排成若干顺序。
 
-    这是 Wang 正交和使用的顺序码交，与 `left_intersection` 不是同一个算子。
-    处理分三步：
+    记 $p_a(x)$ 和 $p_b(x)$ 为公共元素 $x$ 在两个序列中最后出现的下标，
+    下标从零开始。合并位置码为
+
+    $$
+    c(x)=\max\{p_a(x),p_b(x)\}.
+    $$
 
     1. 先按 `a` 的顺序、再按 `b` 的顺序记录每个元素的出现下标，同一个元素在
        同侧重复出现时保留全部下标；随后对每个元素只取这些下标的最大值，作为
@@ -127,18 +174,36 @@ def order_code_intersection(a, b) -> list[tuple]:
     而不是唯一的合并结果；调用方（`wang_orthogonal_rule`）据此把质量平摊到
     多条候选上。
 
+    Usage:
+        合并两份排名并识别并列项
+
+        两份排名都需要反复读取，先把一次性迭代器转成元组。
+        第一例中 c 的合并位置早于 b，因此只有一种结果。
+        第二例中 a 和 b 并列，得到两条单项候选，分配质量时要考虑两条结果。
+
     Args:
-        a (Iterable): 第一个有序序列。
-        b (Iterable): 第二个有序序列。两个序列的元素都需要可哈希。
+        a (Sequence): 可重复遍历的左序列，成员须可哈希，允许为空。
+        b (Sequence): 可重复遍历的右序列，成员须可哈希，允许为空。
+            两侧均须多次遍历，传入一次性迭代器会丢失数据。
 
     Returns:
         list[tuple]: 候选顺序的列表，元组里装的是公共元素本身（不是下标）。
             交集为空时返回 `[()]`，因为 `itertools.product()` 无参数时产出一个
             空元组。
 
-    Example:
+    Raises:
+        TypeError: 序列不可迭代或元素不可哈希。
+
+    References:
+        Wang、Li 与 Deng（2024），《A new orthogonal sum in Random Permutation Set》，
+        DOI `10.1016/j.fss.2024.109034`。重复项取末次下标是本包约定。
+
+    Examples:
+        >>> from dstz.element.permutation import order_code_intersection
         >>> order_code_intersection(('b', 'c'), ('c', 'a', 'b'))
         [('c', 'b')]
+        >>> order_code_intersection('ab', 'ba')
+        [('a',), ('b',)]
     """
 
     def swap_key_value(input_dict) -> dict:
@@ -147,15 +212,30 @@ def order_code_intersection(a, b) -> list[tuple]:
         同一个位置码对应多个元素时，这些元素按它们在原字典中的插入顺序追加到
         列表里，供调用方据此分组。
 
+        Usage:
+            追查并列位置产生的多条结果
+
+            调试顺序码交时，可用两份完全相反的颜色排名触发内部的分组步骤。
+            红、蓝都落在位置码 1，同组每次只选一种颜色，因此外层调用得到两个单项元组。
+            这一步发生在函数内部，可从返回的候选顺序检查分组效果。
+
         Args:
-            input_dict (dict): 待翻转的字典，值应当可哈希（用作新字典的键）。
+            input_dict (dict): 公共元素到非负整数位置码的映射，可为空。
 
         Returns:
             dict: 新字典，键是原字典的值，值是由原字典的键组成的列表。
 
+        Raises:
+            TypeError: 位置码不可哈希。
+
+        References:
+            `dstz/element/permutation.py @ v0.0.8` 中 `order_code_intersection` 的分组步骤。
+            通过外层函数观察两个元素同属位置码 1 时的候选顺序。
+
         Examples:
-            >>> swap_key_value({'red': 1, 'blue': 1})
-            {1: ['red', 'blue']}
+            >>> from dstz.element.permutation import order_code_intersection
+            >>> order_code_intersection(('red', 'blue'), ('blue', 'red'))
+            [('red',), ('blue',)]
         """
         output_dict = {}
         for key, value in input_dict.items():

@@ -24,16 +24,44 @@ from dstz.math.func import bel, pl
 def decide(ev: Evidence, *, criterion: str = 'betp',
            candidates: Optional[Iterable[Element]] = None,
            exponent: float = 0.5) -> set[Element]:
-    """选择全部最优候选，分数相对误差不超过 1e-12 视为并列。
+    r"""按指定准则选出全部最优候选，分数相对误差不超过 $10^{-12}$ 视为并列。
+
+    对候选集 $\mathcal C$ 最大化得分。前三种得分为单原子的 BetP、Bel 或 Pl。
+    记 $\delta_A$ 为全部质量落在 $A$ 上的证据，$r$ 为基数惩罚指数。
+
+    $$
+    s_{\mathrm{Jousselme}}(A)=-d_J(m,\delta_A)
+    $$
+
+    $$
+    s_{\mathrm{Appriou}}(A)=\frac{\operatorname{Pl}(A)}{|A|^r}
+    $$
+
+    拒绝准则先求信任度最大的候选，再与框架 $\Omega$ 内的补集比较。
+
+    $$
+    W=\{A\in\arg\max_{B\in\mathcal C}\operatorname{Bel}(B):
+    \operatorname{Bel}(A)\ge\operatorname{Bel}(\Omega\setminus A)\}
+    $$
+
+    Usage:
+        从并列候选中判断是否应当拒判
+
+        只能选一个类别时，先看默认准则是否给出唯一答案。例中全部质量都在
+        A 和 B 组成的集合上，两者均分后并列，取集合第一项会丢掉平局信息。
+        若要保留拒判选项，可用 `bel_reject`，第二例中 A 的 0.4 低于其补集的 0.6，
+        所以返回空集合，可将这条样本送去复核。
 
     Args:
-        ev: 闭世界证据，正质量焦元的并集构成识别框架。
-        criterion: 单原子准则包括最大 `betp`（默认）、`bel`、`pl` 和
+        ev (Evidence): 闭世界证据，质量非负、总和为 1，空集质量为零。
+            正质量焦元的并集构成辨识框架。
+        criterion (str): 单原子准则包括最大 `betp`（默认）、`bel`、`pl` 和
             `bel_reject`。后者仅保留 Bel 不低于其补集 Bel 的最大信任解。
             `jousselme` 最小化到候选上单位质量的距离，`appriou` 最大化
-            Pl(A) / |A|^exponent，省略不影响排序的公共归一化因子。
-        candidates: 候选焦元，默认取框架内全部单原子。后两种准则也允许复合集合。
-        exponent: Appriou 的基数惩罚指数，取值 [0, 1]，默认 0.5。
+            经基数惩罚的 Pl，省略不影响排序的公共归一化因子。
+        candidates (Optional[Iterable[Element]]): 默认 `None`，取框架内全部单原子。
+            显式传入时至少给一个非空子集，只有 `jousselme` 和 `appriou` 可选复合集合。
+        exponent (float): 仅 `appriou` 使用，范围 $[0,1]$，默认 `0.5`。
 
     Returns:
         set[Element]: 所有并列最优的集合焦元，空集合表示拒绝决策。
@@ -42,9 +70,20 @@ def decide(ev: Evidence, *, criterion: str = 'betp',
         ValueError: 闭世界质量、准则、候选范围或惩罚指数无效。
         TypeError: 焦元为排列或图。
 
+    References:
+        Jousselme 等（2001），DOI 10.1016/S1566-2535(01)00026-4。
+        六种准则参照 [ibelief](https://cran.r-project.org/package=ibelief) 1.3.1 的
+        `R/decisionDST.R`。本包直接取集合补集，保留全部并列解。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.core.distribution import Evidence
+        >>> from dstz.evpiece.decision import decide
         >>> decide(Evidence({Element({'A', 'B'}): 1.0})) == {Element({'A'}), Element({'B'})}
         True
+        >>> source = Evidence({Element('A'): 0.4, Element('B'): 0.3, Element('C'): 0.3})
+        >>> decide(source, criterion='bel_reject')
+        set()
     """
     mass = _closed(ev)
     frame = set().union(*(key.value for key in mass))
@@ -84,20 +123,40 @@ def decide(ev: Evidence, *, criterion: str = 'betp',
 
 
 def inverse_pignistic(probabilities: Mapping[object, float]) -> Evidence:
-    """构造具有给定 BetP 的最少承诺嵌套质量。
+    r"""构造具有给定 BetP 的最少承诺嵌套质量。
+
+    将原子按概率 $p_1\ge\cdots\ge p_n$ 排序，令 $p_{n+1}=0$。
+    对前 $k$ 个原子组成的集合 $A_k$，相邻概率差决定其质量。
+
+    $$
+    m(A_k)=k(p_k-p_{k+1}),\qquad 1\le k\le n
+    $$
+
+    Usage:
+        把分类概率还原成嵌套集合证据
+
+        拿到分类器输出的概率后，先核对类别是否互斥、概率总和是否为 1。
+        例中 A 和 B 的概率分别为 0.75 和 0.25，两者组成的集合得到 0.5，
+        余下 0.5 单独给 A。再做 BetP 可以核对原概率，但相同概率也可能来自其他质量分配。
 
     Args:
-        probabilities: 原始标量或单原子 Element 到概率的映射，总和为 1。
+        probabilities (Mapping[object, float]): 原始标量或单原子 `Element` 到
+            $[0,1]$ 内概率的映射，每个原子只能出现一次，总和为 1。
 
     Returns:
-        Evidence: 按概率降序排列时，前 k 个原子的集合获得 k 倍的相邻
-            概率差，末项与零比较。平局不拆分，零概率原子省略。
+        Evidence: 仅含正质量嵌套集合的证据。平局不拆分，零概率原子省略。
 
     Raises:
         ValueError: 概率无效、原子重复或输入含非单原子键。
         TypeError: 键为排列或图。
 
+    References:
+        Dubois、Prade 与 Smets（2008），A definition of subjective possibility，
+        DOI 10.1016/j.ijar.2007.01.005。本包直接使用相邻概率层之差。
+
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.evpiece.decision import inverse_pignistic
         >>> inverse_pignistic({'A': 0.75, 'B': 0.25})[Element({'A', 'B'})]
         0.5
     """

@@ -13,42 +13,59 @@ from dstz.element.permutation import permutation_set
 
 def max_entropy_distribution(n, simple_generator, event_generator,
                              component_generator=set, condition_func=None) -> Evidence:
-    """在给定事件空间上构造最大熵 mass 函数。
+    r"""按内部状态数分配质量，使给定权重下的广义熵最大。
 
-    先由 `simple_generator(n)` 生成单元素空间 `ss`，再交给 `event_generator` 展开成
-    候选事件 `es`；每个事件的权重取它内部组合的个数：
+    设 $\mathcal E$ 为 `event_generator(simple_generator(n))` 生成的不同事件。
+    对每个事件 $A$，先调用 `component_generator(A)`，再用 `event_generator`
+    枚举内部状态。可用 `condition_func` 筛选内部状态，记最终数量为 $w_A$。
+    零权重事件的质量固定为零，其余事件的熵和最优质量为
 
-        w(A) = len(event_generator(component_generator(A)))
-        m(A) = w(A) / Σ_{B ∈ es} w(B)
+    $$
+    H_w(m)=\sum_{A:m(A)>0}m(A)\log_2\frac{w_A}{m(A)}.
+    $$
 
-    给了 `condition_func` 时，`w(A)` 改用
-    `len(condition_func(event_generator(component_generator(A))))`，即先按条件筛选
-    再计数。权重越大、内部越"不确定"的事件分到越多质量，这正是最大熵的直觉。
+    $$
+    m^*(A)=\frac{w_A}{\sum_{B\in\mathcal E}w_B}.
+    $$
+
+    Usage:
+        按自定义事件规则构造最大熵基准
+
+        先选原子空间，再决定事件是否区分顺序。示例用幂集生成两个单类和一个组合，共三个候选事件。
+        两个单类内部各有一种状态，组合有三种，所以质量依次为 0.2、0.2 和 0.6。
+        如果只想限制内部状态的计数范围，可以传入筛选函数，候选事件仍会保留。
 
     Args:
-        n (int): 传给 `simple_generator` 的规模参数，即 FoD 中单元素的个数。
-        simple_generator (callable): 由 `n` 生成单元素集合，如 `simple_space`。
-        event_generator (callable): 由单元素集合生成候选事件，如 `powerset`、
-            `permutation_set`；返回值需可迭代，元素需能被 `Element` 接受。
-        component_generator (callable): 把事件还原成元素集合以计算内部组合数，默认
-            为 `set`；对有序的排列型事件它同时起"忽略顺序"的作用。
-        condition_func (callable, optional): 对 `event_generator(...)` 的结果再过滤
-            一次，返回对象需支持 `len()`；默认 `None`，即不过滤。
+        n (int): 原子数，取值范围由 `simple_generator` 决定。
+        simple_generator (Callable): 接收 `n`，生成原子空间，例如 `simple_space`。
+        event_generator (Callable): 接收原子空间，返回 `Element` 或可包装为 `Element`
+            的值组成的可迭代对象。内部状态经可选筛选后必须支持 `len()`。
+        component_generator (Callable): 接收外层事件 `Element`，返回内部枚举所需的原子。
+            默认 `set`，去重并忽略排列顺序。标量字符串事件迭代时不产生原子。
+        condition_func (Callable | None): 接收整份内部状态集合并返回可计数的筛选结果，
+            默认 `None`，不筛选。外层候选事件不受此参数影响。
 
     Returns:
-        Evidence: 归一化后的 mass 函数，值之和为 1。权重为 0 的事件仍以 `0.0`
-            质量保留在结果中，不会被删除。
+        Evidence: 按候选事件首次出现顺序存储的 `Element` 到 `float` 的映射。
+            空事件空间返回空映射。否则质量和为 1，保留质量为 `0.0` 的键。
 
     Raises:
         ZeroDivisionError: 事件空间非空但全部权重为零，无法归一化。
+        TypeError: 候选事件不可迭代，或最终内部状态集合不支持 `len()`。
 
-    Note:
-        结果的键按 `es` 的迭代顺序插入；权重由 `float(count)` 生成，因此所有质量
-        都是 `float`。
+    References:
+        Kang 与 Deng（2019），DOI 10.1109/ACCESS.2019.2937679。
+        Deng 与 Deng（2022），DOI 10.1007/s00500-022-07351-x。
+        本包 `dstz/math/stat/distribution.py @ v0.0.8` 将两种计数方式推广到自定义生成器。
 
     Examples:
+        >>> from dstz.element.combination import powerset, simple_space
+        >>> from dstz.math.stat.distribution import max_entropy_distribution
         >>> len(max_entropy_distribution(2, simple_space, powerset))
         3
+        >>> ev = max_entropy_distribution(2, simple_space, powerset)
+        >>> sorted(round(mass, 2) for mass in ev.values())
+        [0.2, 0.2, 0.6]
     """
     res = Evidence()
     ss = simple_generator(n)
@@ -70,48 +87,91 @@ def max_entropy_distribution(n, simple_generator, event_generator,
 
 
 def max_deng_entropy_distribution(n) -> Evidence:
-    """构造 Deng 熵意义下的最大熵 mass 函数。
+    r"""在全部非空子集上构造使 Deng 熵最大的质量分配。
 
-    取 `simple_space(n)` 为单元素空间、`powerset` 为事件空间（不含空集），于是每个
-    事件的权重是它的非空子集个数 `2 ** |A| - 1`：
+    对含 $n$ 个原子的识别框架 $\Theta$，非空焦元 $A$ 的权重是其非空子集数。
+    按基数求和可得总权重 $3^n-2^n$。
 
-        m(A) = (2 ** |A| - 1) / Σ_{B} (2 ** |B| - 1)
+    $$
+    m^*(A)=\frac{2^{|A|}-1}{3^n-2^n},\qquad \varnothing\ne A\subseteq\Theta.
+    $$
 
-    该权重与 Deng 熵里的折扣因子一致；当输入质量全为正时，
-    `temperature_transformation` 在 `t → 0` 的极限正是这个分布。
+    若 `temperature_transformation` 的输入覆盖所有非空子集且质量均为正，
+    令 $t\to0$ 也得到此分布。
+
+    Usage:
+        给小规模识别框架计算邓熵上限
+
+        要判断一份分布的邓熵离上限还有多远，先按相同的原子数构造基准，再用 deng_entropy 计算基准的熵。
+        两个原子时，全集包含三个非空子集，因此获得 0.6 的质量，两个单类平分剩余的 0.4。
+        原子数为零时返回空映射，比较前要先确认框架中有可选类别。
 
     Args:
-        n (int): FoD 中单元素的个数。
+        n (int): 原子数，通常为正。`simple_space` 从 `A` 起取连续字符，
+            超过 26 后使用后续 Unicode 字符。
 
     Returns:
-        Evidence: 归一化后的 mass 函数。
+        Evidence: 以集合型 `Element` 为键、`float` 质量为值的映射。
+            $n>0$ 时共 $2^n-1$ 项且质量和为 1，$n\le0$ 时返回空映射。
+
+    Raises:
+        ValueError: `simple_space` 生成的字符码位超出 Unicode 范围。
+
+    References:
+        Kang 与 Deng（2019），The Maximum Deng Entropy，DOI 10.1109/ACCESS.2019.2937679。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.distribution import max_deng_entropy_distribution
         >>> round(max_deng_entropy_distribution(2)[Element({'A', 'B'})], 2)
         0.6
+        >>> len(max_deng_entropy_distribution(0))
+        0
     """
     return max_entropy_distribution(n, simple_space, powerset)
 
 
 def max_rps_entropy_distribution(n) -> Evidence:
-    """构造 RPS 熵意义下的最大熵 mass 函数。
+    r"""在所有非空排列上构造使 RPS 熵最大的质量分配。
 
-    取 `simple_space(n)` 为单元素空间、`permutation_set` 为事件空间，焦点元素是有序
-    排列。焦距大小为 k 的事件，权重是它上面所有非空排列的个数：
+    令 $\mathcal P_n$ 为从 $n$ 个原子中任选非空子集并排列得到的事件空间。
+    长度为 $k$ 的排列按其原子可组成的全部非空排列数 $N(k)$ 加权。
 
-        w(A) = Σ_{i=1..k} k! / (k - i)!
+    $$
+    N(k)=\sum_{j=1}^k\frac{k!}{(k-j)!}.
+    $$
 
-    再按 `max_entropy_distribution` 归一化。例如 n = 2 时四个焦点元素的质量为
-    `(A): 0.1`、`(B): 0.1`、`(A, B): 0.4`、`(B, A): 0.4`。
+    $$
+    m^*(A)=\frac{N(|A|)}{\sum_{B\in\mathcal P_n}N(|B|)}.
+    $$
+
+    Usage:
+        为有先后次序的事件建立最大熵参照
+
+        比较排序结果的排列熵时，按可参与排序的原子数生成参照分布。
+        下例中 A 在 B 前和 B 在 A 前各占 0.4，两个单元素排列各占 0.1。
+        保留元组中的顺序再计算排列熵，转成集合会把相反次序合并。
 
     Args:
-        n (int): FoD 中单元素的个数。
+        n (int): 原子数，通常为正。从 `A` 起取连续字符，排列数随原子数快速增长。
 
     Returns:
-        Evidence: 归一化后的 mass 函数，键为排列构成的 `Element`。
+        Evidence: 以元组型 `Element` 为键、`float` 质量为值的映射。
+            $n>0$ 时共 $N(n)$ 项且质量和为 1，$n\le0$ 时返回空映射。
+
+    Raises:
+        ValueError: `simple_space` 生成的字符码位超出 Unicode 范围。
+
+    References:
+        Deng 与 Deng（2022），Maximum entropy of random permutation set，
+        DOI 10.1007/s00500-022-07351-x。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.math.stat.distribution import max_rps_entropy_distribution
         >>> max_rps_entropy_distribution(2)[Element(('A', 'B'))]
         0.4
+        >>> sorted(round(mass, 2) for mass in max_rps_entropy_distribution(2).values())
+        [0.1, 0.1, 0.4, 0.4]
     """
     return max_entropy_distribution(n, simple_space, permutation_set)

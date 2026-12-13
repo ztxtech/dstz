@@ -4,15 +4,40 @@
 
 | 内容 | 编辑位置 | 同步方式 |
 | --- | --- | --- |
-| 使用文档 | `docs/guides/` | 从一个实际问题开始，给出输入、完整调用和可核对的输出。新页面加入 `guide_navigation` |
+| 使用教程 | `docs/guides/` 下的手写页面 | 从实际问题开始，给出完整步骤。新页面加入 `guide_navigation` |
+| 函数使用指南 | `dstz/` 中的 `Usage:` 和 `Examples:` | 自动生成 `docs/guides/functions/`。模块中文标题在 `usage_titles` 中配置 |
 | API | `dstz/` 下的模块和函数文档字符串 | 采用 Google 风格，类型、选项、返回值、异常和 `Examples` 与签名一致。`docs/api/` 由生成器维护 |
 | 开发文档 | `docs/development/` | 记录模块边界、算法出处、验证方法和工程流程。新页面加入 `development_navigation` |
 
-`docs/index.md` 只负责导览。仓库与发行包使用 `README.md`。站点主题、导航和文档依赖的源文件是 `mkgenerate/mkinfo.json`，生成结果是 `mkdocs.yml`、`docs/requirements.txt` 和 API 页面。
+`docs/index.md` 只负责导览。仓库与发行包使用 `README.md`。站点主题、导航和文档依赖的源文件是 `mkgenerate/mkinfo.json`，生成结果是 `mkdocs.yml`、`docs/requirements.txt`、函数使用指南和 API 页面。
+
+## 函数文档
+
+每个类、函数和方法对应一个使用条目，包含私有函数和局部函数。重导出的同一对象共用定义处的条目。可以对照同一个函数的[用法](../guides/functions/math/matrix/dual.md#usage-dstz.math.matrix.dual.conjunctive_rule)和 [API](../api/math/matrix/dual.md#dstz.math.matrix.dual.conjunctive_rule)。
+
+在 Google 风格文档字符串的用途及原理之后、参数表之前加 `Usage:`。第一行写能独立阅读的任务标题，空一行后说明什么时候用、如何准备输入、怎样读懂示例的实际输出。示例代码只写在 `Examples:`，两处共用。
+
+```text
+Usage:
+    保留两台设备的分歧
+
+    先查看合取结果中的空集质量。示例中第一台只支持 A，第二台有 0.75 的质量
+    只支持 B，所以空集上的 0.75 就是两者发生冲突的份额。
+```
+
+使用页从 `Usage:` 提取任务说明，并附上 `Examples:` 中的交互记录。API 页通过 `docs/templates/` 下的模板把 `Usage:` 转成指向该条目的链接。两边都以定义所在的模块和对象名定位，改中文标题不会改变链接。
+
+1. 首句说明用途。算法先定义符号，再给出和实现一致的公式。含 LaTeX 的文档字符串以 `r"""` 开头。行内公式用 `$...$`，独立公式用 `$$` 单独起止，前后留空行，与正文左边对齐。多缩进四格会变成代码块。
+2. `Args:` 逐项说明参数含义、取值范围、默认行为和所有有限选项。类型可以写在签名或参数名后的括号内。只有 `self` 或没有参数时，正文写 `**Args:** 无需传参。` 并说明使用的对象或上下文。
+3. `Returns:` 写返回类型和各项含义，原地操作也写明返回 `None`。按需说明形状、轴顺序、空集质量、归一化、单位、设备和副作用。生成器补 `Yields:`，异常列在 `Raises:`。
+4. `References:` 写出可定位的论文、公式编号、文档链接或带版本的源码位置。说明本包对原方法的调整。通用工具函数说明依赖的接口和本包约定。
+5. `Examples:` 用 `>>>` 写出完整导入、具体输入、调用和可核对的输出。浮点结果可适当舍入。局部函数通过外层入口演示，生成器会把它的说明附在模块页末尾。
+
+站点用 Arithmatex 解析数学标记，MathJax 从 `unpkg.com` 加载并将公式排成 SVG。离线查看且没有脚本缓存时，页面保留 TeX 源文。`tests/test_documentation.py` 检查参数与签名、返回值、引用、示例及导出页面。示例的计算结果另由 doctest 验证。
 
 ## 同步与检查
 
-在仓库根目录执行。添加、删除或重命名模块时，先检查受影响的导入和链接，再同步导航与 API。
+在仓库根目录执行。变更模块、`Usage:`、`Examples:` 或局部函数说明后，同步并检查两个栏目。
 
 ```bash
 python -m pip install -e . pytest -r docs/requirements.txt
@@ -22,7 +47,7 @@ python -m pytest tests/test_documentation.py
 python -m mkdocs build --strict
 ```
 
-`--sync` 保留手写页面。若生成器发现失去对应模块的 API 页面，会列出路径并停止写入。确认旧页面可以移除或迁移后，再运行同步命令。`--check` 只读检查仓库中的生成文件。严格构建还会检查漏挂导航的 Markdown 页面、页面链接和 Python 对象解析。
+`--sync` 保留手写页面。若某个对象缺少用法或预期输出，或生成页面失去对应模块，生成器会指出位置并停止写入。`--check` 只读检查仓库中的生成文件。严格构建还会检查漏挂导航的 Markdown 页面、页面链接和 Python 对象解析。
 
 改动函数行为时，一并更新用到它的教程和示例。按[完整验证](index.md)运行 API 与 Markdown 示例，避免文档能构建却跑不通。
 
@@ -35,6 +60,10 @@ preview=$(mktemp -d)
 python mkgenerate/generate_docs.py dstz -o "$preview"
 python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 ```
+
+用 `--config` 指定其他配置并沿用本仓库的使用文档时，生成器会从 `mkgenerate/mkinfo.json` 补齐缺少的 `usage_titles`、`markdown_extensions`、`extra_css` 和 `extra_javascript`。自定义配置中已写明的值保持不变。新增手写教程时，请同步更新自定义导航。
+
+桌面端的长目录在左侧栏内滚动。`docs/stylesheets/sidebar.css` 从视口高度中扣除顶栏的 `2.4rem` 和侧栏上下各 `1.2rem` 的留白。升级主题时，用[合并集合、排列和图](../guides/functions/evpiece/dual.md)检查页尾能否滚动到最后一个目录项，同时确认手机端仍可打开抽屉菜单。
 
 ## 维护项目站
 

@@ -14,16 +14,28 @@ from dstz.element.graph import Graph
 def focal_set(value: object) -> set:
     """将 DST 焦元规整为原子集合，阻止排列或图被隐式投影。
 
+    Usage:
+        合并标量与单点集合的记录
+
+        不同数据源可能把同一颜色写成字符串或单元素集合，汇总质量前可先统一表示。
+        示例确认 red 变为只含一个颜色的集合。
+        遇到排列时须先决定是否舍弃次序，再显式转换。
+
     Args:
-        value: 集合、标量或包装这两类取值的 `Element`，字符串表示一个原子。
+        value (object): `set`、`frozenset`、可哈希标量或包装它们的 `Element`。
+            字符串与字节串各表示一个原子。
 
     Returns:
         set: 焦元的原子集合。允许将二元组放在集合内表示积空间原子。
 
     Raises:
-        TypeError: 传入图、排列或其他非集合容器。
+        TypeError: 传入图、排列、其他不支持的容器或不可哈希的原子。
+
+    References:
+        `dstz/element/combination.py @ v0.0.8` 的焦元类型限制及 `dstz.core.atom.atom_set`。
 
     Examples:
+        >>> from dstz.element.combination import focal_set
         >>> focal_set('red') == {'red'}
         True
     """
@@ -38,20 +50,26 @@ def focal_set(value: object) -> set:
 def _raw_atoms(items) -> list:
     """取出元素序列里的原始原子取值。
 
-    `simple_space` 里的元素通常是 `Element`，而用户也可能直接传入裸标量
-    （如 `{'a', 'b'}`）。两种写法都要能展开成“只含原始原子”的容器，否则
-    `Element.value` 会退化成“装着 `Element` 的容器”，与 `Element({'a'})`
-    这类示例用法不一致（`bel`、`pl` 会对 `.value` 直接调用 `issubset`、
-    `intersection`，装着 `Element` 时会报 `AttributeError`）。
+    只解包一层，使 `powerset` 生成的子集可以与手工构造的 `Element({'A'})` 比较。
+
+    Usage:
+        排查子集成员被重复包装的问题
+
+        手工建立的原子和由工具生成的元素混用时，可检查组成子集之前的中间值。
+        例中 A 去掉了一层包装，B 原样保留，后续构造集合便能直接与原始标签比较。
 
     Args:
         items (Iterable): 待展开的元素序列，成员可以是 `Element` 或裸标量。
 
     Returns:
-        list: 与输入等长的列表，`Element` 成员被替换为其 `.value`，其余成员
-            原样保留。
+        list: 按输入顺序取出 `Element` 的值，枚举等原始标签原样保留。
+
+    References:
+        `dstz/core/atom.py @ v0.0.8` 中的 `Element` 将原始标签保存到 `value`。
 
     Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.element.combination import _raw_atoms
         >>> _raw_atoms([Element('A'), 'B'])
         ['A', 'B']
     """
@@ -178,16 +196,20 @@ def max_deng_codes(n: int) -> Iterator[tuple[int, ...]]:
 
 
 def simple_space(n) -> set:
-    """生成由前 `n` 个大写字母组成的单元素空间。
+    """从大写字母 A 开始，按连续 Unicode 码位生成单元素空间。
 
-    第 i 个元素的取值是 `chr(ord('A') + i)`，即从 `'A'` 开始按字母表顺序
-    取连续的大写字母。函数不校验 `n`：
-        - `n <= 0` 时返回空集合；
-        - `n > 26` 时 `chr` 会给出字母表之外的字符（如 `'['`）。
-    因为取值不可哈希的情况不会出现，返回的 `set` 天然去重。
+    第 `i` 个元素取 `chr(ord('A') + i)`，下标从 0 开始。
+
+    Usage:
+        为小规模手算准备字母标签
+
+        演算三个互斥假设时，传入假设数量即可得到便于书写的标签。
+        示例先排序才显示为 A、B、C，原集合没有固定次序。
+        用于向量下标时，应保存这份排好的顺序。
 
     Args:
-        n (int): 元素个数，作为 `range()` 的上界使用。
+        n (int): 非正数返回空集，1 至 26 只生成大写英文字母，超过 26 会继续生成
+            `[` 等字符，最大可用值为 `0x110000 - ord('A')`。
 
     Returns:
         set: 由 `Element` 组成的集合，元素取值为 `'A'`、`'B'` 等。
@@ -196,7 +218,11 @@ def simple_space(n) -> set:
         ValueError: `n` 过大，使 `chr()` 收到的码位超出 Unicode 允许范围时
             由 `chr()` 抛出，本函数不拦截。
 
-    Example:
+    References:
+        `dstz/element/combination.py @ v0.0.8` 的示例命名约定，使用 Python `ord` 与 `chr`。
+
+    Examples:
+        >>> from dstz.element.combination import simple_space
         >>> sorted(str(x) for x in simple_space(3))
         ['A', 'B', 'C']
     """
@@ -204,24 +230,29 @@ def simple_space(n) -> set:
 
 
 def powerset(simple_space, allow_empty=False) -> set:
-    """求给定元素集合的幂集，每个子集包装成一个 `Element`。
+    r"""求给定元素集合的幂集，每个子集包装成一个 `Element`。
 
     对参数中的元素做 `itertools.combinations`，按子集大小从 `start_index`
     枚举到 `len(simple_space)`，再把每个组合里的**原始原子**收集成 `set` 后
     包进 `Element`，最后用集合推导式收集，因此结果无序且重复子集自动合并。
 
-    取值的成员是原始原子而不是 `Element`：输入若为 `{Element('A'),
-    Element('B')}`，输出的 `Element({'A', 'B'})` 与手工构造的写法完全一致，
-    于是 `bel`、`pl`、`q` 可以直接对 `.value` 做 `issubset`、`intersection`
-    运算，不必再处理嵌套包装。
+    设 $\Omega$ 为解包后的原子集合。默认略去空集，返回的子集数为
 
-    参数名 `simple_space` 与模块级同名函数相互遮蔽，函数体内它指的是传入的
-    集合，不会调用上面的 `simple_space`。
+    $$
+    N=2^{|\Omega|}-1.
+    $$
+
+    Usage:
+        列出包括空集在内的候选事件
+
+        核对组合产生的冲突时，把两个原子放入同一框架，并开启空集选项。
+        例中四项依次表示空集、仅 A、两者组成的集合和仅 B。
+        首项显示为空元组是为了排序，实际焦元仍保存集合。
 
     Args:
         simple_space (set): 参与求幂集的元素集合，需要支持 `len()` 与
             `itertools.combinations`（即可迭代）；成员可以是 `Element`，也可以
-            是裸标量。
+            是裸标量。解包后的原子须可哈希。
         allow_empty (bool, optional): 为 `True` 时把空集计入结果，此时
             组合从大小 0 开始枚举。默认为 `False`。
 
@@ -230,7 +261,16 @@ def powerset(simple_space, allow_empty=False) -> set:
             （由原始原子构成的 `set`）；`allow_empty=True` 时包含
             `Element(set())`。
 
-    Example:
+    Raises:
+        TypeError: 输入缺少长度、不可迭代或原子不可哈希。
+
+    References:
+        Shafer（1976），《A Mathematical Theory of Evidence》。默认省略空集是
+        `dstz/element/combination.py @ v0.0.8` 的约定。
+
+    Examples:
+        >>> from dstz.core.atom import Element
+        >>> from dstz.element.combination import powerset
         >>> s = {Element('A'), Element('B')}
         >>> sorted(tuple(sorted(x.value)) for x in powerset(s, allow_empty=True))
         [(), ('A',), ('A', 'B'), ('B',)]

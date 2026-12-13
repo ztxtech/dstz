@@ -5,6 +5,7 @@
   "guide_navigation": [
     {"安装与快速上手": "guides/index.md"},
     {"从一份预报读懂证据": "guides/evidence.md"},
+    {"Smets 的矩阵法与快速组合": "guides/matrix.md"},
     {"集合、排列、图与数值后端": "guides/structure.md"},
     {"多变量推理与状态预测": "guides/network.md"},
     {"训练证据分类与回归模型": "guides/learning.md"},
@@ -21,6 +22,54 @@
   ],
   "repo_url": "https://github.com/ztxtech/dstz",
   "repo_name": "ztxtech/dstz",
+  "usage_titles": {
+    "dstz": "按任务查用法",
+    "dstz.clustering": "用证据聚类",
+    "dstz.core": "表示证据",
+    "dstz.core.atom": "定义和比较焦元",
+    "dstz.core.distribution": "建立与更新质量分配",
+    "dstz.edl": "训练分类和回归模型",
+    "dstz.element": "构造焦元",
+    "dstz.element.combination": "枚举集合与子集",
+    "dstz.element.graph": "构造和合并有向图",
+    "dstz.element.permutation": "保留候选项的次序",
+    "dstz.enn": "从原型距离得到质量",
+    "dstz.evpiece": "组合证据与推理",
+    "dstz.evpiece.continuous": "用区间表示和融合连续证据",
+    "dstz.evpiece.decision": "从证据做决策",
+    "dstz.evpiece.decomposition": "处理重复来源",
+    "dstz.evpiece.dual": "合并集合、排列和图",
+    "dstz.evpiece.frame": "在不同框架之间转换",
+    "dstz.evpiece.fusion": "比较和处理冲突",
+    "dstz.evpiece.markov": "预测下一时刻",
+    "dstz.evpiece.network": "从多变量关系推断边缘分布",
+    "dstz.evpiece.sampling": "从观测生成或抽样证据",
+    "dstz.evpiece.single": "折扣与概率转换",
+    "dstz.math": "数值计算",
+    "dstz.math.backend": "切换数组后端",
+    "dstz.math.func": "计算支持度的上下界",
+    "dstz.math.matrix": "矩阵与批量变换",
+    "dstz.math.matrix.const": "构造变换矩阵",
+    "dstz.math.matrix.dual": "用矩阵合并与撤回证据",
+    "dstz.math.matrix.func": "从下标找原子",
+    "dstz.math.matrix.transforms": "批量处理质量向量",
+    "dstz.math.stat": "度量不确定性",
+    "dstz.math.stat.distribution": "构造最大熵分布",
+    "dstz.math.stat.moment": "计算熵、信息量与矩",
+    "dstz.serialization": "保存和读取证据",
+    "dstz.visualization": "绘制证据分布"
+  },
+  "markdown_extensions": [
+    "attr_list",
+    "pymdownx.superfences",
+    {"pymdownx.arithmatex": {"generic": true}}
+  ],
+  "extra_css": [
+    "stylesheets/sidebar.css"
+  ],
+  "extra_javascript": [
+    "https://unpkg.com/mathjax@3.2.2/es5/tex-svg.js"
+  ],
   "theme": {
     "name": "material",
     "palette": {
