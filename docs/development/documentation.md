@@ -4,7 +4,8 @@
 
 | 内容 | 编辑位置 | 同步方式 |
 | --- | --- | --- |
-| 使用教程 | `docs/guides/` 下的手写页面 | 从实际问题开始，给出完整步骤。新页面加入 `guide_navigation` |
+| 教程 | `docs/guides/tutorial/` | 在 `tutorial_navigation` 中按课程组织章节，第一项是课程入口 |
+| 使用文档 | `docs/guides/` 下的操作指南 | 从实际问题开始，给出完整步骤。新页面加入 `guide_navigation` |
 | 函数使用指南 | `dstz/` 中的 `Usage:` 和 `Examples:` | 自动生成 `docs/guides/functions/`。模块中文标题在 `usage_titles` 中配置 |
 | API | `dstz/` 下的模块和函数文档字符串 | 采用 Google 风格，类型、选项、返回值、异常和 `Examples` 与签名一致。`docs/api/` 由生成器维护 |
 | 开发文档 | `docs/development/` | 记录模块边界、算法出处、验证方法和工程流程。新页面加入 `development_navigation` |
@@ -53,7 +54,7 @@ python -m mkdocs build --strict
 
 ## 独立导出
 
-`-o` 将配置、首页、三栏内容和插图导出到独立目录。构建时使用已安装的当前包。下面的命令在临时目录生成预览，不改动仓库中的 `site/`。
+`-o` 将配置、首页、教程、使用文档、API、开发文档和插图导出到独立目录。构建时使用已安装的当前包。下面的命令在临时目录生成预览，不改动仓库中的 `site/`。
 
 ```bash
 preview=$(mktemp -d)
@@ -61,7 +62,7 @@ python mkgenerate/generate_docs.py dstz -o "$preview"
 python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 ```
 
-用 `--config` 指定其他配置并沿用本仓库的使用文档时，生成器会从 `mkgenerate/mkinfo.json` 补齐缺少的 `usage_titles`、`markdown_extensions`、`extra_css` 和 `extra_javascript`。自定义配置中已写明的值保持不变。新增手写教程时，请同步更新自定义导航。
+用 `--config` 指定其他配置并沿用本仓库的教程或使用文档时，生成器会从 `mkgenerate/mkinfo.json` 补齐缺少的 `usage_titles`、`markdown_extensions`、`extra_css` 和 `extra_javascript`。旧配置若已把《动手学证据理论》列在 `guide_navigation` 中，可将整个课程条目移到 `tutorial_navigation`，沿用原有页面地址。
 
 桌面端的长目录在左侧栏内滚动。`docs/stylesheets/sidebar.css` 从视口高度中扣除顶栏的 `2.4rem` 和侧栏上下各 `1.2rem` 的留白。升级主题时，用[合并集合、排列和图](../guides/functions/evpiece/dual.md)检查页尾能否滚动到最后一个目录项，同时确认手机端仍可打开抽屉菜单。
 

@@ -341,7 +341,8 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
 
     Args:
         src_path: Python 包所在目录。
-        config: 已解析的站点配置。提供非空 `usage_titles` 时同时生成用法与任务索引。
+        config: 已解析的站点配置。`tutorial_navigation` 指定教程栏的课程和章节。
+            提供非空 `usage_titles` 时同时生成用法与任务索引。
         output_path: 本次生成所用的空目录。
 
     Returns:
@@ -398,6 +399,8 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
                     task_index.append(f"| [{title}][usage-{identifier}] "
                                       f"| [`{name}`](../../api/{page}#{identifier}) |")
     nav_structure: list[dict] = [{'首页': 'index.md'}]
+    if config.get("tutorial_navigation"):
+        nav_structure.append({"教程": config["tutorial_navigation"]})
     guides = list(config.get("guide_navigation", []))
     if usage_path.is_dir():
         with (usage_path / "index.md").open("a", encoding="utf-8") as index:
@@ -546,7 +549,8 @@ def main() -> None:
         raise SystemExit(1)
     package = args.package_path.resolve()
     if (args.config.resolve() != site_config and site_config.is_file()
-            and config.get("guide_navigation") and package.parent == project):
+            and (config.get("guide_navigation") or config.get("tutorial_navigation"))
+            and package.parent == project):
         defaults = json.loads(site_config.read_text(encoding="utf-8"))
         if package.name in defaults.get("usage_titles", {}):
             for key in ("usage_titles", "markdown_extensions", "extra_css", "extra_javascript"):
@@ -569,12 +573,17 @@ def main() -> None:
                 or target.is_relative_to(package)):
             parser.error("独立导出请使用单独的目录。更新当前项目请用 --sync")
         shutil.copyfile(homepage, generated / "docs/index.md")
+        # 旧配置随使用文档复制课程，配置独立教程栏后只在导出该栏时复制。
+        excluded_guides = {"functions"}
+        if "tutorial_navigation" in config:
+            excluded_guides.add("tutorial")
         for section, directory in (("usage_titles", "templates"), ("extra_css", "stylesheets"),
-                                   ("guide_navigation", "guides"), ("development_navigation", "development")):
+                                   ("guide_navigation", "guides"), ("tutorial_navigation", "guides/tutorial"),
+                                   ("development_navigation", "development")):
             if config.get(section):
                 shutil.copytree(
                     project / "docs" / directory, generated / "docs" / directory, dirs_exist_ok=True,
-                    ignore=lambda path, names: {"functions"} if Path(path) == project / "docs/guides" else set(),
+                    ignore=lambda path, names: excluded_guides if Path(path) == project / "docs/guides" else set(),
                 )
         _synchronize(generated, target, check=False, export=True)
         print(f"文档已导出到 {target}")

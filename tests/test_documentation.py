@@ -56,6 +56,8 @@ def _snapshot(folder: Path) -> dict[Path, bytes]:
 def test_documentation_sections() -> None:
     """验证各栏的导航只包含本栏页面，每个页面恰好出现一次。
 
+    **Args:** 无需传参。读取项目导航与文档目录。
+
     Returns:
         None: 栏目边界、页面集合和当前源码均与生成配置吻合。
 
@@ -63,9 +65,13 @@ def test_documentation_sections() -> None:
         >>> test_documentation_sections()
     """
     config = yaml.safe_load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"))
-    home, guides, api, development = config["nav"]
+    home, tutorials, guides, api, development = config["nav"]
     assert home == {"首页": "index.md"}
+    assert list(tutorials) == ["教程"]
+    (course,) = tutorials["教程"]
+    assert course["动手学证据理论"][0] == {"学习路线": "guides/tutorial/index.md"}
     for section, label, directory in (
+        (course, "动手学证据理论", "guides/tutorial"),
         (guides, "使用文档", "guides"), (api, "API", "api"),
         (development, "开发文档", "development"),
     ):
@@ -78,7 +84,9 @@ def test_documentation_sections() -> None:
                 queue.extend(entry)
             else:
                 pages.append(entry)
-        expected = (ROOT / "docs" / directory).rglob("*.md")
+        expected = set((ROOT / "docs" / directory).rglob("*.md"))
+        if directory == "guides":
+            expected.difference_update((ROOT / "docs/guides/tutorial").rglob("*.md"))
         assert sorted(pages) == sorted(page.relative_to(ROOT / "docs").as_posix()
                                         for page in expected)
         assert list(section[label][0].values()) == [f"{directory}/index.md"]
@@ -226,6 +234,7 @@ def test_export_without_usage(tmp_path: Path) -> None:
     config.pop("markdown_extensions")
     config.pop("extra_css")
     config.pop("development_navigation")
+    config.pop("tutorial_navigation")
     lesson = Path("guides/course/functions/index.md")
     config["guide_navigation"] = [{"课程": lesson.as_posix()}]
     (generator / "mkinfo.json").write_text(json.dumps(config), encoding="utf-8")

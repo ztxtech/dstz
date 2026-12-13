@@ -11,7 +11,9 @@
     {"训练证据分类与回归模型": "guides/learning.md"},
     {"用 JSON 保存和恢复证据": "guides/serialization.md"},
     {"从其他证据库迁移": "guides/coverage.md"},
-    {"申请复现论文算法": "guides/paper.md"},
+    {"申请复现论文算法": "guides/paper.md"}
+  ],
+  "tutorial_navigation": [
     {"动手学证据理论": [
       {"学习路线": "guides/tutorial/index.md"},
       {"研究脉络": "guides/tutorial/traditions.md"},

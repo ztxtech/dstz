@@ -10,7 +10,7 @@
 
 | 入口 | 在这里可以找到 |
 | --- | --- |
-| [理论与文献](guides/tutorial/traditions.md) | 对照研究路线，查阅[经典选集的 30 章](guides/tutorial/classics.md)和[专题论文](guides/tutorial/papers.md) |
-| [使用文档](guides/index.md) | 从完整教程开始，或[按任务查找函数](guides/functions/index.md)，看输入怎么准备、选项怎么选、输出怎么读 |
+| [教程](guides/tutorial/index.md) | 跟着《动手学证据理论》做练习，梳理[研究脉络](guides/tutorial/traditions.md)，查阅[经典选集的 30 章](guides/tutorial/classics.md)和[专题论文](guides/tutorial/papers.md) |
+| [使用文档](guides/index.md) | 安装与快速上手，或[按任务查找函数](guides/functions/index.md)，看输入怎么准备、选项怎么选、输出怎么读 |
 | [API](api/index.md) | 按模块查询函数签名、参数、返回值、异常和调用示例 |
 | [开发文档](development/index.md) | 代码分层、后端扩展、算法出处、复现实验、测试和文档维护 |
