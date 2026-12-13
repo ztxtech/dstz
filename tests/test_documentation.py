@@ -446,6 +446,25 @@ def test_readme_export(tmp_path: Path) -> None:
         page = relative.parent if path.name == "__init__.py" else relative.with_suffix("")
         guide_html = (guides / page / "index.html").read_text(encoding="utf-8")
         api_html = (api / page / "index.html").read_text(encoding="utf-8")
+        module = ".".join(("dstz", *page.parts))
+        intro = api_html.split(f'id="{module}"', 1)[1].split('class="doc doc-children"', 1)[0]
+        if path.name == "__init__.py":
+            before, table = intro.split("<th>直属成员</th>", 1)
+            assert "<p>" in before and "暂无说明" not in table, module
+            children = re.findall(
+                r'<td><a href="([^"]+)"><code>([^<]+)</code></a></td>\s*'
+                r'<td>(子包|模块)</td>\s*<td>\S', table.split("</table>", 1)[0],
+            )
+            expected_children = [
+                (child.name + "/", f"{module}.{child.name}",
+                 "子包" if (path.parent / child.name / "__init__.py").is_file() else "模块")
+                for child in (api / page).iterdir() if child.is_dir()
+            ]
+            assert sorted(children) == sorted(expected_children), module
+        headings = re.findall(r'<h3 id="([^"]+)" class="doc doc-heading"', api_html)
+        summary = intro.partition('<table aria-label="成员概览">')[2].partition("</table>")[0]
+        assert re.findall(r'href="#([^"]+)"', summary) == headings, module
+        assert len(re.findall(r"<td><p>\S", summary)) == len(headings), module
         anchors = re.findall(r'<h[23] id="usage-([^"]+)"', guide_html)
         assert len(set(anchors)) == len(anchors) == len(definitions), path
         api_url = (Path("/api") / page).as_posix() + "/"

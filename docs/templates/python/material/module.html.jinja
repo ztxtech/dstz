@@ -1,0 +1,37 @@
+{% extends "_base/module.html.jinja" %}
+
+{% block summary scoped %}
+  {% if config.extra.submodules %}
+    {{ config.extra.submodules|convert_markdown(heading_level, html_id) }}
+  {% endif %}
+  {% set members = [] %}
+  {% for kind, group in (("属性", module.attributes), ("类型别名", module.type_aliases),
+                         ("类", module.classes), ("函数", module.functions)) %}
+    {% for member in group|filter_objects(
+        filters=config.filters, members_list=config.members, keep_no_docstrings=config.show_if_no_docstring
+      )|order_members(config.members_order, config.members) %}
+      {% if not member.is_imported or member.is_public %}
+        {% set _ = members.append((kind, member)) %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% if members %}
+    {% if config.extra.submodules %}
+      <details>
+        <summary>可从 <code>{{ module.path }}</code> 直接导入的成员（{{ members|length }}）</summary>
+    {% endif %}
+    <table aria-label="成员概览">
+      <thead><tr><th>成员</th><th>类型</th><th>用途</th></tr></thead>
+      <tbody>
+        {% for kind, member in members %}
+          <tr>
+            <td><a href="#{{ member.path }}"><code>{{ member.name }}</code></a></td>
+            <td>{{ kind }}</td>
+            <td>{{ member.docstring.value.splitlines()[0]|convert_markdown(heading_level, html_id) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if config.extra.submodules %}</details>{% endif %}
+  {% endif %}
+{% endblock %}

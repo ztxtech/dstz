@@ -172,10 +172,11 @@ def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Pa
         package_name: 可导入的顶层包名。
         py_path: 要导出文档的模块文件。
         src_root: 顶层包目录。
-        link_usage: `True` 让局部函数链接到用法页，默认 `False` 保留原说明。
+        link_usage: `True` 使用配套模板在包简介下显示目录，并让局部函数链接到用法页。
+            默认 `False` 将目录和局部函数用法直接写入 Markdown。
 
     Returns:
-        None: 创建所需的父目录并写入页面，局部函数附在模块说明之后。
+        None: 写入带下一级目录的包页或模块页，局部函数附在模块说明之后。
 
     References:
         [mkdocstrings 对象收集语法](https://mkdocstrings.github.io/usage/)。
@@ -196,16 +197,27 @@ def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Pa
     reference = ".".join((package_name, *module.parts))
     content = f"::: {reference}\n"
     if is_package:
-        links = []
+        rows = []
         for child in sorted(py_path.parent.iterdir()):
             if (child / "__init__.py").is_file():
-                links.append(f"- [`{reference}.{child.name}`]({child.name}/index.md)")
+                kind, source, link = "子包", child / "__init__.py", f"{child.name}/index.md"
             elif child.suffix == ".py" and child != py_path:
-                links.append(f"- [`{reference}.{child.stem}`]({child.stem}.md)")
-        if links:
-            title = "API 索引" if not module.parts else f"`{reference}` 模块"
-            content = f"# {title}\n\n" + "\n".join(links) + "\n\n" + content
+                kind, source, link = "模块", child, f"{child.stem}.md"
+            else:
+                continue
+            target = f"{reference}.{child.stem}"
+            doc = ast.get_docstring(ast.parse(source.read_text(encoding="utf-8"), filename=str(source)))
+            purpose = doc.splitlines()[0].replace("|", r"\|") if doc else "暂无说明"
+            rows.append(f"| [`{target}`]({link}) | {kind} | {purpose} |")
+        if rows:
+            title = "API 索引" if not module.parts else f"`{reference}` 包"
+            table = "\n".join(["| 直属成员 | 类型 | 用途 |", "| --- | --- | --- |", *rows])
             content += "    options:\n      show_source: false\n"
+            if link_usage:
+                content += "      extra:\n        submodules: |\n" + textwrap.indent(table, "          ") + "\n"
+            else:
+                content = table + "\n\n" + content
+            content = f"# {title}\n\n" + content
     md_path.parent.mkdir(parents=True, exist_ok=True)
     content += _local_function_docs(py_path, reference, link_usage=link_usage)
     md_path.write_text(content, encoding="utf-8")

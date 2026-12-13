@@ -1,4 +1,4 @@
-"""证据分布和数值后端的公共入口。"""
+"""用 DSTZ 表示和融合证据、度量不确定性，或构建证据学习模型。"""
 
 from dstz.core.atom import Element
 from dstz.core.distribution import Evidence

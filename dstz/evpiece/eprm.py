@@ -1,5 +1,6 @@
-"""证据模式推理与分数排序，依据 Zhan、Li 与 Deng 的 arXiv:2402.13058v2 第 3–5 节。
+"""用模式算子融合证据，从多份评分推断候选项的顺序。
 
+证据模式推理与分数排序依据 Zhan、Li 与 Deng 的 arXiv:2402.13058v2 第 3–5 节。
 `pattern_fusion` 顺次融合证据，`eprm` 将融合结果交给决策算子。
 排序时先用 `score_evidence` 将每份分数转为图证据，再分别用 `ranking_pattern`
 和 `ranking_decision` 作为模式算子和决策算子。边从分数小的项指向分数大的项。
