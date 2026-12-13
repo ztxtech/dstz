@@ -1,6 +1,8 @@
 {
   "site_name": "DSTZ 证据理论",
-  "site_description": "DST、随机排列集、随机图集与证据深度学习",
+  "site_description": "DSTZ 是开源的证据理论 Python 库。跟随教程学习 Dempster–Shafer 证据融合、随机排列集、随机图集和证据深度学习，查阅 API 与可运行的示例。",
+  "site_url": "https://ztxtech.github.io/dstz/docs/",
+  "site_templates": "docs/templates/site",
   "homepage": "docs/index.md",
   "guide_navigation": [
     {"安装与快速上手": "guides/index.md"},
@@ -109,6 +111,7 @@
   ],
   "theme": {
     "name": "material",
+    "language": "zh",
     "logo": "assets/logo.png",
     "favicon": "assets/favicon.png",
     "palette": {

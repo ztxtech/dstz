@@ -1,3 +1,8 @@
+---
+title: Python 库使用文档与教程
+image: assets/weather.png
+---
+
 # ![ZTX Tech](assets/dstz.png) DSTZ 证据理论 {#dstz .dstz-title}
 
 [![Python 3.9+](assets/python.png)](guides/index.md)
@@ -10,7 +15,7 @@
 
 [![Weather station with 0.42 for rain, 0.40 for either outcome and 0.18 for no rain](assets/weather.png){ .lesson-figure }](assets/weather.png)
 
-从[一份天气预报](guides/evidence.md)开始，可以用同一组数据算出信任区间、比较融合规则，再把结果画出来。DSTZ 也支持随机排列集、随机图集和证据深度学习。
+从[一份天气预报](guides/evidence.md)开始，用 DSTZ 在 Python 中算出信任区间，比较 [Dempster–Shafer 证据融合规则](guides/tutorial/combination.md)，再把结果画出来。还可以用[随机排列集和随机图集](guides/tutorial/graphset.md)保留顺序和连接关系，或用[证据深度学习](guides/tutorial/deep.md)估计预测不确定性。
 
 想系统学习，可以从[动手学证据理论](guides/tutorial/index.md)开始。先解释两份同样报出 50% 降雨概率的记录有什么区别，再沿着示例读到函数实现。最后在[配送实验](guides/tutorial/lab.md)里找出一条改变决策的重复消息。
 

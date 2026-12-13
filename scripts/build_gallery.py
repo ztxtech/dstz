@@ -25,6 +25,7 @@ from scripts.paper_source import _fetch
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/gallery"
+SITE_URL = "https://ztxtech.github.io/dstz/"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
 LABELS = ROOT / "data/labels.yml"
 TAGS = ROOT / "data/tags.yml"
@@ -517,7 +518,7 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         updated: 各检索来源最后成功日期。默认 `None` 表示离线预览。
 
     Returns:
-        None: 写入首页与静态资源。
+        None: 写入首页、静态资源和包含文档页的站点地图。
 
     Raises:
         ValueError: 版本号无效或方法对应的 API 锚点缺失。
@@ -578,7 +579,8 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         trim_blocks=True, lstrip_blocks=True,
     )
     html = environment.get_template("index.html.jinja").render(
-        methods=methods, topics=TOPICS, revision=revision, image_hosts=sorted(image_hosts),
+        site_url=SITE_URL, methods=methods, topics=TOPICS, revision=revision,
+        image_hosts=sorted(image_hosts),
         frame_hosts=sorted(frame_hosts),
         paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
         labels=labels, by_id=by_id, catalog=catalog,
@@ -589,6 +591,11 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         shutil.copyfile(ASSETS / asset, output / asset)
     library.export(output, paper_index, updated or {}, catalog)
     (output / "index.html").write_text(html, encoding="utf-8")
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for page in [output / "index.html", *sorted((output / "docs").rglob("index.html"))]:
+        path = page.relative_to(output).as_posix().removesuffix("index.html")
+        ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = SITE_URL + quote(path)
+    ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     print(f"{len(methods)} 个方法，{len(relations)} 条关系，{len(papers)} 篇论文")
 
 

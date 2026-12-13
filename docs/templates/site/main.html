@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{# API 和用法共用模块路径，借用中文任务名区分同名模块。 #}
+{% if page and not page.is_homepage %}
+  {% set path = page.file.src_uri %}
+  {% if path.startswith("api/") %}
+    {% set module = path.removeprefix("api/").removesuffix(".md").removesuffix("/index").replace("/", ".") %}
+    {% set guide = pages | selectattr("src_uri", "equalto", path.replace("api/", "guides/functions/", 1)) | first %}
+    {% if path == "api/index.md" %}
+      {% set description = "按模块查找 DSTZ 的 Python API，查看证据表示、融合、推理与证据深度学习的函数签名、参数和示例。" %}
+    {% elif guide and guide.page.toc.items %}
+      {% set task = guide.page.toc.items[0].title | striptags %}
+      {% set _ = page.meta.setdefault("title", "dstz." ~ module ~ " API · " ~ task) %}
+      {% set description = task ~ "。查阅 dstz." ~ module ~ " 的 Python 接口、参数、返回值与调用示例。" %}
+    {% endif %}
+  {% elif page.toc.items %}
+    {% set heading = page.toc.items[0] %}
+    {% set sections = heading.children[:3] | map(attribute="title") | map("striptags") | join("、") %}
+    {% set topic = page.meta.title or (page.title | striptags) %}
+    {% if path.startswith("guides/functions/") %}
+      {% set topic = heading.title | striptags %}
+      {% set _ = page.meta.setdefault("title", topic ~ " · Python 用法") %}
+      {% set description = topic ~ "。按任务查找 DSTZ 函数、Python 示例和预期输出。" %}
+    {% endif %}
+    {% if sections %}
+      {% set description = topic ~ "。内容包括" ~ sections ~ "。" %}
+    {% endif %}
+  {% endif %}
+  {% set _ = page.meta.setdefault("description", description or page.title) %}
+{% endif %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page %}
+    <meta property="og:type" content="website">
+    {% set title = page.meta.title or (page.title | striptags if not page.is_homepage else "") %}
+    <meta property="og:title" content="{% if title %}{{ title }} - {% endif %}{{ config.site_name }}">
+    <meta property="og:description" content="{{ page.meta.description or config.site_description }}">
+    {% if page.canonical_url %}
+      <meta property="og:url" content="{{ page.canonical_url }}">
+    {% endif %}
+    {% if page.meta.image and config.site_url %}
+      <meta property="og:image" content="{{ config.site_url }}{{ page.meta.image }}">
+      <meta name="robots" content="max-image-preview:large">
+      <meta name="twitter:card" content="summary_large_image">
+    {% endif %}
+  {% endif %}
+{% endblock %}

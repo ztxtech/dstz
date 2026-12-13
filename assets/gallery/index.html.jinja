@@ -4,9 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' {{ image_hosts|join(' ') }}; frame-src {{ frame_hosts|join(' ') }}; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>DSTZ · 证据理论方法库</title>
+  {% set title = "DSTZ 证据理论 Python 库 | Dempster–Shafer 证据融合与证据深度学习" %}
+  {% set description = "DSTZ 是开源的证据理论 Python 库。对照原论文和可运行的示例，比较 Dempster–Shafer 证据融合规则，计算 Deng 熵，用证据深度学习（Evidential Deep Learning）估计预测不确定性。" %}
+  <title>{{ title }}</title>
   <link rel="icon" type="image/png" href="docs/assets/favicon.png?v={{ revision }}">
-  <meta name="description" content="从原论文图表和数学公式理解证据理论，运行 DSTZ 代码和测试，沿论文引用探索研究脉络。">
+  <link rel="canonical" href="{{ site_url }}">
+  <meta name="description" content="{{ description }}">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DSTZ">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ site_url }}">
+  <meta property="og:image" content="{{ site_url }}density.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {{ {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "DSTZ",
+      "url": site_url,
+      "description": description,
+      "programmingLanguage": "Python",
+      "codeRepository": "https://github.com/ztxtech/dstz",
+      "license": "https://github.com/ztxtech/dstz/blob/main/LICENSE"
+    } | tojson }}
+  </script>
   <link rel="stylesheet" href="gallery.css?v={{ revision }}">
   <script src="gallery.js?v={{ revision }}" defer></script>
 </head>
@@ -25,7 +49,7 @@
     <div class="hero">
       <div class="intro">
         <h1>证据理论方法库</h1>
-        <p id="subtitle">从原论文读懂方法，用 Python 验证每一步。</p>
+        <p id="subtitle">用 DSTZ 的 Python 示例比较证据融合规则，量化预测不确定性。</p>
         <label class="search">
           <span class="magnifier" aria-hidden="true"></span>
           <input type="search" aria-label="搜索" placeholder="搜索方法、论文、作者或函数名" autocomplete="off" aria-keyshortcuts="/">

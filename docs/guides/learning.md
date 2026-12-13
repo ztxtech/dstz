@@ -1,3 +1,9 @@
+---
+title: 用 PyTorch 训练证据分类与回归模型
+description: 用 DSTZ 和 PyTorch 预测是否下雨及降雨量，训练证据分类头、融合两个视图，并从回归模型的输出估计预测不确定性。
+image: assets/forecast-density.png
+---
+
 # 训练证据分类与回归模型
 
 延续[天气预报](evidence.md)的例子。现在气象站给的是一组传感器读数，我们训练网络预测是否下雨。模型要给出每一类的支持量，还要留下它分不清的部分。

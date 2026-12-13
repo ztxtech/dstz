@@ -1,3 +1,9 @@
+---
+title: 证据深度学习（Evidential Deep Learning）与不确定性估计
+description: 两个分类器给出相同的概率，如何判断哪个证据更充分？用 DSTZ 从网络输出构造 Dirichlet 分布，比较 EDL 损失函数、多视图融合和证据回归。
+image: assets/dirichlet.png
+---
+
 # 11　证据深度学习
 
 一张清晰的图片和一张模糊的图片，分类器都输出了 `[0.5, 0.5]`。如果能看到模型给出的证据量，还能区分这两次预测吗？

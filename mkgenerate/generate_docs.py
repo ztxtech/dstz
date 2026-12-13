@@ -348,7 +348,8 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
     Args:
         src_path: Python 包所在目录。
         config: 已解析的站点配置。`tutorial_navigation` 指定教程栏的课程和章节。
-            提供非空 `usage_titles` 时同时生成用法与任务索引。
+            提供非空 `usage_titles` 时同时生成用法与任务索引，`site_templates`
+            指定配套主题模板。`site_url` 是 Read the Docs 环境之外的默认文档地址。
         output_path: 本次生成所用的空目录。
 
     Returns:
@@ -447,10 +448,16 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
     }
 
     if usage_path.is_dir():
+        if config.get("site_templates"):
+            mkdocs_config["theme"] = {**config["theme"], "custom_dir": config["site_templates"]}
         mkdocs_config["exclude_docs"] = "templates/"
         mkdocs_config["plugins"][-1]["mkdocstrings"]["custom_templates"] = "docs/templates"
         mkdocs_config["plugins"].insert(1, "autorefs")
     text = yaml.safe_dump(mkdocs_config, sort_keys=False, allow_unicode=True)
+    if config.get("site_url"):
+        # 由 MkDocs 在部署时解析当前版本的网址，保持本地生成结果可复现。
+        default_url = json.dumps(config["site_url"])
+        text += f"site_url: !ENV [READTHEDOCS_CANONICAL_URL, {default_url}]\n"
     (output_path / 'mkdocs.yml').write_text(text, encoding="utf-8")
 
 

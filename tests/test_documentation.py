@@ -65,7 +65,8 @@ def test_documentation_sections() -> None:
     Examples:
         >>> test_documentation_sections()
     """
-    config = yaml.safe_load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"))
+    # 只读取导航结构，保留 MkDocs 的 !ENV 标签参数，不读取部署环境。
+    config = yaml.load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     home, tutorials, guides, api, development = config["nav"]
     assert home == {"首页": "index.md"}
     assert list(tutorials) == ["教程"]
@@ -362,9 +363,9 @@ def test_export(tmp_path: Path) -> None:
     exported = _run(ROOT, "--config", str(settings), "-o", str(site))
     assert exported.returncode == 0, exported.stderr
     assert _snapshot(site / "docs") == _snapshot(ROOT / "docs")
-    config = yaml.safe_load((site / "mkdocs.yml").read_text(encoding="utf-8"))
-    assert config == {**yaml.safe_load((ROOT / "mkdocs.yml").read_text(encoding="utf-8")),
-                      "site_name": "独立预览"}
+    config = (site / "mkdocs.yml").read_text(encoding="utf-8")
+    expected = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert config == re.sub(r"^site_name: .*", "site_name: 独立预览", expected)
 
 
 def test_readme_export(tmp_path: Path) -> None:
@@ -394,6 +395,21 @@ def test_readme_export(tmp_path: Path) -> None:
         cwd=ROOT, capture_output=True, text=True, timeout=90, check=False,
     )
     assert build.returncode == 0, build.stderr
+    titles, descriptions = set(), set()
+    for path in (custom / "site").rglob("index.html"):
+        head = path.read_text(encoding="utf-8").split("</head>", 1)[0]
+        location = path.parent.relative_to(custom / "site").as_posix()
+        canonical = urljoin("https://ztxtech.github.io/dstz/docs/", location + "/")
+        assert f'<link rel="canonical" href="{canonical}">' in head
+        assert f'<meta property="og:url" content="{canonical}">' in head
+        title = re.findall(r"<title>(.+?)</title>", head)
+        description = re.findall(r'<meta name="description" content="([^"]+)"', head)
+        assert len(title) == len(description) == 1, path
+        assert f'<meta property="og:title" content="{title[0]}">' in head
+        assert f'<meta property="og:description" content="{description[0]}">' in head
+        assert title[0] not in titles and description[0] not in descriptions, path
+        titles.add(title[0])
+        descriptions.add(description[0])
     api = custom / "site/api"
     atom = (api / "core/atom/index.html").read_text(encoding="utf-8")
     for location in ("heading", "toc"):

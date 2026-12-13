@@ -6,6 +6,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 from unittest.mock import Mock
@@ -49,6 +50,15 @@ def test_examples(tmp_path: Path) -> None:
         </feed>""")
     gallery.build(tmp_path, papers, "main")
     page = (tmp_path / "index.html").read_text(encoding="utf-8")
+    homepage = "https://ztxtech.github.io/dstz/"
+    assert f'<link rel="canonical" href="{homepage}">' in page
+    metadata = json.loads(page.split('<script type="application/ld+json">')[1].split("</script>")[0])
+    assert metadata["url"] == homepage and metadata["programmingLanguage"] == "Python"
+    assert f'<meta name="description" content="{html.escape(metadata["description"])}">' in page
+    sitemap = ET.parse(tmp_path / "sitemap.xml")
+    urls = [item.text for item in sitemap.findall(".//{*}loc")]
+    api_urls = {homepage + method["api_path"].split("#")[0] for method in methods}
+    assert sorted(urls) == sorted(api_urls | {homepage})
     assert "&lt;b&gt;Graph&lt;/b&gt;" in page and "A &amp; B" in page
     assert "https://arxiv.org/abs/2402.13058v2" in page
     assert "10.48550/arXiv.2402.13058" in page

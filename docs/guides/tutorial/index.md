@@ -1,3 +1,9 @@
+---
+title: 动手学证据理论 · Dempster–Shafer 理论与 Python 实践
+description: 从两份降雨概率相同的预报学起，动手计算信任函数、融合冲突证据，再用 Python 实现多视图融合。课程提供算例、练习和论文导读。
+image: assets/two-stations.png
+---
+
 # 动手学证据理论
 
 明天下雨的概率是 50%。这句话背后可能有两张完全不同的记录单。

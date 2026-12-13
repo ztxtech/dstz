@@ -1,3 +1,8 @@
+---
+title: 安装 DSTZ 并用 Python 融合两份证据
+description: 用 pip 安装 DSTZ，运行第一个证据融合示例。按需安装绘图、PyTorch 训练和 JAX 自动求导扩展。
+---
+
 # 安装与快速上手
 
 如果你已经知道要解决的问题，可以直接[按任务查用法](functions/index.md)。
