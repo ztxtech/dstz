@@ -4,7 +4,8 @@
 的幂集；幂集里的每个焦元都被包装成 `Element`，其 `value` 是一个 `set`。
 """
 
-from itertools import combinations
+from collections.abc import Hashable, Iterable, Iterator
+from itertools import combinations, product
 
 from dstz.core.atom import Element, atom_set
 from dstz.element.graph import Graph
@@ -54,7 +55,126 @@ def _raw_atoms(items) -> list:
         >>> _raw_atoms([Element('A'), 'B'])
         ['A', 'B']
     """
-    return [getattr(item, "value", item) for item in items]
+    return [item.value if isinstance(item, Element) else item for item in items]
+
+
+def ternary_features(frame: Iterable[Hashable], focal: object) -> dict[Hashable, int]:
+    """把可转移信念模型（TBM）的单个非空焦元编码为三值状态。
+
+    设 $A$ 为焦元。框架中不属于 $A$ 的命题取 $-1$。若 $A$ 只有一个成员，
+    该成员取 $1$。若 $A$ 有多个成员，每个成员取 $0$（半真）。
+
+    Usage:
+        区分待分辨的候选与同时成立的事件
+
+        固定命题的顺序，逐个焦元生成顶点特征。若已知 A 与 B 同时成立，直接给两者赋 1。
+        下面的记录表示 A 和 B 还有待分辨，C 已经排除。
+
+    Args:
+        frame: 辨识框架中的互异原子，按输入顺序生成键。接受裸标签或 `Element`。
+        focal: 非空集合、标量原子或其 `Element` 包装。
+
+    Returns:
+        dict[Hashable, int]: 每个命题到整数 −1、0 或 1 的映射，可作为 `Graph` 的 `features`。
+
+    Raises:
+        TypeError: 标签不可哈希，或焦元是图、排列等非集合结构。
+        ValueError: 框架有重复原子、焦元为空或含有框架外的原子。
+
+    References:
+        Zhan、He 与 Deng（2026），[Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913)，
+        第 4.2 节表 2 和第 4.3 节式 (14)。
+
+    Examples:
+        >>> from dstz.element.combination import ternary_features
+        >>> ternary_features('ABC', {'A', 'B'})
+        {'A': 0, 'B': 0, 'C': -1}
+        >>> ternary_features('ABC', 'A')
+        {'A': 1, 'B': -1, 'C': -1}
+    """
+    atoms = _raw_atoms(frame)
+    members = focal_set(focal)
+    if len(set(atoms)) != len(atoms):
+        raise ValueError('框架中的原子不能重复')
+    if not members or not members.issubset(atoms):
+        raise ValueError('焦元必须是框架的非空子集')
+    inside = 1 if len(members) == 1 else 0
+    return {atom: inside if atom in members else -1 for atom in atoms}
+
+
+def ternary_codes(n: int) -> Iterator[tuple[int, ...]]:
+    r"""枚举 $n$ 个命题的全部 $3^n$ 种三值判断。
+
+    Usage:
+        构造完整的三值真值表
+
+        先固定命题顺序，再将每行编码与命题一一配对。两项检查有九种记录，
+        包括同时检出、同时排除以及任一检查结果为半真的情况。
+
+    Args:
+        n: 命题数，须为正整数。
+
+    Returns:
+        Iterator[tuple[int, ...]]: 按 −1、0、1 的字典序逐行返回三值编码。
+
+    Raises:
+        TypeError: 命题数为布尔值或非整数。
+        ValueError: 命题数小于 1。
+
+    References:
+        Zhan、He 与 Deng（2026），[Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913)，
+        第 3.3 节和式 (18)。
+
+    Examples:
+        >>> from dstz.element.combination import ternary_codes
+        >>> list(ternary_codes(1))
+        [(-1,), (0,), (1,)]
+        >>> len(list(ternary_codes(2)))
+        9
+    """
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise TypeError('命题数必须是整数')
+    if n < 1:
+        raise ValueError('命题数必须为正')
+    return product((-1, 0, 1), repeat=n)
+
+
+def max_deng_codes(n: int) -> Iterator[tuple[int, ...]]:
+    r"""逐个生成最大 Deng 熵对应的等质量三进制编码。
+
+    长度为 $n$ 的编码中至少有一位为 $0$。去掉仅含 $-1$ 与 $1$ 的编码后，
+    剩余数量为
+
+    $$
+    N=3^n-2^n.
+    $$
+
+    Usage:
+        核对最大熵分布中每个焦元包含多少种状态
+
+        固定框架大小，按位将 −1 排除，保留 0 和 1 对应的原子。
+        两个原子时有五种等质量编码，其中三种投影到同一双元素集合。
+
+    Args:
+        n: 辨识框架中的原子数，须为正整数。
+
+    Returns:
+        Iterator[tuple[int, ...]]: 按 −1、0、1 的字典序逐行返回长度为 `n` 的整数元组，按需枚举。
+
+    Raises:
+        TypeError: 输入为布尔值或非整数。
+        ValueError: 输入小于 1。
+
+    References:
+        Zhan、He 与 Deng（2026），[Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913)，
+        第 4.4 节表 3–4。通用三值状态允许全确定的编码。
+
+    Examples:
+        >>> from dstz.element.combination import max_deng_codes
+        >>> list(max_deng_codes(2))
+        [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)]
+    """
+    return (code for code in ternary_codes(n) if 0 in code)
 
 
 def simple_space(n) -> set:

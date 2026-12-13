@@ -93,6 +93,10 @@ def plot_focals(ev: Evidence, *, title: str = "Structured evidence") -> "matplot
         labels = [str(node) for node in nodes]
         if len(set(labels)) < len(set(nodes)):
             labels = [repr(node) for node in nodes]
+        if graphs and focal.features:
+            for node, value in focal.features:
+                index = indices[node]
+                labels[index] = f"{labels[index]}\n{value}"
         for index, label in enumerate(labels):
             axis.text(*positions[index], label, ha="center", va="center", color=ink,
                       parse_math=False, bbox=dict(boxstyle="circle,pad=0.42", fc="white", ec=blue))

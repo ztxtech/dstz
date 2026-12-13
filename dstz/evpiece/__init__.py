@@ -1,5 +1,6 @@
 """按证据语义组织的组合、分解、变换和采样运算。"""
 
+from dstz.evpiece.continuous import IntervalEvidence
 from dstz.evpiece.decision import decide, inverse_pignistic
 from dstz.evpiece.decomposition import (
     canonical_weights,
@@ -49,9 +50,11 @@ from dstz.evpiece.single import (
     plausibility_transformation,
     shafer_discounting,
     temperature_transformation,
+    ternary_mass,
 )
 
 __all__ = [
+    "IntervalEvidence",
     "canonical_weights",
     "cautious_rule",
     "coarsening",
@@ -88,6 +91,7 @@ __all__ = [
     "sample_focals",
     "shafer_discounting",
     "temperature_transformation",
+    "ternary_mass",
     "vacuous_extension",
     "wang_orthogonal_rule",
     "yager_rule",

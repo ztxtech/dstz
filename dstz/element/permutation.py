@@ -43,7 +43,7 @@ def _raw_atoms(items) -> list:
         >>> _raw_atoms([Element('B'), 'A'])
         ['B', 'A']
     """
-    return [getattr(item, "value", item) for item in items]
+    return [item.value if isinstance(item, Element) else item for item in items]
 
 
 def permutation_set(simple_space, allow_empty=False) -> set:

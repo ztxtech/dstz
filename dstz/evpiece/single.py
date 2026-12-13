@@ -9,6 +9,7 @@ import math
 
 from dstz.core.atom import Element, atom_set
 from dstz.core.distribution import Evidence
+from dstz.element.graph import Graph
 from dstz.math.func import pl
 
 
@@ -232,3 +233,64 @@ def temperature_transformation(ev, t) -> Evidence:
         res[key] = value / norm_factor
 
     return res
+
+
+def ternary_mass(ev: Evidence) -> Evidence:
+    r"""按三值表中仍有可能成立的命题汇总质量。
+
+    第 $i$ 行的概率为 $p_i$，命题 $v$ 的取值为 $t_i(v)$。保留真和半真的命题，
+    累加映到同一集合的概率。此投影舍去有向边以及真和半真之间的区别。
+
+    $$
+    m(A)=\sum_{i:\,\{v:t_i(v)\ne -1\}=A}p_i.
+    $$
+
+    Usage:
+        从三值记录计算一个命题的似然度
+
+        每条记录用同一组顶点，并逐个给出真、假或半真。先将这些记录投影到集合，
+        再用 `pl` 累加与目标相交的质量。下面的两行都没有排除 A。
+
+    Args:
+        ev: `Element(Graph(...))` 到概率的映射。每张图在相同的非空框架上
+            完整赋值，每个值取 −1、0 或 1。概率非负且和为 1。
+
+    Returns:
+        Evidence: 以原子集合为焦元的质量分配。全假行映到空集，保留其质量。
+
+    Raises:
+        TypeError: 焦元不是图。
+        ValueError: 框架为空或不一致、特征缺失、非三值特征或概率非法。
+
+    References:
+        Zhan、He 与 Deng（2026），[Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913)，
+        第 5.2 节例 8，式 (20)–(23)。
+
+    Examples:
+        >>> from dstz import Element, Evidence, Graph, pl
+        >>> from dstz.evpiece import ternary_mass
+        >>> both = Graph('AB', features={'A': 1, 'B': 1})
+        >>> missing = Graph('AB', features={'A': 0, 'B': 1})
+        >>> projected = ternary_mass(Evidence({Element(both): 0.4, Element(missing): 0.6}))
+        >>> pl(Element('A'), projected)
+        1.0
+    """
+    result = Evidence()
+    frame = None
+    for key, probability in ev.items():
+        graph = key.value
+        if not isinstance(graph, Graph):
+            raise TypeError('三值记录必须用图焦元表示')
+        if frame is None:
+            frame = graph.vertices
+        if not frame or graph.vertices != frame or len(graph.features) != len(frame):
+            raise ValueError('三值记录需要在同一非空框架上逐个赋值')
+        if any(value not in (-1, 0, 1) for _, value in graph.features):
+            raise ValueError('三值记录只能取 -1、0、1')
+        if not 0 <= probability <= 1:
+            raise ValueError('概率必须在 [0, 1] 内')
+        focal = Element({node for node, value in graph.features if value != -1})
+        result[focal] = result.get(focal, 0.0) + probability
+    if not math.isclose(math.fsum(ev.values()), 1.0, rel_tol=1e-12):
+        raise ValueError('记录概率之和必须为 1')
+    return result

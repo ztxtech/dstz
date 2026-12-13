@@ -12,6 +12,8 @@
 
 `dstz` 让一份证据保留暂时无法区分的可能性。用 `Element` 表示集合、排列或有向图，用 `Evidence` 保存各焦元的质量。可以直接组合两份证据，也可以从网络输出或聚类结果得到质量分配。
 
+“A 或 B 发生了”和“A、B 同时发生了”涉及同样的两个命题。按 [FSS 论文的三值编码](https://doi.org/10.1016/j.fss.2026.109913)，前者可写成 `(0, 0)`，后者写成 `(1, 1)`。每个图焦元可以有自己的[真值表和连续特征](https://github.com/ztxtech/dstz/blob/main/docs/guides/structure.md)。如果观测给出的是取值范围，可以用 `IntervalEvidence` 对区间做积分和融合。
+
 ## 安装
 
 已发布的版本可用 `python -m pip install dstz` 安装。使用当前仓库的新增功能时，在仓库根目录安装开发版。

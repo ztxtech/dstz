@@ -117,4 +117,49 @@ True
 
 精确方法会枚举所有不确定假设的组合。框架较大时，可以直接抽样。默认只抽非空集合，传 `normalize=False` 会把空集也计入频率。固定 `seed` 可复现一次抽样，不能消除抽样误差。
 
+## 区间观测的积分和融合 {#interval-evidence}
+
+假设预报给出一段可能的降水量 $[l,r]$，单位是毫米。左、右端点本身也有不确定性。用 $f(l,r)$ 表示两个端点的联合密度，单位是每平方毫米。在 $0\leq l\leq r\leq 1$ 的三角形上，常数密度 2 的积分恰好为 1。
+
+对于目标范围 $[a,b]$，信任度 `bel` 累计完全落在其中的区间。下式假设目标位于支持域内。
+
+$$
+\operatorname{Bel}([a,b])=\int_a^b\int_l^b f(l,r)\,dr\,dl.
+$$
+
+似然度 `pl` 累计与目标有交点的区间，共同度 `q` 累计覆盖整个目标的区间。相同的预报模型下，两次独立观测可以看作分别从三角形中取一个端点对。融合时取两个区间的交集。
+
+```pycon
+>>> from dstz import IntervalEvidence
+>>> rain_range = IntervalEvidence(0, 1, lambda left, right: 2.0)
+>>> round(rain_range.bel(0.25, 0.75), 7), round(rain_range.q(0.25, 0.75), 7)
+(0.25, 0.125)
+>>> raw = rain_range.combine(rain_range, normalize=False)
+>>> round(raw.conflict, 6), round(raw.bel(0, 1), 6)
+(0.333333, 0.666667)
+>>> fused = rain_range.combine(rain_range)
+>>> round(fused.bel(0.25, 0.75), 7), round(fused.pl(0.25, 0.75), 7)
+(0.5, 0.8984375)
+
+```
+
+两次观测有 `1/3` 的质量落在空交集上。默认只对非空交集归一化，`conflict` 记录本次归一化前的冲突量。完全冲突时可传 `normalize=False` 查看原始结果。
+
+再加入第三次独立观测。三个区间有公共交集，当且仅当三个左端点都排在三个右端点之前，端点相等的概率为零。把六个端点从小到大排列，前三位来自不同观测的概率为 $(4/5)(2/4)=2/5$。要得到三次观测的总冲突，每一步都保留原始质量。
+
+```pycon
+>>> triple = raw.combine(rain_range, normalize=False)
+>>> round(triple.bel(0, 1), 6), round(triple.conflict, 6)
+(0.4, 0.6)
+>>> round(fused.combine(rain_range).conflict, 6)
+0.4
+
+```
+
+最后一行先对前两次的非空结果归一化。第三次加入时，相容的条件概率为 $(2/5)/(2/3)=3/5$，这一步的冲突为 $2/5$。
+
+这里采用 [Smets 的实轴信任函数](https://doi.org/10.1016/j.ijar.2005.04.001)。`IntervalEvidence` 适用于有限范围内的光滑端点密度。单点或整条对角线上的集中质量需要另外建模。数值积分默认每维从两段开始，比较 7 点 Gauss 和 15 点 Kronrod 公式的估计，差距较大时对半细分。窄峰仍可能落在采样点之间，可增大初始分段数 `panels` 检查结果是否稳定。
+
+处理时间戳时，建议先减去共同的起始时刻，用经过的秒数表示端点。积分器在局部坐标上分段。若加回起点时偏移量被舍入，它会用相邻浮点坐标处的密度做线性插值。若一个峰比相邻浮点数的间距还窄，回调函数就很难描述这个峰。
+
 接下来可以了解[焦元结构和数值后端](structure.md)，或用这份预报[推断路面状况](network.md)。

@@ -56,10 +56,13 @@ def _encode(value: Any) -> Any:
     if type(value) in (set, frozenset):
         return {'set': sorted((_label(item) for item in value), key=json.dumps)}
     if type(value) is Graph:
-        return {
+        record = {
             'vertices': sorted((_label(node) for node in value.vertices), key=json.dumps),
             'edges': sorted((_label(edge) for edge in value.edges), key=json.dumps),
         }
+        if value.features:
+            record['features'] = sorted((_label(pair) for pair in value.features), key=json.dumps)
+        return record
     if type(value) not in (str, int, float, tuple):
         raise TypeError('不支持的焦元类型')
     return _label(value)
@@ -67,6 +70,8 @@ def _encode(value: Any) -> Any:
 
 def dumps(ev: Evidence) -> str:
     """将证据写成稳定的 JSON 文本，保留有限浮点权重，不归一化。
+
+    带特征的图另存 `features` 键值对数组。普通图只保存顶点与边。
 
     Args:
         ev (Evidence): 以 Element 为键的稀疏证据。字符串标签须可编码为 UTF-8。
@@ -173,11 +178,16 @@ def loads(text: str) -> Evidence:
             raise ValueError('集合、顶点和边必须用数组表示')
         if isinstance(value, dict) and value.keys() == {'set'}:
             value = _members(value['set'])
-        elif isinstance(value, dict) and value.keys() == {'vertices', 'edges'}:
+        elif isinstance(value, dict) and value.keys() in (
+                {'vertices', 'edges'}, {'vertices', 'edges', 'features'}):
             edges = _members(value['edges'])
             if any(not isinstance(edge, tuple) or len(edge) != 2 for edge in edges):
                 raise ValueError('边必须是两个端点组成的数组')
-            value = Graph(_members(value['vertices']), edges)
+            features = _members(value.get('features', []))
+            if any(not isinstance(pair, tuple) or len(pair) != 2 or type(pair[1]) not in (int, float)
+                   for pair in features):
+                raise ValueError('图特征必须是顶点与数值组成的数组')
+            value = Graph(_members(value['vertices']), edges, features=features)
         else:
             value = _label(value, decoding=True)
         element = Element(value)

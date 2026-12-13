@@ -1,5 +1,6 @@
 # `dstz.evpiece` 模块
 
+- [`dstz.evpiece.continuous`](continuous.md)
 - [`dstz.evpiece.decision`](decision.md)
 - [`dstz.evpiece.decomposition`](decomposition.md)
 - [`dstz.evpiece.dual`](dual.md)

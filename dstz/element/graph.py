@@ -4,37 +4,63 @@
 不会像 RPS 左交那样按左侧顺序重新连接剩余顶点。
 """
 
-from collections.abc import Hashable, Iterable
+import math
+from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
+from numbers import Integral, Real
+from typing import Optional, Union
+
+Feature = Union[int, float]
+FeatureRule = Callable[[Hashable, Feature, Feature], Feature]
 
 
 @dataclass(frozen=True)
 class Graph:
-    """以顶点集和有向边集共同标识的不可变图，可用作 `Element` 的值。"""
+    """以顶点、有向边和可选的顶点特征共同标识一个图焦元。
+
+    `dict(graph.features)` 给出这一个焦元对各顶点的判断。真值不同的两张图
+    可以分别赋予质量。顶点上没有记录的特征与显式的 0 可以区分。
+    """
 
     vertices: frozenset[Hashable]
     edges: frozenset[tuple[Hashable, Hashable]]
+    features: frozenset[tuple[Hashable, Feature]] = frozenset()
 
     def __init__(
         self,
         vertices: Iterable[Hashable],
         edges: Iterable[tuple[Hashable, Hashable]] = (),
+        *,
+        features: Union[Mapping[Hashable, Feature], Iterable[tuple[Hashable, Feature]]] = (),
     ) -> None:
         """构造简单有向图，保留孤立顶点并合并重复边。
 
         Args:
-            vertices: 所有可哈希的顶点。
-            edges: 从起点到终点的二元组序列，默认无边。
+            vertices (Iterable[Hashable]): 所有可哈希的顶点，允许为空。
+            edges (Iterable[tuple[Hashable, Hashable]]): 起点和终点组成的二元组序列，
+                默认 `()` 表示无边。两端必须不同且都属于顶点集。
+            features: 顶点到真值或连续测量值的映射，也可传键值对序列。默认 `()` 表示
+                无特征。整数限 −1、0、1，浮点数可取任意有限值，量纲由调用方约定。
 
         Returns:
             None: 初始化当前图。
 
         Raises:
-            ValueError: 边的端点数量不为二、端点不在图中或存在自环。
+            TypeError: 顶点不可哈希、输入不能迭代、特征为布尔值或非实数。
+            ValueError: 边格式错误、有自环、端点或特征不在图中、特征重复、
+                整数越界或连续值非有限。
+
+        References:
+            Zhan、Li 与 Deng（2024），[Random Graph Set and Evidence Pattern Reasoning Model](https://arxiv.org/abs/2402.13058v2)
+            第 4 节。顶点特征是本包对图结构的扩展。三值编码依据 Zhan 等（2026），
+            [Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913) 表 1–2。
 
         Examples:
+            >>> from dstz.element.graph import Graph
             >>> Graph('abc', [('a', 'b')]).vertices == frozenset('abc')
             True
+            >>> dict(Graph('ABC', features={'A': 0, 'B': 0.25}).features)['A']
+            0
         """
         nodes = frozenset(vertices)
         arcs = frozenset((source, target) for source, target in edges)
@@ -43,6 +69,22 @@ class Graph:
                 raise ValueError('边的两个端点必须属于顶点集')
             if source == target:
                 raise ValueError('简单有向图不允许自环')
+        entries = features.items() if isinstance(features, Mapping) else features
+        values = {}
+        for node, value in entries:
+            if node not in nodes or node in values:
+                raise ValueError('特征必须对应图中唯一的顶点')
+            if isinstance(value, bool) or not isinstance(value, Real):
+                raise TypeError('特征需要三值整数或连续实数')
+            if isinstance(value, Integral):
+                if value not in (-1, 0, 1):
+                    raise ValueError('整数特征只能取 -1、0、1')
+                values[node] = int(value)
+            else:
+                if not math.isfinite(value):
+                    raise ValueError('连续特征必须有限')
+                values[node] = float(value)
+        object.__setattr__(self, 'features', frozenset(values.items()))
         object.__setattr__(self, 'vertices', nodes)
         object.__setattr__(self, 'edges', arcs)
 
@@ -70,32 +112,114 @@ class Graph:
         edges = ((sequence[index - 1], sequence[index]) for index in range(1, len(sequence)))
         return cls(vertices, edges)
 
-    def intersection(self, other: 'Graph') -> 'Graph':
-        """分别求顶点集和边集的交集。
+    def _merge_features(
+        self, other: 'Graph', nodes: frozenset[Hashable], rule: Optional[FeatureRule],
+    ) -> dict[Hashable, Feature]:
+        """只合并结果图中存在的顶点特征。
+
+        Usage:
+            核对两张图在同一个顶点上的不同判断
+
+            调用图交或图并时传入处理两侧取值的规则。只出现一次的值直接保留，
+            双方都未赋值的顶点仍然缺省。
 
         Args:
-            other: 参与求交的另一张图。
+            other: 右侧图，规则参数按左右次序传递。
+            nodes: 参与结果的顶点集合。
+            rule: 接收顶点、左值和右值的函数，或用 `None` 要求共有值一致。
+
+        Returns:
+            dict[Hashable, Feature]: 按顶点索引的合并结果，构造图时再校验数值。
+
+        Raises:
+            ValueError: 共有顶点特征不一致且没有提供规则。
+
+        References:
+            `dstz/element/graph.py @ v0.0.8` 的图交与图并。顶点值的合并由调用者指定。
+
+        Examples:
+            >>> from dstz import Graph
+            >>> a = Graph('x', features={'x': 1})
+            >>> b = Graph('x', features={'x': 0})
+            >>> dict(a.intersection(b, feature_rule=lambda node, x, y: min(x, y)).features)
+            {'x': 0}
+        """
+        result = {node: value for node, value in self.features if node in nodes}
+        for node, right in other.features:
+            if node not in nodes:
+                continue
+            if node not in result:
+                result[node] = right
+            elif rule is not None:
+                result[node] = rule(node, result[node], right)
+            elif result[node] != right:
+                raise ValueError(f'顶点 {node!r} 的特征不同，请指定 feature_rule')
+        return result
+
+    def intersection(self, other: 'Graph', *, feature_rule: Optional[FeatureRule] = None) -> 'Graph':
+        r"""分别求顶点集和边集的交集。
+
+        对图 $G_i=(V_i,E_i)$，交集保留共同边，不重连顶点。
+
+        $$
+        G_1\cap G_2=(V_1\cap V_2,E_1\cap E_2).
+        $$
+
+        Args:
+            other (Graph): 参与求交的另一张图。
+            feature_rule: 共有特征的运算，依次接收顶点、左值、右值。默认 `None` 要求
+                共有值一致。结果顶点仅一侧有特征时直接沿用该值。
 
         Returns:
             Graph: 只含共同顶点和共同有向边的图。
 
+        Raises:
+            ValueError: 共有值不同且未提供规则，或规则返回非法数值。
+            TypeError: 规则返回布尔值或非实数。
+
+        References:
+            Zhan、Li 与 Deng（2024），[随机图集第 4 节](https://arxiv.org/abs/2402.13058v2)。
+            本包选用顶点和有向边分别相交的规则。
+
         Examples:
+            >>> from dstz.element.graph import Graph
             >>> Graph.from_order('ab').intersection(Graph.from_order('ba')) == Graph('ab')
             True
         """
-        return Graph(self.vertices & other.vertices, self.edges & other.edges)
+        nodes = self.vertices & other.vertices
+        features = self._merge_features(other, nodes, feature_rule)
+        return Graph(nodes, self.edges & other.edges, features=features)
 
-    def union(self, other: 'Graph') -> 'Graph':
-        """分别求顶点集和边集的并集。
+    def union(self, other: 'Graph', *, feature_rule: Optional[FeatureRule] = None) -> 'Graph':
+        r"""分别求顶点集和边集的并集。
+
+        对图 $G_i=(V_i,E_i)$，并集为
+
+        $$
+        G_1\cup G_2=(V_1\cup V_2,E_1\cup E_2).
+        $$
 
         Args:
-            other: 参与求并的另一张图。
+            other (Graph): 参与求并的另一张图。
+            feature_rule: 共有特征的运算，依次接收顶点、左值、右值。默认 `None` 要求
+                共有值一致。结果顶点仅一侧有特征时直接沿用该值。
 
         Returns:
             Graph: 包含双方所有顶点和有向边的图。
 
+        Raises:
+            ValueError: 共有值不同且未提供规则，或规则返回非法数值。
+            TypeError: 规则返回布尔值或非实数。
+
+        References:
+            Zhan、Li 与 Deng（2024），[随机图集第 4 节](https://arxiv.org/abs/2402.13058v2)。
+            本包选用顶点和有向边分别取并的规则。
+
         Examples:
+            >>> from dstz.element.graph import Graph
             >>> Graph('a').union(Graph('b')) == Graph('ab')
             True
         """
-        return Graph(self.vertices | other.vertices, self.edges | other.edges)
+        nodes = self.vertices | other.vertices
+        features = self._merge_features(other, nodes, feature_rule)
+        return Graph(nodes, self.edges | other.edges, features=features)

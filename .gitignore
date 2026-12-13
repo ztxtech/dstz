@@ -421,3 +421,6 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,linux,windows,python,jetbrains+all,pycharm
 /all_code.txt
+
+/AGENTS.md
+/.agents/local/

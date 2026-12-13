@@ -2,6 +2,91 @@
 
 同样是 A、B、C 三个原子，集合能表达有哪些成员，排列还能表达先后次序，图可以表达分叉和汇合。先确定焦元的含义，再选焦元间的运算，最后决定如何处理空结果。
 
+## 每个焦元有自己的真值表
+
+两台传感器监测 A、B、C 三个开关。第一条记录只知道 A 和 B 中有一个打开，第二条记录确认 A、B 都打开。两条记录都排除了 C。如果只写下涉及的开关 `{A, B}`，就会丢掉两条记录的区别。
+
+按 [Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913) 第 2.4 节的平衡三进制约定，`−1` 表示假，`0` 表示半真，`1` 表示真。只知道一个判断没有达到 `1` 时，它仍有 `0` 和 `−1` 两种可能。下面将表 2 中的待分辨状态和式 (14) 中的同时发生状态放在同一个例子里。
+
+| 记录 | A | B | C | 分配给整条记录的质量 |
+| --- | ---: | ---: | ---: | ---: |
+| A、B 待分辨 | 0 | 0 | −1 | 0.2 |
+| A、B 同时打开 | 1 | 1 | −1 | 0.8 |
+
+在随机图集中，每一行都是一张图。这里用同一个顶点集，在 `features` 里记录这一行的判断。改变任一顶点的值，就能单独给这张图分配质量。没有观测的顶点可以省略特征，显式的 `0` 则有自己的含义。
+
+```pycon
+>>> from dstz import Element, Evidence, Graph, graph_rule, ternary_features
+>>> either = Graph("ABC", features=ternary_features("ABC", {"A", "B"}))
+>>> both = Graph("ABC", features={"A": 1, "B": 1, "C": -1})
+>>> readings = Evidence({Element(either): 0.2, Element(both): 0.8})
+>>> [(dict(k.value.features)["A"], m) for k, m in readings.items()]
+[(0, 0.2), (1, 0.8)]
+
+```
+
+`ternary_features` 按可转移信念模型（TBM）转换集合焦元。单元素焦元的成员取 `1`，多元素焦元的各成员取 `0`，框架内其余命题取 `−1`。要表达“同时发生”，像 `both` 那样直接给出这一行。
+
+论文式 (14) 的第一行把 C 也保留为半真，编码是 `(0, 0, 0)`。把这行和第二行一起投影到集合，就能看到 `0.2` 的质量分给了 `{A, B, C}`。
+
+```pycon
+>>> from dstz.evpiece import ternary_mass
+>>> pending = Graph("ABC", features=ternary_features("ABC", set("ABC")))
+>>> original = Evidence({Element(pending): 0.2, Element(both): 0.8})
+>>> ternary_mass(original) == {Element(set("ABC")): 0.2, Element(set("AB")): 0.8}
+True
+
+```
+
+图交决定保留哪些顶点和边。共同顶点上的两个判断如何合并，由 `feature_rule` 指定。下面仅在这个例子中约定两个判断取较小值。第一条记录与第二条记录求交后，A 和 B 仍保留中间值。`graph_rule` 把相同结果的质量累加。
+
+```pycon
+>>> from functools import partial
+>>> operation = partial(Graph.intersection, feature_rule=lambda node, x, y: min(x, y))
+>>> result = graph_rule(readings, Evidence({Element(either): 1.0}), operation)
+>>> result == {Element(either): 1.0}
+True
+>>> sensor = Graph("ABC", features={"A": 0.35, "B": -0.1})
+>>> dict(sensor.features)["A"]
+0.35
+
+```
+
+运算接收顶点、左值和右值，因此不同顶点可以有各自的规则。要按焦元选择规则，可在 `graph_rule` 的 `operation` 中读取两张图的 `features` 后再调用图交或图并。双方给出了不同的值而未指定规则时，会抛出 `ValueError`。只给出一侧的值时，结果中保留该顶点就沿用该值。
+
+浮点特征可以记录连续测量值。若观测本身是一段范围，且左右端点都有不确定性，可对[区间焦元的密度积分](evidence.md#interval-evidence)。
+
+### 用三值记录计算似然度
+
+论文表 5 中，A 和 B 分别表示检测到裂纹和涂层缺陷。五类检测记录的两个字段都用 `1`、`−1`、`0` 表示检出、排除、结果待定。每一行都有自己的概率。要计算裂纹的似然度，可以把每行取值为 `0` 或 `1` 的字段放进一个集合，再对相同集合累加概率。
+
+```pycon
+>>> from dstz import Element, Evidence, Graph, pl
+>>> from dstz.evpiece import ternary_mass
+>>> rows = {(1, -1): 0.10, (-1, 1): 0.05, (1, 1): 0.20, (1, 0): 0.25, (0, 0): 0.40}
+>>> records = Evidence({Element(Graph("AB", features={"A": x, "B": y})): p
+...                     for (x, y), p in rows.items()})
+>>> masses = ternary_mass(records)
+>>> round(masses[Element({"A", "B"})], 2), round(pl(Element("A"), masses), 2)
+(0.85, 0.95)
+
+```
+
+最后三行都保留了 A 和 B，质量合计为 `0.85`。再加上只保留 A 的 `0.10`，得到 `Pl(A) = 0.95`。这一步把三种记录合到一个集合中，需要区分检出与待定时仍可查原来的 `records`。
+
+同一批记录还可以核对表 6 的三进制前缀码。根据各行的出现概率计算平均码长，单位是每条记录用多少个三进制位。把以比特为单位的 Shannon 熵除以 `log₂ 3`，就得到相同单位下的熵。
+
+```pycon
+>>> import math
+>>> from dstz.math.stat.moment import shannon_entropy
+>>> words = {(0, 0): "0", (1, 0): "1", (1, 1): "20", (1, -1): "21", (-1, 1): "22"}
+>>> round(sum(p * len(words[row]) for row, p in rows.items()), 2)
+1.35
+>>> round(shannon_entropy(records) / math.log2(3), 3)
+1.288
+
+```
+
 ## 让焦元决定怎么交
 
 ```pycon
@@ -52,7 +137,7 @@ True
 ...     network.add_nodes_from(graph.vertices)
 ...     network.add_edges_from(graph.edges)
 ...     paths = nx.transitive_closure(network, reflexive=None)
-...     return Graph(paths.nodes, paths.edges)
+...     return Graph(paths.nodes, paths.edges, features=graph.features)
 ...
 >>> def common_reachability(left: Graph, right: Graph) -> Graph:
 ...     return reachability(left).intersection(reachability(right))
@@ -153,5 +238,30 @@ True
 ```
 
 质量集中在一个焦元上，按质量类别算 Shannon 熵是 0。这个焦元有两个原子，非特异性是 1 bit。Deng 熵计入三个非空子集，RPS 熵计入四个非空排列。两者分别给出 `log₂ 3` 和 `log₂ 4`。
+
+`ternary_codes` 给出式 (18) 中的完整三值空间，包括全假和全真。计算最大 Deng 熵时，论文表 3 和表 4 只枚举至少含一个半真位的编码。$n$ 个命题共有 $3^n-2^n$ 个这样的编码，每行质量相等。
+
+```pycon
+>>> from dstz import max_deng_codes, ternary_codes
+>>> len(list(ternary_codes(2))), len(list(ternary_codes(3)))
+(9, 27)
+>>> list(max_deng_codes(2))
+[(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)]
+>>> len(list(max_deng_codes(3)))
+19
+
+```
+
+把每行中取值为 `0` 或 `1` 的原子收集成一个集合。两原子时，最后三行都对应 `{A, B}`，所以这个集合得到 `3/5`，两个单元素集合各得到 `1/5`。要从编码核对论文式 (15)，可以把各行等分的质量投影到集合，再计算 Deng 熵。
+
+```pycon
+>>> frame = "ABC"
+>>> codes = list(max_deng_codes(len(frame)))
+>>> uniform = Evidence({Element(Graph(frame, features=dict(zip(frame, code)))): 1 / len(codes)
+...                     for code in codes})
+>>> math.isclose(deng_entropy(ternary_mass(uniform)), math.log2(19))
+True
+
+```
 
 下一篇介绍[如何训练证据模型](learning.md)。

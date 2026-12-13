@@ -47,6 +47,7 @@ nav:
   - ENN: api/enn.md
   - evpiece:
     - evpiece 模块: api/evpiece/index.md
+    - continuous: api/evpiece/continuous.md
     - decision: api/evpiece/decision.md
     - decomposition: api/evpiece/decomposition.md
     - dual: api/evpiece/dual.md
