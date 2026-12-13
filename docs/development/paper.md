@@ -4,7 +4,7 @@
 
 ## 从原文核对数值
 
-1. 在 `report.json` 中核对 `base`、`doi`、`host`、`pdf_sha256` 和 PDF 页码。页码从文件首页算起。预印本修订后，先比较文件摘要，再查公式是否变化。
+1. 在 `report.json` 中核对 `base`、`doi`、`host`、`pdf_sha256` 和 PDF 页码。页码从文件首页算起。出现 `layout_fractions` 时，打开原 PDF 逐项核对分子和分母。预印本修订后，先比较文件摘要，再查公式是否变化。
 2. 阅读 `candidate.patch` 的函数和两个算例。确认空集、全集、冲突、归一化和对数底数等约定。数值向量表示幂集时，索引是子集位掩码，索引 0 对应空集。用原文例子或独立推导重算期望值。函数和算例出自同一模型，可能共有同一个错误。
 3. 在隔离的检出目录核对补丁范围，确认只新增 `dstz/paper_*.py` 与 `tests/test_paper_*.py`。审查完成前不要在本机执行补丁。
 4. 对照现有 API。已有等价实现时，优先补充独立算例。需要新函数时，按[架构与扩展](architecture.md)选择归属模块，批量计算经 `dstz.math.backend`，补边界、异常和后端一致性测试。将调用示例写入使用文档，按[维护文档与发布](documentation.md)生成 API 页并验证导航。
@@ -27,6 +27,8 @@ git apply --check candidate.patch
 | `validate` | `scripts/paper_draft.py` 核对页码、公式编号或原文短语，限制函数体语法，用数值常量构造两条断言。支持标量和一维数值列表，测试会排除布尔值。两组期望值须能在测试容差内区分 | `validation_errors` 记录具体字段或截断位置。模型明确找不到依据时直接停止 |
 | `pytest`、`failed`、`review` | `scripts/paper_workflow.py` 在临时副本运行两条测试。执行未结束、未通过和待人工复核分别对应这三个状态 | 测试失败时查看 `pytest.txt`。不要用函数输出替换手算期望值 |
 
+PDF 转成文本时，分数线可能消失。`fraction_hints` 只处理已定位的编号公式。若等号右侧空白，上下两行的短符号同列且与等号逐一对应，工作流会把候选分式同时交给模型和审查者。遇到错位、复杂表达式或重复编号时会省略提示。原文选段始终保留。模型先写函数，再为各组输入写手算过程和期望值。
+
 `attempt` 表示生成次数，每次推理最多 660 秒。首次输出截断时，工作流丢弃残缺的内容，请模型缩短回答。首次草稿格式有误时，模型根据出错字段修正。两种情况合计最多重试一次，测试输出不会传回模型。
 
 检查算例时，先按参数顺序读 `inputs`。如果函数只接收一个 `list[float]`，`[2, 0]` 和 `[[2, 0]]` 都表示传入一个向量。两个标量参数则用 `[2, 0]`。函数体若因换行符重复转义而无法解析，会先还原换行，再执行同一套语法和参数检查。诊断会区分语法错误、未定义变量、参数重写和缺少返回值。
@@ -40,7 +42,7 @@ PDF 转换、推理和测试各用一个断网、非特权、只读容器。每�
 ```bash
 python -m pytest tests/test_paper*.py
 gh workflow run paper.yml --ref main -f doi=10.48550/arXiv.1806.01768 \
-  -f focus="Equation (1) uncertainty mass u from a vector of class evidence"
+  -f focus="Equation (1) uncertainty mass u. One list[float] evidence vector as input, return just u. Compare a nonzero example [2,0] and the zero-evidence boundary [0,0]."
 gh run list --workflow paper.yml --event workflow_dispatch --limit 3
 ```
 
