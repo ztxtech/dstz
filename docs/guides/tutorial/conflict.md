@@ -43,6 +43,38 @@
 
 析取会对**所有**配对取并集。把一方换成 {a,b}，另一方仍为 {a}，就能看出析取和 Dubois–Prade 混合规则的区别。多来源 PCR6 要一次传入所有来源，中途先分一次冲突可能改变结果。[Yager 1987](https://doi.org/10.1016/0020-0255%2887%2990007-7) · [Dubois 与 Prade 1988](https://doi.org/10.1111/j.1467-8640.1988.tb00279.x) · [PCR5](https://arxiv.org/abs/cs/0408064) · [PCR6](https://arxiv.org/abs/0806.1797)
 
+## 多源融合时，先后次序有多大影响 {#redistribution}
+
+三个独立来源分别肯定 a、a、b。PCR6 对这一组三方冲突按各自投入的质量分配。三方各投入 1，前两方都指向 a，合计拿回三分之二。若先合掉两个 a，就只剩一份质量为 1 的报告，下一步看到的双方势均力敌。
+
+```pycon
+>>> from dstz.evpiece import pcr6_rule, mean_rule, disjunctive_rule, florea_rule
+>>> round(pcr6_rule(x, x, y)[a], 4), pcr5_rule(pcr5_rule(x, x), y)[a]
+(0.6667, 0.5)
+>>> uncertain = Evidence({ab: 1.0})
+>>> for rule in (conjunctive_rule, disjunctive_rule, mean_rule, florea_rule):
+...     result = rule(x, uncertain)
+...     print([result.get(k, 0.0) for k in (a, ab)])
+[1.0, 0.0]
+[0.0, 1.0]
+[0.5, 0.5]
+[1.0, 0.0]
+
+```
+
+后四行改用相容的 a 和 ab。取交留下 a，取并保留 ab，平均相当于等概率选一份报告。Florea 对称权重在零冲突时给出交，冲突升高时提高并集的比重。把第二份改成一半支持 b、一半留给 ab，冲突为 0.5，此时 a 的质量为 $(1-0.5)\times0.5/(1-0.5+0.5^2)=1/3$。[Florea 等](https://doi.org/10.1016/j.inffus.2008.08.007) · [权重约定](../coverage.md)
+
+```pycon
+>>> partial = Evidence({b: 0.5, ab: 0.5})
+>>> round(florea_rule(x, partial)[a], 4)
+0.3333
+>>> round(jousselme_distance(x, uncertain), 4), jousselme_distance(x, y)
+(0.7071, 1.0)
+
+```
+
+最后一行比较两份各只有一个焦元的报告。此时距离的平方是 1 减去交并比。a 与 ab 的交并比为一半，a 与 b 的交并比为零。两个不同集合只要有共同成员，就能在距离中体现出来。
+
 ## 如果两个描述可以同时成立 {#overlap}
 
 把 a 和 b 换成“易碎”和“需冷藏”。两个传感器各确认其中一项。这时，上一张表里“交集为空”的前提还成立吗？
@@ -65,6 +97,42 @@ Dezert 与 Smarandache 的 DSmT 从命题出发，允许保留交与并构成的
 
 第四种状态“两者都没有”被两台传感器同时排除。若业务规则确实禁止“两者兼有”，删去这一状态，冲突就回到 1。例子里改变结果的是允许出现的状态。前面的 PCR5 则在给定框架下分配已经产生的冲突。
 
+## 候选可能漏列时，空集表示什么 {#open-world}
+
+两位分拣员都在 A、B 中选站点，实际还有一个尚未登记的站点。考虑两张总量为 1 的表。第一张只有一个来源，它给框架外的可能性留了 0.2。第二张来自两个闭世界来源，一人只支持 A，另一人给 B 分配 0.2，其余保留。合取后能分清这两种来历吗？
+
+```pycon
+>>> empty = Element(set())
+>>> outside = Evidence({empty: 0.2, a: 0.8})
+>>> disagreement = conjunctive_rule(x, Evidence({b: 0.2, ab: 0.8}))
+>>> outside == disagreement
+True
+
+```
+
+在[广义证据理论](https://doi.org/10.1007/s10489-015-0661-2)的开放世界解释下，第一张表的空集项表达框架不完备。第二张表的 0.2 可追溯到互斥报告。两张表相同，处理方式却取决于采集过程。若已经确认一个额外站点 c，可以显式扩展框架，给它分配这一项，再查询“在 a 或 b”的上界。本例只比较表示和语义。[第 6 单元](decisions.md)另算了保留冲突时的 BetP。
+
+```pycon
+>>> from dstz import pl
+>>> expanded = Evidence({Element({'c'}): 0.2, a: 0.8})
+>>> pl(ab, expanded), pl(Element({'c'}), expanded)
+(0.8, 0.2)
+
+```
+
+## 质量本身带相位时 {#complex}
+
+[复数信念分配](https://doi.org/10.1007/s10489-019-01617-y)把质量写成带幅值和相位的复数。用 Python 的复数构造一个二元例子，空集质量为零，两个单点的虚部互相抵消。检查“先求和再取模”和“先取模再求和”。
+
+```pycon
+>>> masses = [0.5 + 0.5j, 0.5 - 0.5j]
+>>> sum(masses), abs(sum(masses)), round(sum(map(abs, masses)), 4)
+((1+0j), 1.0, 1.4142)
+
+```
+
+两个模都小于 1，但直接把它们当成概率会超出总量 1。换成两个实数 0.5 再试，相位差消失，两种次序就一致了。这里用 Python 演算复质量的约束。DSTZ 的 `Evidence` 保存实数质量。[傅里叶变换](spectral.md#fourier)里出现的复数则来自给实质量乘上频率因子。
+
 ## 转发一次会增加多少信任
 
 新报告给 a 分配 0.6，其余留给全集。若两个独立来源都这样报告，只有两次都留在全集才无法确认 a，因此明确支持 a 的质量为 $1-0.4^2=0.84$。若只是同一条消息转发了两遍，来源记录已经足够让我们去重。
@@ -85,6 +153,8 @@ Dezert 与 Smarandache 的 DSmT 从命题出发，允许保留交与并构成的
 ```
 
 最后一行引入另一件事。若来源以 0.8 的概率可靠，其余时候只给全集，原来的 0.6 会变成 $0.8\times0.6$。折扣描述单个来源的可靠性。谨慎合取处理多个来源的信息重叠。一般规范权重可能大于 1，直接作概率解释只适用于普通简单支持因子。DSTZ 当前分解要求同框架且全集质量严格为正。[Denœux 的非独立来源组合](https://doi.org/10.1016/j.artint.2007.05.008)
+
+要从一份合取结果里反求多个简单支持，继续做[规范分解、内部冲突与证据撤回](decomposition.md)。
 
 ## 变式　给副本打折能替代去重吗
 

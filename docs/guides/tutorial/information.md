@@ -98,6 +98,28 @@ True
 
 只用一个三元集合会比上限少约 1.44 bit。对照 [max_deng_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.max_deng_entropy) 和 [max_rps_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.max_rps_entropy)，看哪一个用幂的差，哪一个按长度递推。若实际只能出现表中一部分焦元，就要用允许的那些焦元重新计算 $Z$。
 
+## 信息量方差和温度变换 {#temperature}
+
+A 与 AB 各有一半质量。按非空子集数平摊，A 的单位质量是 $1/2$，AB 的是 $1/6$。把两者各取负对数，信息量相差 $\log_2 3$ 比特。等权时，信息量方差正好是这个差的平方除以四。
+
+```pycon
+>>> from dstz.math.stat.moment import information_var
+>>> from dstz.evpiece import temperature_transformation
+>>> single, pair = Element({'A'}), Element({'A', 'B'})
+>>> source = Evidence({single: 0.5, pair: 0.5})
+>>> round(information_var(source), 4)
+0.628
+>>> for exponent in (0, 1, 2):
+...     changed = temperature_transformation(source, exponent)
+...     print(exponent, round(changed[single], 3), round(information_var(changed), 4))
+0 0.25 0.0
+1 0.5 0.628
+2 0.75 1.8841
+
+```
+
+这个接口把单位质量取 $t$ 次幂，乘回各自的子集数，再归一化。$t=0$ 时，四个内部选择等权，信息量方差降到零。若想恢复前面整个二元框架的最大熵分布，还缺一个键 B。试着把它以正质量加入输入再取零次幂。[温度变换论文](https://doi.org/10.1016/j.physa.2026.131662) · [信息量方差源码](../../api/math/stat/moment.md#dstz.math.stat.moment.information_var)
+
 ## 练习　先求最大熵再忘掉次序，会得到什么 {#forget-order}
 
 回到两个原子。把前面 `ordered_max` 中的每个排列转成集合。两个次序转成同一个集合时，先把它们的质量相加，再计算 Deng 熵。你预计结果会等于 `unordered_max` 的熵吗？

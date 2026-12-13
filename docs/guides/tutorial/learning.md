@@ -34,6 +34,26 @@ $$
 
 中点有四对等重的候选集，冲突拿走四分之一，剩下三项平分。远处的点 12 几乎收不到支持。四舍五入后看成全集质量 1。这里给定了原型，若要复现近邻分类实验，还要从训练集选邻居、估计距离尺度并选取邻居数。
 
+### 让查询点自己选邻居 {#knn}
+
+把第三个训练点放在 5，标签为乙。查询点在 1 时，最近的两个训练点仍然是 0 和 2。让它向右移动到 4，邻居换成 5 和 2。沿用前面的距离衰减，每次只合并入选的两份简单支持。
+
+```pycon
+>>> samples = [(0, left), (2, right), (5, right)]
+>>> for query in (1, 4):
+...     neighbors = sorted(samples, key=lambda row: abs(row[0] - query))[:2]
+...     result = Evidence({both: 1.0})
+...     for position, label in neighbors:
+...         support = 2.0 ** (-(position - query)**2)
+...         result = ds_rule(result, Evidence({label: support, both: 1 - support}))
+...     print([row[0] for row in neighbors], round(result[right], 4))
+[0, 2] 0.3333
+[5, 2] 0.5312
+
+```
+
+第二次只有乙获得直接支持，仍有 $0.5\times(1-1/16)=0.46875$ 留在全集。若只数票，两票全投给乙，就看不出较远的那一票有多弱。这里手选衰减参数，便于把选邻与合并两步分别核对。[选集第 29 章](https://doi.org/10.1007/978-3-540-44792-4_29)
+
 ## 把簇的集合也当成候选
 
 Masson 和 Denœux 的 evidential c-means（ECM）给每个样本分配一份簇子集质量，合称**可信划分**（credal partition）。每个非空子集 $A$ 的代表点 $\bar v_A$ 是其中各簇中心的平均值。用 $\alpha$ 惩罚过大的集合，$\beta>1$ 控制质量的分散程度，$\delta$ 是离群代价对应的距离。对一个样本，目标函数中的贡献为

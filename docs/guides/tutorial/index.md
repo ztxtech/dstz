@@ -43,6 +43,29 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | 研究新的事件表示 | [信息量](information.md) → [排列与图集](graphset.md) → [综合实验](lab.md) | 解释去掉次序怎样改变最大熵分布，算出来源图的概率怎样影响决策 |
 | 写综述或准备组会 | [研究脉络](traditions.md) → [经典选集逐章导读](classics.md) → [按问题选论文](papers.md) | 对照两篇原作，指出它们在哪个假设上分开 |
 
+## 按研究分支找实验 {#branches}
+
+| 方向 | 可以动手比较的两个问题 |
+| --- | --- |
+| 随机集、基本信念分配与不精确概率 | [从观测得到上下概率](bounds.md) · [逐个更新相容概率](conditioning.md) |
+| 统计推断与参数模型 | [由样本反推机器](inference.md) · [用计数预测下一次观测](possibility.md) |
+| 知识表示与审计 | [提示模型和认知逻辑](hints.md#knowledge) · [追溯共享凭证](hints.md#audit) |
+| 信念函数的表示与分解 | [从公共函数反演质量](transforms.md) · [规范分解与撤回](decomposition.md) |
+| 证据距离、冲突与多源融合 | [距离为零时的冲突](conflict.md) · [比例冲突再分配与混合规则](conflict.md#redistribution) |
+| 广义证据理论与复数信念分配 | [框架外的质量](conflict.md#open-world) · [相位与幅值](conflict.md#complex) |
+| 来源依赖与可靠性 | [谨慎合取和折扣](conflict.md) · [内部冲突权重](decomposition.md#internal) |
+| 可转移信念模型与决策 | [BetP 和最坏损失](decisions.md) · [主观逻辑的基率](deep.md#opinion) |
+| 可能性、模糊集与连续证据 | [随机模糊集的隶属度](possibility.md#random-fuzzy) · [实轴上的区间密度](continuous.md) |
+| 证据推理与信念规则库 | [属性权重与可靠性](reasoning.md) · [规则的激活程度](reasoning.md#activation) |
+| 层次假设、证据网络与动态模型 | [树上合并](hierarchy.md) · [变量消元与 Markov 预测](networks.md) |
+| 数值计算与近似推理 | [组合矩阵](transforms.md#smets-table) · [条件重要性抽样](sampling.md) |
+| 频谱分析 | [Walsh–Hadamard 符号表](spectral.md) · [傅里叶采样与反演](spectral.md#fourier) |
+| 信息度量与熵 | [Shannon 熵、非特异性与 Deng 熵](information.md) · [温度变换和信息量方差](information.md#temperature) |
+| 证据分类、神经网络与聚类 | [选邻与原型](learning.md#knn) · [复合簇与离群点](learning.md) |
+| 证据深度学习 | [Dirichlet 分类与证据回归](deep.md) · [多视图融合](deep.md#view-conflict) |
+| 随机排列集 | [邻接矩阵与排序决策](ranking.md) · [去掉次序后的熵](information.md#forget-order) |
+| 随机图集与证据模式推理 | [图交与未观测的边](graphset.md#partial-graphs) · [三值特征与评分图](patterns.md) |
+
 ## 按顺序自学
 
 | 单元 | 要回答的问题 | 去代码里找什么 |
@@ -60,6 +83,15 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | [11　证据深度学习](deep.md) | 同样的分类概率，模型还能输出多少信息？ | `dirichlet`、`fuse_views`、`regression_prediction` |
 | [12　不确定性与信息量](information.md) | 焦元的数量、大小和内部结构各贡献多少？ | `nonspecificity`、`deng_entropy`、`rps_entropy` |
 | [13　从集合到排列与图集](graphset.md) | 去掉一个中间节点会产生一条新边吗？ | `rps_left_rule`、`Graph.intersection`、`graph_rule` |
+| [14　规范分解、内部冲突与证据撤回](decomposition.md) | 两个简单支持合并后，能找回原来的因子吗？ | `canonical_weights`、`from_canonical_weights` |
+| [15　从样本推断参数](inference.md) | 两台机器的似然已知，为何还能构造三份不同的质量表？ | `generalized_bayes`、`ds_rule` |
+| [16　提示模型、认知逻辑与审计](hints.md) | 知道包裹在北区，能否说知道它在哪个站？ | `Evidence`、`bel`、`pl` |
+| [17　层次假设与稀疏合并](hierarchy.md) | 跨区的报告会让哪项树上运算失效？ | `conjunctive_rule`、`q` |
+| [18　近似计算与高冲突抽样](sampling.md) | 抽到一百次冲突，能断言两份报告完全矛盾吗？ | `monte_carlo_conjunctive`、`monte_carlo_bayes` |
+| [19　连续证据与区间交叠](continuous.md) | 随机区间恰好等于一个点和覆盖这个点，概率差多少？ | `IntervalEvidence` |
+| [20　质量向量的两种频谱](spectral.md) | 负谱值从哪里来，哪些频点足以还原质量？ | `walsh_hadamard_transform`、`fourier_transform` |
+| [21　排列编码与排序决策](ranking.md) | 成员相同、次序相反的两份排名怎样合并？ | `encode_adjacency`、`wang_orthogonal_rule` |
+| [22　图特征与模式推理](patterns.md) | 两张结构相同的图能表达不同判断吗？ | `ternary_mass`、`pattern_fusion`、`eprm` |
 | [综合实验　一次被转发的预报](lab.md) | 能否从决策结果追溯到最初的来源？ | 对照稀疏、向量与图三种表示 |
 
 每单元先把例子算到能预测下一行输出，再运行代码。遇到陌生符号时，先找它的输入和输出。读论文时可以把作者的假设改掉一个，用本页的变式题观察结果。

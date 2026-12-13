@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import FrameType
 from urllib.parse import urljoin
 
 import pytest
@@ -92,6 +93,76 @@ def test_documentation_sections() -> None:
         assert list(section[label][0].values()) == [f"{directory}/index.md"]
     check = _run(ROOT, "--check")
     assert check.returncode == 0, check.stderr
+
+
+def test_tutorial_coverage() -> None:
+    """核对经典选集的练习入口。
+
+    **Args:** 无需传参。读取课程 Markdown。
+
+    Returns:
+        None: 每章链接到的课程页面或指定小节都有练习。
+
+    Examples:
+        >>> test_tutorial_coverage()
+    """
+    course = ROOT / "docs/guides/tutorial"
+    pages = {page.name: page.read_text(encoding="utf-8") for page in course.glob("*.md")}
+    chapters = re.findall(r"^\| \[(\d+) · .*?\| ([^|]+) \|$", pages["classics.md"], re.MULTILINE)
+    assert [int(number) for number, _ in chapters] == list(range(1, 31))
+    for number, exercise in chapters:
+        targets = re.findall(r"\]\(([\w-]+\.md)(?:#([\w-]+))?\)", exercise)
+        assert targets, (number, exercise)
+        for page, anchor in targets:
+            lesson = pages[page]
+            if anchor:
+                heading = re.search(rf"^##+ .*\{{#{re.escape(anchor)}\}}$", lesson, re.MULTILINE)
+                assert heading, (number, page, anchor)
+                lesson = re.split(r"^##+ ", lesson[heading.end():], maxsplit=1, flags=re.MULTILINE)[0]
+            assert doctest.DocTestParser().get_examples(lesson), (number, page, anchor)
+
+
+def test_gallery_methods_in_tutorial() -> None:
+    """运行各页示例，核对方法库里的函数是否由教程直接调用。
+
+    **Args:** 无需传参。读取方法库和课程，退出时恢复原有的性能分析回调。
+
+    Returns:
+        None: 各页输出与预期相符，且所有方法都有示例。
+
+    Examples:
+        >>> test_gallery_methods_in_tutorial()
+    """
+    used = set()
+
+    def record_call(frame: FrameType, event: str, arg: object) -> None:
+        """记录交互式示例直接进入的函数，排除包内间接调用。
+
+        Args:
+            frame: 当前 Python 调用帧。
+            event: 性能分析事件名，只处理 Python 函数调用事件 `call`。
+            arg: 事件附带的对象，调用事件中为 None。
+
+        Returns:
+            None: 将函数所属模块与名称加入 used。
+
+        Examples:
+            >>> test_gallery_methods_in_tutorial()
+        """
+        if event == "call" and frame.f_back and frame.f_back.f_code.co_filename.startswith("<doctest "):
+            used.add(f"{frame.f_globals.get('__name__')}.{frame.f_code.co_name}")
+
+    previous = sys.getprofile()
+    try:
+        sys.setprofile(record_call)
+        for page in sorted((ROOT / "docs/guides/tutorial").glob("*.md")):
+            result = doctest.testfile(str(page), module_relative=False, encoding="utf-8")
+            assert result.failed == 0, page
+    finally:
+        sys.setprofile(previous)
+    gallery = yaml.safe_load((ROOT / "example/gallery.yml").read_text(encoding="utf-8"))
+    missing = [item["api"] for item in gallery if item["api"] not in used]
+    assert not missing, f"动手学缺少这些方法的示例：{missing}"
 
 
 def test_api_docstrings() -> None:
