@@ -1,10 +1,48 @@
 """从保留版式的论文文本中选取相关片段。"""
 
 import re
+from typing import Optional
 
 _METHOD = re.compile(r"\b(?:algorithms?|methods?|methodology|definitions?|steps?)\b|算法|方法|定义", re.I)
 _EXAMPLE = re.compile(r"\b(?:examples?|illustrations?|case study)\b|示例|算例|例子", re.I)
 _LABEL = re.compile(r"[（(]\s*(\d+[a-z]?)\s*[）)]")
+
+
+def locate_equation(pages: dict[int, str], focus: str) -> Optional[tuple[int, str]]:
+    r"""从排版中查找明确指定的单个公式，不把正文中的交叉引用当作公式。
+
+    Args:
+        pages: PDF 页码与保留原始空白的选段。
+        focus: 用户指定的算法或公式，空字符串表示自动选择。
+
+    Returns:
+        Optional[tuple[int, str]]: 唯一命中时返回页号与原文编号。无明确编号或有歧义时返回 None。
+
+    Raises:
+        ValueError: 指定了一个公式但在选段中找不到对应编号。
+
+    Examples:
+        >>> locate_equation({1: "See Eq. (9) below.", 2: "a = b    (9)"}, "式（9）")
+        (2, '(9)')
+    """
+    target = re.search(r"(?:\beq(?:uation)?\.?|\bformula|公式|式)\s*[（(]?\s*(\d+[a-z]?)\b",
+                       focus, flags=re.I)
+    if not target or len(re.findall(r"\d+[a-z]?", focus, re.I)) != 1:
+        return None
+    matches = set()
+    for number, page in pages.items():
+        for line in page.splitlines():
+            for label in _LABEL.finditer(line):
+                if label[1].lower() != target[1].lower():
+                    continue
+                before, after = line[:label.start()], line[label.end():]
+                if (not before.strip() or before.endswith("  ") or "=" in before) and (
+                    not after.strip() or after.startswith("  ")
+                ):
+                    matches.add((number, " ".join(label[0].split())))
+    if not matches:
+        raise ValueError("选段中未定位到指定公式，请核对公式编号或改用原文方法名。")
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def select_pages(text: str, focus: str) -> dict[int, str]:

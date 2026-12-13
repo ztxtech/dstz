@@ -87,8 +87,9 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     """
     work = tmp_path / "paper"
     pdf = (b"%PDF-test", "https://arxiv.org/pdf/1806.01768?discard=1")
-    converted = subprocess.CompletedProcess([], 0, b"\f\fThe uncertainty mass of u (1)")
-    model = subprocess.CompletedProcess([], 0, json.dumps(_DRAFT).encode() + b" [end of text]\n")
+    converted = subprocess.CompletedProcess([], 0, b"Introduction\fSee Eq. (1).\fUncertainty mass\nu = K/S    (1)")
+    model = subprocess.CompletedProcess([], 0, json.dumps(dict(_DRAFT, anchor="(1)")).encode()
+                                        + b" [end of text]\n")
     checked = subprocess.CompletedProcess([], code, log)
     with patch.object(workflow, "download_paper", return_value=pdf), patch.object(
         workflow.subprocess, "run", side_effect=[converted, model, checked]
@@ -115,6 +116,9 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     report = json.loads((review / "report.json").read_text(encoding="utf-8"))
     assert report["stage"] == stage and report["pytest_exit"] == code
     assert report["page"] == 3 and "discard" not in str(report)
+    assert report["pages"] == [3] and report["equation"] == report["anchor"] == "(1)"
+    fields = json.loads((work / "engine/schema.json").read_text(encoding="utf-8"))["properties"]
+    assert fields["page"] == {"enum": [3, 0]} and fields["anchor"] == {"const": "(1)"}
     assert (review / "pytest.txt").read_bytes() == log
     assert not (work / "candidate/.git").exists()
     assert "pytest.approx(0.5" in (review / "candidate.patch").read_text(encoding="utf-8")
@@ -174,11 +178,11 @@ def test_validation_feedback(tmp_path: Path, outcome: str) -> None:
         failed, valid if outcome == "repair" else failed, checked,
     ]) as run:
         if outcome == "repair":
-            workflow.generate(work, _DOI, _FOCUS)
+            workflow.generate(work, _DOI, "uncertainty mass")
             assert run.call_count == 3
         else:
             with pytest.raises(ValueError, match="page" if outcome == "unsupported" else "anchor"):
-                workflow.generate(work, _DOI, _FOCUS)
+                workflow.generate(work, _DOI, "uncertainty mass")
             assert run.call_count == (1 if outcome == "unsupported" else 2)
             assert not (work / "review/candidate.patch").exists()
     recorded = json.loads(report.read_text(encoding="utf-8"))
@@ -208,6 +212,25 @@ def test_incomplete_model_output(tmp_path: Path) -> None:
     with patch.object(workflow, "_sandbox", return_value=response), pytest.raises(ValueError) as error:
         workflow._infer(tmp_path, {1: "method"}, "")
     assert "完整 JSON" in str(error.value) and "untrusted" not in str(error.value)
+
+
+def test_wrong_equation(tmp_path: Path) -> None:
+    """即使推理程序忽略语法约束，也拒绝把其他公式作为目标的依据。
+
+    Args:
+        tmp_path: 模拟的本地推理目录。
+
+    Returns:
+        None: 确认错误页码或公式编号无法进入草稿。
+
+    Examples:
+        >>> callable(test_wrong_equation)
+        True
+    """
+    (tmp_path / "llama-cli").touch()
+    wrong = subprocess.CompletedProcess([], 0, json.dumps(dict(_DRAFT, anchor="(2)")).encode())
+    with patch.object(workflow, "_sandbox", return_value=wrong), pytest.raises(ValueError, match="不符"):
+        workflow._infer(tmp_path, {3: "u = K/S    (1)\ns = x     (2)"}, _FOCUS)
 
 
 def test_cli_output() -> None:

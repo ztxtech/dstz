@@ -2,7 +2,26 @@
 
 import pytest
 
-from scripts.paper_text import select_pages
+from scripts.paper_text import locate_equation, select_pages
+
+
+def test_equation_location() -> None:
+    """区分正文引用、双栏公式和有歧义的页码。
+
+    Returns:
+        None: 只有明确的独立编号才会绑定到原文页码。
+
+    Examples:
+        >>> test_equation_location()
+    """
+    pages = {1: "See Eq. (1) for details.", 3: "bk =      and u = ,       (1)   Right column"}
+    for focus in ("公式（1）", "Eq. (1)", "Equation 1", "式 (1)"):
+        assert locate_equation(pages, focus) == (3, "(1)")
+    assert locate_equation(pages, "uncertainty mass") is None
+    assert locate_equation(pages, "式 (1) 至 (3)") is None
+    assert locate_equation({**pages, 8: "other = x     (1)"}, "式(1)") is None
+    with pytest.raises(ValueError, match="未定位"):
+        locate_equation(pages, "Equation (2)")
 
 
 def test_focus() -> None:

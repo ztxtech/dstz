@@ -112,6 +112,7 @@ def test_draft_patch(tmp_path: Path) -> None:
         ("page", 1),
         ("page", 4.0),
         ("anchor", "missing phrase"),
+        ("anchor", "For"),
         ("name", "../other"),
         ("body", "import math\nreturn mass * rate"),
         ("body", "from math import prod\nreturn prod([mass, rate])"),
@@ -127,6 +128,7 @@ def test_draft_patch(tmp_path: Path) -> None:
         ("example.expected", "true"),
         ("boundary.inputs", "[0.750, 0.50]"),
         ("boundary.expected", "0.3750"),
+        ("boundary.expected", "0.3750005"),
         ("boundary.inputs", "[0.75]"),
         ("boundary.inputs", "[[0.75], 0]"),
         ("boundary.inputs", "[0.75, Infinity]"),
@@ -151,3 +153,26 @@ def test_invalid_draft(field: str, value: object) -> None:
     record[key] = value
     with pytest.raises(ValueError):
         draft_files(draft, _DOI, _PAGES)
+
+
+def test_tolerance_and_feedback() -> None:
+    """拒绝恒零可同时通过的算例，并给缺失说明定位正确字段。
+
+    Returns:
+        None: 验证标量和向量的绝对误差边界及来源定位。
+
+    Examples:
+        >>> test_tolerance_and_feedback()
+    """
+    draft = _draft()
+    draft["anchor"] = "(7)"
+    pages = {4: "An equation (7)"}
+    draft["parameters"][0]["meaning"] = ""
+    with pytest.raises(ValueError, match="meaning"):
+        draft_files(draft, _DOI, pages)
+    draft["parameters"][0]["meaning"] = "原质量"
+    for ordinary, edge in (("0", "1e-10"), ("[0,1]", "[1e-10,1]")):
+        draft["example"]["expected"] = ordinary
+        draft["boundary"]["expected"] = edge
+        with pytest.raises(ValueError, match="容差"):
+            draft_files(draft, _DOI, pages)

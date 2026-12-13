@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from scripts.paper_draft import SCHEMA, draft_files, make_patch, prompt
 from scripts.paper_request import parse_request
 from scripts.paper_source import download_paper
-from scripts.paper_text import select_pages
+from scripts.paper_text import locate_equation, select_pages
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -105,6 +105,11 @@ def prepare(work: Path, doi: str, focus: str) -> None:
     if converted.returncode:
         raise ValueError("PDF 文字提取失败，请检查开放版本和容器。")
     pages = select_pages(converted.stdout.decode("utf-8", errors="replace"), focus)
+    location = locate_equation(pages, focus)
+    if location:
+        page, anchor = location
+        pages = {page: pages[page]}
+        report.update(equation=anchor, page=page)
     _save(work / "pages.json", pages)
     report.update(stage="model", pages=list(pages))
     _save(review / "report.json", report)
@@ -168,7 +173,13 @@ def _infer(engine: Path, pages: dict[int, str], focus: str, correction: Optional
     binary.chmod(0o755)
     program = Path("/work") / binary.relative_to(engine)
     (engine / "prompt.txt").write_text(prompt(pages, focus, correction=correction), encoding="utf-8")
-    _save(engine / "schema.json", SCHEMA)
+    schema = SCHEMA
+    location = locate_equation(pages, focus)
+    if location:
+        page, anchor = location
+        fields = dict(SCHEMA["properties"], page={"enum": [page, 0]}, anchor={"const": anchor})
+        schema = dict(SCHEMA, properties=fields)
+    _save(engine / "schema.json", schema)
     inference = _sandbox(engine, [
         "env", f"LD_LIBRARY_PATH={program.parent}", str(program), "-m", "model.gguf",
         "--no-conversation", "--no-display-prompt", "--no-escape", "--simple-io",
@@ -178,7 +189,10 @@ def _infer(engine: Path, pages: dict[int, str], focus: str, correction: Optional
     ], 660, "8g")
     if inference.returncode:
         raise ValueError(f"推理进程失败，退出码 {inference.returncode}。")
-    return _decode(inference.stdout)
+    result = _decode(inference.stdout)
+    if location and result.get("page") != 0 and (result.get("page"), result.get("anchor")) != location:
+        raise ValueError("生成结果的页码或编号与已定位的原文公式不符。")
+    return result
 
 
 def generate(work: Path, doi: str, focus: str) -> None:
@@ -234,7 +248,7 @@ def generate(work: Path, doi: str, focus: str) -> None:
         with (sandbox / path).open("x", encoding="utf-8") as stream:
             stream.write(source)
     (work / "review/candidate.patch").write_text(make_patch(files), encoding="utf-8")
-    report.update(stage="pytest", page=draft["page"], formula=draft["formula"],
+    report.update(stage="pytest", page=draft["page"], anchor=draft["anchor"], formula=draft["formula"],
                   review=draft["review"], files=list(files))
     _save(report_path, report)
     checked = _sandbox(sandbox, [
