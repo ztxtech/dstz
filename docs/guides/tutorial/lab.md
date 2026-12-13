@@ -154,4 +154,14 @@ True
 
 **读源码时核对三件事。** [合取如何累加](../../api/evpiece/dual.md#dstz.evpiece.dual.combine_focals)、[向量如何相乘并反演](../../api/math/matrix/transforms.md#dstz.math.matrix.transforms.combine_vectors)、[BetP 怎样处理空集](../../api/evpiece/single.md#dstz.evpiece.single.pignistic_probability_transformation)。要复查其他研究的实现，可以从[原始论文与复现实验](../../development/validation.md)继续。
 
+## 相关资源 {#resources}
+
+[BFTA 2025 第 2 讲 · 度量不一致性](https://www.bfasociety.org/BFTA2025/index.html#programme)提供公开讲义。把平台转发的报告算一次、再算两次。比较空集质量与最终行动的变化。
+
+## 参考文献（References） {#references}
+
+1. Philippe Smets, Robert Kennes (1994). [The transferable belief model](https://doi.org/10.1016/0004-3702%2894%2990026-4). *Artificial Intelligence*, 66(2), 191–234.
+2. Philippe Smets (2002). [The application of the matrix calculus to belief functions](https://doi.org/10.1016/S0888-613X%2802%2900066-X). *International Journal of Approximate Reasoning*, 31(1-2), 1–30.
+3. Thierry Denœux (2008). [Conjunctive and disjunctive combination of belief functions induced by nondistinct bodies of evidence](https://doi.org/10.1016/j.artint.2007.05.008). *Artificial Intelligence*, 172(2-3), 234–264.
+
 [按争论读研究脉络](traditions.md) · [经典选集逐章导读](classics.md) · [学习路线](index.md)

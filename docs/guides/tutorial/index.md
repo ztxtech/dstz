@@ -107,4 +107,14 @@ python -m doctest -v docs/guides/tutorial/lab.md
 
 每单元先把例子算到能预测下一行输出，再运行代码。遇到陌生符号时，先找它的输入和输出。读论文时可以把作者的假设改掉一个，用本页的变式题观察结果。
 
-配套阅读可以从[学会公开课、论文集与软件](papers.md#resources)里选。第 1、2、3 讲适合学完两源融合后回看。读到课程还没讲过的研究方向，可以从[一篇论文和一个算例](papers.md#extend)开始扩展教程。想把方法加入 DSTZ，可按[论文复现流程](../paper.md)提交。已有代码的数值对照见[算法验证与复现](../../development/validation.md)。
+每页末尾的[参考文献](#references)列出原文，点击题名即可查阅。更多配套资料见[学会公开课、论文集与软件](papers.md#resources)。读到课程还没讲过的研究方向，可以从[一篇论文和一个算例](papers.md#extend)开始扩展教程。想把方法加入 DSTZ，可按[论文复现流程](../paper.md)提交。已有代码的数值对照见[算法验证与复现](../../development/validation.md)。
+
+## 相关资源 {#resources}
+
+[BFTA 2025 公开课](https://www.bfasociety.org/BFTA2025/index.html#programme)的第 1 讲介绍信念函数，第 2、3 讲讨论冲突与组合。读到第 12 单元时，可以跟着[信息论讲义和 Python 算例](information.md#resources)复算熵与 KL 散度。
+
+## 参考文献（References） {#references}
+
+1. A. P. Dempster (1967). [Upper and Lower Probabilities Induced by a Multivalued Mapping](https://doi.org/10.1214/aoms/1177698950). *The Annals of Mathematical Statistics*, 38(2), 325–339.
+2. Glenn Shafer (1976). [A Mathematical Theory of Evidence](https://doi.org/10.1515/9780691214696). *Princeton University Press*.
+3. Philippe Smets, Robert Kennes (1994). [The transferable belief model](https://doi.org/10.1016/0004-3702%2894%2990026-4). *Artificial Intelligence*, 66(2), 191–234.

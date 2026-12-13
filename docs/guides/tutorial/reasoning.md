@@ -7,7 +7,7 @@
 | 时效 | 0.8 | 0.2 | 0.6 | 0.8 |
 | 服务 | 0.3 | 0.7 | 0.4 | 0.5 |
 
-## 先算可靠性折扣
+## 8.1　先算可靠性折扣 {#_1}
 
 如果只修正时效报告的可信程度，乘以 0.8 后，两个单点各剩 0.64、0.16，另有 0.20 留给全集。若服务可信度只有 0.5，就留一半给全集。对两份已折扣证据再用 Dempster 组合，仍可能给全集留下质量。
 
@@ -30,7 +30,7 @@
 
 这里用到的数是两项可靠性。业务方还想给不同属性指定权重，就需要明确权重参与运算的位置。
 
-## 手算 Yang 与 Xu 的 ER 规则
+## 8.2　手算 Yang 与 Xu 的 ER 规则 {#yang-xu-er}
 
 取 2013 年论文中两份独立证据、评价只给单级且各行完整的特例。ER 是 evidential reasoning 的缩写。第 $i$ 份报告给等级 $j$ 的支持记作 $p_{ji}$，加权支持记作 $v_{ji}=w_i p_{ji}$。在这个特例中，共同指向同一等级的乘积，以及只保留一方时的两项贡献，构成未归一化得分。
 
@@ -65,7 +65,7 @@ $$
 
 ```
 
-## 置信规则库怎样给出评价 {#brb}
+## 8.3　置信规则库怎样给出评价 {#brb}
 
 置信规则库（Belief Rule Base，BRB，也译作信念规则库）允许一条规则同时支持多个结论。例如，专家认为配送快时，评价为“好”的置信度是 0.8，评价为“一般”的置信度是 0.2。把这样的规则放在一起，输入一份具体的时效记录，就可以用 RIMER 推断最终评价。先看这两条规则。
 
@@ -85,7 +85,7 @@ $$
 
 ```
 
-### 两条规则如何分到激活权重 {#activation}
+### 8.3.1　两条规则如何分到激活权重 {#activation}
 
 固定一个前件“时效”，两条规则分别对应快和慢。输入的匹配度为 0.6、0.4，规则权重分别为 1、0.5。单属性且相对属性权重为 1 时，把各自的乘积除以乘积之和，就得到激活权重。
 
@@ -127,7 +127,7 @@ $$
 
 ```
 
-### 后件只写了一半，剩下的支持去了哪里 {#incomplete}
+### 8.3.2　后件只写了一半，剩下的支持去了哪里 {#incomplete}
 
 把时效改成 50 分，两条规则改为等权。第一条只给“好”0.5，剩下的一半未决。第二条完全支持“一般”。这时需要区分两种留在全集上的量。
 
@@ -156,7 +156,7 @@ $$
 
 ```
 
-### 从订单评分反推后件 {#training}
+### 8.3.3　从订单评分反推后件 {#training}
 
 现在先看三笔订单的实际评分。两笔快单得了 0.6、0.8，一笔慢单得了 0.2。把“一般”和“好”的效用依次取为 0 和 1，后件写成 $[1-p,p]$，预测评分就是 $p$。每笔订单只激活一条规则时，两条规则可以分开拟合。
 
@@ -177,7 +177,7 @@ $$
 
 这是 [Yang 等 2007，§III-B](https://doi.org/10.1109/TSMCA.2007.897606) 数值训练模型的一个特例。两条规则同时激活时，同一笔订单的误差会受两个后件影响。原文还允许在约束下调整规则权重和属性权重。
 
-### 评分相同，逐等级的误差也相同吗 {#distribution-training}
+### 8.3.4　评分相同，逐等级的误差也相同吗 {#distribution-training}
 
 把等级改成差、中、好，效用依次取 0、0.5、1。第一位顾客只给中评，另一组顾客有一半给差评、一半给好评。如果规则对两者都预测中评，平均分和逐等级误差会给出怎样的反馈？
 
@@ -194,7 +194,7 @@ $$
 
 只记录评分时，两次预测的误差都是零。记录等级分布时，中评这一项的平方误差从 0 变为 1。[Yang 等 2007，§III-C、D](https://doi.org/10.1109/TSMCA.2007.897606) 分别讨论分布输出和混合输出的训练。如果第一笔只有评分、第二笔有分布，就可以分别计算第一笔的评分误差和第二笔的三个等级误差。这个练习算出了优化目标的组成项，如何权衡不同目标见原文式 (13)–(22)。
 
-### 如何把两层规则连起来训练 {#hierarchical}
+### 8.3.5　如何把两层规则连起来训练 {#hierarchical}
 
 第一层根据时效给出“一般、好”的分布，第二层据此预测顾客是否会再次下单。令第二层的两条规则分别对应“一般”和“好”，它们给出的复购置信度分别为 0.1 和 0.9。比较两种输入方式，先保留第一层的完整判断，再只保留得分最高的等级。
 
@@ -211,7 +211,7 @@ $$
 
 第一次合成中，复购和不复购的质量分别为 0.4689 和 0.1489，归一化后复购置信度约为 0.759。第二次计算丢掉了第一层给“一般”的 0.3。如果训练数据只有复购结果，就要根据顶层预测误差一起调整两层参数。[Yang 等 2007，§IV 式 (30)–(34)](https://doi.org/10.1109/TSMCA.2007.897606) 讨论这种联合训练。上例固定参数，演示逐层传递。
 
-### 新订单到来时，需要增加规则吗 {#online}
+### 8.3.6　新订单到来时，需要增加规则吗 {#online}
 
 如果一条新记录与已有前件完全相同，增加一条重复规则会怎样？沿用上面学到的后件，给快单加一个副本，比较一笔处在快慢中间的订单。
 
@@ -240,7 +240,7 @@ $$
 
 如果今后慢单占比上升，第二条规则的贡献也会增加。试把强度改成 `[2, 8]`，再看两条规则的贡献排序。完整的在线更新还要检查新增规则的条件和剪枝阈值。
 
-### 什么时候需要扩展置信规则库 {#extended}
+### 8.3.7　什么时候需要扩展置信规则库 {#extended}
 
 上面的传统 BRB 每个前件指定一个参考等级。若历史订单本身只知道“快 0.7、慢 0.3”，把它强制写成“快”就丢掉了 0.3。扩展置信规则库（EBRB）允许在规则前件保存分布。下面两条历史记录选出的最大项相同，保留整行才能看出它们的差异。[Liu 等 2013，扩展规则的表示与生成](https://doi.org/10.1016/j.knosys.2013.08.019)
 
@@ -254,5 +254,19 @@ $$
 ```
 
 这一步只比较前件表示。当前 [BRB 接口](../functions/evpiece/brb.md)处理完整输入、共享属性权重的合取规则和单等级置信度，可保留后件未决量。沿 [brb_inference 源码](../../api/evpiece/brb.md#dstz.evpiece.brb.brb_inference) 看 `unknown` 和 `unused` 分别如何递推。若要从样本学习权重或生成带分布的规则，继续读[参数训练与扩展规则论文](papers.md#rule-papers)。
+
+## 8.4　相关资源 {#resources}
+
+[BFTA 2025 第 3 讲](https://www.bfasociety.org/BFTA2025/index.html#programme)介绍信念函数的组合。用本章两条完整评价做对照，先把权重和可靠性都设为 1，再单独降低一个权重。
+
+## 8.5　参考文献（References） {#references}
+
+1. Jian-Bo Yang, Dong-Ling Xu (2013). [Evidential reasoning rule for evidence combination](https://doi.org/10.1016/j.artint.2013.09.003). *Artificial Intelligence*, 205, 1–29.
+2. Jian-Bo Yang et al. (2006). [Belief rule-base inference methodology using the evidential reasoning approach—RIMER](https://doi.org/10.1109/TSMCA.2005.851270). *IEEE Transactions on Systems, Man, and Cybernetics - Part A: Systems and Humans*, 36(2), 266–285.
+3. Jian-Bo Yang et al. (2007). [Optimization Models for Training Belief-Rule-Based Systems](https://doi.org/10.1109/TSMCA.2007.897606). *IEEE Transactions on Systems, Man, and Cybernetics - Part A: Systems and Humans*, 37(4), 569–585.
+4. Zhi-Jie Zhou et al. (2010). [A sequential learning algorithm for online constructing belief-rule-based systems](https://doi.org/10.1016/j.eswa.2009.07.067). *Expert Systems with Applications*, 37(2), 1790–1799.
+5. Jun Liu et al. (2013). [A novel belief rule base representation, generation and its inference methodology](https://doi.org/10.1016/j.knosys.2013.08.019). *Knowledge-Based Systems*, 53, 129–141.
+6. Glenn Shafer (1976). [A Mathematical Theory of Evidence](https://doi.org/10.1515/9780691214696). *Princeton University Press*.
+7. Leilei Chang et al. (2013). [Structure learning for belief rule base expert system: A comparative study](https://doi.org/10.1016/j.knosys.2012.10.016). *Knowledge-Based Systems*, 39, 159–172.
 
 [下一单元　多变量传播与状态预测](networks.md) · [学习路线](index.md)

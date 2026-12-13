@@ -2,7 +2,7 @@
 
 系统只存了一张合并后的质量表。现在发现其中一条消息已经过期，能把它撤回来吗？先用两份已知报告做一次实验，再盖住原件，只看结果能反推出什么。
 
-## 两份简单支持合在一起
+## 14.1　两份简单支持合在一起 {#_1}
 
 包裹在 A、B 两个站之一。第一位分拣员给 A 的支持为 0.6，其余留给全集。第二位给 B 的支持为 0.5，其余也留给全集。各自只点名一个真子集，这样的报告叫**简单支持函数**。用 $w$ 记留给全集的质量，两个因子的 $w$ 分别为 0.4 和 0.5。
 
@@ -24,7 +24,7 @@
 
 四格依次是空集、A、B、全集。例如 A 只来自第一人点名 A、第二人保留全集，质量为 $0.6\times0.5$。空集来自两人各自点名不同站点，质量也恰好是 0.3。
 
-## 合取与析取的分解方向 {#dual}
+## 14.2　合取与析取的分解方向 {#dual}
 
 若两条消息只有一条可靠，却不知道是哪一条，可以考察取并集的析取规则。把刚才的两个简单支持逐个取补集，全集就变成空集。新因子只把质量给一个真子集和空集。按德摩根律，先合取再取补，等于分别取补再析取。保留空集项才能验证这件事。
 
@@ -41,7 +41,7 @@
 
 二元框架的补集对应下标 0 与 3、1 与 2 互换。要找这张析取表的因子，可以先按补集重新排列，做下一节的合取分解，再把因子的集合取补。这里要求原析取表的空集质量为正，它恰好变成合取表的全集质量。[Smets 的析取规则](https://doi.org/10.1016/0888-613X%2893%2990005-X)
 
-## 盖住原件，反推因子
+## 14.3　盖住原件，反推因子 {#_2}
 
 换到[公共函数](transforms.md)坐标。这里采用含空集质量的超集和，$Q(\varnothing)=1$。两份报告都容许某个集合时，交集才容许它，所以独立合取让公共函数逐项相乘。
 
@@ -67,7 +67,7 @@ $$
 
 固定框架后，$m(\Omega)>0$ 保证每个对数有定义。若只给 A、B 两个单点分配质量，$Q(\Omega)=0$，这套有限权重算法就到了边界。对照 [canonical_weights 源码](../../api/evpiece/decomposition.md#dstz.evpiece.decomposition.canonical_weights)里的 `log` 和 `inverse=True`。[Denœux，非独立证据的组合](https://doi.org/10.1016/j.artint.2007.05.008)
 
-## 归一化以后，内部冲突去了哪里 {#internal}
+## 14.4　归一化以后，内部冲突去了哪里 {#internal}
 
 现在系统只保留了归一化结果。它把 0.3 的空集项去掉，其余三格同时除以 0.7。先猜哪几个比值还相同。
 
@@ -97,7 +97,7 @@ $$
 
 ```
 
-## 没有空集质量，权重也能大于 1 吗
+## 14.5　没有空集质量，权重也能大于 1 吗 {#1}
 
 加入站点 C，把质量三等分给 AB、AC、ABC。所有焦元都含 A，彼此相交。试着只用支持 AB 和 AC 的普通因子来解释它。只要两边同时点名各自的集合，就会有质量落到单点 A，但原表给 A 的质量为零。
 
@@ -113,7 +113,7 @@ $$
 
 代入反演式得 $w(A)=Q(AB)Q(AC)/(Q(A)Q(ABC))=4/3$。两个普通因子合取后会给 A 留下 $1/4$，广义因子把另外三项各从 $1/4$ 放大到 $1/3$，恰好消去 A 上的质量。这个例子里，大于 1 的权重直接出现在非空子集上。
 
-## 撤回已知报告，再试一份副本
+## 14.6　撤回已知报告，再试一份副本 {#_3}
 
 保留原始合取时，可以逐项除以已知报告的公共函数，然后反演。第二人的全集质量为 0.5，所有除数都为正。若他坚持 B，原来支持 A 的部分与空集上的部分都会落进空集，仅凭结果就分不开了。
 
@@ -131,5 +131,16 @@ $$
 ```
 
 谨慎合取对同一因子取较小权重，已有的 0.4 再遇到 0.4 仍是 0.4。独立合取则把原来仅支持 B 的 0.2 再拿出六成转给空集。**能否根据分解找出真实发件人？** 两个各留 $\sqrt{0.4}$ 给全集的同向报告，合取后也会留下 0.4。要定位哪条记录过期，仍得查来源编号。
+
+## 14.7　相关资源 {#resources}
+
+[BFTA 2025 第 3 讲 · 合并信念函数](https://www.bfasociety.org/BFTA2025/index.html#programme)提供公开讲义。用同一份报告的两份副本比较谨慎合取和独立合取。
+
+## 14.8　参考文献（References） {#references}
+
+1. Philippe Smets (1993). [Belief functions: The disjunctive rule of combination and the generalized Bayesian theorem](https://doi.org/10.1016/0888-613X%2893%2990005-X). *International Journal of Approximate Reasoning*, 9(1), 1–35.
+2. Thierry Denœux (2008). [Conjunctive and disjunctive combination of belief functions induced by nondistinct bodies of evidence](https://doi.org/10.1016/j.artint.2007.05.008). *Artificial Intelligence*, 172(2-3), 234–264.
+3. Nevin L. Zhang (2008). [Weights of Evidence and Internal Conflict for Support Functions](https://doi.org/10.1007/978-3-540-44792-4_15). *Classic Works of the Dempster-Shafer Theory of Belief Functions*, 411–418.
+4. Glenn Shafer (1976). [A Mathematical Theory of Evidence](https://doi.org/10.1515/9780691214696). *Princeton University Press*.
 
 [撤回的矩阵实现](../../api/math/matrix/dual.md#dstz.math.matrix.dual.de_conjunctive_rule) · [下一单元　从样本推断参数](inference.md) · [学习路线](index.md)

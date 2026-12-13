@@ -22,7 +22,7 @@ image: assets/pairing.png
 
 `conflict_mass` 量的是独立配对后交集为空的质量。Jousselme 距离先比较两份质量向量，再用交并比给重叠的焦元计入相似度。Weiru Liu 提出联合考察空集质量和两个赌徒概率之间的差异。本例的两个赌徒概率相同。这里另外计算的 Jousselme 距离也为零，两种距离的定义各有用途。[Liu 2006](https://doi.org/10.1016/j.artint.2006.05.002) · [Jousselme、Grenier 与 Bossé 2001](https://doi.org/10.1016/S1566-2535%2801%2900026-4)
 
-## 一份冲突，四种去向
+## 5.1　一份冲突，四种去向 {#_1}
 
 设框架有 a、b、c 三个互斥原子。两份证据分别断言 a 和 b。两个来源都只点名了一个原子。第三个原子 c 能否重新进入结果，取决于把冲突交给谁。
 
@@ -51,7 +51,7 @@ image: assets/pairing.png
 
 析取会对**所有**配对取并集。把一方换成 {a,b}，另一方仍为 {a}，就能看出析取和 Dubois–Prade 混合规则的区别。多来源 PCR6 要一次传入所有来源，中途先分一次冲突可能改变结果。[Yager 1987](https://doi.org/10.1016/0020-0255%2887%2990007-7) · [Dubois 与 Prade 1988](https://doi.org/10.1111/j.1467-8640.1988.tb00279.x) · [PCR5](https://arxiv.org/abs/cs/0408064) · [PCR6](https://arxiv.org/abs/0806.1797)
 
-## 多源融合时，先后次序有多大影响 {#redistribution}
+## 5.2　多源融合时，先后次序有多大影响 {#redistribution}
 
 三个独立来源分别肯定 a、a、b。PCR6 对这一组三方冲突按各自投入的质量分配。三方各投入 1，前两方都指向 a，合计拿回三分之二。若先合掉两个 a，就只剩一份质量为 1 的报告，下一步看到的双方势均力敌。
 
@@ -83,7 +83,7 @@ image: assets/pairing.png
 
 最后一行比较两份各只有一个焦元的报告。此时距离的平方是 1 减去交并比。a 与 ab 的交并比为一半，a 与 b 的交并比为零。两个不同集合只要有共同成员，就能在距离中体现出来。
 
-## 如果两个描述可以同时成立 {#overlap}
+## 5.3　如果两个描述可以同时成立 {#overlap}
 
 把 a 和 b 换成“易碎”和“需冷藏”。两个传感器各确认其中一项。这时，上一张表里“交集为空”的前提还成立吗？
 
@@ -105,7 +105,7 @@ Dezert 与 Smarandache 的 DSmT 从命题出发，允许保留交与并构成的
 
 第四种状态“两者都没有”被两台传感器同时排除。若业务规则确实禁止“两者兼有”，删去这一状态，冲突就回到 1。例子里改变结果的是允许出现的状态。前面的 PCR5 则在给定框架下分配已经产生的冲突。
 
-## 候选可能漏列时，空集表示什么 {#open-world}
+## 5.4　候选可能漏列时，空集表示什么 {#open-world}
 
 两位分拣员都在 A、B 中选站点，实际还有一个尚未登记的站点。考虑两张总量为 1 的表。第一张只有一个来源，它给框架外的可能性留了 0.2。第二张来自两个闭世界来源，一人只支持 A，另一人给 B 分配 0.2，其余保留。合取后能分清这两种来历吗？
 
@@ -128,7 +128,7 @@ True
 
 ```
 
-## 质量本身带相位时 {#complex}
+## 5.5　质量本身带相位时 {#complex}
 
 [复数信念分配](https://doi.org/10.1007/s10489-019-01617-y)把质量写成带幅值和相位的复数。用 Python 的复数构造一个二元例子，空集质量为零，两个单点的虚部互相抵消。检查“先求和再取模”和“先取模再求和”。
 
@@ -141,7 +141,7 @@ True
 
 两个模都小于 1，但直接把它们当成概率会超出总量 1。换成两个实数 0.5 再试，相位差消失，两种次序就一致了。这里用 Python 演算复质量的约束。DSTZ 的 `Evidence` 保存实数质量。[傅里叶变换](spectral.md#fourier)里出现的复数则来自给实质量乘上频率因子。
 
-## 转发一次会增加多少信任
+## 5.6　转发一次会增加多少信任 {#_2}
 
 新报告给 a 分配 0.6，其余留给全集。若两个独立来源都这样报告，只有两次都留在全集才无法确认 a，因此明确支持 a 的质量为 $1-0.4^2=0.84$。若只是同一条消息转发了两遍，来源记录已经足够让我们去重。
 
@@ -164,8 +164,27 @@ True
 
 要从一份合取结果里反求多个简单支持，继续做[规范分解、内部冲突与证据撤回](decomposition.md)。
 
-## 变式　给副本打折能替代去重吗
+## 5.7　变式　给副本打折能替代去重吗 {#_3}
 
 **解答。** 原件与一份打过八折的副本按独立合取，a 会得到 $1-0.4\times0.52=0.792$，仍高于原件的 0.6。查看[如何折扣](../functions/evpiece/single.md#usage-dstz.evpiece.single.shafer_discounting)和[谨慎合取源码](../../api/evpiece/decomposition.md#dstz.evpiece.decomposition.cautious_rule)，分别找出可靠性乘法和权重取小的位置。再用[冲突处理源码](../../api/evpiece/fusion.md#dstz.evpiece.fusion.pcr5_rule)核对 0.6 与 0.3 这对冲突会怎样分配。
+
+## 5.8　相关资源 {#resources}
+
+[BFTA 2025 第 2 讲 · 度量不一致性](https://www.bfasociety.org/BFTA2025/index.html#programme)提供公开讲义。用本章两份完全相同的报告，检查每种指标是否为零。
+
+## 5.9　参考文献（References） {#references}
+
+1. Weiru Liu (2006). [Analyzing the degree of conflict among belief functions](https://doi.org/10.1016/j.artint.2006.05.002). *Artificial Intelligence*, 170(11), 909–924.
+2. Anne-Laure Jousselme, Dominic Grenier, Éloi Bossé (2001). [A new distance between two bodies of evidence](https://doi.org/10.1016/S1566-2535%2801%2900026-4). *Information Fusion*, 2(2), 91–101.
+3. Ronald R. Yager (1987). [On the Dempster-Shafer framework and new combination rules](https://doi.org/10.1016/0020-0255%2887%2990007-7). *Information Sciences*, 41(2), 93–137.
+4. Didler Dubois, Henri Prade (1988). [Representation and combination of uncertainty with belief functions and possibility measures](https://doi.org/10.1111/j.1467-8640.1988.tb00279.x). *Computational Intelligence*, 4(3), 244–264.
+5. Florentin Smarandache, Jean Dezert (2004). [Proportional Conflict Redistribution Rules for Information Fusion](https://arxiv.org/abs/cs/0408064). *arXiv*, cs/0408064.
+6. Arnaud Martin, Christophe Osswald (2008). [A new generalization of the proportional conflict redistribution rule stable in terms of decision](https://arxiv.org/abs/0806.1797). *arXiv*, 0806.1797.
+7. Mihai Cristian Florea et al. (2009). [Robust combination rules for evidence theory](https://doi.org/10.1016/j.inffus.2008.08.007). *Information Fusion*, 10(2), 183–197.
+8. Jean Dezert, Florentin Smarandache (2009). [An introduction to DSmT](https://arxiv.org/abs/0903.0279). *arXiv*, 0903.0279.
+9. Yong Deng (2015). [Generalized evidence theory](https://doi.org/10.1007/s10489-015-0661-2). *Applied Intelligence*, 43(3), 530–543.
+10. Fuyuan Xiao (2020). [Generalization of Dempster–Shafer theory: A complex mass function](https://doi.org/10.1007/s10489-019-01617-y). *Applied Intelligence*, 50(10), 3266–3275.
+11. Thierry Denœux (2008). [Conjunctive and disjunctive combination of belief functions induced by nondistinct bodies of evidence](https://doi.org/10.1016/j.artint.2007.05.008). *Artificial Intelligence*, 172(2-3), 234–264.
+12. Philippe Smets (2007). [Analyzing the combination of conflicting belief functions](https://doi.org/10.1016/j.inffus.2006.04.003). *Information Fusion*, 8(4), 387–412.
 
 [下一单元　从信念到行动](decisions.md) · [学习路线](index.md)

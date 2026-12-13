@@ -72,6 +72,15 @@ def test_documentation_sections() -> None:
     assert list(tutorials) == ["教程"]
     (course,) = tutorials["教程"]
     assert course["动手学证据理论"][0] == {"学习路线": "guides/tutorial/index.md"}
+    for item in course["动手学证据理论"]:
+        ((label, path),) = item.items()
+        lesson = (ROOT / "docs" / path).read_text(encoding="utf-8")
+        chapter = re.search(r"^# (\d+　.+)$", lesson, re.MULTILINE)
+        if chapter:
+            assert label == chapter.group(1), path
+            number = label.split()[0]
+            for section, heading in enumerate(re.findall(r"^## (.+)$", lesson, re.MULTILINE), 1):
+                assert heading.startswith(f"{number}.{section}　"), (path, heading)
     for section, label, directory in (
         (course, "动手学证据理论", "guides/tutorial"),
         (guides, "使用文档", "guides"), (api, "API", "api"),
@@ -94,6 +103,39 @@ def test_documentation_sections() -> None:
         assert list(section[label][0].values()) == [f"{directory}/index.md"]
     check = _run(ROOT, "--check")
     assert check.returncode == 0, check.stderr
+
+
+def test_tutorial_references() -> None:
+    """核对教程各页的书目格式和正文引用，允许书目链接到指定的预印本版本。
+
+    **Args:** 无需传参。读取教程 Markdown。
+
+    Returns:
+        None: 每页都有连续编号的书目，同一来源的著录一致。
+
+    Examples:
+        >>> test_tutorial_references()
+    """
+    source = re.compile(r"\]\((https://(?:doi\.org|arxiv\.org/abs|proceedings\.mlr\.press)/[^)]+)\)")
+    records = {}
+    for page in (ROOT / "docs/guides/tutorial").glob("*.md"):
+        text = page.read_text(encoding="utf-8")
+        body, references = text.split("参考文献（References） {#references}\n\n")
+        assert "{#resources}" in body, page
+        entries = references.split("\n\n", 1)[0].splitlines()
+        assert entries, page
+        links = set()
+        for number, entry in enumerate(entries, 1):
+            prefix, record = entry.split(". ", 1)
+            assert prefix == str(number), (page, entry)
+            assert re.fullmatch(r".+ \(\d{4}\)\. \[.+?\]\(https://\S+\)\. \*.+?\*.*\.", record), entry
+            for url in re.findall(r"\]\((https://[^)]+)\)", record):
+                assert url not in links, (page, url)
+                assert records.setdefault(url, record) == record, (page, url)
+                links.add(url)
+                if url.startswith("https://arxiv.org/abs/"):
+                    links.add(re.sub(r"v\d+$", "", url))
+        assert set(source.findall(body)) <= links, page
 
 
 def test_tutorial_coverage() -> None:

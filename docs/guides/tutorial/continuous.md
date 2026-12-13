@@ -8,7 +8,7 @@ image: assets/intervals.png
 
 一次测量只给出一个区间。把两次独立的 $[0,1]$ 均匀抽样中较小的记为 $L$，较大的记为 $R$，单位为毫米。每次抽到的闭区间 $[L,R]$ 就是一个焦元。两个数的次序可以互换，因此端点在 $0\le l\le r\le1$ 上的联合密度是 2，域外为 0。三角形面积为 1/2，积分恰好为 1。
 
-## 完全落入、碰到、覆盖
+## 19.1　完全落入、碰到、覆盖 {#_1}
 
 要判断尺寸是否在 $[a,b]$ 内，先在端点平面上划出三块区域。取 $0\le a\le b\le1$，积分变量为左端点 $l$ 和右端点 $r$。
 
@@ -37,7 +37,7 @@ image: assets/intervals.png
 
 把目标收缩成中点，仍有一半的区间跨过它，但恰好缩成这个点的区间概率为零。若仪器会按固定概率输出精确点，这部分概率集中在对角线上，需要单独计入。这里的二维光滑密度只描述连续部分。
 
-## 两台独立仪器何时冲突
+## 19.2　两台独立仪器何时冲突 {#_2}
 
 假定两台仪器约束同一个量，端点对独立且服从上面的模型。交集的两个端点是较大的左端点、较小的右端点。四个数从小到大排好后，第一台占哪两个位置共有六种等可能选择。只有占最前两个或最后两个位置时两区间分离，所以冲突质量为 $2/6$。刚好接触也算相交，在这里概率为零。
 
@@ -65,5 +65,13 @@ image: assets/intervals.png
 ```
 
 若其中一次只是转发记录，交集仍是原区间，中点 Pl 仍为 0.5。继续看[第三台仪器的条件冲突](../evidence.md#interval-evidence)与[区间融合源码](../../api/evpiece/continuous.md#dstz.evpiece.continuous.IntervalEvidence.combine)。
+
+## 19.3　相关资源 {#resources}
+
+用 [SciPy 的二重积分](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.dblquad.html)核对公共函数。外层对左端点积分，内层对右端点积分。`dblquad(lambda r, l: 2, 0, 0.25, 0.75, 1)[0]` 得到 0.125。注意被积函数先接收内层变量 `r`。
+
+## 19.4　参考文献（References） {#references}
+
+1. Philippe Smets (2005). [Belief functions on real numbers](https://doi.org/10.1016/j.ijar.2005.04.001). *International Journal of Approximate Reasoning*, 40(3), 181–223.
 
 [下一单元　质量向量的两种频谱](spectral.md) · [学习路线](index.md)

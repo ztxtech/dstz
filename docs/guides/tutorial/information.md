@@ -8,7 +8,7 @@ image: assets/entropy.png
 
 把质量全部交给 {甲,乙}，和给甲乙各一半，哪个更不确定？先说清楚要猜的东西。若猜下一次会看到哪个焦元，第一种每次都相同。若问看到焦元后还有几个原子可选，第一种又总是剩两个。
 
-## 两个不同的随机问题
+## 12.1　两个不同的随机问题 {#_1}
 
 假设焦元非空，质量归一化。对数以 2 为底，单位为 bit。只对正质量焦元求和。把焦元标签本身看成一次抽样的结果，Shannon 熵度量标签的分散程度。
 
@@ -38,7 +38,7 @@ $$
 
 [![Shannon entropy and nonspecificity rank the pair and the two singletons in opposite orders.](../../assets/entropy.png){ .lesson-figure }](../../assets/entropy.png)
 
-## 把内部结构放进公式
+## 12.2　把内部结构放进公式 {#_2}
 
 一个大小为 $k$ 的集合有 $2^k-1$ 个非空子集。Deng 熵把这个数放入信息量定义。以 $g(A)$ 表示选定的内部状态数，把下面这个式子展开，就能看到刚才的 Shannon 项和一项平均对数规模。
 
@@ -63,7 +63,7 @@ $$
 
 ```
 
-## 为什么最大熵时每个焦元的质量不同
+## 12.3　为什么最大熵时每个焦元的质量不同 {#_3}
 
 固定允许出现的有限焦元族和正数 $g(A)$。记 $Z=\sum_A g(A)$，令 $p_g(A)=g(A)/Z$。将 $g(A)=Zp_g(A)$ 代回，得到
 
@@ -73,7 +73,7 @@ $$
 
 这里的 KL 散度以 2 为底，非负，且仅在两分布相同时为零。因此最大值是 $\log_2 Z$，最优质量正比于状态数。两原子集合的权重为 1、1、3，排列的权重为 1、1、4、4。上面两行输出正好分别除以 5 和 10。[最大排列集熵](https://arxiv.org/abs/2203.11941) · [Zhan 等关于广义信息熵和信息维数的研究](https://doi.org/10.1016/j.chaos.2024.114976)
 
-## 一个焦元的熵和整个框架的上限 {#maximum}
+## 12.4　一个焦元的熵和整个框架的上限 {#maximum}
 
 三个原子组成一个焦元，质量为 1。这个焦元有 7 个非空子集，Deng 熵为 $\log_2 7$。如果允许把质量分给框架里的任意非空子集，上限还能提高多少？
 
@@ -106,7 +106,7 @@ True
 
 只用一个三元集合会比上限少约 1.44 bit。对照 [max_deng_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.max_deng_entropy) 和 [max_rps_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.max_rps_entropy)，看哪一个用幂的差，哪一个按长度递推。若实际只能出现表中一部分焦元，就要用允许的那些焦元重新计算 $Z$。
 
-## 信息量方差和温度变换 {#temperature}
+## 12.5　信息量方差和温度变换 {#temperature}
 
 A 与 AB 各有一半质量。按非空子集数平摊，A 的单位质量是 $1/2$，AB 的是 $1/6$。把两者各取负对数，信息量相差 $\log_2 3$ 比特。等权时，信息量方差正好是这个差的平方除以四。
 
@@ -128,7 +128,7 @@ A 与 AB 各有一半质量。按非空子集数平摊，A 的单位质量是 $1
 
 这个接口把单位质量取 $t$ 次幂，乘回各自的子集数，再归一化。$t=0$ 时，四个内部选择等权，信息量方差降到零。若想恢复前面整个二元框架的最大熵分布，还缺一个键 B。试着把它以正质量加入输入再取零次幂。[温度变换论文](https://doi.org/10.1016/j.physa.2026.131662) · [信息量方差源码](../../api/math/stat/moment.md#dstz.math.stat.moment.information_var)
 
-## 练习　先求最大熵再忘掉次序，会得到什么 {#forget-order}
+## 12.6　练习　先求最大熵再忘掉次序，会得到什么 {#forget-order}
 
 回到两个原子。把前面 `ordered_max` 中的每个排列转成集合。两个次序转成同一个集合时，先把它们的质量相加，再计算 Deng 熵。你预计结果会等于 `unordered_max` 的熵吗？
 
@@ -147,5 +147,32 @@ A 与 AB 各有一半质量。按非空子集数平摊，A 的单位质量是 $1
 **解答。** 两个次序各有四种内部状态，合并后双元素集合占了 $8/10$。直接按集合计数时，它只占 $3/5$。相差的 0.1320 bit 正是投影分布相对集合最优分布的 KL 散度。要把这套思路推到图，需要先规定顶点标签是否区分、边是否有方向、同构图是否合并。不同规定会改变 $g(A)$。
 
 从[信息量用法](../functions/math/stat/moment.md)到 [deng_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.deng_entropy) 与 [rps_entropy](../../api/math/stat/moment.md#dstz.math.stat.moment.rps_entropy)，比较内部状态计数。再读 [max_entropy_distribution](../../api/math/stat/distribution.md#dstz.math.stat.distribution.max_entropy_distribution)，找出事件生成器怎样决定权重。
+
+## 12.7　相关资源 {#resources}
+
+- **公开课**　[MIT 6.441 信息论讲义](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/)第 1 章从熵讲到散度。读完第 2.1 节的不等式，再回看最大熵推导，找出等号成立的条件。
+- **免费读本**　MacKay 的 [Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/mackay/Book.html) 第 2 章从概率讲起。把开头的两份证据分别当成两种信源，想一想各要用多少比特才能记录一次抽样得到的焦元标签。
+- **教材**　读 [Cover 与 Thomas 的信息论教材](https://doi.org/10.1002/047174882X.ch2)第 2 章《熵、相对熵与互信息》。先按质量抽一个焦元，再从它的内部状态中等概率抽一个。用熵的链式法则推一遍，看看两次抽样分别对应 $H_g$ 中的哪一项。
+- **Python 复算**　用 [SciPy 的 `entropy`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html) 检查最后一道题。按甲、乙、甲乙的顺序排列两个分布，先传投影分布，再传最大熵分布。指定 `base=2`，结果的单位就是 bit。
+
+```python
+from scipy.stats import entropy
+
+print(entropy([0.5, 0.5], base=2))  # 1.0
+print(round(entropy([0.1, 0.1, 0.8], [0.2, 0.2, 0.6], base=2), 4))  # 0.132
+```
+
+## 12.8　参考文献（References） {#references}
+
+1. C. E. Shannon (1948). [A Mathematical Theory of Communication](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). *Bell System Technical Journal*, 27(3), 379–423.
+2. Didier Dubois, Henri Prade (1987). [Properties of measures of information in evidence and possibility theories](https://doi.org/10.1016/0165-0114%2887%2990088-1). *Fuzzy Sets and Systems*, 24(2), 161–182.
+3. Yong Deng (2016). [Deng entropy](https://doi.org/10.1016/j.chaos.2016.07.014). *Chaos, Solitons & Fractals*, 91, 549–553.
+4. Luyuan Chen, Yong Deng (2024). [Entropy of Random Permutation Set](https://doi.org/10.1080/03610926.2023.2173975). *Communications in Statistics - Theory and Methods*, 53(11), 4127–4146.
+5. Jixiang Deng, Yong Deng (2022). [Maximum entropy of random permutation set](https://doi.org/10.1007/s00500-022-07351-x). *Soft Computing*, 26(21), 11265–11275. [arXiv:2203.11941v1](https://arxiv.org/abs/2203.11941v1).
+6. Tianxiang Zhan et al. (2024). [Generalized information entropy and generalized information dimension](https://doi.org/10.1016/j.chaos.2024.114976). *Chaos, Solitons & Fractals*, 184, 114976.
+7. Tianxiang Zhan, Yuanpeng He, Yong Deng (2026). [Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913). *Fuzzy Sets and Systems*, 539, 109913.
+8. Xingyuan Chen, Tianxiang Zhan, Yong Deng (2026). [Temperature-controlled power normalization of belief function](https://doi.org/10.1016/j.physa.2026.131662). *Physica A: Statistical Mechanics and its Applications*, 696, 131662.
+9. David J. C. MacKay (2003). [Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/mackay/Book.html). *Cambridge University Press*, 22–40.
+10. Thomas M. Cover, Joy A. Thomas (2005). [Entropy, Relative Entropy, and Mutual Information](https://doi.org/10.1002/047174882X.ch2). *Wiley*, 13–55.
 
 [下一单元　从集合到排列与图集](graphset.md) · [学习路线](index.md)

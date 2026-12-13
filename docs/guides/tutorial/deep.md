@@ -8,7 +8,7 @@ image: assets/dirichlet.png
 
 一张清晰的图片和一张模糊的图片，分类器都输出了 `[0.5, 0.5]`。如果能看到模型给出的证据量，还能区分这两次预测吗？
 
-## 从非负输出到 Dirichlet 分布 {#dirichlet}
+## 11.1　从非负输出到 Dirichlet 分布 {#dirichlet}
 
 在 Sensoy 等人的分类模型中，网络给 $K$ 个类别各输出一个非负数 $e_k$。这里 $K$ 表示类别数。采用均匀基率和单位初始浓度，每个类别的 Dirichlet 参数为 $\alpha_k=e_k+1$，总浓度为 $S=\sum_k\alpha_k$。Dirichlet 分布描述的是整个类别概率向量的分布。它的均值为
 
@@ -40,7 +40,7 @@ $$
 
 横轴表示模型给甲类的概率，纵轴表示概率密度。二分类时，甲类概率的边缘分布就是图中的 Beta 分布。
 
-### 主观逻辑里的基率 {#opinion}
+### 11.1.1　主观逻辑里的基率 {#opinion}
 
 二元意见把支持、反对、未决量写成 $(b,d,u)$，三者之和为 1。若把未决部分按基率 $a$ 分给甲，投影概率为 $b+au$。比较两份等分后都给甲 0.5 的意见。把甲的基率从 0.5 调到 0.8，谁受影响更大？[Jøsang，Subjective Logic](https://doi.org/10.1007/978-3-319-42337-1)
 
@@ -54,7 +54,7 @@ $$
 
 两次改变量分别是 0.3 和 0.03，恰好差十倍。这里固定意见只改变投影约定。上面 `edl.dirichlet` 使用的是每类一份的对称先验。
 
-## 换一个损失会怎样 {#loss}
+## 11.2　换一个损失会怎样 {#loss}
 
 假设真实类别是甲，标签向量 $y=(1,0)$。对预测概率求期望平方误差时，每类贡献包含均值偏差平方和 Dirichlet 方差。记 $\mu_k=\alpha_k/S$。
 
@@ -74,7 +74,7 @@ $$
 
 同一均值下，这个目标会奖励较大的浓度。训练时加什么正则、证据激活函数怎样选、测试集如何偏移，都可能影响观察到的 $u$。要检查它能否识别错误，可固定训练集和模型，按 $u$ 从低到高排序，在留出集上画出保留样本比例与错误率的关系，再与按最大预测概率从高到低排序比较。概率校准则要另查同一概率区间内的正确率。[Shen 等对 EDL 的分析](https://arxiv.org/abs/2402.06160) · [Juergens 等对二阶损失的分析](https://proceedings.mlr.press/v235/juergens24a.html)
 
-## 两个识别器如何给出一份判断 {#classifiers}
+## 11.3　两个识别器如何给出一份判断 {#classifiers}
 
 [选集第 27 章](https://doi.org/10.1007/978-3-540-44792-4_27)讨论字符识别中的分类器组合。用一个简化的校准例子看接口。两套识别器都读到字符甲，在相同使用条件下，分别把这类报告建成支持 0.8、0.6 的简单支持函数。若来源独立，全集只剩 $0.2\times0.4$。
 
@@ -90,7 +90,7 @@ $$
 
 如果两套识别器共享同一份预处理结果，一块污渍可能让它们同时出错。先在有污渍的样本上比较联合误判频率与两个误判频率的乘积，再判断独立假设是否合理。下一节改用现代多视图模型，直接从每个视图的证据量构造质量。
 
-## 两个视图怎样合并 {#tmc}
+## 11.4　两个视图怎样合并 {#tmc}
 
 保留单点和全集时，可以在张量里直接算出融合后的证据。设两视图的第 $k$ 类证据分别为 $e_k$ 和 $f_k$。合取后的单类质量来自“单类与同一单类”“单类与全集”“全集与单类”三项。将它们的和除以全集交全集的质量，归一化公共因子会约掉。再乘类别数，就得到
 
@@ -113,7 +113,7 @@ True
 
 最后一行把同一输出重复输入，甲的证据从 2 变成 6。若两个视图共享特征提取器，需检查这种增强是否有数据依据。可以把复制视图作为对照，比较真实第二视图带来的增益。[Han 等的 TMC](https://arxiv.org/abs/2102.02051) · [六视图数据与训练实现](../learning.md)
 
-### 训练时只看融合结果会漏掉什么 {#joint-loss}
+### 11.4.1　训练时只看融合结果会漏掉什么 {#joint-loss}
 
 刚才两份意见分别支持甲和乙。假设真值是甲，按 [Han 等，式 (8)–(11)](https://arxiv.org/abs/2102.02051v1) 暂时关闭 KL 正则。每份意见的损失是 $\psi(S)-\psi(\alpha_{\text{甲}})$。参数为正整数时，利用 $\psi(i+1)-\psi(i)=1/i$，只需把从 $\alpha_{\text{甲}}$ 到 $S-1$ 的倒数相加。
 
@@ -129,7 +129,7 @@ True
 
 只看融合损失 0.7833，分辨不出哪个视图把证据给了错误类别。联合训练把三个损失都计入，第二个视图贡献最大。可在[多视图训练示例](../learning.md)中用 `multiview_loss` 加回 KL 正则。
 
-## 换一条融合规则，分类概率会变吗 {#view-conflict}
+## 11.5　换一条融合规则，分类概率会变吗 {#view-conflict}
 
 回到两个意见相反的视图。每个视图把一半质量给自己支持的类别，另一半留在全集。四对交集中有一对为空，冲突量是 0.25。若采用 Yager 规则，把这部分转给全集，再看两个模型的输出。
 
@@ -146,7 +146,7 @@ True
 
 两个规则都把甲的决策概率算成 0.5。若系统在全集质量超过 0.4 时请求人工复核，只有第二个结果会进入复核。这个阈值是练习的假设。回看[第 5 单元的组合规则](conflict.md)，找出 0.25 的冲突分别进入了哪里。
 
-## 三分类中，网络能单独表达“甲或乙”吗 {#power-set}
+## 11.6　三分类中，网络能单独表达“甲或乙”吗 {#power-set}
 
 第三个类别丙加入后，想给“甲或乙”一份 0.6 的质量，其余 0.4 留在全集。换成只允许单类和全集的分类头，能在保留预测概率的同时，保留原来的上下界吗？
 
@@ -168,7 +168,7 @@ True
 
 第二份把 0.6 平分给甲和乙。若保留第一份的三个单点下界，第二份的三个单点质量就必须全为零，只能把 1 给全集，又会把丙的预测概率推到三分之一。这个矛盾来自允许输出的焦元。带着这个例子读 Zhou 等在 BELIEF 2026 提出的 Power-Set Network，检查分类通道如何对应到可以相交的焦元，以及作者如何评价不确定性筛查。[论文摘要与原文](https://doi.org/10.1007/978-3-032-41960-6_9)
 
-## 回归变式　同一个预测分布能拆成两种方差吗 {#regression}
+## 11.7　回归变式　同一个预测分布能拆成两种方差吗 {#regression}
 
 在正态逆伽马模型中，参数依次是位置 $\gamma$、均值精度权重 $\nu$、形状 $\alpha$ 和尺度 $\beta$。预测分布是自由度 $2\alpha$ 的 Student t 分布，位置为 $\gamma$，尺度平方为 $\beta(1+\nu)/(\nu\alpha)$。令 $\gamma=0,\alpha=2$，试两组不同的 $\nu,\beta$。
 
@@ -183,7 +183,7 @@ True
 
 **解答。** 两组自由度都是 4，尺度平方都是 1，总方差都是 2。数据噪声方差 $\beta/(\alpha-1)$ 和均值方差 $\beta/[\nu(\alpha-1)]$ 的分拆却不同。要检验拆分，可以在固定输入上做重复测量，再改变训练样本数观察两项的响应。[Amini 等 2020](https://arxiv.org/abs/1910.02600)
 
-### 预测分布相同，回归损失也相同吗 {#der-loss}
+### 11.7.1　预测分布相同，回归损失也相同吗 {#der-loss}
 
 沿用上面的两组参数。预测密度相同，两者对同一观测的负对数似然也相同。[Amini 等，式 (8)–(10)](https://arxiv.org/abs/1910.02600v2) 还加上 $\lambda |y-\gamma|(2\nu+\alpha)$。取 $\lambda=1$，看看正则项能否区分它们。
 
@@ -199,5 +199,22 @@ True
 预测恰好命中时，两组参数的损失相同。偏差为 1 时，第二组多付出 4。可在[回归训练示例](../learning.md)中用 `regression_loss` 对照正则系数为 0 和 1 时的总损失。
 
 从[分类输出用法](../functions/edl.md#usage-dstz.edl.dirichlet)进入 [dirichlet](../../api/edl.md#dstz.edl.dirichlet)、[classification_loss](../../api/edl.md#dstz.edl.classification_loss) 和 [fuse_views](../../api/edl.md#dstz.edl.fuse_views)。训练期间保留后端张量。`to_evidence` 将单个样本转成 Python 浮点数，适合推断后的查询。回归参数对应的两项方差可在 [regression_prediction](../../api/edl.md#dstz.edl.regression_prediction) 核对。
+
+## 11.8　相关资源 {#resources}
+
+用 [PyTorch 的 Dirichlet 分布](https://docs.pytorch.org/docs/stable/distributions.html#dirichlet)做一次对照。将浓度向量和它的十倍分别传给 `Dirichlet`，比较两个对象的 `mean` 和 `variance`。均值相同，哪一组样本更集中？
+
+## 11.9　参考文献（References） {#references}
+
+1. Murat Sensoy, Lance Kaplan, Melih Kandemir (2018). [Evidential Deep Learning to Quantify Classification Uncertainty](https://arxiv.org/abs/1806.01768v3). *arXiv*, 1806.01768v3.
+2. Audun Jøsang (2016). [Subjective Logic](https://doi.org/10.1007/978-3-319-42337-1). *Springer*.
+3. Maohao Shen et al. (2024). [Are Uncertainty Quantification Capabilities of Evidential Deep Learning a Mirage?](https://arxiv.org/abs/2402.06160). *arXiv*, 2402.06160.
+4. Mira Juergens et al. (2024). [Is Epistemic Uncertainty Faithfully Represented by Evidential Deep Learning Methods?](https://proceedings.mlr.press/v235/juergens24a.html). *Proceedings of Machine Learning Research*, 235, 22624–22642.
+5. Galina Rogova (2008). [Combining the Results of Several Neural Network Classifiers](https://doi.org/10.1007/978-3-540-44792-4_27). *Classic Works of the Dempster-Shafer Theory of Belief Functions*, 683–692.
+6. Zongbo Han et al. (2021). [Trusted Multi-View Classification](https://arxiv.org/abs/2102.02051v1). *arXiv*, 2102.02051v1.
+7. Qianli Zhou et al. (2026). [Deep Learning Uncertainty Quantification with Belief Structure](https://doi.org/10.1007/978-3-032-41960-6_9). *BELIEF 2026*, 82–92.
+8. Alexander Amini et al. (2020). [Deep Evidential Regression](https://arxiv.org/abs/1910.02600v2). *arXiv*, 1910.02600v2.
+9. Ronald R. Yager (1987). [On the Dempster-Shafer framework and new combination rules](https://doi.org/10.1016/0020-0255%2887%2990007-7). *Information Sciences*, 41(2), 93–137.
+10. Philippe Smets, Robert Kennes (1994). [The transferable belief model](https://doi.org/10.1016/0004-3702%2894%2990026-4). *Artificial Intelligence*, 66(2), 191–234.
 
 [下一单元　不确定性与信息量](information.md) · [学习路线](index.md)

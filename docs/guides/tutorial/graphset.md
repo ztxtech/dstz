@@ -18,7 +18,7 @@ image: assets/routes.png
 
 第一行用集合即可。第二行需要保留顺序。第三行要区分“先后到达”和“直接相连”，即使两个端点都出现，边也未必存在。上一单元[去掉次序](information.md#forget-order)改变了最大熵分布。这里再看一次，去掉中间节点会怎样改变一条边的含义。
 
-## 排列交保留谁的顺序
+## 13.1　排列交保留谁的顺序 {#_1}
 
 随机排列集（Random Permutation Set，RPS）给有序事件分配质量。在有 $n$ 个原子的框架上，长度为 $k$、内部无重复的排列有 $n!/(n-k)!$ 种。左交按左边的次序，筛掉右边没有的成员。把第二份记录故意倒过来，左右交的结果就会分开。
 
@@ -35,7 +35,7 @@ image: assets/routes.png
 
 如果第一份是发车顺序，第二份只是需要保留的站点，左交很自然。若两份排序同样重要，交换输入不应随意改变结果，就要考察其他运算。Wang、Li 与 Deng 研究了另一种正交和，DSTZ 的实现会在多个候选次序间分配一对输入的质量。先判断问题是否允许多个输出，再看具体算子。[Deng 2022](https://doi.org/10.15837/ijccc.2022.1.4542) · [Wang、Li 与 Deng 2024](https://doi.org/10.1016/j.fss.2024.109034)
 
-## GraphSet 的起点　让整个图成为焦元
+## 13.2　GraphSet 的起点　让整个图成为焦元 {#graphset}
 
 一台分拣机把包裹从 A 送往 B 或 C，流程图会分叉。一条排列只能给出一个线性次序。把模式写为 $G=(V,E)$，$V$ 是站点集，$E$ 是有向直达边集。随机图集（Random Graph Set，RGS）给每张候选图分配质量。两张图即使顶点相同，边也能携带不同的信息。
 
@@ -69,7 +69,7 @@ False
 
 最后两行演示了操作次序的影响。先把排列转成链，再求共同直达边，A 和 C 不相连。若先做排列左交，再把结果转成链，就多了 A→C。这条边的意思已经变成“筛选之后相邻”。[换成可达关系的 NetworkX 示例](../structure.md)会得到第三种解释。
 
-## 论文、实现和还可以研究的问题
+## 13.3　论文、实现和还可以研究的问题 {#_2}
 
 Zhan、Li 与 Deng 的预印本用模式运算讨论不同类型的证据。读第 3.5 节的式 (21)–(22) 和算法 1 时，先记一对模式如何产生输出。再读第 4.2、4.3 节，检查图与图运算怎样进入这个框架。这里固定使用 v2 版。[Random Graph Set and Evidence Pattern Reasoning Model](https://arxiv.org/abs/2402.13058v2)
 
@@ -105,7 +105,7 @@ $$
 
 这段计算把每张图视作一个完整候选，事件是“候选图含有指定边”。如果记录来自只检查了部分路段的扫描器，该怎样理解缺少的边？
 
-## 研究练习三　没查过一条边，能断言它不存在吗 {#partial-graphs}
+## 13.4　研究练习三　没查过一条边，能断言它不存在吗 {#partial-graphs}
 
 仍然固定 A、B、C，只允许上面两条边出现。第一台扫描器确认 A→B，对 B→C 未做检查。先列出与它的记录相容的完整网络。只有 A→B 的图和两条边都有的 `chain` 都符合要求。若扫描器还明确报告 B→C 不存在，就只剩第一张图。
 
@@ -140,5 +140,15 @@ True
 **把图带回决策。** 如果扫描器丢掉的是消息来源编号，两张图可能各自代表一种完整的转发关系。先在每张图里辨认独立来源，再给两种情形的成本加权。试着算出[什么时候值得换车](lab.md#uncertain-source)。
 
 要看同一条链怎样存成矩阵，可以做[排列编码](ranking.md#adjacency)。要给图上的开关逐项赋值，可以做[图特征与模式推理](patterns.md)。
+
+## 13.5　相关资源 {#resources}
+
+用 [NetworkX 的传递闭包](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.transitive_closure.html)比较直达与可达。先对 A → B → C 取闭包再删除 B，然后交换两步的次序。哪种做法会留下 A → C？
+
+## 13.6　参考文献（References） {#references}
+
+1. Yong Deng (2022). [Random Permutation Set](https://doi.org/10.15837/ijccc.2022.1.4542). *International Journal of Computers Communications & Control*, 17(1).
+2. Yidan Wang, Zhen Li, Yong Deng (2024). [A new orthogonal sum in Random Permutation Set](https://doi.org/10.1016/j.fss.2024.109034). *Fuzzy Sets and Systems*, 490, 109034.
+3. Tianxiang Zhan, Zhen Li, Yong Deng (2024). [Random Graph Set and Evidence Pattern Reasoning Model](https://arxiv.org/abs/2402.13058v2). *arXiv*, 2402.13058v2.
 
 [下一单元　规范分解、内部冲突与证据撤回](decomposition.md) · [学习路线](index.md)

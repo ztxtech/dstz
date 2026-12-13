@@ -17,7 +17,7 @@ $$
 
 这里 $|A|$ 是集合中原子的个数。对于三个原子，先用全集信任度减去三个二元子集的信任度。每个单点都被减了两次，所以要加回来一次。
 
-## 把子集换成超集
+## 2.1　把子集换成超集 {#_1}
 
 公共函数（commonality）问的是“有多少质量给了完整包含 $A$ 的候选集”。用 $B$ 代表参与求和的焦元。
 
@@ -47,7 +47,7 @@ $$
 
 向量下标按二进制排列。最低位表示 a，第二位表示 b，所以下标 3 表示全集。最后一行模拟两次独立采样，两种单点交叉各贡献 $0.4\times0.1$，空集收到 0.08。若两条消息有同一来源，先读[重复证据](conflict.md)。
 
-## 热身　一个事件的 Pl 和公共函数能相差多少
+## 2.2　热身　一个事件的 Pl 和公共函数能相差多少 {#pl}
 
 先自拟一份只有两个焦元的证据。三个原子按 a、b、c 排列，给 {a,b} 分 0.3，给 {a,c} 分 0.7。先遮住结果，猜一猜事件 {b,c} 的 Bel、Pl 和 $Q$ 分别是多少。
 
@@ -81,7 +81,7 @@ $$
 
 第一行的两项分别给了 b、c。第二行无论从哪个焦元出发，取并集都得到全集。若把 `extra` 的质量改到单点 b，合取后有多少落到空集？只有 {a,c} 与它不相交，所以冲突是 0.7。
 
-## 复算 Smets 的两张组合矩阵 {#smets-table}
+## 2.3　复算 Smets 的两张组合矩阵 {#smets-table}
 
 现在换成 [Smets 矩阵论文](https://doi.org/10.1016/S0888-613X%2802%2900066-X)的原始数据。看[作者稿第 10 节表 10](https://iridia.ulb.ac.be/~psmets/MatrixRepresentation.pdf#page=18)中的两张矩阵。合取矩阵 $S$ 的最后一列与析取矩阵 $G$ 的第一列相同。把这列从上到下抄成 `published` 就得到了第一份证据。八个位置依次是空集、a、b、ab、c、ac、bc、abc，其中 bc 简记集合 {b,c}。
 
@@ -116,7 +116,7 @@ $$
 
 最后两个检查把刚才对 bc 的推理用到了所有集合上。继续看原文表 11、12，或对照[矩阵法与快速组合](../matrix.md)和 [combine_vectors 源码](../../api/math/matrix/transforms.md#dstz.math.matrix.transforms.combine_vectors)，找出合取和析取选择不同变换方向的那一行。
 
-## 反过来检验一张表
+## 2.4　反过来检验一张表 {#_2}
 
 设甲、乙、丙三个单点的下界都是零，任意两个合在一起的下界都是 0.6，全集下界是 1。这张表随集合增大而单调。它能由非负质量生成吗？
 
@@ -130,7 +130,7 @@ $$
 
 **解答。** 三个二元集合各需 0.6，全集只剩 $1-3\times0.6=-0.8$。单调性不足以保证表格能由质量函数表示。在有限框架上，端点正确且 Möbius 系数全非负，才得到归一化信念函数。可以进一步把单点下界改为 0.2，此时每个二元集合还要独占 0.2，全集仍差 0.2。
 
-## 含空集的两种约定
+## 2.5　含空集的两种约定 {#_3}
 
 向量接口的 `powerset_transform` 保留所有项，所以 $Q(\varnothing)$ 等于总质量。DSTZ 的稀疏 [q](../../api/math/func.md#dstz.math.func.q) 只累加非空焦元。下例中两者相差的正是冲突。`belief_transform` 会利用给定的总质量恢复空集项。
 
@@ -146,5 +146,15 @@ $$
 ```
 
 从 [belief_transform](../../api/math/matrix/transforms.md#dstz.math.matrix.transforms.belief_transform) 追到 [powerset_transform](../../api/math/matrix/transforms.md#dstz.math.matrix.transforms.powerset_transform)。每一轮只处理一个二进制位，正向相加，反向相减。$n$ 个原子需要 $O(n2^n)$ 次运算，仍要存 $2^n$ 个数。焦元很少时可直接遍历稀疏表。[Chateauneuf 与 Jaffray，选集第 19 章](https://doi.org/10.1007/978-3-540-44792-4_19) · [快速变换原文](https://arxiv.org/abs/1304.1122)
+
+## 2.6　相关资源 {#resources}
+
+[BFAS 软件目录](https://www.bfasociety.org/#software)列出了多种信念函数实现。用其中的 TBM 工具箱复算表 10 前，先对齐空集位置、子集顺序和行列方向。
+
+## 2.7　参考文献（References） {#references}
+
+1. Philippe Smets (2002). [The application of the matrix calculus to belief functions](https://doi.org/10.1016/S0888-613X%2802%2900066-X). *International Journal of Approximate Reasoning*, 31(1-2), 1–30.
+2. Alain Chateauneuf, Jean-Yves Jaffray (2008). [Some Characterizations of Lower Probabilities and Other Monotone Capacities through the use of Möbius Inversion](https://doi.org/10.1007/978-3-540-44792-4_19). *Classic Works of the Dempster-Shafer Theory of Belief Functions*, 477–498.
+3. Robert Kennes, Philippe Smets (2013). [Computational Aspects of the Mobius Transform](https://arxiv.org/abs/1304.1122). *arXiv*, 1304.1122.
 
 [下一单元　得知一个事件以后](conditioning.md) · [学习路线](index.md)

@@ -2,7 +2,7 @@
 
 气象站只保存了三种记录。42% 的记录能确定下雨，18% 能确定无雨，余下 40% 的记录来自一代分辨率较低的仪器，只能把结果限定在两者中。假设每次记录给出的候选集都包含真实天气。随机抽一条记录，它对应雨天的概率能有多大？
 
-## 概率先放在哪里
+## 1.1　概率先放在哪里 {#_1}
 
 用 $S$ 表示记录类型的集合，$P$ 表示抽到各类型的概率。用 $\Omega=\{雨,晴\}$ 表示天气的**辨识框架**，其中“晴”在这个例子里代表所有无雨情况。一个原子代表一种互斥的结果。映射 $\Gamma$ 把每种记录指向一组相容的天气。
 
@@ -20,7 +20,7 @@ $$
 
 有正质量的集合叫**焦元**。这里的候选集都非空，故 $m(\varnothing)=0$，所有质量之和为 1。$m(\Omega)=0.40$ 表示有多少记录只支持这个大集合。天气必在全集内，所以事件“天气在全集内”得到的总支持为 1。
 
-## 从表里读出两个界
+## 1.2　从表里读出两个界 {#_2}
 
 对任意想问的事件 $A\subseteq\Omega$，把完全落在 $A$ 内的候选集加起来，得到信任度（belief）。再把所有与 $A$ 相交的候选集加起来，得到似然度（plausibility，也译作可然度）。
 
@@ -56,7 +56,7 @@ $$
 
 代码把分辨率不足的记录拆成两种，分别占 0.25 和 0.15。它们指向相同的集合，所以先累加。若直接把相同的键写两次，Python 字典只会保留最后一次赋值。
 
-## 三个原子时要小心
+## 1.3　三个原子时要小心 {#_3}
 
 换成三个候选地点。只知道包裹在甲或乙的概率质量为 0.6，在乙或丙的为 0.4。甲的上界是 0.6，乙的上界是 1。它们可以同时达到各自的上界吗？
 
@@ -71,7 +71,7 @@ $$
 
 **解答。** 甲要达到 0.6，就得用完第一份质量。乙最多只剩 0.4。单点区间共用一份质量预算。相容概率要对所有子集同时满足下界约束，还得满足总和为 1。这些概率分布合在一起常称为**可信集**（credal set）。
 
-## 把相容概率画成一个区域 {#credal-set}
+## 1.4　把相容概率画成一个区域 {#credal-set}
 
 把第一份质量中分到甲的部分记为 $x$，第二份中分到丙的部分记为 $z$。按甲、乙、丙的顺序，分配结果为
 
@@ -96,7 +96,7 @@ True
 
 为什么只看四个顶点就够了？事件概率是坐标的线性函数，内部每个点都可以写成四个顶点的加权平均。再试一次，把送到甲、乙、丙的费用依次定为 2、5、1。期望费用是 $5-3x-4z$，最小值 1.6，最大值 5。只算每个地点的上下界，很容易误把三个下界同时代入，得到一份总概率为零的分配。[Cuzzolin，信念函数的几何表示](https://doi.org/10.1007/978-3-030-63153-6_7)
 
-## 选读　什么时候能谈 90% 的覆盖率 {#calibration}
+## 1.5　选读　什么时候能谈 90% 的覆盖率 {#calibration}
 
 回看降雨记录。0.42 与 0.82 是同一事件的两个概率界。如果要给一个未知参数画区间，还得说明重复测量时数据怎么变。试读 Martin 和 Liu 的高斯例子。设测量值 $X$ 服从均值为 $\theta$、方差为 1 的正态分布，观测到 $x=5$。用 $\Phi$ 表示标准正态分布函数。
 
@@ -120,10 +120,22 @@ $$
 
 保留 Pl 大于 0.1 的候选，就得到上面两个端点之间的开区间。为什么覆盖率恰好是 90%？在真实参数处，条件化简为 $0.05<U<0.95$，重复测量落入这段的概率为 0.9。这里的两个端点用的是测量值的单位，90% 描述重复构造的区间覆盖固定参数的频率。
 
-## 原文与实现
+## 1.6　原文与实现 {#_4}
 
 Dempster 从已有概率空间和多值映射推导上下概率。Shafer 用集合上的质量直接描述证据支持，并讨论怎样合并来自不同来源的证据。Nguyen 把随机集与信念函数的关系单独拿出来研究。对照着读，先圈出每篇文章中承载概率的对象，再找出集合从何而来。[Dempster 1967](https://doi.org/10.1214/aoms/1177698950) · [Shafer 1976](https://doi.org/10.1515/9780691214696) · [Nguyen，选集第 5 章](https://doi.org/10.1007/978-3-540-44792-4_5)
 
 打开 [bel 的实现](../../api/math/func.md#dstz.math.func.bel)，找到 `focal.issubset(hypothesis)`。再读 [pl 的实现](../../api/math/func.md#dstz.math.func.pl)，看 `isdisjoint` 怎样筛掉不相交的集合。用[天气图](../evidence.md)核对两个端点。
+
+## 1.7　相关资源 {#resources}
+
+用 [SciPy 的线性规划求解器](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html)复核运费的上下界。取变量 $(x,z)$，设 `bounds=[(0, 0.6), (0, 0.4)]`，目标系数为 `[-3, -4]`，给最小值加回常数 5。求最大值时把目标系数取反，再用 5 减去求得的最小值。
+
+## 1.8　参考文献（References） {#references}
+
+1. Fabio Cuzzolin (2021). [The geometry of belief functions](https://doi.org/10.1007/978-3-030-63153-6_7). *The Geometry of Uncertainty*, 323–349.
+2. Ryan Martin, Chuanhai Liu (2012). [Inferential models: A framework for prior-free posterior probabilistic inference](https://arxiv.org/abs/1206.4091). *arXiv*, 1206.4091.
+3. A. P. Dempster (1967). [Upper and Lower Probabilities Induced by a Multivalued Mapping](https://doi.org/10.1214/aoms/1177698950). *The Annals of Mathematical Statistics*, 38(2), 325–339.
+4. Glenn Shafer (1976). [A Mathematical Theory of Evidence](https://doi.org/10.1515/9780691214696). *Princeton University Press*.
+5. Hung T. Nguyen (2008). [On Random Sets and Belief Functions](https://doi.org/10.1007/978-3-540-44792-4_5). *Classic Works of the Dempster-Shafer Theory of Belief Functions*, 105–116.
 
 [下一单元　从信任度反推质量](transforms.md) · [学习路线](index.md)
