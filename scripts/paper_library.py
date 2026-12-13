@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlencode
 
 from scripts.paper_source import _fetch
@@ -26,6 +27,8 @@ TITLE_TERMS = QUERIES + (
 )
 ARXIV = r"(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})"
 DOI = r"10\.\d{4,9}/\S+"
+METADATA = ("type", "publisher", "language", "volume", "issue", "pages", "openalex_id", "article_number")
+MULTIPLE = ("keywords", "issn", "isbn")
 
 
 def normalized(text: str) -> str:
@@ -49,7 +52,7 @@ def record(item: dict) -> dict:
     """校验标识、作者和出版日期，保留原有日期精度。
 
     Args:
-        item: 公开题录或 Atom 解析结果。未知版本用 0。
+        item: 公开题录或 Atom 解析结果。未知版本用 0。出版信息和来源关键词可省略。
 
     Returns:
         dict: 可直接存档的公开字段。
@@ -83,9 +86,17 @@ def record(item: dict) -> dict:
             or not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", published)):
         raise ValueError("无效的论文题录")
     date.fromisoformat(published + {4: "-01-01", 7: "-01", 10: ""}[len(published)])
+    extra = {key: item[key].strip() for key in METADATA
+             if isinstance(item.get(key), str) and item[key].strip()}
+    for field in MULTIPLE:
+        words = item.get(field)
+        if isinstance(words, list):
+            values = [word.strip() for word in words if isinstance(word, str) and word.strip()]
+            if values:
+                extra[field] = list(dict.fromkeys(values))
     return {
         "title": title.strip(), "authors": authors, "published": published, "doi": doi,
-        "arxiv": arxiv, "version": version, "venue": venue, "source": source,
+        "arxiv": arxiv, "version": version, "venue": venue, "source": source, **extra,
     }
 
 
@@ -140,6 +151,12 @@ def merge(*batches: list[dict]) -> list[dict]:
                 paper["arxiv"] = paper["arxiv"] or old["arxiv"]
                 paper["version"] = max(old["version"], paper["version"])
                 paper["venue"] = paper["venue"] or old["venue"]
+                for field in METADATA:
+                    if field in old:
+                        paper.setdefault(field, old[field])
+                for field in MULTIPLE:
+                    if field in old:
+                        paper[field] = list(dict.fromkeys(paper.get(field, []) + old[field]))
                 if match != index:
                     titles = {k: index if v == match else v for k, v in titles.items()}
             rows[index] = paper
@@ -172,7 +189,9 @@ def crossref_works(since: date) -> Iterator[dict]:
     while True:
         query = urlencode({
             "query.title": "evidential Dempster Shafer", "filter": f"from-created-date:{since}",
-            "select": "title,author,DOI,issued,container-title", "rows": 100, "offset": offset,
+            "select": ("title,author,DOI,issued,container-title,type,publisher,volume,issue,page,"
+                       "subject,ISSN,ISBN,article-number"),
+            "rows": 100, "offset": offset,
         })
         data, _ = _fetch("https://api.crossref.org/works?" + query, 4 * 1024**2,
                          frozenset({"api.crossref.org"}))
@@ -224,6 +243,10 @@ def crossref(since: date) -> list[dict]:
             "title": title, "authors": authors, "source": "Crossref", "doi": work["DOI"],
             "published": "-".join(f"{value:02d}" for value in parts),
             "venue": (work.get("container-title") or [""])[0],
+            "type": work.get("type"), "publisher": work.get("publisher"),
+            "keywords": work.get("subject"), "article_number": work.get("article-number"),
+            "issn": work.get("ISSN"), "isbn": work.get("ISBN"),
+            "volume": work.get("volume"), "issue": work.get("issue"), "pages": work.get("page"),
         }))
     return papers
 
@@ -252,7 +275,8 @@ def openalex(since: date) -> list[dict]:
         query = urlencode({
             "filter": f"title.search:{phrases},from_publication_date:{since}",
             "per_page": 100, "page": page,
-            "select": "id,doi,title,publication_date,authorships,primary_location,is_retracted",
+            "select": ("id,doi,title,publication_date,authorships,primary_location,is_retracted,"
+                       "type,language,keywords,biblio"),
         })
         data, _ = _fetch("https://api.openalex.org/works?" + query, 8 * 1024**2,
                          frozenset({"api.openalex.org"}), retry_openalex=True)
@@ -268,9 +292,15 @@ def openalex(since: date) -> list[dict]:
             if not authors or not all(authors):
                 continue
             venue = (work.get("primary_location") or {}).get("source") or {}
+            biblio = work.get("biblio") or {}
+            pages = [biblio.get("first_page"), biblio.get("last_page")]
             papers.append(record({
                 "title": title, "authors": authors, "source": "OpenAlex", "doi": doi,
                 "published": work["publication_date"], "venue": venue.get("display_name") or "",
+                "openalex_id": work.get("id"), "language": work.get("language"), "type": work.get("type"),
+                "issn": venue.get("issn"), "volume": biblio.get("volume"), "issue": biblio.get("issue"),
+                "pages": "-".join(dict.fromkeys(str(page) for page in pages if page)),
+                "keywords": [word.get("display_name") for word in work.get("keywords") or []],
             }))
         seen += len(result["results"])
         if seen >= result["meta"]["count"]:
@@ -318,13 +348,14 @@ def history(output: Path, deployed: bool) -> dict:
     return snapshot
 
 
-def export(output: Path, papers: list[dict], updated: dict) -> None:
+def export(output: Path, papers: list[dict], updated: dict, catalog: Optional[dict] = None) -> None:
     """导出下轮检索需要的 JSON 快照和可直接查询的 SQLite 论文库。
 
     Args:
         output: 已创建的站点目录。
         papers: 去重且已校验的题录，作者按原始顺序保存。
         updated: 每个来源最近一次成功检索的 UTC 日期字符串。
+        catalog: 标签词表。默认只导出无标注的基础题录。
 
     Returns:
         None: 成功写入后替换同名文件，数据库写入失败时保留旧文件。
@@ -334,23 +365,52 @@ def export(output: Path, papers: list[dict], updated: dict) -> None:
         export(Path("site"), merge(papers), {"arXiv": "2026-01-01"})
         ```
     """
-    snapshot = {"count": len(papers), "updated": updated, "papers": papers}
+    catalog = catalog or {}
+    snapshot = {"count": len(papers), "updated": updated, "papers": papers, "tags": catalog}
     text = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
     temporary = output / "papers.sqlite.tmp"
     temporary.unlink(missing_ok=True)
     db = sqlite3.connect(temporary)
     try:
+        db.execute("PRAGMA foreign_keys = ON")
         with db:
             db.execute("""CREATE TABLE papers (
                 title TEXT, authors TEXT, published TEXT, doi TEXT COLLATE NOCASE UNIQUE,
-                arxiv TEXT UNIQUE, version INTEGER, venue TEXT, source TEXT)""")
+                arxiv TEXT UNIQUE, version INTEGER, venue TEXT, source TEXT,
+                citation TEXT COLLATE NOCASE PRIMARY KEY NOT NULL, url TEXT, module TEXT,
+                type TEXT, publisher TEXT, language TEXT, volume TEXT, issue TEXT,
+                pages TEXT, openalex_id TEXT, article_number TEXT, keywords TEXT, issn TEXT, isbn TEXT)""")
             db.executemany(
-                "INSERT INTO papers VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO papers VALUES (" + ", ".join(["?"] * (11 + len(METADATA) + len(MULTIPLE))) + ")",
                 ((item["title"], json.dumps(item["authors"], ensure_ascii=False),
                   item["published"], item["doi"] or None, item["arxiv"] or None,
-                  item["version"], item["venue"], item["source"]) for item in papers),
+                  item["version"], item["venue"], item["source"],
+                  item["doi"] or "10.48550/arXiv." + item["arxiv"], item.get("url"), item.get("module"),
+                  *(item.get(field) for field in METADATA),
+                  *(json.dumps(item.get(field, []), ensure_ascii=False) for field in MULTIPLE))
+                 for item in papers),
             )
             db.execute("CREATE INDEX publication_date ON papers (published DESC)")
+            db.execute("CREATE TABLE sources (source TEXT PRIMARY KEY, updated TEXT NOT NULL)")
+            db.executemany("INSERT INTO sources VALUES (?, ?)", updated.items())
+            db.execute("""CREATE TABLE tags (
+                tag_id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, kind TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE tag_aliases (
+                alias TEXT PRIMARY KEY, normalized TEXT NOT NULL, tag_id TEXT NOT NULL REFERENCES tags)""")
+            db.execute("CREATE INDEX alias_lookup ON tag_aliases (normalized)")
+            db.execute("""CREATE TABLE paper_tags (
+                citation TEXT COLLATE NOCASE REFERENCES papers, tag_id TEXT REFERENCES tags,
+                evidence TEXT NOT NULL, PRIMARY KEY (citation, tag_id)) WITHOUT ROWID""")
+            db.execute("CREATE INDEX papers_by_tag ON paper_tags (tag_id, citation)")
+            for key, tag in catalog.items():
+                db.execute("INSERT INTO tags VALUES (?, ?, ?)", (key, tag["name"], tag["kind"]))
+                names = dict.fromkeys([tag["name"], *tag["aliases"]])
+                db.executemany("INSERT INTO tag_aliases VALUES (?, ?, ?)",
+                               ((name, normalized(name), key) for name in names))
+            db.executemany("INSERT INTO paper_tags VALUES (?, ?, ?)", (
+                (paper["citation"], key, evidence)
+                for paper in papers for key, evidence in paper.get("tags", {}).items()
+            ))
     finally:
         db.close()
     temporary.replace(output / "papers.sqlite")

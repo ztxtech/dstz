@@ -115,6 +115,8 @@ def test_research_labels(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert {"edl", "regression"} <= set(papers[1]["labels"])
     assert papers[2]["labels"][0] == "edl" and "dirichlet" in papers[2]["labels"]
     assert papers[3]["labels"] == ["dst"]
+    gallery.annotate_papers(papers, labels)
+    assert "regress" not in papers[1]["tags"]
     edl = labels["edl"]
     assert edl["previous"] == ["dirichlet", "prototype"]
     assert edl["next"] == ["regression", "multiview"]
@@ -160,6 +162,66 @@ def test_feed_versions() -> None:
     for invalid in ("<feed/>", f"<feed>{foreign}</feed>"):
         with pytest.raises(ValueError, match="有效论文"):
             gallery.parse_feed(invalid.encode())
+
+
+def test_paper_tags(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """检查新旧题录的标签归一、误命中、跨源补全和三种输出的一致性。
+
+    Args:
+        tmp_path: 存放测试站点、论文库和冲突词表的临时目录。
+        monkeypatch: 在本次测试内切换标签词表路径。
+
+    Returns:
+        None: 同义标签只入库一次，重复归属会阻止构建。
+
+    Examples:
+        ```python
+        test_paper_tags(tmp_path, monkeypatch)
+        ```
+    """
+    library = gallery.library
+    first = {"title": "EDL and Deep Evidential Learning for Fault Diagnosis of Power Transformers",
+             "doi": "10.1234/first", "source": "Crossref", "authors": ["A"], "published": "2025"}
+    second = dict(first, doi="10.1234/second", title="Decision trees for out-of-distribution detection")
+    third = dict(first, doi="10.1234/third", title="CNNs for image enhancement using evidential fusion")
+    enriched = dict(first, publisher="Press", keywords=["EDL", "CNN"], issn=["1234-5678"])
+    fourth = dict(first, doi="10.1234/fourth", title="Reliability-based driver drowsiness detection")
+    fifth = dict(first, doi="10.1234/fifth", title="Conflict-aware evidential fusion for image enhancement")
+    records = library.merge([enriched], [first, second, third, fourth, fifth])
+    assert library.merge(records, records) == records
+    for method in gallery.load_methods():
+        page, anchor = method["api_path"].split("#")
+        path = tmp_path / page / "index.html"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(f'<h2 id="{anchor}"></h2>')
+    gallery.build(tmp_path, records, "main")
+    page = (tmp_path / "index.html").read_text(encoding="utf-8")
+    snapshot = library.history(tmp_path, False)
+    embedded = page.split('<template id="paper-index">')[1].split("</template>")[0]
+    assert json.loads(html.unescape(embedded)) == snapshot["papers"]
+    tags = {row["doi"]: set(row["tags"]) for row in snapshot["papers"]}
+    assert tags[first["doi"]] == {"edl", "faults", "cnn"}
+    assert tags[second["doi"]] == {"tree", "ood"}
+    assert tags[third["doi"]] == {"cnn", "enhancement", "fusion"}
+    assert tags[fourth["doi"]] == {"drowsiness"}
+    assert tags[fifth["doi"]] == {"conflict", "enhancement"}
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("SELECT DISTINCT tag_id FROM tag_aliases WHERE alias IN "
+                          "('EDL', '证据深度学习', 'deep evidential learning')").fetchall() == [("edl",)]
+        assert db.execute("SELECT publisher, issn FROM papers WHERE doi = ?", (first["doi"],)).fetchone() == (
+            "Press", '["1234-5678"]',
+        )
+        assert set(db.execute("SELECT citation, tag_id, evidence FROM paper_tags")) == {
+            (paper["doi"], key, evidence) for paper in snapshot["papers"]
+            for key, evidence in paper["tags"].items()
+        }
+    invalid = tmp_path / "tags.yml"
+    invalid.write_text("- [duplicate, technique, 新名称, Evidential-Deep_Learning]\n", encoding="utf-8")
+    monkeypatch.setattr(gallery, "TAGS", invalid)
+    with pytest.raises(ValueError, match="别名冲突"):
+        gallery.annotate_papers([], gallery.load_labels(gallery.load_methods()))
 
 
 def test_library_roundtrip(tmp_path: Path) -> None:

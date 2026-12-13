@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/gallery"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
 LABELS = ROOT / "data/labels.yml"
+TAGS = ROOT / "data/tags.yml"
 
 
 def load_methods() -> list[dict]:
@@ -168,7 +169,7 @@ def load_labels(methods: list[dict]) -> dict[str, dict]:
             }
         else:
             raise ValueError(f"{key} 经典论文无法定位 {ref}")
-        label["terms"] = [library.normalized(term) for term in label["terms"]]
+        label["terms"] = {library.normalized(term): term for term in label["terms"]}
         if not all(label["terms"]):
             raise ValueError(f"{key} 的题名匹配词为空")
         label.update(next=[], latest=None, count=0)
@@ -222,19 +223,44 @@ def link_labels(methods: list[dict], papers: list[dict], labels: dict[str, dict]
         method["labels"] = sorted(keys, key=lambda tag: (
             labels[tag]["classic"]["module"] != key, len(labels[tag]["methods"]),
         ))
+    aliases = {}
+    for key, label in labels.items():
+        terms = "|".join(map(re.escape, [label["name"], *label["aliases"]]))
+        aliases[key] = re.compile(r"(?<!\w)(?:" + terms + r")(?!\w)", re.I)
     for paper in papers:
         # 列举中的 “Evidence, Theory” 不能合成研究术语 “evidence theory”。
         title = " ".join(library.normalized(part) for part in re.split(r"[,;，；]", paper["title"]))
         method = by_id.get(paper["module"])
         keys = list(method["labels"]) if method else []
+        evidence = {key: "method:" + paper["module"] for key in keys}
         for tag, label in labels.items():
             if tag in keys:
                 continue
             if (paper.get("doi", "").lower() in label["include"]
-                    or paper["url"].lower() == label["classic"]["url"].lower()
-                    or any(term in title for term in label["terms"])):
+                    or paper["url"].lower() == label["classic"]["url"].lower()):
+                evidence[tag] = "curated:" + paper["url"]
+            elif match := aliases[tag].search(paper["title"]):
+                evidence[tag] = "title:" + match.group()
+            else:
+                for token, term in label["terms"].items():
+                    if token in title:
+                        evidence[tag] = "title:" + term
+                        break
+                if tag not in evidence:
+                    for word in paper.get("keywords", []):
+                        if aliases[tag].fullmatch(word) or library.normalized(word) in label["terms"]:
+                            evidence[tag] = "keyword:" + word
+                            break
+            if tag in evidence:
                 keys.append(tag)
+        # 同一处冲突融合短语只保留具体方向，独立出现的融合方法仍能进入图谱。
+        if "conflict" in evidence and evidence.get("fusion", "").startswith("title:"):
+            phrase = library.normalized(evidence["fusion"].split(":", 1)[1])
+            if phrase in library.normalized(evidence["conflict"]) and title.count(phrase) == 1:
+                del evidence["fusion"]
+                keys.remove("fusion")
         paper["labels"] = keys
+        paper["tags"] = evidence
         if method:
             method["labels"] = keys
         for tag in keys:
@@ -242,6 +268,69 @@ def link_labels(methods: list[dict], papers: list[dict], labels: dict[str, dict]
             label["count"] += 1
             if label["latest"] is None:
                 label["latest"] = paper
+
+
+def annotate_papers(papers: list[dict], labels: dict[str, dict]) -> dict[str, dict]:
+    """归并中英文别名，按题名和来源关键词给论文标注技术与研究问题。
+
+    Args:
+        papers: 已由 `link_labels` 关联研究方向的题录，原地补充标签及其依据。
+        labels: 脉络图的研究方向，复用其标识及显示名称。
+
+    Returns:
+        dict[str, dict]: 以稳定标识为键的词表，含类别、别名、名称和命中篇数。
+
+    Raises:
+        ValueError: 标识、类别无效，或同一规范化名称对应多个标识。
+
+    Examples:
+        >>> annotate_papers([], {})["cnn"]["name"]
+        '卷积神经网络'
+    """
+    catalog = {}
+    owners = {}
+    entries = [(key, "technique", label["name"], *label["aliases"]) for key, label in labels.items()]
+    entries.extend(yaml.safe_load(TAGS.read_text(encoding="utf-8")))
+    for key, kind, name, *aliases in entries:
+        if key in catalog or not re.fullmatch(r"[a-z][a-z0-9-]*", key) or kind not in ("technique", "problem"):
+            raise ValueError(f"标签定义无效或重复：{key}")
+        for alias in [name, *aliases]:
+            token = library.normalized(alias)
+            if not token or owners.setdefault(token, key) != key:
+                raise ValueError(f"标签别名冲突：{alias} → {owners.get(token)} / {key}")
+        catalog[key] = {"name": name, "kind": kind, "aliases": aliases, "count": 0}
+
+    # 保留词界，避免 CNN 等缩写命中其他单词，也避免跨逗号拼接术语。
+    patterns = {}
+    for key, tag in catalog.items():
+        if key in labels:
+            continue
+        phrases = sorted([tag["name"], *tag["aliases"]], key=len, reverse=True)
+        alternatives = [r"[\s_‐‑–—-]+".join(map(re.escape, phrase.split())) for phrase in phrases]
+        patterns[key] = re.compile(r"(?<!\w)(?:" + "|".join(alternatives) + r")s?(?!\w)", re.I)
+    for paper in papers:
+        tags = paper["tags"]
+        # 电力设备的状态评估可能使用同一英文名称。
+        title = re.sub(r"\b(?:power[ -]+transformers?|transformer(?=[ -]+condition))\b",
+                       ",", paper["title"], flags=re.I)
+        for key, pattern in patterns.items():
+            match = pattern.search(title)
+            if match:
+                tags[key] = "title:" + match.group()
+        for phrase in paper.get("keywords", []):
+            key = owners.get(library.normalized(phrase))
+            if key in patterns:
+                tags.setdefault(key, "keyword:" + phrase)
+        # 同一短语若已指明具体技术，不再从中截取通用任务词。
+        for technique, problem in (("classification", "classify"), ("regression", "regress"),
+                                   ("clustering", "cluster"), ("fusion", "combine"), ("conflict", "combine")):
+            if technique in tags and tags.get(problem, "").startswith("title:"):
+                phrase = tags[problem].split(":", 1)[1].casefold()
+                if phrase in tags[technique].casefold() and title.casefold().count(phrase) == 1:
+                    del tags[problem]
+        for key in tags:
+            catalog[key]["count"] += 1
+    return catalog
 
 
 def source_excerpt(api: str) -> tuple[str, str]:
@@ -314,6 +403,7 @@ def parse_feed(data: bytes) -> list[dict]:
         records[identifier] = {
             "id": identifier, "version": int(version), "published": published,
             "title": title, "authors": authors,
+            "keywords": [node.get("term") for node in entry.findall("{*}category") if node.get("term")],
             "doi": doi if re.fullmatch(library.DOI, doi) else "",
         }
     if not records:
@@ -482,6 +572,7 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
 
     labels = load_labels(methods)
     link_labels(methods, paper_index, labels)
+    catalog = annotate_papers(paper_index, labels)
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
@@ -490,13 +581,13 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         methods=methods, topics=TOPICS, revision=revision, image_hosts=sorted(image_hosts),
         frame_hosts=sorted(frame_hosts),
         paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
-        labels=labels, by_id=by_id,
+        labels=labels, by_id=by_id, catalog=catalog,
         years=sorted({method["year"] for method in methods}, reverse=True),
         updated=updated or {},
     )
     for asset in ("gallery.css", "gallery.js", "density.png"):
         shutil.copyfile(ASSETS / asset, output / asset)
-    library.export(output, papers, updated or {})
+    library.export(output, paper_index, updated or {}, catalog)
     (output / "index.html").write_text(html, encoding="utf-8")
     print(f"{len(methods)} 个方法，{len(relations)} 条关系，{len(papers)} 篇论文")
 

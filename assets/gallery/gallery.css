@@ -41,8 +41,8 @@ nav a[aria-current="page"]::after {
 }
 .brand { gap: 12px; margin-right: 24px; font: 800 25px/1 Inter, Arial, sans-serif; letter-spacing: -.9px; color: var(--ink); }
 .mark {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   margin: 0 -5px;
 }
 .docs { margin-left: auto; }
@@ -387,7 +387,16 @@ summary { cursor: pointer; font-size: 14px; }
 .panel .node { padding: 10px 12px; }
 .panel .node strong, .panel .paper-title { font-size: 15px; }
 .references summary { font-weight: 550; color: #415475; }
-#paper-label { max-width: min(48vw, 210px); overflow: hidden; text-overflow: ellipsis; }
+.paper-tools .count { width: 100%; gap: 12px; flex-wrap: wrap; }
+.paper-tools #count { margin-right: auto; font-weight: 600; color: var(--ink); }
+.paper-tools select { max-width: 230px; text-overflow: ellipsis; }
+.paper-tools .updated { width: 100%; }
+.updated a:first-of-type { margin-left: auto; }
+.label-list.problem { margin-top: 7px; }
+.label-list.problem a { color: #126356; background: #e7f6f1; }
+.label-list.problem a:hover { border-color: #6fcab3; background: #d8f1eb; }
+.label-list.technique a { color: #2747a6; background: #eef2ff; }
+.label-list.technique > span, .label-list.problem > span { font-size: 13px; margin-right: 3px; }
 .connections { list-style: none; margin: 14px 0 0; padding: 0; }
 .connections li { padding: 12px 0; border-top: 1px solid #e9eef6; }
 .connections li > span { display: inline-block; font-size: 13px; color: var(--muted); margin-right: 12px; }
@@ -442,8 +451,12 @@ summary { cursor: pointer; font-size: 14px; }
   .wires { flex-basis: 6%; }
   .pair { gap: 18px; }
   .count { flex-wrap: wrap; gap: 10px; }
-  #paper-label { max-width: min(44vw, 190px); }
-  .links { flex-wrap: wrap; }
+  .updated a:first-of-type { margin-left: 0; }
+  .paper-tools .updated span { width: 100%; }
+  .paper-tools .count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .paper-tools select { width: 100%; max-width: none; min-width: 0; font-size: 13px; }
+  .paper-tools #year { grid-column: 2; grid-row: 1; }
+  .links { width: 100%; flex-wrap: wrap; }
   .equation { padding: 14px; }
   .command { flex-wrap: wrap; }
 }
@@ -485,6 +498,8 @@ summary { cursor: pointer; font-size: 14px; }
   nav { gap: 9px; }
   .count { flex-wrap: wrap; }
   .jump-bar { gap: 10px; }
-  .mark, .page-icon, .brackets { display: none; }
+  .brand { font-size: 18px; gap: 5px; }
+  .mark { width: 30px; height: 30px; margin: 0 -3px; }
+  .page-icon, .brackets { display: none; }
   .meta { font-size: 12px; }
 }

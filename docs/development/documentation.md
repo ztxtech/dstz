@@ -83,6 +83,7 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 | `classic` | 选一篇能说明该方向核心方法的代表作。填写方法标识或 `data/papers.jsonl` 内的 DOI。图中年份优先采用方法页注明的发表年，其余使用题录年份。 |
 | `methods` | 明确属于这个方向的方法标识。一个方法可属于多个方向，作经典论文的方法也填在这里。 |
 | `include` | 可选。对于仅靠题名难以准确归类的论文，核实后填写种子库中的 DOI 列表。 |
+| `aliases` | 同一技术的中英文名称与缩写，例如 `EDL` 和 `evidential deep learning`。完整别名用于搜索和标注。 |
 | `terms` | 用于匹配题名的短语。构建时忽略大小写、重音和连字符，匹配范围限于逗号或分号分隔的短语。命中任一词组即可加入。每日新增题录也经过同一规则。 |
 | `previous` | 直接前序标签，代表阅读这一方向时可先了解的早期工作。前序经典论文的年份须更早，后序由构建脚本反向补全。 |
 | `similar` | 相关方向。只需填写一侧，构建时生成双向链接。 |
@@ -90,6 +91,27 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 库内最新论文按 `published` 降序选取，日期精度取自数据源。预印本可早于正式发表时间。同标签论文优先显示与所选文章共享标签较多的题录，再按日期排序。新增方向后检查命中结果，尤其是多个领域共用的短语。
 
 实际引文和方法对照保存在 `data/relations.yml`。引用从被引论文指向施引论文，附 `reference` 和 `url`。方法对照填写 `note`。在方法页展开「引用与方法对照」可查阅原文出处。尚未匹配到标签的题录显示「待归类」，可在论文库中检索。
+
+### 按技术和研究问题查论文
+
+[论文库](https://ztxtech.github.io/dstz/#papers)可以同时筛选技术、研究问题和年份。例如选择[证据深度学习与故障诊断](https://ztxtech.github.io/dstz/#papers/edl/faults)，点蓝色的研究方向标签进入脉络图，点绿色的问题标签查看同类任务。搜索 `EDL`、`deep evidential learning` 或“证据深度学习”会查同一个标识 `edl`。
+
+已有研究方向沿用 `data/labels.yml` 的标识。其他技术和问题写入 `data/tags.yml`，每行依次为标识、类别（`technique` 或 `problem`）、显示名和匹配短语。新增前先查现有名称和别名，同义词追加到原条目。构建时会检查重复标识和跨标签的名称冲突，比较时忽略大小写、重音、空格与标点。每次构建对全库重新标注，修订词表也会更新旧论文。
+
+标注依据包括已核对的方法、指定论文、题名短语和来源关键词。题名只写出技术时，问题可以留空。下载的 `papers.json` 中，顶层 `tags` 是词表，每篇的 `tags` 将标识映射到标注依据。`labels` 存放能进入脉络图的技术标识。
+
+`papers.sqlite` 用 `citation` 关联题录和标签。`paper_tags` 的联合主键保证每篇论文的同一标签只出现一次。`tags` 记录显示名和类别，`tag_aliases` 保存检索别名，`sources` 保存最近成功检索日期。下面的查询列出用 EDL 研究故障诊断的论文和判定依据。
+
+```sql
+SELECT p.title, p.published, p.url, tech.evidence, task.evidence
+FROM papers AS p
+JOIN paper_tags AS tech ON tech.citation = p.citation
+JOIN paper_tags AS task ON task.citation = p.citation
+WHERE tech.tag_id = 'edl' AND task.tag_id = 'faults'
+ORDER BY p.published DESC;
+```
+
+题录按来源提供的内容保存文献类型、出版商、语言、卷期、页码、文章编号、OpenAlex 标识及方法入口。`keywords`、`issn`、`isbn` 和 `authors` 使用 JSON 数组。`keywords` 保留来源给出的分类或关键词，规范标签通过 `paper_tags` 查询。
 
 ### 构建与每日检索
 
@@ -104,7 +126,7 @@ python -m scripts.build_gallery "$preview" --refresh
 
 `.github/workflows/pages.yml` 在 `main` 更新、每日 UTC 02:17 或从 `main` 手动运行时发布。流程执行页面中的每段示例和测试，核对输出和 API 链接。`--resume-pages` 读取已发布的 `papers.json`，本地默认读取预览目录中的快照。两者都与 `data/papers.jsonl` 合并，再按来源最近的成功日期往前重查七天。
 
-arXiv 优先查修订日期，服务繁忙时按首次提交日期分批补录。Crossref 查新注册的 DOI，OpenAlex 按发表日期查题名短语。检索词见 `scripts/paper_library.py`。使用 DOI、arXiv 编号和题名与第一作者去重，保留最高预印本版本。下载的 `papers.sqlite` 提供 `papers` 表，`authors` 是 JSON 数组，`published` 保留原始日期精度。
+arXiv 优先查修订日期，服务繁忙时按首次提交日期分批补录。Crossref 查新注册的 DOI，OpenAlex 按发表日期查题名短语。检索词见 `scripts/paper_library.py`。使用 DOI、arXiv 编号和题名与第一作者去重，保留最高预印本版本。`published` 保留原始日期精度。
 
 单个来源失败时保留其旧记录和检索日期。全部来源失败或历史快照校验失败时停止发布。可从最近一次成功的 Pages 工作流下载站点归档，取出 `papers.json` 放到预览目录，再运行上面的构建命令恢复。新题录可通过[复现表单](../guides/paper.md)申请实现。
 

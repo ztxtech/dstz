@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' {{ image_hosts|join(' ') }}; frame-src {{ frame_hosts|join(' ') }}; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DSTZ · 证据理论方法库</title>
-  <link rel="icon" type="image/png" href="docs/assets/favicon.png">
+  <link rel="icon" type="image/png" href="docs/assets/favicon.png?v={{ revision }}">
   <meta name="description" content="从原论文图表和数学公式理解证据理论，运行 DSTZ 代码和测试，沿论文引用探索研究脉络。">
-  <link rel="stylesheet" href="gallery.css">
-  <script src="gallery.js" defer></script>
+  <link rel="stylesheet" href="gallery.css?v={{ revision }}">
+  <script src="gallery.js?v={{ revision }}" defer></script>
 </head>
 <body>
   <header>
     <nav class="wrap" aria-label="主导航">
-      <a href="./" class="brand"><img class="mark" src="docs/assets/logo.png" alt="">DSTZ</a>
+      <a href="./" class="brand"><img class="mark" src="docs/assets/logo.png?v={{ revision }}" alt="">DSTZ</a>
       <a href="#methods" aria-current="page">方法库</a>
       <a href="#map">论文脉络</a>
       <a href="#papers">论文库</a>
@@ -60,12 +60,14 @@
       <div class="count">
         <label class="figure-filter"><input type="checkbox" id="illustrated"> 仅看论文原图</label>
         <span role="status" id="count">{{ methods|length }} 个方法</span>
-        <select id="paper-label" aria-label="研究标签" hidden>
-          <option value="">全部标签</option>
-          {% for key, label in labels.items() %}
+        {% for kind, title, field in [('technique', '技术', 'paper-label'), ('problem', '研究问题', 'paper-problem')] %}
+        <select id="{{ field }}" aria-label="{{ title }}" hidden>
+          <option value="">全部{{ title }}</option>
+          {% for key, label in catalog.items()|sort(attribute='1.count', reverse=true) if label.kind == kind and label.count %}
           <option value="{{ key }}">{{ label.name }} ({{ label.count }})</option>
           {% endfor %}
         </select>
+        {% endfor %}
         <select id="year" aria-label="发表年份">
           <option value="">全部年份</option>
           {% for year in years %}
@@ -307,6 +309,7 @@
         {% endfor %}
       </div>
     </section>
+    <template id="tag-index">{{ catalog|tojson|forceescape }}</template>
     <template id="paper-index">{{ paper_index }}</template>
     <section class="papers" aria-label="累计论文库" hidden>
       <div class="results"></div>

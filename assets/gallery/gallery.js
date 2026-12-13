@@ -4,8 +4,18 @@ const search = document.querySelector("input[type=search]");
 const topics = document.querySelector(".topics");
 const year = document.querySelector("#year");
 const paperLabel = document.querySelector("#paper-label");
+const paperProblem = document.querySelector("#paper-problem") || document.createElement("select");
 const direction = document.querySelector("#direction");
 const labelNames = new Map([...direction.options].map(option => [option.value, option.dataset.name]));
+// 旧版缓存页面仅含脉络图标签。
+const tagIndex = document.querySelector("#tag-index");
+const catalog = tagIndex ? JSON.parse(tagIndex.content.textContent) : Object.fromEntries(
+  [...labelNames].map(([key, name]) => [key, {name, kind: "technique", aliases: []}])
+);
+const aliases = new Map();
+for (const [key, tag] of Object.entries(catalog)) {
+  for (const term of [tag.name, ...tag.aliases]) aliases.set(tagKey(term), key);
+}
 const methods = document.querySelector(".methods");
 const papers = document.querySelector(".papers");
 const paperList = papers.querySelector(".results");
@@ -25,6 +35,10 @@ let matches = [];
 function normalize(text) {
   return text.toLowerCase().normalize("NFKD")
     .replace(/\p{M}/gu, "").replaceAll("œ", "oe").replace(/[-‐–—_]/g, " ");
+}
+
+function tagKey(text) {
+  return normalize(text).replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 // 只索引引用、说明和接口，避免搜到每个示例都带的安装命令。
@@ -48,10 +62,12 @@ function loadIndex() {
   if (library) return;
   library = JSON.parse(document.querySelector("#paper-index").content.textContent);
   for (const paper of library) {
+    if (!paper.tags) paper.tags = Object.fromEntries(paper.labels.map(key => [key, true]));
     const arxiv = paper.url.replace("https://arxiv.org/abs/", "arXiv:");
     paper.year = paper.published.slice(0, 4);
     paper.terms = normalize([paper.title, ...paper.authors, paper.venue, paper.citation,
-      paper.url, arxiv, paper.source, paper.year, ...paper.labels.map(tag => labelNames.get(tag))].join(" "));
+      paper.url, arxiv, paper.source, paper.year, paper.publisher, ...(paper.keywords || []),
+      ...Object.keys(paper.tags).flatMap(key => [catalog[key].name, ...catalog[key].aliases])].join(" "));
   }
 }
 
@@ -64,14 +80,27 @@ function addElement(parent, tag, text, className) {
 }
 
 function addPaperLabels(parent, paper) {
-  if (!paper.labels.length) {
+  if (!Object.keys(paper.tags).length) {
     addElement(parent, "small", "待归类", "venue");
     return;
   }
-  const tags = addElement(parent, "div", "", "label-list");
-  for (const tag of paper.labels) {
-    const link = addElement(tags, "a", labelNames.get(tag));
-    link.href = `#map/paper/${tag}/${encodeURIComponent(paper.citation)}`;
+  for (const [kind, title] of [["technique", "技术"], ["problem", "问题"]]) {
+    const keys = Object.keys(paper.tags).filter(key => catalog[key].kind === kind);
+    if (!keys.length) continue;
+    const group = addElement(parent, "div", "", `label-list ${kind}`);
+    addElement(group, "span", title);
+    for (const key of keys) {
+      const link = addElement(group, "a", catalog[key].name);
+      if (labelNames.has(key)) {
+        link.href = `#map/paper/${key}/${encodeURIComponent(paper.citation)}`;
+        link.title = "查看论文脉络";
+      } else {
+        const technique = papers.hidden ? "" : paperLabel.value;
+        const problem = papers.hidden ? "" : paperProblem.value;
+        link.href = kind === "problem" ? `#papers/${technique}/${key}` : `#papers/${key}/${problem}`;
+        link.title = `筛选${title}`;
+      }
+    }
   }
 }
 
@@ -112,9 +141,11 @@ function filter() {
   const topic = topics.querySelector("[aria-pressed=true]").dataset.topic;
   let count = 0;
   if (!papers.hidden) {
+    const tag = aliases.get(tagKey(search.value));
     matches = library.filter(paper => (!year.value || paper.year === year.value)
-      && (!paperLabel.value || paper.labels.includes(paperLabel.value))
-      && words.every(word => paper.terms.includes(word)));
+      && (!paperLabel.value || Object.hasOwn(paper.tags, paperLabel.value))
+      && (!paperProblem.value || Object.hasOwn(paper.tags, paperProblem.value))
+      && (tag ? Object.hasOwn(paper.tags, tag) : words.every(word => paper.terms.includes(word))));
     count = matches.length;
     paperList.replaceChildren();
     showMore();
@@ -138,8 +169,9 @@ function selectTopic(selected) {
   filter();
 }
 
-function resetFilters(tag = "") {
-  paperLabel.value = labelNames.has(tag) ? tag : "";
+function resetFilters(tag = "", problem = "") {
+  paperLabel.value = catalog[tag]?.kind === "technique" ? tag : "";
+  paperProblem.value = catalog[problem]?.kind === "problem" ? problem : "";
   search.value = "";
   year.value = "";
   illustrated.checked = false;
@@ -154,7 +186,7 @@ function showSimilar(parent, tag, paper) {
   const related = library.filter(item => item !== paper && item.labels.includes(tag)
     && !seen.has(item.url) && !modules.has(item.module));
   if (!related.length) return;
-  const shared = item => item.labels.filter(value => paper.labels.includes(value)).length;
+  const shared = item => Object.keys(item.tags).filter(value => Object.hasOwn(paper.tags, value)).length;
   related.sort((a, b) => shared(b) - shared(a));
   const list = addElement(parent, "div", "", "similar-papers");
   addElement(list, "strong", "同标签论文");
@@ -285,6 +317,8 @@ function showSection() {
   document.querySelector(".hero").classList.toggle("map-hero", map);
   document.querySelector(".map-choice").hidden = !map;
   paperLabel.hidden = !recent;
+  paperProblem.hidden = !recent;
+  document.querySelector(".toolbar").classList.toggle("paper-tools", recent);
   document.querySelector(".toolbar").hidden = map;
   document.querySelector(".search").hidden = map;
   document.querySelector(".figure-filter").hidden = recent;
@@ -301,10 +335,10 @@ function showSection() {
   topics.hidden = recent;
   document.querySelector("h1").textContent = recent ? "论文库" : "证据理论方法库";
   subtitle.textContent = recent ? "每日检索 arXiv、Crossref 和 OpenAlex，按论文日期倒序排列。" : methodSubtitle;
-  search.placeholder = recent ? "搜索标题、作者、刊物、DOI 或 arXiv 编号" : methodHint;
+  search.placeholder = recent ? "搜索技术、问题、论文、作者、刊物或编号" : methodHint;
   const options = recent ? [...new Set(library.map(row => row.year))].map(y => new Option(y)) : years;
   year.replaceChildren(year.options[0], ...options);
-  resetFilters(recent ? key : "");
+  resetFilters(recent ? key : "", recent ? tag : "");
   if (section === "#method") openMethod(key);
 }
 
@@ -336,10 +370,13 @@ async function copy(button) {
 search.addEventListener("input", filter);
 year.addEventListener("change", filter);
 direction.addEventListener("change", () => { location.hash = `#map/label/${direction.value}`; });
-paperLabel.addEventListener("change", () => {
-  history.replaceState(null, "", paperLabel.value ? `#papers/${paperLabel.value}` : "#papers");
-  filter();
-});
+for (const select of [paperLabel, paperProblem]) {
+  select.addEventListener("change", () => {
+    const hash = `#papers/${paperLabel.value}/${paperProblem.value}`.replace(/\/+$/, "");
+    history.replaceState(null, "", hash);
+    filter();
+  });
+}
 illustrated.addEventListener("change", filter);
 more.addEventListener("click", showMore);
 empty.querySelector("button").addEventListener("click", () => {
