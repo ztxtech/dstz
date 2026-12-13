@@ -87,7 +87,9 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     """
     work = tmp_path / "paper"
     pdf = (b"%PDF-test", "https://arxiv.org/pdf/1806.01768?discard=1")
-    converted = subprocess.CompletedProcess([], 0, b"Introduction\fSee Eq. (1).\fUncertainty mass\nu = K/S    (1)")
+    converted = subprocess.CompletedProcess(
+        [], 0, b"Introduction\fSee Eq. (1).\fUncertainty mass\n    K\nu =      (1)\n    S"
+    )
     model = subprocess.CompletedProcess([], 0, json.dumps(dict(_DRAFT, anchor="(1)")).encode()
                                         + b" [end of text]\n")
     checked = subprocess.CompletedProcess([], code, log)
@@ -117,7 +119,13 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     assert report["stage"] == stage and report["pytest_exit"] == code
     assert report["page"] == 3 and "discard" not in str(report)
     assert report["pages"] == [3] and report["equation"] == report["anchor"] == "(1)"
+    message = (work / "engine/prompt.txt").read_text(encoding="utf-8")
+    data = json.loads(message.split("<|im_start|>user\n")[1].split("<|im_end|>")[0])
+    assert data["layout_fractions"] == report["layout_fractions"] == ["u = K / S"]
+    assert "    K\nu =      (1)\n    S" in data["pages"]["3"]
     fields = json.loads((work / "engine/schema.json").read_text(encoding="utf-8"))["properties"]
+    assert list(fields).index("body") < list(fields).index("example")
+    assert list(fields["example"]["properties"]) == ["inputs", "reason", "expected"]
     assert fields["page"] == {"enum": [3, 0]} and fields["anchor"] == {"const": "(1)"}
     assert fields["formula"]["maxLength"] < fields["body"]["maxLength"]
     assert fields["boundary"]["properties"]["reason"]["minLength"] > 0

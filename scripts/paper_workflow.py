@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from scripts.paper_draft import SCHEMA, draft_files, make_patch, prompt
 from scripts.paper_request import parse_request
 from scripts.paper_source import download_paper
-from scripts.paper_text import locate_equation, select_pages
+from scripts.paper_text import fraction_hints, locate_equation, select_pages
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -114,6 +114,9 @@ def prepare(work: Path, doi: str, focus: str) -> None:
         page, anchor = location
         pages = {page: pages[page]}
         report.update(equation=anchor, page=page)
+        hints = fraction_hints(pages[page], anchor)
+        if hints:
+            report["layout_fractions"] = hints
     _save(work / "pages.json", pages)
     report.update(stage="model", pages=list(pages))
     _save(review / "report.json", report)

@@ -2,7 +2,7 @@
 
 import pytest
 
-from scripts.paper_text import locate_equation, select_pages
+from scripts.paper_text import fraction_hints, locate_equation, select_pages
 
 
 def test_equation_location() -> None:
@@ -22,7 +22,8 @@ def test_equation_location() -> None:
     assert locate_equation(pages, "uncertainty mass") is None
     for focus in ("式 (1) 至 (3)", "公式1到3", "公式1、2", "Equation 1 and 2", "公式1～3",
                   "公式1至第3式", "[式2] 式1", "式 (1) 和 (3)", "Eq. (1)–(3)",
-                  "公式（1）以及（2）", "公式1-3", "式（1） - 3", "式（1） -（3）"):
+                  "公式（1）以及（2）", "公式1-3", "公式1- 3", "公式1 -3（共三式）",
+                  "式（1） - 3", "式（1） -（3）", "式1.1-1.5"):
         assert locate_equation(pages, focus) is None
     assert locate_equation({**pages, 5: "x = y    (1.2)"}, "公式（1.2）") == (5, "(1.2)")
     assert locate_equation({**pages, 8: "other = x     (1)"}, "式(1)") is None
@@ -47,6 +48,26 @@ def test_focus() -> None:
     assert "Recursive Fusion" in result[3]
     algorithms = ("Algorithm 1 " * 200 + "\f") * 6 + "Algorithm 2"
     assert select_pages(algorithms, "Algorithm 2")[7] == "Algorithm 2"
+
+
+def test_aligned_fractions() -> None:
+    r"""只提取上下对齐、等号后留白的分式，避免把正文或复杂算式拼成错误比值。
+
+    Returns:
+        None: 核对两个并排分式、单个分式、错位与歧义。
+
+    Examples:
+        >>> test_aligned_fractions()
+    """
+    page = "    a        z\nx =   and y =    (12)\n    b        t"
+    assert fraction_hints(page, "(12)") == ["x = a / b", "y = z / t"]
+    assert fraction_hints("     N\nu =        (5)\n     D", "(5)") == ["u = N / D"]
+    assert fraction_hints(page, "(1)") == []
+    for invalid in (
+        page.replace("b", " b"), page.replace("a  ", "a+c"), page.replace("x = ", "x =1"),
+        page + "\nSee (12)", "x =    (12)", "    a\nx =   (12)\n    denominator",
+    ):
+        assert fraction_hints(invalid, "(12)") == []
 
 
 def test_default_budget() -> None:

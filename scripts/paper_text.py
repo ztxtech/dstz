@@ -9,7 +9,7 @@ _NUMBER = r"(\d+(?:\.\d+)*[a-z]?)(?![\da-z]|\.\d)"
 _LABEL = re.compile(rf"[（(]\s*{_NUMBER}\s*[）)]", re.IGNORECASE)
 _TARGET = re.compile(rf"(?:\beq(?:uation)?s?\.?|\bformulas?|公式|式)\s*[（(]?\s*{_NUMBER}", re.IGNORECASE)
 _FOLLOWING = re.compile(
-    r"\s*[）)]?\s*(?:[,，、～~–—&]|(?<!\s)-|-(?=[\s（(])|至|到|与|和|以及|及|\b(?:and|to)\b)"
+    r"\s*[）)]?\s*(?:[,，、～~–—&]|(?<!\s)-|-(?!\d+\.\d)|至|到|与|和|以及|及|\b(?:and|to)\b)"
     rf"\s*第?\s*[（(]?\s*{_NUMBER}"
 )
 
@@ -18,7 +18,7 @@ def _numbers(focus: str) -> set[str]:
     """提取搜索编号，忽略方括号中的示例向量及其他与公式无关的数字。
 
     Args:
-        focus: 目标说明，可以包含公式编号、算法编号和数值示例。
+        focus: 目标说明。相邻整数之间的短横线表示范围，空格后的负小数视为输入示例。
 
     Returns:
         set[str]: 归一化的编号集合。没有明确标记时保留普通编号搜索。
@@ -74,6 +74,48 @@ def locate_equation(pages: dict[int, str], focus: str) -> Optional[tuple[int, st
     if not matches:
         raise ValueError("选段中未定位到指定公式，请核对公式编号或改用原文方法名。")
     return next(iter(matches)) if len(matches) == 1 else None
+
+
+def fraction_hints(page: str, anchor: str) -> list[str]:
+    r"""从编号公式上下两行的对齐位置辨认简单分式。
+
+    `pdftotext -layout` 可能丢失分数线。仅在等号右侧留白、上下两行的
+    单个符号同列且逐一对应时给出提示。复杂分子、跨栏文字和错位排版保留原文。
+
+    Args:
+        page: 保留空格和换行的 PDF 页内选段。
+        anchor: 已定位的带括号公式编号。
+
+    Returns:
+        list[str]: 供模型与审查者核对的候选分式。无法唯一辨认时返回空列表。
+
+    Examples:
+        >>> fraction_hints("    a\nx =      (7)\n    b", "(7)")
+        ['x = a / b']
+    """
+    lines = page.splitlines()
+    positions = [
+        index for index, line in enumerate(lines)
+        if any(" ".join(label[0].split()) == anchor for label in _LABEL.finditer(line))
+    ]
+    if len(positions) != 1 or not 0 < positions[0] < len(lines) - 1:
+        return []
+    index = positions[0]
+    above = list(re.finditer(r"\S+", lines[index - 1]))
+    below = list(re.finditer(r"\S+", lines[index + 1]))
+    line = lines[index]
+    assignments = list(re.finditer(r"\b([^\W\d_]\w{0,3})\s*=", line))
+    if not len(above) == len(below) == len(assignments):
+        return []
+    hints = []
+    for position, left in enumerate(assignments):
+        top, bottom = above[position], below[position]
+        if (top.start() != bottom.start() or not 0 <= top.start() - left.end() <= 4
+                or line[left.end():max(top.end(), bottom.end())].strip()
+                or not all(re.fullmatch(r"\w{1,4}", token[0]) for token in (top, bottom))):
+            return []
+        hints.append(f"{left[1]} = {top[0]} / {bottom[0]}")
+    return hints
 
 
 def select_pages(text: str, focus: str) -> dict[int, str]:

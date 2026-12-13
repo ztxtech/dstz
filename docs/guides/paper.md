@@ -6,11 +6,11 @@
 | --- | --- |
 | 论文标题 | Evidential Deep Learning to Quantify Classification Uncertainty |
 | DOI | `10.48550/arXiv.1806.01768` |
-| 目标公式或算法 | `Equation (1) uncertainty mass u from a vector of class evidence` |
+| 目标公式或算法 | `Equation (1) uncertainty mass u. One list[float] evidence vector as input, return just u. Compare a nonzero example [2,0] and the zero-evidence boundary [0,0].` |
 
 这篇论文的[公式（1）](https://arxiv.org/pdf/1806.01768#page=3)把类别数除以总强度。输入 `[2, 0]` 时，两类强度为 3 和 1，不确定性为 `2 / 4 = 0.5`。输入 `[0, 0]` 时，不确定性为 1。这个例子可以直接用已有的 [EDL 接口](../api/edl.md)核对。
 
-如果想指定算例，可以在目标栏写 `式（1）的不确定性 u，比较 [2, 0] 与 [0, 0]`。检索公式时会跳过方括号里的示例数字。
+目标栏可以只写公式编号和方法名。想检查某个边界时，建议写清参数和返回值。上例中的 `list[float]` 表示函数接收一个证据向量，每个分量对应一个类别。检索公式时会跳过方括号里的示例数字。
 
 ```pycon
 >>> from dstz import edl
@@ -25,7 +25,7 @@
 
 1. 提交后，在 [Actions 的论文复现列表](https://github.com/ztxtech/dstz/actions/workflows/paper.yml)中找到对应的 `Issue #编号`，打开运行摘要。
 2. 登录 GitHub 后，在 **Artifacts** 下载 `paper-编号-运行次数`。压缩包保留 14 天。`report.json` 记录 DOI、来源站点、文件摘要和进度。生成成功后还有 `candidate.patch` 和 `pytest.txt`，分别包含函数与测试的补丁和实测输出。
-3. 对照论文核对公式、输入顺序与算例。两条测试通过只说明函数在这两组输入上符合生成的期望值。维护者还会检查已有接口和适用条件，决定是否合入。
+3. 对照论文核对公式、输入顺序与算例。比如上例中，分子是类别数 `K`。如果生成的函数和算例都漏掉了 `K`，两条测试仍可能通过。用零证据代入就能发现问题，两分类时 `1 / S` 只得到 `0.5`，原式 `K / S` 应得到 `1`。维护者会检查已有接口和适用条件，决定是否合入。
 
 ## 没有得到补丁时
 
