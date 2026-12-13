@@ -108,10 +108,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e . pytest -r docs/requirements.txt
 
-      - name: 校验导航、API 页面与生成器
+      - name: 校验导航、API 页面、论文表单与工作流
         run: |
           python mkgenerate/generate_docs.py dstz --check
-          python -m pytest tests/test_documentation.py
+          python -m pytest tests/test_documentation.py tests/test_paper_workflow.py::test_workflow_contract
           python -m pytest --doctest-modules mkgenerate/generate_docs.py
 
       - name: 构建 MkDocs 文档
