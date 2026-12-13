@@ -207,11 +207,11 @@ fusion:
   similar: [combination, multiview]
 
 rule-base:
-  aliases: [belief rule base, BRB]
-  name: 信念规则库
-  classic: 10.1109/tsmca.2005.851270
+  aliases: [belief rule base, BRB, 信念规则库, RIMER, EBRB]
+  name: 置信规则库
+  classic: brb
   terms: [belief rule base, belief rule mining]
-  methods: []
+  methods: [brb]
   previous: [reasoning]
   similar: [clustering]
 

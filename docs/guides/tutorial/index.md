@@ -60,7 +60,7 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | 来源依赖与可靠性 | [谨慎合取和折扣](conflict.md) · [内部冲突权重](decomposition.md#internal) |
 | 可转移信念模型与决策 | [BetP 和最坏损失](decisions.md) · [主观逻辑的基率](deep.md#opinion) |
 | 可能性、模糊集与连续证据 | [随机模糊集的隶属度](possibility.md#random-fuzzy) · [实轴上的区间密度](continuous.md) |
-| 证据推理与信念规则库 | [属性权重与可靠性](reasoning.md) · [规则的激活程度](reasoning.md#activation) |
+| 证据推理与置信规则库（BRB） | [从输入到后件合成](reasoning.md#brb) · [扩展置信规则库](reasoning.md#extended) |
 | 层次假设、证据网络与动态模型 | [树上合并](hierarchy.md) · [变量消元与 Markov 预测](networks.md) |
 | 数值计算与近似推理 | [组合矩阵](transforms.md#smets-table) · [条件重要性抽样](sampling.md) |
 | 频谱分析 | [Walsh–Hadamard 符号表](spectral.md) · [傅里叶采样与反演](spectral.md#fourier) |
@@ -81,7 +81,7 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | [5　冲突、可靠性与重复来源](conflict.md) | 两份相同的意见也能产生冲突吗？ | `conflict_mass`、`cautious_rule` |
 | [6　从信念到行动](decisions.md) | 保留空集质量以后，怎么决定是否带伞？ | `pignistic_probability_transformation`、`decide` |
 | [7　可能性、似然与计数](possibility.md) | 相同的单点支持能对应几份证据？ | `inverse_pignistic`、`generalized_bayes`、`from_histogram` |
-| [8　多属性评价与规则库](reasoning.md) | 权重和可靠性相同的数字代表什么？ | `shafer_discounting` 与手算的 ER 特例 |
+| [8　多属性评价与置信规则库（BRB）](reasoning.md) | 权重和可靠性相同的数字代表什么？ | `shafer_discounting`、`rule_activation`、`brb_inference` |
 | [9　多变量传播与状态预测](networks.md) | 从降雨推到路面，什么时候消去天气？ | `infer_marginal`、`markov_predict` |
 | [10　近邻、原型与聚类](learning.md) | 样本落在两个簇中间，怎样表达犹豫？ | `prototype_masses`、`evidential_cmeans` |
 | [11　证据深度学习](deep.md) | 同样的分类概率，模型还能输出多少信息？ | `dirichlet`、`fuse_views`、`regression_prediction` |

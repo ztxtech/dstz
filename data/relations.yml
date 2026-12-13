@@ -170,3 +170,6 @@
   to: rps-entropy
   reference: PDF 第 13 页 · Dempster (1967)
   url: https://arxiv.org/pdf/2203.11941v1#page=13
+- from: dempster
+  to: brb
+  note: 规则后件按激活权重分配支持。合取后还要去掉所有规则都因权重而保留的部分，留下后件本身的未决量。

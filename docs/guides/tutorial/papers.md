@@ -55,11 +55,14 @@
 | [Shenoy 与 Shafer · Axioms for Probability and Belief-Function Propagation，选集版](https://doi.org/10.1007/978-3-540-44792-4_20) | 局部计算要满足怎样的分配性质？ | [变量消元](networks.md) |
 | [Sangalli、Krak 与 de Campos 2025 · Conservative Inference in Credal Chains](https://proceedings.mlr.press/v290/sangalli25a.html) | 用 Bel 与 Pl 传播得到的保守区间，与直接枚举网络中的相容概率相比会宽多少？ | [三变量链](networks.md)，可信网络的近似算法读原文 |
 
-## 第四站　多属性判断与扩展表示
+## 第四站　多属性判断与扩展表示 {#rule-papers}
 
 | 文献 | 精读问题 | 动手对照 |
 | --- | --- | --- |
-| [Yang 等 2006 · RIMER](https://doi.org/10.1109/TSMCA.2005.851270) | 什么决定一条规则的激活程度，什么决定它的后件？ | [单属性规则激活](reasoning.md#activation)，完整激活过程读原文 |
+| [Yang 等 2006 · RIMER](https://doi.org/10.1109/TSMCA.2005.851270) | 什么决定一条规则的激活程度，什么决定它的后件？ | [置信规则库的匹配、激活与合成](reasoning.md#brb) |
+| [Yang 等 2007 · Optimization Models for Training Belief-Rule-Based Systems](https://doi.org/10.1109/TSMCA.2007.897606) | 如何从训练样本估计规则权重、属性权重和后件置信度？ | [固定参数检查式 (5)、(8)–(9) 的推理结果](reasoning.md#incomplete)，优化模型读原文 |
+| [Chang 等 2013 · Structure Learning for Belief Rule Base Expert System](https://doi.org/10.1016/j.knosys.2012.10.016) | 哪些前件和规则需要保留？ | [把一个属性的权重调到零](reasoning.md#activation)，结构搜索读原文 |
+| [Liu 等 2013 · A Novel Belief Rule Base Representation](https://doi.org/10.1016/j.knosys.2013.08.019) | 如何让单条规则保留输入本身的不确定性？ | [传统 BRB 和 EBRB 的前件](reasoning.md#extended) |
 | [Yang 与 Xu 2013 · Evidential Reasoning Rule for Evidence Combination](https://doi.org/10.1016/j.artint.2013.09.003) | 重要性与可靠性分别进入哪一项？ | [手算两源特例](reasoning.md) |
 | [Deng · Generalized Evidence Theory](https://doi.org/10.1007/s10489-015-0661-2) | 如何表达框架之外仍有可能答案？ | [同一张表的两种来历](conflict.md#open-world)，广义组合读原文 |
 | [Xiao · Generalization of Dempster–Shafer Theory](https://doi.org/10.1007/s10489-019-01617-y) | 换成复数质量之后，幅值、相位和冲突如何定义？ | [比较求和与取模的次序](conflict.md#complex)，复数组合读原文 |

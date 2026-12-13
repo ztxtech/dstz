@@ -35,7 +35,7 @@ nav:
     - 冲突、可靠性与重复来源: guides/tutorial/conflict.md
     - 从信念到行动: guides/tutorial/decisions.md
     - 可能性、似然与计数: guides/tutorial/possibility.md
-    - 多属性评价与规则库: guides/tutorial/reasoning.md
+    - 多属性评价与置信规则库（BRB）: guides/tutorial/reasoning.md
     - 多变量传播与状态预测: guides/tutorial/networks.md
     - 近邻、原型与聚类: guides/tutorial/learning.md
     - 证据深度学习: guides/tutorial/deep.md
@@ -72,6 +72,7 @@ nav:
     - 从原型距离得到质量: guides/functions/enn.md
     - 组合证据与推理:
       - 概览: guides/functions/evpiece/index.md
+      - 用置信规则库推断等级分布: guides/functions/evpiece/brb.md
       - 用区间表示和融合连续证据: guides/functions/evpiece/continuous.md
       - 从证据做决策: guides/functions/evpiece/decision.md
       - 处理重复来源: guides/functions/evpiece/decomposition.md
@@ -126,6 +127,7 @@ nav:
   - ENN: api/enn.md
   - evpiece:
     - evpiece 模块: api/evpiece/index.md
+    - brb: api/evpiece/brb.md
     - continuous: api/evpiece/continuous.md
     - decision: api/evpiece/decision.md
     - decomposition: api/evpiece/decomposition.md

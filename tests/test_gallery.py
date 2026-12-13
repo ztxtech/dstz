@@ -308,6 +308,39 @@ def test_paged_queries(monkeypatch: pytest.MonkeyPatch) -> None:
     assert [paper["id"] for paper in gallery.fetch_papers(since)] == ["2402.12345"]
 
 
+def test_brb_papers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """核对只有置信规则库关键词的论文能进入题录并找到推理实现。
+
+    Args:
+        monkeypatch: pytest 提供的替换工具，用本地题录模拟 Crossref 返回值。
+
+    Returns:
+        None: 连字符、空格两种写法都能保留，无关标题被排除。
+
+    Examples:
+        ```python
+        test_brb_papers(monkeypatch)
+        ```
+    """
+    library = gallery.library
+    works = [
+        {"title": [title], "DOI": f"10.1234/{i}", "author": [{"name": "A"}],
+         "issued": {"date-parts": [[2024]]}}
+        for i, title in enumerate(("Training Belief-Rule-Based Systems", "A Belief Rule Base",
+                                   "Rule-Based Systems"))
+    ]
+    monkeypatch.setattr(library, "crossref_works", Mock(return_value=works))
+    papers = library.crossref(date(2024, 1, 1))
+    assert [paper["doi"] for paper in papers] == ["10.1234/0", "10.1234/1"]
+    methods = gallery.load_methods()
+    labels = gallery.load_labels(methods)
+    for paper in papers:
+        paper.update(module=None, url="https://doi.org/" + paper["doi"])
+    gallery.link_labels(methods, papers, labels)
+    assert all("rule-base" in paper["labels"] for paper in papers)
+    assert labels["rule-base"]["classic"]["module"] == "brb"
+
+
 def test_incremental_refresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """单一来源失败不丢失旧记录，全失败中止发布。
 

@@ -18,6 +18,7 @@ SEED_DATE = "2026-12-13"
 QUERIES = (
     "evidential deep learning", "evidential regression", "belief function",
     "Dempster-Shafer", "evidence theory", "evidential classification",
+    "belief rule base", "belief rule based", "belief rule mining",
     "evidential clustering", "Deng entropy", "random graph set", "random permutation set",
 )
 TITLE_TERMS = QUERIES + (
@@ -188,7 +189,7 @@ def crossref_works(since: date) -> Iterator[dict]:
     offset = 0
     while True:
         query = urlencode({
-            "query.title": "evidential Dempster Shafer", "filter": f"from-created-date:{since}",
+            "query.title": "evidential Dempster Shafer belief", "filter": f"from-created-date:{since}",
             "select": ("title,author,DOI,issued,container-title,type,publisher,volume,issue,page,"
                        "subject,ISSN,ISBN,article-number"),
             "rows": 100, "offset": offset,

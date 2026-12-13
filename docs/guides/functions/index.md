@@ -120,6 +120,14 @@
 | --- | --- |
 | [查看原型意见相反时的全集质量][usage-dstz.enn.prototype_masses] | [`prototype_masses`](../../api/enn.md#dstz.enn.prototype_masses) |
 
+## 用置信规则库推断等级分布
+
+| 想做的事 | API |
+| --- | --- |
+| [将测量值换成对各档的匹配度][usage-dstz.evpiece.brb.reference_matching] | [`reference_matching`](../../api/evpiece/brb.md#dstz.evpiece.brb.reference_matching) |
+| [检查当前输入激活了哪些规则][usage-dstz.evpiece.brb.rule_activation] | [`rule_activation`](../../api/evpiece/brb.md#dstz.evpiece.brb.rule_activation) |
+| [从多条置信规则推断等级分布][usage-dstz.evpiece.brb.brb_inference] | [`brb_inference`](../../api/evpiece/brb.md#dstz.evpiece.brb.brb_inference) |
+
 ## 用区间表示和融合连续证据
 
 | 想做的事 | API |

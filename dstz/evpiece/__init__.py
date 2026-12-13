@@ -1,5 +1,6 @@
 """按证据语义组织的组合、分解、变换和采样运算。"""
 
+from dstz.evpiece.brb import brb_inference, reference_matching, rule_activation
 from dstz.evpiece.continuous import IntervalEvidence
 from dstz.evpiece.decision import decide, inverse_pignistic
 from dstz.evpiece.decomposition import (
@@ -71,6 +72,7 @@ from dstz.evpiece.single import (
 __all__ = [
     "IntervalEvidence",
     "adjacency_rule",
+    "brb_inference",
     "canonical_weights",
     "cautious_rule",
     "coarsening",
@@ -105,12 +107,14 @@ __all__ = [
     "plausibility_transformation",
     "ranking_decision",
     "ranking_pattern",
+    "reference_matching",
     "refinement",
     "rps_left_rule",
     "rps_marginal",
     "rps_measures",
     "rps_right_rule",
     "rps_support_mass",
+    "rule_activation",
     "sample_focals",
     "sample_rankings",
     "score_evidence",

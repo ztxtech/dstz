@@ -694,3 +694,31 @@
     print(round(bits, 6))
   test_output: |-
     4.906891
+- id: brb
+  topic: 推理与决策
+  name: 置信规则库推理（BRB）
+  summary: 根据输入与各条规则的匹配程度，合并规则对各个等级的置信度。
+  title: Belief Rule-Base Inference Methodology Using the Evidential Reasoning Approach—RIMER
+  authors: Yang 等
+  year: 2006
+  venue: IEEE Transactions on Systems, Man, and Cybernetics, Part A
+  url: https://doi.org/10.1109/tsmca.2005.851270
+  api: dstz.evpiece.brb.brb_inference
+  code: |
+    from dstz.evpiece import brb_inference, reference_matching
+    matches = reference_matching(50, [0, 100])[:, None]
+    result = brb_inference(matches, [[0.5, 0], [0, 1]])
+    print(result.round(4).tolist())
+  output: |-
+    [0.2, 0.6, 0.2]
+  intuition: 每一行规则对不同等级给出置信度。激活权重描述这条规则与输入的匹配程度，后件未分配的置信度表示即使匹配也无法确定等级的部分。
+  formula: 's_k=\theta_k\prod_i\alpha_{ki}^{\delta_i/\max_j\delta_j},\quad w_k=\frac{s_k}{\sum_l s_l}'
+  derivation: 第 k 条规则的权重 θ 乘各属性匹配度 α 的加权积，属性指数按最大权重 δ 归一化。归一化得激活权重 w 后，把每个等级的置信度乘 w。合取时保留相容项，最后剔除所有规则都未参与的质量，余下各项归一化。
+  test_case: 只有一条规则激活时，两个等级分别得到 0.25 和 0.5，末项应保留 0.25 的未决量。
+  test: |
+    from dstz.evpiece import brb_inference
+    result = brb_inference([[1], [0]], [[0.25, 0.5], [0, 1]])
+    assert result.tolist() == [0.25, 0.5, 0.25]
+    print(result.tolist())
+  test_output: |-
+    [0.25, 0.5, 0.25]

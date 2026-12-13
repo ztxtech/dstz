@@ -2,6 +2,7 @@
 
 [`dstz.evpiece` 的 API](../../../api/evpiece/index.md)
 
+- [用置信规则库推断等级分布](brb.md) · `dstz.evpiece.brb`
 - [用区间表示和融合连续证据](continuous.md) · `dstz.evpiece.continuous`
 - [从证据做决策](decision.md) · `dstz.evpiece.decision`
 - [处理重复来源](decomposition.md) · `dstz.evpiece.decomposition`
