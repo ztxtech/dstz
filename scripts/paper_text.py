@@ -5,7 +5,38 @@ from typing import Optional
 
 _METHOD = re.compile(r"\b(?:algorithms?|methods?|methodology|definitions?|steps?)\b|算法|方法|定义", re.I)
 _EXAMPLE = re.compile(r"\b(?:examples?|illustrations?|case study)\b|示例|算例|例子", re.I)
-_LABEL = re.compile(r"[（(]\s*(\d+[a-z]?)\s*[）)]")
+_NUMBER = r"(\d+(?:\.\d+)*[a-z]?)(?![\da-z]|\.\d)"
+_LABEL = re.compile(rf"[（(]\s*{_NUMBER}\s*[）)]", re.IGNORECASE)
+_TARGET = re.compile(rf"(?:\beq(?:uation)?s?\.?|\bformulas?|公式|式)\s*[（(]?\s*{_NUMBER}", re.IGNORECASE)
+_FOLLOWING = re.compile(
+    rf"\s*[）)]?\s*(?:[,，、～~–—&-]|至|到|与|和|及|\b(?:and|to)\b)\s*第?\s*[（(]?\s*{_NUMBER}"
+)
+
+
+def _numbers(focus: str) -> set[str]:
+    """提取搜索编号，忽略方括号中的示例向量及其他与公式无关的数字。
+
+    Args:
+        focus: 目标说明，可以包含公式编号、算法编号和数值示例。
+
+    Returns:
+        set[str]: 归一化的编号集合。没有明确标记时保留普通编号搜索。
+
+    Examples:
+        >>> _numbers("Equation (2) for [4, 0]")
+        {'2'}
+    """
+    text = focus.casefold()
+    marked = set()
+    for target in _TARGET.finditer(text):
+        marked.add(target[1])
+        following = _FOLLOWING.match(text, target.end())
+        while following:
+            marked.add(following[1])
+            following = _FOLLOWING.match(text, following.end())
+    if marked:
+        return marked
+    return set(re.findall(_NUMBER, re.sub(r"\[[^\]]*]", "", text)))
 
 
 def locate_equation(pages: dict[int, str], focus: str) -> Optional[tuple[int, str]]:
@@ -25,9 +56,8 @@ def locate_equation(pages: dict[int, str], focus: str) -> Optional[tuple[int, st
         >>> locate_equation({1: "See Eq. (9) below.", 2: "a = b    (9)"}, "式（9）")
         (2, '(9)')
     """
-    target = re.search(r"(?:\beq(?:uation)?\.?|\bformula|公式|式)\s*[（(]?\s*(\d+[a-z]?)\b",
-                       focus, flags=re.I)
-    if not target or len(re.findall(r"\d+[a-z]?", focus, re.I)) != 1:
+    target = _TARGET.search(focus)
+    if not target or len(_numbers(focus)) != 1:
         return None
     matches = set()
     for number, page in pages.items():
@@ -62,7 +92,7 @@ def select_pages(text: str, focus: str) -> dict[int, str]:
         >>> select_pages("\fA = B    (6)\f", "公式 (6)")
         {2: 'A = B    (6)'}
     """
-    numbers = set(re.findall(r"\d+[a-z]?", focus.casefold()))
+    numbers = _numbers(focus)
     terms = set(re.findall(r"[^\W\d_]+", focus.casefold())) - {
         "eq", "equation", "formula", "公式", "式", "and", "the", "of",
     }

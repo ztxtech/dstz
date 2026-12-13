@@ -93,15 +93,35 @@ def test_draft_patch(tmp_path: Path) -> None:
     cases = [node for node in ast.parse(files[tests]).body if isinstance(node, ast.FunctionDef)]
     assert [case.name for case in cases] == ["test_example", "test_boundary"]
     for case, rate, answer in ((cases[0], 0.5, 3 / 8), (cases[1], 0, 0)):
-        assertion = case.body[-1]
+        assignment, type_check, assertion = case.body[-3:]
+        assert isinstance(assignment, ast.Assign) and assignment.targets[0].id == "result"
+        assert assignment.value.func.id == "discount_mass"
+        assert [ast.literal_eval(arg) for arg in assignment.value.args] == [0.75, rate]
+        assert ast.unparse(type_check) == "assert type(result) in (int, float)"
         assert isinstance(assertion, ast.Assert)
         comparison = assertion.test
         assert len(comparison.ops) == 1 and isinstance(comparison.ops[0], ast.Eq)
-        assert comparison.left.func.id == "discount_mass"
-        assert [ast.literal_eval(arg) for arg in comparison.left.args] == [0.75, rate]
+        assert comparison.left.id == "result"
         expected = comparison.comparators[0]
         assert ast.unparse(expected.func) == "pytest.approx"
         assert ast.literal_eval(expected.args[0]) == answer
+
+
+def test_numeric_result_types() -> None:
+    """确保生成的向量断言逐个排除与 0、1 等值的布尔量。
+
+    Returns:
+        None: 对手写折扣草稿核对两条测试的类型约束，不执行候选函数。
+
+    Examples:
+        >>> test_numeric_result_types()
+    """
+    draft = _draft()
+    draft["body"] = "return [mass * rate]"
+    for case in ("example", "boundary"):
+        draft[case]["expected"] = f'[{draft[case]["expected"]}]'
+    tests = draft_files(draft, _DOI, _PAGES)["tests/test_paper_discount_mass.py"]
+    assert tests.count("assert type(result) is list and all(type(item) in (int, float) for item in result)") == 2
 
 
 @pytest.mark.parametrize(
