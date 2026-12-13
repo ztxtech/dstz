@@ -60,6 +60,8 @@ python -m pip install -e .
 
 ## 按任务继续
 
+想知道公式为什么这样定义，可以读[动手学证据理论](tutorial/index.md)。从[两条消息如何合并](tutorial/combination.md)能看到上面四个质量乘积的来历，再去[冲突与来源依赖](tutorial/conflict.md)试试同一条预报被转发两次的情况。
+
 | 想做的事 | 示例 |
 | --- | --- |
 | 读懂 Bel、Pl、BetP，比较冲突处理，画出区间 | [从一份预报读懂证据](evidence.md) |

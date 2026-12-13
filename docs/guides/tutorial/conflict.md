@@ -1,0 +1,93 @@
+# 5　冲突、可靠性与重复来源
+
+两台设备给了完全相同的报告，各自一半支持 a、一半支持 b。比较报告时，它们之间的距离是零。分别从两台设备独立抽一个候选集，抽到互斥结果的概率却是二分之一。两个说法可以同时成立。
+
+```pycon
+>>> from dstz import Element, Evidence, ds_rule
+>>> from dstz.evpiece import conflict_mass, jousselme_distance
+>>> a, b, ab = Element({"a"}), Element({"b"}), Element({"a", "b"})
+>>> same = Evidence({a: 0.5, b: 0.5})
+>>> conflict_mass(same, same), jousselme_distance(same, same)
+(0.5, 0.0)
+
+```
+
+`conflict_mass` 量的是独立配对后交集为空的质量。Jousselme 距离先比较两份质量向量，再用交并比给重叠的焦元计入相似度。Weiru Liu 提出联合考察空集质量和两个赌徒概率之间的差异。本例的两个赌徒概率相同。这里另外计算的 Jousselme 距离也为零，两种距离的定义各有用途。[Liu 2006](https://doi.org/10.1016/j.artint.2006.05.002) · [Jousselme、Grenier 与 Bossé 2001](https://doi.org/10.1016/S1566-2535%2801%2900026-4)
+
+## 一份冲突，四种去向
+
+设框架有 a、b、c 三个互斥原子。两份证据分别断言 a 和 b。两个来源都只点名了一个原子。第三个原子 c 能否重新进入结果，取决于把冲突交给谁。
+
+```pycon
+>>> from dstz.evpiece import conjunctive_rule, yager_rule, dubois_prade_rule, pcr5_rule
+>>> x, y = Evidence({a: 1.0}), Evidence({b: 1.0})
+>>> frame = {"a", "b", "c"}
+>>> conjunctive_rule(x, y)[Element(set())]
+1.0
+>>> yager_rule(x, y, frame=frame)[Element(frame)]
+1.0
+>>> dubois_prade_rule(x, y)[ab]
+1.0
+>>> split = pcr5_rule(x, y)
+>>> split[a], split[b]
+(0.5, 0.5)
+
+```
+
+| 规则 | 对这对冲突的解释 | 换成部分冲突时 |
+| --- | --- | --- |
+| 未归一化合取 | 明记两者无法同时成立 | 空集累加所有冲突乘积 |
+| Yager | 收回判断，全集内均待定 | 把合计的冲突交给显式全集 |
+| Dubois–Prade 混合规则 | 至少保留冲突双方提到的候选 | 每对冲突分别进各自的并集，相容对仍求交 |
+| PCR5 | 双方争议的质量回到双方 | 若两项质量为 $x,y>0$，乘积 $xy$ 中有 $x^2y/(x+y)$ 回到第一项 |
+
+析取会对**所有**配对取并集。把一方换成 {a,b}，另一方仍为 {a}，就能看出析取和 Dubois–Prade 混合规则的区别。多来源 PCR6 要一次传入所有来源，中途先分一次冲突可能改变结果。[Yager 1987](https://doi.org/10.1016/0020-0255%2887%2990007-7) · [Dubois 与 Prade 1988](https://doi.org/10.1111/j.1467-8640.1988.tb00279.x) · [PCR5](https://arxiv.org/abs/cs/0408064) · [PCR6](https://arxiv.org/abs/0806.1797)
+
+## 如果两个描述可以同时成立 {#overlap}
+
+把 a 和 b 换成“易碎”和“需冷藏”。两个传感器各确认其中一项。这时，上一张表里“交集为空”的前提还成立吗？
+
+Dezert 与 Smarandache 的 DSmT 从命题出发，允许保留交与并构成的表达式。自由模型保留两项的交，混合模型可根据领域约束排除某些情形。读原文时，先找出模型中哪些交集被规定为空，再看组合规则。[DSmT 导论](https://arxiv.org/abs/0903.0279)
+
+在这个小例子里，也可以直接列举四种互斥的包装状态。每个原子都是一份完整描述，两个传感器各自留下其中两种。这样就能用普通集合运算做对照。
+
+```pycon
+>>> fragile = Element({"只易碎", "两者兼有"})
+>>> chilled = Element({"只需冷藏", "两者兼有"})
+>>> sensor_one = Evidence({fragile: 1.0})
+>>> sensor_two = Evidence({chilled: 1.0})
+>>> conflict_mass(sensor_one, sensor_two)
+0.0
+>>> ds_rule(sensor_one, sensor_two)[Element({"两者兼有"})]
+1.0
+
+```
+
+第四种状态“两者都没有”被两台传感器同时排除。若业务规则确实禁止“两者兼有”，删去这一状态，冲突就回到 1。例子里改变结果的是允许出现的状态。前面的 PCR5 则在给定框架下分配已经产生的冲突。
+
+## 转发一次会增加多少信任
+
+新报告给 a 分配 0.6，其余留给全集。若两个独立来源都这样报告，只有两次都留在全集才无法确认 a，因此明确支持 a 的质量为 $1-0.4^2=0.84$。若只是同一条消息转发了两遍，来源记录已经足够让我们去重。
+
+来源可能部分重叠时，Denœux 的谨慎合取先把双方分解到同一组简单支持因子。对这个例子，只需要一个因子。它把权重 $w=0.4$ 留给全集，剩下 $1-w$ 给 a。独立合取会把两个权重相乘，谨慎合取对同一因子取较小权重。重复输入同一个权重时，取最小值仍是它自己。
+
+```pycon
+>>> from dstz.evpiece import cautious_rule, canonical_weights, shafer_discounting
+>>> report = Evidence({a: 0.6, ab: 0.4})
+>>> round(canonical_weights(report)[a], 2)
+0.4
+>>> [round(m[a], 2) for m in (ds_rule(report, report), cautious_rule(report, report))]
+[0.84, 0.6]
+>>> discounted = shafer_discounting(report, 0.8)
+>>> round(discounted[a], 2), round(discounted[ab], 2)
+(0.48, 0.52)
+
+```
+
+最后一行引入另一件事。若来源以 0.8 的概率可靠，其余时候只给全集，原来的 0.6 会变成 $0.8\times0.6$。折扣描述单个来源的可靠性。谨慎合取处理多个来源的信息重叠。一般规范权重可能大于 1，直接作概率解释只适用于普通简单支持因子。DSTZ 当前分解要求同框架且全集质量严格为正。[Denœux 的非独立来源组合](https://doi.org/10.1016/j.artint.2007.05.008)
+
+## 变式　给副本打折能替代去重吗
+
+**解答。** 原件与一份打过八折的副本按独立合取，a 会得到 $1-0.4\times0.52=0.792$，仍高于原件的 0.6。查看[如何折扣](../functions/evpiece/single.md#usage-dstz.evpiece.single.shafer_discounting)和[谨慎合取源码](../../api/evpiece/decomposition.md#dstz.evpiece.decomposition.cautious_rule)，分别找出可靠性乘法和权重取小的位置。再用[冲突处理源码](../../api/evpiece/fusion.md#dstz.evpiece.fusion.pcr5_rule)核对 0.6 与 0.3 这对冲突会怎样分配。
+
+[下一单元　从信念到行动](decisions.md) · [学习路线](index.md)

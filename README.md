@@ -83,7 +83,9 @@ python -m example.space_example
 
 [证据理论方法库](https://ztxtech.github.io/dstz/)提供论文原文、可复制的 Python 示例和预期输出。[论文速递](https://ztxtech.github.io/dstz/#papers)每日更新 arXiv 题录。
 
-阅读[在线文档](https://dstz.readthedocs.io/)，或按用途查看当前仓库的三个入口。
+第一次接触证据理论，可以从[动手学证据理论](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/index.md)开始。试着用同一份预报手算上下界，运行 Python 示例，再打开函数源码。准备组会时可按[研究脉络](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/traditions.md)、[经典选集逐章导读](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/classics.md)或[专题书目](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/papers.md)选读。
+
+在[在线文档](https://dstz.readthedocs.io/)中也可以按任务查找。
 
 - [使用文档](https://github.com/ztxtech/dstz/blob/main/docs/guides/index.md)从天气预报讲起，示范证据融合、网络推理、状态预测、绘图、证据学习和 JSON 读写。
 - [API](https://github.com/ztxtech/dstz/blob/main/docs/api/index.md)按模块列出接口。安装文档依赖并运行 `python -m mkdocs build --strict` 可查看完整签名、参数和示例。

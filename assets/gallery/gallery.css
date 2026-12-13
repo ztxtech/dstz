@@ -150,7 +150,7 @@ time { color: var(--blue); font-variant-numeric: tabular-nums; }
 .links:has(.selectable) { flex-wrap: wrap; max-width: 230px; }
 .empty { text-align: center; color: var(--muted); padding: 60px 0; }
 .empty button { margin-top: 14px; color: var(--blue); }
-footer { border-top: 1px solid var(--line); padding: 26px 0 38px; margin-top: 44px; gap: 22px; font-size: 14px; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding: 26px 0 38px; margin-top: 44px; flex-wrap: wrap; gap: 12px 22px; font-size: 14px; color: var(--muted); }
 
 body:has(dialog[open]) { overflow: hidden; }
 dialog { border: 0; padding: 0; border-radius: 18px; width: min(730px, 94vw); color: var(--ink); max-height: 90dvh; }

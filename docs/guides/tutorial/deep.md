@@ -1,0 +1,133 @@
+# 11　证据深度学习
+
+一张清晰的图片和一张模糊的图片，分类器都输出了 `[0.5, 0.5]`。如果能看到模型给出的证据量，还能区分这两次预测吗？
+
+## 从非负输出到 Dirichlet 分布
+
+在 Sensoy 等人的分类模型中，网络给 $K$ 个类别各输出一个非负数 $e_k$。这里 $K$ 表示类别数。采用均匀基率和单位初始浓度，每个类别的 Dirichlet 参数为 $\alpha_k=e_k+1$，总浓度为 $S=\sum_k\alpha_k$。Dirichlet 分布描述的是整个类别概率向量的分布。它的均值为
+
+$$
+\mathbb{E}[p_k]=\frac{\alpha_k}{S}.
+$$
+
+把单类质量写成 $b_k=e_k/S$，把全集质量写成 $u=K/S$。均分全集质量后，正好得到相同的均值。
+
+$$
+b_k+\frac{u}{K}=\frac{e_k+1}{S}.
+$$
+
+```pycon
+>>> from dstz import Element, edl
+>>> from dstz.evpiece import pignistic_probability_transformation as betp
+>>> opinions = edl.dirichlet([[0, 0], [9, 9]])
+>>> opinions.probability.tolist(), opinions.uncertainty.tolist()
+([[0.5, 0.5], [0.5, 0.5]], [[1.0], [0.1]])
+>>> m = edl.to_evidence([9, 9], ["甲", "乙"])
+>>> m[Element({"甲"})], m[Element({"甲", "乙"})], betp(m)[Element("甲")]
+(0.45, 0.1, 0.5)
+
+```
+
+两行浓度分别是 $(1,1)$ 和 $(10,10)$。第一行的概率向量均匀分布在二分类线段上，第二行集中在中点附近。它们都给甲 50% 的预测概率。若只拿到一条类别标签，按边际似然给这两次预测打分，分数一样。将较小的 $u$ 解释为更可靠，还需要独立验证。[Sensoy、Kaplan 与 Kandemir 2018，式 (1)–(5)](https://arxiv.org/abs/1806.01768v3)
+
+## 换一个损失会怎样
+
+假设真实类别是甲，标签向量 $y=(1,0)$。对预测概率求期望平方误差时，每类贡献包含均值偏差平方和 Dirichlet 方差。记 $\mu_k=\alpha_k/S$。
+
+$$
+\mathcal L=\sum_k (y_k-\mu_k)^2+\sum_k\frac{\mu_k(1-\mu_k)}{S+1}.
+$$
+
+两次预测的第一项都是 0.5，第二项分别为 $0.5/3$ 和 $0.5/21$。这里使用 `mse`，关闭 KL 正则。
+
+```pycon
+>>> outputs = [[0, 0], [9, 9]]
+>>> labels = [[1, 0], [1, 0]]
+>>> edl.classification_loss(outputs, labels, kind="mse", kl_weight=0).round(4).tolist()
+[0.6667, 0.5238]
+
+```
+
+同一均值下，这个目标会奖励较大的浓度。训练时加什么正则、证据激活函数怎样选、测试集如何偏移，都可能影响观察到的 $u$。要检查它能否识别错误，可固定训练集和模型，按 $u$ 从低到高排序，在留出集上画出保留样本比例与错误率的关系，再与按最大预测概率从高到低排序比较。概率校准则要另查同一概率区间内的正确率。[Shen 等对 EDL 的分析](https://arxiv.org/abs/2402.06160) · [Juergens 等对二阶损失的分析](https://proceedings.mlr.press/v235/juergens24a.html)
+
+## 两个视图怎样合并
+
+保留单点和全集时，可以在张量里直接算出融合后的证据。设两视图的第 $k$ 类证据分别为 $e_k$ 和 $f_k$。合取后的单类质量来自“单类与同一单类”“单类与全集”“全集与单类”三项。将它们的和除以全集交全集的质量，归一化公共因子会约掉。再乘类别数，就得到
+
+$$
+e_k^{\mathrm{fused}}=e_k+f_k+\frac{e_k f_k}{K}.
+$$
+
+```pycon
+>>> from dstz import ds_rule
+>>> views, classes = [[2, 0], [0, 2]], ["甲", "乙"]
+>>> fused = edl.fuse_views(views)
+>>> fused.tolist()
+[2.0, 2.0]
+>>> first, second = (edl.to_evidence(v, classes) for v in views)
+>>> edl.to_evidence(fused, classes) == ds_rule(first, second)
+True
+>>> edl.fuse_views([[2, 0], [2, 0]]).tolist()
+[6.0, 0.0]
+
+```
+
+最后一行把同一输出重复输入，甲的证据从 2 变成 6。若两个视图共享特征提取器，需检查这种增强是否有数据依据。可以把复制视图作为对照，比较真实第二视图带来的增益。[Han 等的 TMC](https://arxiv.org/abs/2102.02051) · [六视图数据与训练实现](../learning.md)
+
+## 换一条融合规则，分类概率会变吗 {#view-conflict}
+
+回到两个意见相反的视图。每个视图把一半质量给自己支持的类别，另一半留在全集。四对交集中有一对为空，冲突量是 0.25。若采用 Yager 规则，把这部分转给全集，再看两个模型的输出。
+
+```pycon
+>>> from dstz.evpiece import yager_rule
+>>> normalized = ds_rule(first, second)
+>>> transferred = yager_rule(first, second, frame=set(classes))
+>>> for result in (normalized, transferred):
+...     print(betp(result)[Element("甲")], round(result[Element(set(classes))], 4))
+0.5 0.3333
+0.5 0.5
+
+```
+
+两个规则都把甲的决策概率算成 0.5。若系统在全集质量超过 0.4 时请求人工复核，只有第二个结果会进入复核。这个阈值是练习的假设。回看[第 5 单元的组合规则](conflict.md)，找出 0.25 的冲突分别进入了哪里。
+
+## 三分类中，网络能单独表达“甲或乙”吗 {#power-set}
+
+第三个类别丙加入后，想给“甲或乙”一份 0.6 的质量，其余 0.4 留在全集。换成只允许单类和全集的分类头，能在保留预测概率的同时，保留原来的上下界吗？
+
+```pycon
+>>> from dstz import Evidence, bel, pl
+>>> pair = Element({"甲", "乙"})
+>>> group = Evidence({pair: 0.6, Element({"甲", "乙", "丙"}): 0.4})
+>>> restricted = edl.to_evidence([2.25, 2.25, 0], ["甲", "乙", "丙"])
+>>> class_a = Element({"甲"})
+>>> for result in (group, restricted):
+...     print([round(betp(result)[Element(k)], 4) for k in "甲乙丙"])
+...     print(round(float(bel(class_a, result)), 2), round(float(pl(class_a, result)), 2))
+[0.4333, 0.4333, 0.1333]
+0.0 1.0
+[0.4333, 0.4333, 0.1333]
+0.3 0.7
+
+```
+
+第二份把 0.6 平分给甲和乙。若保留第一份的三个单点下界，第二份的三个单点质量就必须全为零，只能把 1 给全集，又会把丙的预测概率推到三分之一。这个矛盾来自允许输出的焦元。带着这个例子读 Zhou 等在 BELIEF 2026 提出的 Power-Set Network，检查分类通道如何对应到可以相交的焦元，以及作者如何评价不确定性筛查。[论文摘要与原文](https://doi.org/10.1007/978-3-032-41960-6_9)
+
+## 回归变式　同一个预测分布能拆成两种方差吗
+
+在正态逆伽马模型中，参数依次是位置 $\gamma$、均值精度权重 $\nu$、形状 $\alpha$ 和尺度 $\beta$。预测分布是自由度 $2\alpha$ 的 Student t 分布，位置为 $\gamma$，尺度平方为 $\beta(1+\nu)/(\nu\alpha)$。令 $\gamma=0,\alpha=2$，试两组不同的 $\nu,\beta$。
+
+```pycon
+>>> for params in ([0, 1, 2, 1], [0, 3, 2, 1.5]):
+...     prediction = edl.regression_prediction(params)
+...     print(float(prediction.aleatoric), float(prediction.epistemic))
+1.0 1.0
+1.5 0.5
+
+```
+
+**解答。** 两组自由度都是 4，尺度平方都是 1，总方差都是 2。数据噪声方差 $\beta/(\alpha-1)$ 和均值方差 $\beta/[\nu(\alpha-1)]$ 的分拆却不同。要检验拆分，可以在固定输入上做重复测量，再改变训练样本数观察两项的响应。[Amini 等 2020](https://arxiv.org/abs/1910.02600)
+
+从[分类输出用法](../functions/edl.md#usage-dstz.edl.dirichlet)进入 [dirichlet](../../api/edl.md#dstz.edl.dirichlet)、[classification_loss](../../api/edl.md#dstz.edl.classification_loss) 和 [fuse_views](../../api/edl.md#dstz.edl.fuse_views)。训练期间保留后端张量。`to_evidence` 将单个样本转成 Python 浮点数，适合推断后的查询。回归参数对应的两项方差可在 [regression_prediction](../../api/edl.md#dstz.edl.regression_prediction) 核对。
+
+[下一单元　不确定性与信息量](information.md) · [学习路线](index.md)

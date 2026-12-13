@@ -1,0 +1,67 @@
+# 动手学证据理论
+
+明天下雨的概率是 50%。这句话背后可能有两张完全不同的记录单。
+
+| 气象站 | 明确支持下雨 | 明确支持无雨 | 只能说两者都有可能 |
+| --- | ---: | ---: | ---: |
+| 甲 | 0.5 | 0.5 | 0 |
+| 乙 | 0 | 0 | 1 |
+
+如果把最后一列平分，两个站给出的数字一样。如果只能再调查一个站，你更想知道哪一个站的设备出了什么状况？
+
+在仓库根目录运行 `python -m pip install -e .`，打开 Python。按顺序输入 `>>>` 后的代码，续行提示符 `...` 也可以略去。每页从新会话开始，页内代码逐段接着运行。基础练习只用 NumPy 和 DSTZ。[安装说明](../index.md)列出了绘图、训练和其他后端所需的扩展。
+
+```pycon
+>>> from dstz import Element, Evidence, bel, pl
+>>> rain, dry = Element({"雨"}), Element({"晴"})
+>>> sky = Element({"雨", "晴"})
+>>> first = Evidence({rain: 0.5, dry: 0.5})
+>>> second = Evidence({sky: 1.0})
+>>> [(float(bel(rain, m)), float(pl(rain, m))) for m in (first, second)]
+[(0.5, 0.5), (0.0, 1.0)]
+
+```
+
+甲已经把支持分到了两个单独的结果上。乙只给出一个范围，任何降雨概率都还相容。若调查的目的是缩小这个范围，就选乙。若要追查设备故障，还得调取校准和采集记录。两行数字只说明**证据能区分什么**。
+
+第一次读源码，先看[如何查询支持度](../functions/math/func.md)，再在文档站打开 [bel](../../api/math/func.md#dstz.math.func.bel) 和 [pl](../../api/math/func.md#dstz.math.func.pl)，展开函数下的源码。前者检查子集，后者检查交集。把表里最后一列代进去，两个判断分别给出假和真。这就是乙站两个端点的来历。
+
+直接读仓库里的 Markdown 时，也可以在刚才的 Python 会话中输入 `import inspect`，再运行 `print(inspect.getsource(bel))` 查看本机实际调用的函数。想把一整页的输入和预期输出逐条核对，在仓库根目录运行下面的命令，把 `lab.md` 换成任一含 Python 示例的单元文件即可。
+
+```bash
+python -m doctest -v docs/guides/tutorial/lab.md
+```
+
+## 按目标选一条路
+
+| 从哪里开始 | 建议顺序 | 学完可以自己检查的结果 |
+| --- | --- | --- |
+| 第一次接触证据理论 | [上下概率](bounds.md) → [两源融合](combination.md) → [决策](decisions.md) → [综合实验](lab.md) | 手算出冲突和两种决策，解释它们为何不同 |
+| 已经学过概率论 | [上下概率](bounds.md) → [反演](transforms.md) → [条件化](conditioning.md) → [可能性与似然](possibility.md) | 构造同一份证据在两种更新语义下的不同答案 |
+| 做信息融合与推理 | [两源融合](combination.md) → [冲突与依赖](conflict.md) → [多属性评价](reasoning.md) → [局部传播](networks.md) | 识别重复来源，区分可靠性和重要性，追踪边缘分布 |
+| 做机器学习 | [决策](decisions.md) → [近邻、原型与聚类](learning.md) → [深度学习](deep.md) → [训练实战](../learning.md) | 从网络输出复算质量，设计独立的校准检验 |
+| 研究新的事件表示 | [信息量](information.md) → [排列与图集](graphset.md) → [综合实验](lab.md) | 解释去掉次序怎样改变最大熵分布，算出来源图的概率怎样影响决策 |
+| 写综述或准备组会 | [研究脉络](traditions.md) → [经典选集逐章导读](classics.md) → [按问题选论文](papers.md) | 对照两篇原作，指出它们在哪个假设上分开 |
+
+## 按顺序自学
+
+| 单元 | 要回答的问题 | 去代码里找什么 |
+| --- | --- | --- |
+| [1　从多值映射到上下概率](bounds.md) | 一个观测为什么可以支持整个集合？ | `bel`、`pl` |
+| [2　质量、公共函数与反演](transforms.md) | 能从一张上下界表还原原始质量吗？ | `q`、`belief_transform` |
+| [3　得知一个事件以后](conditioning.md) | 先筛掉不可能的世界，还是逐个更新概率？ | `conditioning`、`refinement` |
+| [4　两条消息如何合并](combination.md) | 乘积、交集和归一化各引入哪个假设？ | `conjunctive_rule`、`ds_rule` |
+| [5　冲突、可靠性与重复来源](conflict.md) | 两份相同的意见也能产生冲突吗？ | `conflict_mass`、`cautious_rule` |
+| [6　从信念到行动](decisions.md) | 保留空集质量以后，怎么决定是否带伞？ | `pignistic_probability_transformation`、`decide` |
+| [7　可能性、似然与计数](possibility.md) | 相同的单点支持能对应几份证据？ | `inverse_pignistic`、`generalized_bayes`、`from_histogram` |
+| [8　多属性评价与规则库](reasoning.md) | 权重和可靠性相同的数字代表什么？ | `shafer_discounting` 与手算的 ER 特例 |
+| [9　多变量传播与状态预测](networks.md) | 从降雨推到路面，什么时候消去天气？ | `infer_marginal`、`markov_predict` |
+| [10　近邻、原型与聚类](learning.md) | 样本落在两个簇中间，怎样表达犹豫？ | `prototype_masses`、`evidential_cmeans` |
+| [11　证据深度学习](deep.md) | 同样的分类概率，模型还能输出多少信息？ | `dirichlet`、`fuse_views`、`regression_prediction` |
+| [12　不确定性与信息量](information.md) | 焦元的数量、大小和内部结构各贡献多少？ | `nonspecificity`、`deng_entropy`、`rps_entropy` |
+| [13　从集合到排列与图集](graphset.md) | 去掉一个中间节点会产生一条新边吗？ | `rps_left_rule`、`Graph.intersection`、`graph_rule` |
+| [综合实验　一次被转发的预报](lab.md) | 能否从决策结果追溯到最初的来源？ | 对照稀疏、向量与图三种表示 |
+
+每单元先把例子算到能预测下一行输出，再运行代码。遇到陌生符号时，先找它的输入和输出。读论文时可以把作者的假设改掉一个，用本页的变式题观察结果。
+
+配套阅读可以从[学会公开课、论文集与软件](papers.md#resources)里选。第 1、2、3 讲适合学完两源融合后回看。想继续补充这门课，可以从[论文导读](papers.md)里选一项尚需实现的方法，带上论文、公式位置和一个小算例，按[论文复现流程](../paper.md)提交。已有代码的数值对照见[算法验证与复现](../../development/validation.md)。

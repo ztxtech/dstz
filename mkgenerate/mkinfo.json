@@ -11,7 +11,27 @@
     {"训练证据分类与回归模型": "guides/learning.md"},
     {"用 JSON 保存和恢复证据": "guides/serialization.md"},
     {"从其他证据库迁移": "guides/coverage.md"},
-    {"申请复现论文算法": "guides/paper.md"}
+    {"申请复现论文算法": "guides/paper.md"},
+    {"动手学证据理论": [
+      {"学习路线": "guides/tutorial/index.md"},
+      {"研究脉络": "guides/tutorial/traditions.md"},
+      {"从多值映射到上下概率": "guides/tutorial/bounds.md"},
+      {"质量、公共函数与反演": "guides/tutorial/transforms.md"},
+      {"得知一个事件以后": "guides/tutorial/conditioning.md"},
+      {"两条消息如何合并": "guides/tutorial/combination.md"},
+      {"冲突、可靠性与重复来源": "guides/tutorial/conflict.md"},
+      {"从信念到行动": "guides/tutorial/decisions.md"},
+      {"可能性、似然与计数": "guides/tutorial/possibility.md"},
+      {"多属性评价与规则库": "guides/tutorial/reasoning.md"},
+      {"多变量传播与状态预测": "guides/tutorial/networks.md"},
+      {"近邻、原型与聚类": "guides/tutorial/learning.md"},
+      {"证据深度学习": "guides/tutorial/deep.md"},
+      {"不确定性与信息量": "guides/tutorial/information.md"},
+      {"从集合到排列与图集": "guides/tutorial/graphset.md"},
+      {"综合实验　一次被转发的预报": "guides/tutorial/lab.md"},
+      {"经典选集逐章导读": "guides/tutorial/classics.md"},
+      {"按问题选论文": "guides/tutorial/papers.md"}
+    ]}
   ],
   "development_navigation": [
     {"开发环境与工作流程": "development/index.md"},

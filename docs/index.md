@@ -6,8 +6,11 @@
 
 从[一份天气预报](guides/evidence.md)开始，可以用同一组数据算出信任区间、比较融合规则，再把结果画出来。DSTZ 也支持随机排列集、随机图集和证据深度学习。
 
+想系统学习，可以从[动手学证据理论](guides/tutorial/index.md)开始。先解释两份同样报出 50% 降雨概率的记录有什么区别，再沿着示例读到函数实现。最后在[配送实验](guides/tutorial/lab.md)里找出一条改变决策的重复消息。
+
 | 入口 | 在这里可以找到 |
 | --- | --- |
+| [理论与文献](guides/tutorial/traditions.md) | 对照研究路线，查阅[经典选集的 30 章](guides/tutorial/classics.md)和[专题论文](guides/tutorial/papers.md) |
 | [使用文档](guides/index.md) | 从完整教程开始，或[按任务查找函数](guides/functions/index.md)，看输入怎么准备、选项怎么选、输出怎么读 |
 | [API](api/index.md) | 按模块查询函数签名、参数、返回值、异常和调用示例 |
 | [开发文档](development/index.md) | 代码分层、后端扩展、算法出处、复现实验、测试和文档维护 |

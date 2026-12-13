@@ -1,0 +1,77 @@
+# 6　从信念到行动
+
+出门时要不要带伞？设带伞的麻烦折算成 6 个损失单位，无论下不下雨都要付出。不带伞遇雨损失 10，无雨损失 0。如果已经知道雨天概率 $p$，只需比较 6 和 $10p$。临界值是 0.6。
+
+## Smets 与 Kennes 的两个层次
+
+可转移信念模型（Transferable Belief Model，TBM）把判断分为两个层次。在**信念层**保留支持及其转移，可以让空集承载质量。在**决策层**需要对具体选项计价，才把每个非空焦元的质量均分给其中的原子。这给出赌徒概率 BetP。固定决策框架，假设总质量为 1，空集质量小于 1。对原子 $x$ 有
+
+$$
+\operatorname{BetP}(x)=\frac{1}{1-m(\varnothing)}
+\sum_{B\ni x}\frac{m(B)}{|B|}.
+$$
+
+先接着看第 4 单元的雷达和地面站。合取后的空集、雨、晴、全集质量依次为 0.18、0.42、0.12、0.28。雨得到 $0.42+0.28/2=0.56$。非空部分共 0.82，因此决策概率约为 0.6829。
+
+```pycon
+>>> from dstz import Element, Evidence, bel, pl
+>>> from dstz.evpiece import pignistic_probability_transformation as betp
+>>> rain, dry, sky = Element({"雨"}), Element({"晴"}), Element({"雨", "晴"})
+>>> raw = Evidence({Element(set()): 0.18, rain: 0.42, dry: 0.12, sky: 0.28})
+>>> round(bel(rain, raw) + pl(dry, raw), 2)
+0.82
+>>> p = betp(raw, normalize_conflict=True)[Element("雨")]
+>>> round(p, 4), round(10 * p, 2), 6 < 10 * p
+(0.6829, 6.83, True)
+
+```
+
+使用 DSTZ 的非空求和约定时，互补事件满足 $\operatorname{Bel}(A)+\operatorname{Pl}(A^c)=1-m(\varnothing)$。`normalize_conflict=True` 在变换时使用非空总量，原始表仍可查询冲突。若非空质量为零，BetP 无法定义。[Smets 与 Kennes 1994](https://doi.org/10.1016/0004-3702%2894%2990026-4)
+
+## 如果只愿意使用上下界
+
+换回第一单元的单站记录。现在雨天的概率可在 0.42 到 0.82 之间取值。不带伞的期望损失就在 4.2 到 8.2 之间。决策者可以选不同的准则。
+
+| 准则 | 计算 | 行动 |
+| --- | --- | --- |
+| BetP 下的期望损失最小 | $10\times0.62=6.2$ | 带伞 |
+| 最坏期望损失最小 | 8.2 与 6 比较 | 带伞 |
+| 只淘汰在所有相容概率下都更差的行动 | 区间跨过 6 | 保留两种行动 |
+
+若带伞的成本改为 7，第一行选择不带伞，第二行仍带伞。差异来自如何面对没有分配的质量。决策者的损失函数和评价准则都需要写清楚。[Denœux 的决策综述](https://arxiv.org/abs/1808.05322) · [Yager，选集第 24 章](https://doi.org/10.1007/978-3-540-44792-4_24)
+
+```pycon
+>>> from dstz.evpiece import decide, plausibility_transformation
+>>> station = Evidence({rain: 0.42, dry: 0.18, sky: 0.40})
+>>> round(betp(station)[Element("雨")], 3)
+0.62
+>>> round(plausibility_transformation(station)[Element("雨")], 3)
+0.586
+>>> decide(station) == {rain}
+True
+>>> uniform = Evidence({sky: 1.0})
+>>> decide(uniform) == {rain, dry}
+True
+
+```
+
+归一化单点 Pl 先给每个相容原子整个焦元的支持，再除以所有单点支持的和。这里得到 $0.82/(0.82+0.58)$。它落在临界值另一边。`decide` 选的是类别，携带雨伞的成本要由调用方另行计算。BetP 输出用标量键 `Element("雨")`，`decide` 返回的候选则用集合键。[Cobb 与 Shenoy 2006](https://doi.org/10.1016/j.ijar.2005.06.008)
+
+## 变式　把雨拆成两种
+
+把雨细化成小雨和大雨，两者都得带伞。先在二元框架平分再看雨的总概率，和先细化再平分相同吗？
+
+```pycon
+>>> from dstz.evpiece import refinement
+>>> fine = refinement(station, {"雨": {"小雨", "大雨"}, "晴": {"晴"}})
+>>> probabilities = betp(fine)
+>>> round(sum(probabilities[Element(x)] for x in ("小雨", "大雨")), 4)
+0.6867
+
+```
+
+**解答。** 原来全集质量的一半给雨，现在三分之二给两种雨，合计 $0.42+0.40\times2/3$。确定决策原子后再谈等分，才能复现同一个数值。
+
+对照[BetP 用法](../functions/evpiece/single.md#usage-dstz.evpiece.single.pignistic_probability_transformation)、[分摊源码](../../api/evpiece/single.md#dstz.evpiece.single.pignistic_probability_transformation)与[候选决策源码](../../api/evpiece/decision.md#dstz.evpiece.decision.decide)。注意 `bel_reject` 返回空集合表示拒判，并列则保留多个候选。
+
+[下一单元　可能性、似然与计数](possibility.md) · [学习路线](index.md)
