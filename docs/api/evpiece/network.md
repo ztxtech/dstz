@@ -4,7 +4,7 @@
 
 这些函数仅在外层函数内可用。示例通过外层函数调用。
 
-### `_join.connect(rows: set, candidates: set)` {#dstz.evpiece.network._join.connect}
+### <code class="doc-symbol doc-symbol-heading doc-symbol-function"></code> `_join.connect(rows: set, candidates: set)` {#dstz.evpiece.network._join.connect data-toc-label='<code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;_join.connect'}
 
 保留共享列取值一致的行对。
 

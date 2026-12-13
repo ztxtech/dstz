@@ -324,8 +324,14 @@ def test_readme_export(tmp_path: Path) -> None:
     )
     assert build.returncode == 0, build.stderr
     api = custom / "site/api"
+    atom = (api / "core/atom/index.html").read_text(encoding="utf-8")
+    for location in ("heading", "toc"):
+        for kind in ("module", "class", "attribute", "method"):
+            assert f"doc-symbol-{location} doc-symbol-{kind}" in atom
     matrix = (api / "math/matrix/dual/index.html").read_text(encoding="utf-8")
     assert 'id="dstz.math.matrix.dual._combine"' in matrix
+    assert "doc-symbol-heading doc-symbol-function" in matrix
+    assert "doc-symbol-toc doc-symbol-function" in matrix
     assert 'class="references"' in matrix and "Examples:" in matrix
     assert "mathjax@" in matrix and "tex-svg.js" in matrix
     assert r'<div class="arithmatex">\[' in matrix
@@ -333,6 +339,8 @@ def test_readme_export(tmp_path: Path) -> None:
     assert "<pre><code>disjunctive:" not in matrix
     frame = (api / "evpiece/frame/index.html").read_text(encoding="utf-8")
     assert "refinement.expand(" in frame and "marginalization.project(" in frame
+    assert 'doc-symbol-heading doc-symbol-function"></code> <code>refinement.expand(' in frame
+    assert 'doc-symbol-toc doc-symbol-function"></code>&nbsp;refinement.expand' in frame
     guides = custom / "site/guides/functions"
     dual = (guides / "evpiece/dual/index.html").read_text(encoding="utf-8")
     assert 'class="md-sidebar md-sidebar--primary"' in dual and 'class="md-sidebar__scrollwrap"' in dual

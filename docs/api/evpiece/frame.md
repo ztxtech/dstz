@@ -4,7 +4,7 @@
 
 这些函数仅在外层函数内可用。示例通过外层函数调用。
 
-### `refinement.expand(atoms: set)` {#dstz.evpiece.frame.refinement.expand}
+### <code class="doc-symbol doc-symbol-heading doc-symbol-function"></code> `refinement.expand(atoms: set)` {#dstz.evpiece.frame.refinement.expand data-toc-label='<code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;refinement.expand'}
 
 合并粗焦元选中的细分块。
 
@@ -42,7 +42,7 @@ Shafer（1976），DOI 10.1515/9780691214696-008。
 True
 ```
 
-### `marginalization.project(atoms: set)` {#dstz.evpiece.frame.marginalization.project}
+### <code class="doc-symbol doc-symbol-heading doc-symbol-function"></code> `marginalization.project(atoms: set)` {#dstz.evpiece.frame.marginalization.project data-toc-label='<code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;marginalization.project'}
 
 提取二元组中外层 `axis` 指定的分量。
 

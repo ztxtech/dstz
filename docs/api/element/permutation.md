@@ -4,7 +4,7 @@
 
 这些函数仅在外层函数内可用。示例通过外层函数调用。
 
-### `order_code_intersection.swap_key_value(input_dict)` {#dstz.element.permutation.order_code_intersection.swap_key_value}
+### <code class="doc-symbol doc-symbol-heading doc-symbol-function"></code> `order_code_intersection.swap_key_value(input_dict)` {#dstz.element.permutation.order_code_intersection.swap_key_value data-toc-label='<code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;order_code_intersection.swap_key_value'}
 
 把“元素 -> 位置码”的字典翻转为“位置码 -> 元素列表”。
 

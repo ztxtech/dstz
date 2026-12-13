@@ -135,8 +135,14 @@ def _local_function_docs(py_path: Path, module: str, *, link_usage: bool = False
             continue
         signature = f"{name}({ast.unparse(node.args)})" if hasattr(node, "args") else name
         anchor = f"{module}.{name}".replace("__", r"\_\_")
-        heading = f"### `{signature}`"
-        blocks.append(f"{heading} {{#{anchor}}}" if link_usage else heading)
+        if link_usage:
+            # 局部定义由这里直接生成，沿用 mkdocstrings 的标题与目录标记。
+            kind = "class" if isinstance(node, ast.ClassDef) else "function"
+            symbol = f'<code class="doc-symbol doc-symbol-heading doc-symbol-{kind}"></code>'
+            label = f'<code class="doc-symbol doc-symbol-toc doc-symbol-{kind}"></code>&nbsp;{name}'
+            blocks.append(f"### {symbol} `{signature}` {{#{anchor} data-toc-label='{label}'}}")
+        else:
+            blocks.append(f"### `{signature}`")
         doc = ast.get_docstring(node) or ""
         sections = re.split(r"(?m)^(Usage|Args|Returns|Yields|Raises|References|Examples):\n", doc)
         blocks.append(sections[0].strip())
@@ -426,6 +432,8 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
                 'handlers': {'python': {
                     'options': {
                         'show_root_heading': True, 'show_source': True,
+                        'show_symbol_type_heading': True,
+                        'show_symbol_type_toc': True,
                         'filters': [],
                         'docstring_style': 'google',
                         'docstring_options': {

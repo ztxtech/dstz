@@ -8,3 +8,9 @@
     overflow-y: auto;
   }
 }
+
+[data-md-color-scheme="default"] {
+  --doc-symbol-module-fg-color: #407b0a;
+  --doc-symbol-function-fg-color: #7846d6;
+  --doc-symbol-method-fg-color: #7846d6;
+}
