@@ -110,7 +110,9 @@ python -m example.space_example
 
 ## 支持与交流
 
-有任何问题或建议，欢迎在GitHub Issues页面提交。
+想把论文中的方法加入 DSTZ，可以[提交论文复现请求](https://github.com/ztxtech/dstz/issues/new?template=paper.yml)。填写论文标题和 DOI，最好附上公式编号。工作流查找开放全文，生成一个候选函数和两条数值测试，结果在[论文复现](https://github.com/ztxtech/dstz/actions/workflows/paper.yml)中按 Issue 编号查看。维护者核对原文后再决定是否合入。
+
+其他问题和建议请在 [GitHub Issues](https://github.com/ztxtech/dstz/issues) 提交。
 
 ## 许可证
 

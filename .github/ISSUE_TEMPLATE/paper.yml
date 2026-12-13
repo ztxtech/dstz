@@ -1,0 +1,30 @@
+name: 论文算法复现
+description: 用一篇公开论文的 DOI 申请生成 DSTZ 函数和数值测试
+title: "[Paper] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        一次提交一篇论文。工作流按 DOI 查找公开 PDF，忽略附件和任意下载地址。
+        草稿和测试结果保存在 Actions 的「论文复现」中，由维护者对照原文审查。
+  - type: input
+    id: title
+    attributes:
+      label: 论文标题
+      placeholder: Random Graph Set and Evidence Pattern Reasoning Model
+    validations:
+      required: true
+  - type: input
+    id: doi
+    attributes:
+      label: DOI
+      description: 填写一个 DOI 或 doi.org 链接。
+      placeholder: "10.48550/arXiv.2402.13058"
+    validations:
+      required: true
+  - type: input
+    id: focus
+    attributes:
+      label: 目标公式或算法
+      description: 可选。建议填公式编号、原文术语和希望验证的输入输出，最多读取前 160 个字符。
+      placeholder: "式 (6) 至 (8) 中两份质量分配的冲突系数 K"

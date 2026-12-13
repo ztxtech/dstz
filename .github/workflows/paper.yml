@@ -1,0 +1,85 @@
+name: 论文复现
+run-name: >-
+  论文复现 · ${{ github.event.issue.number && format('Issue #{0}', github.event.issue.number) || '手动运行' }}
+
+on:
+  issues:
+    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      doi:
+        description: 论文 DOI
+        required: true
+        type: string
+      focus:
+        description: 目标公式或算法
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  request:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.title, '10.') ||
+      contains(github.event.issue.body, '10.') ||
+      contains(github.event.issue.body, '### DOI')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      requested: ${{ steps.check.outputs.requested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        name: 识别新增或变更的 DOI 和目标
+        run: python3 -B -m scripts.paper_workflow check
+
+  draft:
+    needs: request
+    if: needs.request.outputs.requested == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    concurrency:
+      group: paper-${{ github.event.issue.number || github.run_id }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 准备隔离环境
+        run: |
+          docker build --tag dstz-paper - <<'DOCKERFILE'
+          FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              poppler-utils python3-pytest python3-numpy libgomp1 libcurl4t64 libopenblas0-pthread
+          DOCKERFILE
+      - name: 查找开放论文并提取相关页
+        timeout-minutes: 4
+        run: python3 -B -m scripts.paper_workflow prepare
+      - name: 校验并解压 llama.cpp b6500 和 Qwen3 4B Instruct 2507
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/paper"
+          curl -fsSL --proto '=https' --retry 2 --max-time 90 -o engine.zip \
+            https://github.com/ggml-org/llama.cpp/releases/download/b6500/llama-b6500-bin-ubuntu-x64.zip
+          echo "716803084e565fe779bc2d01ea576c418be141f8fabac97509bc6d7c3cd786b2  engine.zip" | sha256sum --check
+          unzip -q engine.zip -d engine
+          digest=85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+          curl -fsSL --proto '=https' --retry 2 --max-time 360 -o engine/model.gguf \
+            "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:$digest"
+          echo "$digest  engine/model.gguf" | sha256sum --check
+      - name: 生成函数与算例，断网运行 pytest
+        run: python3 -B -m scripts.paper_workflow generate
+      - name: 保存审查材料
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paper-${{ github.event.issue.number || github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/paper/review/
+          if-no-files-found: ignore
+          retention-days: 14

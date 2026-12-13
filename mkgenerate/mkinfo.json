@@ -9,10 +9,12 @@
     {"多变量推理与状态预测": "guides/network.md"},
     {"训练证据分类与回归模型": "guides/learning.md"},
     {"用 JSON 保存和恢复证据": "guides/serialization.md"},
-    {"从其他证据库迁移": "guides/coverage.md"}
+    {"从其他证据库迁移": "guides/coverage.md"},
+    {"申请复现论文算法": "guides/paper.md"}
   ],
   "development_navigation": [
     {"开发环境与工作流程": "development/index.md"},
+    {"复核论文生成的补丁": "development/paper.md"},
     {"架构与扩展": "development/architecture.md"},
     {"算法验证与复现": "development/validation.md"},
     {"维护文档与发布": "development/documentation.md"}

@@ -51,3 +51,4 @@ python -m pip install -e .
 | 从网络输出构造证据，训练分类、回归和多视图模型 | [训练证据分类与回归模型](learning.md) |
 | 保存集合、排列、图和显式零质量 | [用 JSON 保存和恢复证据](serialization.md) |
 | 对齐其他库的冲突、折扣和变换约定 | [从其他证据库迁移](coverage.md) |
+| 提交论文 DOI，查看候选函数和数值算例 | [申请复现论文算法](paper.md) |
