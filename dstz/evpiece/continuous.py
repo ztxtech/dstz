@@ -1,8 +1,9 @@
 """有限实轴上的随机闭区间。端点联合密度以 dl dr 为测度，不含点质量或对角线质量。
 
-依据 Smets, [Belief Functions on Real Numbers](https://doi.org/10.1016/j.ijar.2005.04.001)，
-§4.3 定义 4.4 式 (19)。独立来源的交集包含指定区间，当且仅当两个来源都包含它。
-因此未归一共同度是两个共同度的乘积，取负混合偏导得到交集密度的四项。
+Smets 的 [Belief Functions on Real Numbers](https://doi.org/10.1016/j.ijar.2005.04.001)
+在[作者稿](https://iridia.ulb.ac.be/~psmets/Continuous.pdf) 第 4.3.1 节定义 4.4 给出
+交集密度的四项。独立来源的交集包含指定区间，当且仅当两个来源都包含它。
+因此未归一共同度是两个共同度的乘积，见定理 4.8 式 (20)。
 """
 
 import math
@@ -614,7 +615,9 @@ class IntervalEvidence:
             ValueError: 完全冲突时要求归一化，或非空积分异常。
 
         References:
-            [Smets (2005)](https://doi.org/10.1016/j.ijar.2005.04.001)，式 (12)、(19) 和 (20)。
+            [Smets（2005）作者稿](https://iridia.ulb.ac.be/~psmets/Continuous.pdf)
+            式 (19) 给出交集端点，式 (20) 给出未归一共同度乘积。
+            在混合偏导存在时，式 (12) 从共同度还原密度。本实现可再按非空质量归一化。
 
         Examples:
             >>> from dstz.evpiece.continuous import IntervalEvidence

@@ -7,8 +7,13 @@ import pytest
 
 from dstz.core.atom import Element
 from dstz.core.distribution import Evidence
+from dstz.element.combination import powerset, simple_space
 from dstz.math.stat import moment
-from dstz.math.stat.distribution import max_rps_entropy_distribution
+from dstz.math.stat.distribution import (
+    max_deng_entropy_distribution,
+    max_entropy_distribution,
+    max_rps_entropy_distribution,
+)
 
 
 def test_maximum_rps_entropy() -> None:
@@ -23,6 +28,107 @@ def test_maximum_rps_entropy() -> None:
     for size, states in [(1, 1), (2, 10), (3, 3 + 6 * 4 + 6 * 15)]:
         ev = max_rps_entropy_distribution(size)
         assert moment.rps_entropy(ev) == pytest.approx(math.log2(states))
+        assert moment.max_rps_entropy(size) == pytest.approx(math.log2(states))
+
+
+def test_entropy_limits() -> None:
+    """用枚举分布及论文表格核对两种最大熵。
+
+    **Args:** 无需传参。枚举至四个原子，另核对十个原子的表值。
+
+    Returns:
+        None: 直接计算与各自的最大熵分布一致，表值精确到小数点后四位。
+
+    References:
+        Zhan 等（2026），DOI 10.1016/j.fss.2026.109913，表 3–4。
+        Deng 与 Deng，[Maximum Entropy of Random Permutation Set](https://arxiv.org/abs/2203.11941v1)，表 1。
+
+    Examples:
+        >>> test_entropy_limits()
+    """
+    for size, states in [(1, 1), (2, 5), (3, 19), (4, 65)]:
+        deng = moment.deng_entropy(max_deng_entropy_distribution(size))
+        rps = moment.rps_entropy(max_rps_entropy_distribution(size))
+        assert moment.max_deng_entropy(size) == pytest.approx(math.log2(states))
+        assert moment.max_deng_entropy(size) == pytest.approx(deng)
+        assert moment.max_rps_entropy(size) == pytest.approx(rps)
+    assert round(moment.max_deng_entropy(10), 4) == 15.8244
+    assert round(moment.max_rps_entropy(10), 4) == 45.1699
+
+
+def test_large_entropy_limits() -> None:
+    """用大框架的解析值与排列计数核对超出浮点范围的状态数。
+
+    **Args:** 无需传参。分别使用 2048 个和 200 个原子。
+
+    Returns:
+        None: 两个最大熵均为有限的比特数。
+
+    Examples:
+        >>> test_large_entropy_limits()
+    """
+    assert moment.max_deng_entropy(2048) == pytest.approx(2048 * math.log2(3), rel=1e-14)
+    states = sum(
+        math.perm(200, k) * sum(math.perm(k, j) for j in range(1, k + 1))
+        for k in range(1, 201)
+    )
+    assert moment.max_rps_entropy(200) == pytest.approx(math.log2(states), rel=1e-14)
+
+
+def test_entropy_limit_inputs() -> None:
+    """最大熵只接受正整数原子数。
+
+    **Args:** 无需传参。覆盖空框架、负数及容易混淆的布尔和浮点输入。
+
+    Returns:
+        None: 检查类型与取值范围对应的异常。
+
+    Examples:
+        >>> test_entropy_limit_inputs()
+    """
+    for entropy in (moment.max_deng_entropy, moment.max_rps_entropy):
+        for invalid in (True, False, 1.0, "3", None):
+            with pytest.raises(TypeError):
+                entropy(invalid)
+        for invalid in (0, -1):
+            with pytest.raises(ValueError):
+                entropy(invalid)
+
+
+def test_rare_event_space() -> None:
+    """复算广义信息熵例 7 中排除全集后的六个事件。
+
+    **Args:** 无需传参。取三个原子，单元素事件的内部状态数为一。
+
+    Returns:
+        None: 验证分配给每个事件的质量以及广义信息熵的最大值。
+
+    References:
+        Zhan 等（2024），DOI 10.1016/j.chaos.2024.114976，表 1 和式 (49)。
+
+    Examples:
+        >>> test_rare_event_space()
+    """
+    def events(atoms: set) -> set:
+        """用非空真子集构造事件空间，单原子保留自身。
+
+        Args:
+            atoms: 当前框架或焦元的原子集合。
+
+        Returns:
+            set: 允许出现的集合型焦元。
+
+        Examples:
+            >>> test_rare_event_space()
+        """
+        return {event for event in powerset(atoms) if len(atoms) == 1 or len(event) < len(atoms)}
+
+    ev = max_entropy_distribution(3, simple_space, events)
+    expected = {Element(set(name)): 1 / 9 for name in ("A", "B", "C")}
+    expected.update({Element(set(name)): 2 / 9 for name in ("AB", "AC", "BC")})
+    assert ev == pytest.approx(expected)
+    entropy = moment.high_order_moment(ev, moment.information_content, 1, events)
+    assert entropy == pytest.approx(math.log2(9))
 
 
 def test_singletons() -> None:

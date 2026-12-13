@@ -264,4 +264,23 @@ True
 
 ```
 
+### 只知道原子数时，怎样算出熵的上限
+
+如果只需要上限，直接传入识别框架中的原子数即可。`max_deng_entropy` 用式 (15) 的 $3^n-2^n$ 计算状态数。`max_rps_entropy` 按排列长度计数，两个函数都省去了枚举焦元的开销。
+
+比较实测熵与上限前，先统一焦元的表示，合并同一焦元的质量。例如，若 `Element("A")` 和 `Element({"A"})` 都表示单元素集合 A，且各有 `0.5` 的质量，直接把两个键交给 `deng_entropy` 会算出 1 bit。合并后 A 的质量为 `1.0`，熵为 0 bit。排列中的单元素也应统一写成 `Element(("A",))`。
+
+例如，A、B、C 允许按任意次序出现时，三个单元素排列各有 1 个内部状态，六个双元素排列各有 4 个，六个三元素排列各有 15 个。总计 $3\times1+6\times4+6\times15=117$，对应的最大 RPS 熵为 $\log_2 117$ bit。[Maximum Entropy of Random Permutation Set，式 (19) 和表 1](https://arxiv.org/abs/2203.11941v1)
+
+```pycon
+>>> from dstz.math.stat.moment import max_deng_entropy, max_rps_entropy
+>>> round(max_deng_entropy(3), 4), round(max_rps_entropy(3), 4)
+(4.2479, 6.8704)
+>>> math.isclose(max_deng_entropy(3), deng_entropy(ternary_mass(uniform)))
+True
+
+```
+
+需要查看各个焦元分到了多少质量时，可以在小框架上调用 `dstz.math.stat.distribution` 中的 `max_deng_entropy_distribution` 或 `max_rps_entropy_distribution`。
+
 下一篇介绍[如何训练证据模型](learning.md)。

@@ -72,6 +72,79 @@ def deng_entropy(ev) -> float:
     return high_order_moment(ev, information_content, 1)
 
 
+def _check_frame_size(n: int) -> None:
+    """检查计算最大熵所需的原子数。
+
+    Usage:
+        检查最大熵的输入范围
+
+        从数据中统计不同原子的数量后再计算上限。只有一个原子时仍有一种可行状态，
+        空框架则没有可分配正质量的非空焦元。
+
+    Args:
+        n: 识别框架中的原子数。
+
+    Returns:
+        None: 原子数合法时直接返回。
+
+    Raises:
+        TypeError: 输入为布尔值或非整数。
+        ValueError: 原子数小于 1。
+
+    References:
+        `dstz/element/combination.py @ v0.0.8` 的 `ternary_codes` 使用相同的正整数约定。
+
+    Examples:
+        >>> from dstz.math.stat.moment import _check_frame_size
+        >>> _check_frame_size(1) is None
+        True
+    """
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise TypeError("原子数必须是整数")
+    if n < 1:
+        raise ValueError("原子数必须为正")
+
+
+def max_deng_entropy(n: int) -> float:
+    r"""计算含 $n$ 个原子的识别框架上可达到的最大 Deng 熵。
+
+    每个非空集合 $A$ 对应 $2^{|A|}-1$ 个内部状态。总数等于至少有一位
+    为半真的三值编码数。用整数直接计数，最后取对数。
+
+    $$
+    H_{d,\max}=\log_2\sum_{k=1}^n\binom{n}{k}(2^k-1)=\log_2(3^n-2^n).
+    $$
+
+    Usage:
+        按原子数直接计算最大 Deng 熵
+
+        要比较一份集合证据的熵和理论上限，传入整个框架的原子数。
+        三个原子对应 19 个等质量状态。若还需要每个集合的最优质量，
+        可在小框架上调用 `max_deng_entropy_distribution`。
+
+    Args:
+        n: 识别框架中的原子数，须为正整数。
+
+    Returns:
+        float: 全部非空子集均可参与分配时的最大熵，单位为 bit。
+
+    Raises:
+        TypeError: 输入为布尔值或非整数。
+        ValueError: 原子数小于 1。
+
+    References:
+        Zhan、He 与 Deng（2026），[Ternary coding of maximum Deng entropy](https://doi.org/10.1016/j.fss.2026.109913)，
+        式 (15) 和表 3–4。
+
+    Examples:
+        >>> from dstz.math.stat.moment import max_deng_entropy
+        >>> [round(max_deng_entropy(n), 4) for n in (1, 2, 3)]
+        [0.0, 2.3219, 4.2479]
+    """
+    _check_frame_size(n)
+    return math.log2(3**n - 2**n)
+
+
 def _positive_items(ev) -> Iterator[tuple]:
     """略过零质量项，按输入顺序读取质量。
 
@@ -144,6 +217,39 @@ def nonspecificity(ev) -> float:
     return total
 
 
+def _rps_state_count(size: int) -> int:
+    r"""计算给定原子集合能组成的非空排列数。
+
+    选定首个原子后，可直接结束，也可以从剩余原子中取一个非空排列。
+    因此 $N(0)=0$，$N(k)=k[1+N(k-1)]$。
+
+    Usage:
+        核对一个排列焦元的内部状态数
+
+        传入焦元中不同原子的数量。三个原子分别能组成 3 个单元素排列、
+        6 个双元素排列和 6 个完整排列，合计 15 个。
+
+    Args:
+        size: 已由调用方核对的非负整数原子数。
+
+    Returns:
+        int: 所有长度的非空排列总数。
+
+    References:
+        Deng 与 Deng，[Maximum Entropy of Random Permutation Set](https://arxiv.org/abs/2203.11941v1)，
+        定义 2.6 式 (8) 中的 $F(k)-1$。
+
+    Examples:
+        >>> from dstz.math.stat.moment import _rps_state_count
+        >>> [_rps_state_count(k) for k in range(4)]
+        [0, 1, 4, 15]
+    """
+    states = 0
+    for length in range(1, size + 1):
+        states = length * (states + 1)
+    return states
+
+
 def rps_entropy(ev) -> float:
     """计算排列熵 Σ m(A) log₂(N(|A|) / m(A))。
 
@@ -169,11 +275,56 @@ def rps_entropy(ev) -> float:
         size = len(atom_set(element.value))
         if not size or (isinstance(element.value, tuple) and len(element.value) != size):
             raise ValueError("排列必须非空且原子不能重复")
-        states = 0
-        for length in range(1, size + 1):
-            states = length * (states + 1)
+        states = _rps_state_count(size)
         total += mass * (math.log2(states) - math.log2(mass))
     return total
+
+
+def max_rps_entropy(n: int) -> float:
+    r"""计算含 $n$ 个原子的随机排列集的最大熵。
+
+    长度为 $k$ 的排列有 $P(n,k)=n!/(n-k)!$ 个，每个排列有 $N(k)$ 个
+    非空内部排列。将总数按长度展开为 $n[N(1)+(n-1)[N(2)+\cdots]]$，
+    从最长的排列向前累加，每步只需用小整数乘除。
+
+    $$
+    H_{\mathrm{RPS},\max}=\log_2\sum_{k=1}^n P(n,k)N(k).
+    $$
+
+    Usage:
+        计算保留排列次序时的熵上限
+
+        输入可参与排序的原子总数。三个原子时，按长度分组的内部状态数合计为
+        `3 × 1 + 6 × 4 + 6 × 15 = 117`。要查看每种次序的最优质量，
+        可在小框架上调用 `max_rps_entropy_distribution`。
+
+    Args:
+        n: 识别框架中的原子数，须为正整数。
+
+    Returns:
+        float: 全部非空排列均可参与分配时的最大熵，单位为 bit。
+
+    Raises:
+        TypeError: 输入为布尔值或非整数。
+        ValueError: 原子数小于 1。
+
+    References:
+        Deng 与 Deng，[Maximum Entropy of Random Permutation Set](https://arxiv.org/abs/2203.11941v1)，
+        定理 4 式 (19) 和表 1。期刊 DOI 10.1007/s00500-022-07351-x。
+
+    Examples:
+        >>> from dstz.math.stat.moment import max_rps_entropy
+        >>> [round(max_rps_entropy(n), 4) for n in (1, 2, 3)]
+        [0.0, 3.3219, 6.8704]
+    """
+    _check_frame_size(n)
+    states = _rps_state_count(n)
+    total = 0
+    for length in range(n, 0, -1):
+        total = (n - length + 1) * (states + total)
+        # 由 N(k) = k[1 + N(k-1)] 反求上一项，整除没有舍入误差。
+        states = states // length - 1
+    return math.log2(total)
 
 
 def information_var(ev) -> float:
