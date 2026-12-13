@@ -255,7 +255,7 @@ def openalex(since: date) -> list[dict]:
             "select": "id,doi,title,publication_date,authorships,primary_location,is_retracted",
         })
         data, _ = _fetch("https://api.openalex.org/works?" + query, 8 * 1024**2,
-                         frozenset({"api.openalex.org"}))
+                         frozenset({"api.openalex.org"}), retry_openalex=True)
         result = json.loads(data)
         for work in result["results"]:
             title = work.get("title") or ""

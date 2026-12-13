@@ -1,11 +1,13 @@
 """离线验证按 DOI 获取论文的信任边界。"""
 
 import json
+from datetime import date
+from typing import Optional
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from scripts import paper_source as source
+from scripts import paper_library, paper_source as source
 
 _ARXIV = '10.48550/arxiv.2402.13058'
 _DOI = '10.1234/paper'
@@ -33,6 +35,57 @@ def _response(data: bytes, redirect: str = '') -> MagicMock:
     response.getheader.return_value = redirect
     response.read.return_value = data
     return response
+
+
+@pytest.mark.parametrize('delay', ['0', '37', '60'])
+def test_openalex_scan_retry(delay: str) -> None:
+    """验证限流后按指定秒数重试同一页。
+
+    Args:
+        delay: 服务端指定的等待秒数。
+
+    Returns:
+        None: 检查请求次数、目标及响应解析。
+
+    Examples:
+        >>> test_openalex_scan_retry('37')
+    """
+    limited = _response(b'')
+    limited.status = 429
+    limited.getheader.return_value = delay
+    success = _response(b'{"meta":{"count":0},"results":[]}')
+    with patch.object(source, '_PublicHTTPS') as client, patch('time.sleep') as sleep:
+        client.return_value.getresponse.side_effect = [limited, success]
+        assert paper_library.openalex(date.today()) == []
+        sleep.assert_called_once_with(int(delay))
+        first, second = client.return_value.request.call_args_list
+        assert first == second
+        limited.getheader.assert_called_once_with('Retry-After')
+        limited.read.assert_not_called()
+
+
+@pytest.mark.parametrize('delay', [None, '', '-1', '1.5', '61', '9' * 5000, '37'])
+def test_openalex_scan_retry_limit(delay: Optional[str]) -> None:
+    """验证无效等待值和重复限流都触发原有失败回退。
+
+    Args:
+        delay: 等待秒数，None 表示缺少响应头。
+
+    Returns:
+        None: 检查请求及等待次数。
+
+    Examples:
+        >>> test_openalex_scan_retry_limit(None)
+    """
+    limited = _response(b'')
+    limited.status = 429
+    limited.getheader.return_value = delay
+    with patch.object(source, '_PublicHTTPS') as client, patch('time.sleep') as sleep:
+        client.return_value.getresponse.side_effect = [limited, limited]
+        with pytest.raises(ValueError, match=_ERROR):
+            paper_library.openalex(date.today())
+        assert client.call_count == (2 if delay == '37' else 1)
+        assert sleep.call_count == (1 if delay == '37' else 0)
 
 
 @pytest.mark.parametrize('doi', ['https://arxiv.org/pdf/1234', '10.1234/../x',

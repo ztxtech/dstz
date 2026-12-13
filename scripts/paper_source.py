@@ -6,6 +6,7 @@ import json
 import re
 import socket
 import ssl
+import time
 from urllib.parse import quote, urljoin, urlsplit
 
 _PDF_LIMIT = 32 * 1024 * 1024
@@ -50,13 +51,17 @@ class _PublicHTTPS(http.client.HTTPSConnection):
         raise ValueError(_ERROR)
 
 
-def _fetch(url: str, limit: int, hosts: frozenset[str]) -> tuple[bytes, str]:
+def _fetch(
+    url: str, limit: int, hosts: frozenset[str], *, retry_openalex: bool = False
+) -> tuple[bytes, str]:
     """逐跳校验目标，最多跟随三次重定向。
 
     Args:
         url: 初始 HTTPS 地址。
         limit: 最大响应字节数。
         hosts: 允许访问的完整域名集合。
+        retry_openalex: 默认 False，直接返回失败。True 时仅对 OpenAlex 的 429 响应按
+            Retry-After 指定的 0 至 60 秒等待并重试一次。
 
     Returns:
         tuple[bytes, str]: 响应正文与最终地址。
@@ -68,7 +73,12 @@ def _fetch(url: str, limit: int, hosts: frozenset[str]) -> tuple[bytes, str]:
         >>> _fetch('https://arxiv.org/pdf/2402.13058', _PDF_LIMIT, _HOSTS)  # doctest: +SKIP
     """
     try:
-        for _ in range(4):
+        redirects = 0
+        wait = None
+        while redirects <= 3:
+            if wait is not None:
+                time.sleep(wait)
+                wait = None
             parts = urlsplit(url)
             host = parts.hostname
             if (parts.scheme != 'https' or host not in hosts
@@ -87,6 +97,14 @@ def _fetch(url: str, limit: int, hosts: frozenset[str]) -> tuple[bytes, str]:
                         if not location:
                             break
                         url = urljoin(url, location)
+                        redirects += 1
+                        continue
+                    if response.status == 429 and retry_openalex and host == _API:
+                        delay = response.getheader('Retry-After') or ''
+                        if not re.fullmatch(r'0*[0-9]{1,2}', delay) or int(delay) > 60:
+                            break
+                        retry_openalex = False
+                        wait = int(delay)
                         continue
                     if response.status != 200:
                         break
