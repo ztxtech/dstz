@@ -30,4 +30,4 @@ python -m mkdocs build --strict
 3. 在函数文档中写明输入、返回值、异常、示例和公式来源。对照其他库时，记录版本、不同的约定和[实际验证的范围](validation.md)。
 4. 在使用文档中演示一个完整任务。新模块或导航变更按[文档维护流程](documentation.md)同步，检查生成差异，再运行完整验证。
 
-持续集成配置在 `.github/workflows/ci.yml`。基础测试覆盖 Python 3.9、3.11、3.13，数值任务使用 3.12，文档任务使用 3.13。构建发行包和向 PyPI 发布使用不同的工作流。
+持续集成配置在 `.github/workflows/ci.yml`。基础测试覆盖 Python 3.9、3.11、3.13。Python 3.9 使用 Ubuntu 24.04，因为 `actions/setup-python` 在 Ubuntu 26.04 上没有对应的 x64 安装包。数值任务使用 Python 3.12，文档任务使用 3.13。构建发行包和向 PyPI 发布使用不同的工作流。
