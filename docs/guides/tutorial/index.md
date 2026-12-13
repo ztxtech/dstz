@@ -6,18 +6,20 @@ image: assets/two-stations.png
 
 # 动手学证据理论
 
-明天下雨的概率是 50%。这句话背后可能有两张完全不同的记录单。
+两座气象站都预报明天的降雨概率为 50%。它们对下雨和无雨的区分能力相同吗？先比较生成预报时使用的两份记录。表中每行的数值之和为 1，每一列表示分配给相应判断的支持量，称为**质量**。
 
 | 气象站 | 明确支持下雨 | 明确支持无雨 | 只能说两者都有可能 |
 | --- | ---: | ---: | ---: |
 | 甲 | 0.5 | 0.5 | 0 |
 | 乙 | 0 | 0 | 1 |
 
-如果把最后一列平分，两个站给出的数字一样。如果只能再调查一个站，你更想知道哪一个站的设备出了什么状况？
+两站都将最后一列的质量平分给下雨和无雨。甲站得到 $0.5+0/2=0.5$，乙站得到 $0+1/2=0.5$。如果只能补充一次观测，哪一站还有未分配到具体天气的质量？
 
 [![Both stations report a probability of 0.5. The compatible rain probabilities are 0.5 at A and 0 to 1 at B.](../../assets/two-stations.png){ .lesson-figure }](../../assets/two-stations.png)
 
-看每条色带下方的线。甲站的降雨概率只能落在中点，乙站从 0 到 1 都有可能。
+把最后一列全部分给无雨，就得到降雨概率的下界。全部分给下雨，就得到上界。图中色带下方的线段表示这两个界之间的范围。甲站的两个端点重合，乙站的区间覆盖了从 0 到 1 的全部取值。
+
+## 用 Python 验证概率界
 
 在仓库根目录运行 `python -m pip install -e .`，打开 Python。按顺序输入 `>>>` 后的代码，续行提示符 `...` 也可以略去。每页从新会话开始，页内代码逐段接着运行。基础练习只用 NumPy 和 DSTZ。[安装说明](../index.md)列出了绘图、训练和其他后端所需的扩展。
 
@@ -32,9 +34,9 @@ image: assets/two-stations.png
 
 ```
 
-甲已经把支持分到了两个单独的结果上。乙只给出一个范围，任何降雨概率都还相容。若调查的目的是缩小这个范围，就选乙。若要追查设备故障，还得调取校准和采集记录。两行数字只说明**证据能区分什么**。
+每个数对依次给出降雨概率的下界和上界。甲站的区间宽度为 0，乙站为 1。若目标是进一步区分两种天气，应优先为乙站补充观测。均分规则给出了一个可用于决策的数值，也使两份记录在区分能力上的差异从这个数值中消失了。
 
-第一次读源码，先看[如何查询支持度](../functions/math/func.md)，再在文档站打开 [bel](../../api/math/func.md#dstz.math.func.bel) 和 [pl](../../api/math/func.md#dstz.math.func.pl)，展开函数下的源码。前者检查子集，后者检查交集。把表里最后一列代进去，两个判断分别给出假和真。这就是乙站两个端点的来历。
+要从代码解释乙站的两个端点，先读[如何查询支持度](../functions/math/func.md)，再展开 [bel](../../api/math/func.md#dstz.math.func.bel) 和 [pl](../../api/math/func.md#dstz.math.func.pl) 的源码。例中用“晴”代表所有无雨情形。乙站唯一的候选集 `{雨, 晴}` 同时包含两种天气，无法确定下雨，因此 `bel` 计入 0。这个集合与 `{雨}` 有交集，下雨仍有可能，因此 `pl` 计入全部质量 1。
 
 直接读仓库里的 Markdown 时，也可以在刚才的 Python 会话中输入 `import inspect`，再运行 `print(inspect.getsource(bel))` 查看本机实际调用的函数。想把一整页的输入和预期输出逐条核对，在仓库根目录运行下面的命令，把 `lab.md` 换成任一含 Python 示例的单元文件即可。
 
@@ -61,13 +63,13 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | 统计推断与参数模型 | [由样本反推机器](inference.md) · [用计数预测下一次观测](possibility.md) |
 | 知识表示与审计 | [提示模型和认知逻辑](hints.md#knowledge) · [追溯共享凭证](hints.md#audit) |
 | 信念函数的表示与分解 | [从公共函数反演质量](transforms.md) · [规范分解与撤回](decomposition.md) |
-| 证据距离、冲突与多源融合 | [距离为零时的冲突](conflict.md) · [比例冲突再分配与混合规则](conflict.md#redistribution) |
+| 证据距离、冲突与多源融合 | [距离为零时的冲突](conflict.md) · [混合规则与 PCR5](conflict.md#_1) · [多源冲突再分配](conflict.md#redistribution) |
 | 广义证据理论与复数信念分配 | [框架外的质量](conflict.md#open-world) · [相位与幅值](conflict.md#complex) |
 | 来源依赖与可靠性 | [谨慎合取和折扣](conflict.md) · [内部冲突权重](decomposition.md#internal) |
 | 可转移信念模型与决策 | [BetP 和最坏损失](decisions.md) · [主观逻辑的基率](deep.md#opinion) |
 | 可能性、模糊集与连续证据 | [随机模糊集的隶属度](possibility.md#random-fuzzy) · [实轴上的区间密度](continuous.md) |
 | 证据推理与置信规则库（BRB） | [从输入到后件合成](reasoning.md#brb) · [扩展置信规则库](reasoning.md#extended) |
-| 置信规则库学习 | [从样本拟合后件](reasoning.md#training) · [分布与混合输出](reasoning.md#distribution-training) · [分层训练](reasoning.md#hierarchical) · [在线增添规则](reasoning.md#online) |
+| 置信规则库学习 | [从样本拟合后件](reasoning.md#training) · [分布与混合输出](reasoning.md#distribution-training) · [分层规则的传递](reasoning.md#hierarchical) · [在线增添规则](reasoning.md#online) |
 | 层次假设、证据网络与动态模型 | [树上合并](hierarchy.md) · [变量消元与 Markov 预测](networks.md) |
 | 数值计算与近似推理 | [组合矩阵](transforms.md#smets-table) · [条件重要性抽样](sampling.md) |
 | 频谱分析 | [Walsh–Hadamard 符号表](spectral.md) · [傅里叶采样与反演](spectral.md#fourier) |
@@ -79,14 +81,14 @@ python -m doctest -v docs/guides/tutorial/lab.md
 
 ## 按顺序自学
 
-| 单元 | 要回答的问题 | 去代码里找什么 |
+| 单元 | 要回答的问题 | 对应实现 |
 | --- | --- | --- |
 | [1　从多值映射到上下概率](bounds.md) | 一个观测为什么可以支持整个集合？ | `bel`、`pl` |
 | [2　质量、公共函数与反演](transforms.md) | 能从一张上下界表还原原始质量吗？ | `q`、`belief_transform` |
 | [3　得知一个事件以后](conditioning.md) | 先筛掉不可能的世界，还是逐个更新概率？ | `conditioning`、`refinement` |
 | [4　两条消息如何合并](combination.md) | 乘积、交集和归一化各引入哪个假设？ | `conjunctive_rule`、`ds_rule` |
 | [5　冲突、可靠性与重复来源](conflict.md) | 两份相同的意见也能产生冲突吗？ | `conflict_mass`、`cautious_rule` |
-| [6　从信念到行动](decisions.md) | 保留空集质量以后，怎么决定是否带伞？ | `pignistic_probability_transformation`、`decide` |
+| [6　从信念到行动](decisions.md) | 保留空集质量以后，如何决定是否带伞？ | `pignistic_probability_transformation`、`decide` |
 | [7　可能性、似然与计数](possibility.md) | 相同的单点支持能对应几份证据？ | `inverse_pignistic`、`generalized_bayes`、`from_histogram` |
 | [8　多属性评价与置信规则库（BRB）](reasoning.md) | 权重和可靠性相同的数字代表什么？ | `shafer_discounting`、`rule_activation`、`brb_inference` |
 | [9　多变量传播与状态预测](networks.md) | 从降雨推到路面，什么时候消去天气？ | `infer_marginal`、`markov_predict` |
@@ -105,7 +107,7 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | [22　图特征与模式推理](patterns.md) | 两张结构相同的图能表达不同判断吗？ | `ternary_mass`、`pattern_fusion`、`eprm` |
 | [综合实验　一次被转发的预报](lab.md) | 能否从决策结果追溯到最初的来源？ | 对照稀疏、向量与图三种表示 |
 
-每单元先把例子算到能预测下一行输出，再运行代码。遇到陌生符号时，先找它的输入和输出。读论文时可以把作者的假设改掉一个，用本页的变式题观察结果。
+学习每个单元时，先根据题设手算一个中间量，再运行代码核对。做变式题时只改变一个条件，指出它影响了公式中的哪一项。例如，在第 4 单元中去掉两份报告唯一的共同候选，观察归一化分母如何变化。
 
 每页末尾的[参考文献](#references)列出原文，点击题名即可查阅。更多配套资料见[学会公开课、论文集与软件](papers.md#resources)。读到课程还没讲过的研究方向，可以从[一篇论文和一个算例](papers.md#extend)开始扩展教程。想把方法加入 DSTZ，可按[论文复现流程](../paper.md)提交。已有代码的数值对照见[算法验证与复现](../../development/validation.md)。
 

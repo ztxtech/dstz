@@ -15,7 +15,7 @@ _ARXIV = re.compile(
 
 
 def _request(title: str, body: str, required: bool = False, focus: str = "") -> tuple[str, str]:
-    """提取表单字段或普通文本中的唯一 DOI。
+    """跳过带页面反馈标记的 Issue，提取复现表单或普通文本中的唯一 DOI。
 
     Args:
         title: Issue 标题。
@@ -34,6 +34,8 @@ def _request(title: str, body: str, required: bool = False, focus: str = "") -> 
         True
     """
     if not required:
+        if "<!-- dstz-page-report -->" in body:
+            return "", ""
         parts = _FIELD.split(body)
         names = parts[1::2]
         if {"论文标题", "DOI", "目标公式或算法"}.intersection(names):

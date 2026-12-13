@@ -7,9 +7,10 @@ import re
 import shutil
 import subprocess
 import sys
+from html import unescape
 from pathlib import Path
 from types import FrameType
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import pytest
 
@@ -411,7 +412,7 @@ def test_export(tmp_path: Path) -> None:
 
 
 def test_readme_export(tmp_path: Path) -> None:
-    """以仓库 README 为首页构建独立站点，检查链接、数学公式和函数详情。
+    """以仓库 README 为首页构建独立站点，检查页面反馈、链接、数学公式和函数详情。
 
     Args:
         tmp_path: pytest 提供的独立临时目录。
@@ -439,11 +440,24 @@ def test_readme_export(tmp_path: Path) -> None:
     assert build.returncode == 0, build.stderr
     titles, descriptions = set(), set()
     for path in (custom / "site").rglob("index.html"):
-        head = path.read_text(encoding="utf-8").split("</head>", 1)[0]
+        head, body = path.read_text(encoding="utf-8").split("</head>", 1)
         location = path.parent.relative_to(custom / "site").as_posix()
         canonical = urljoin("https://ztxtech.github.io/dstz/docs/", location + "/")
         assert f'<link rel="canonical" href="{canonical}">' in head
         assert f'<meta property="og:url" content="{canonical}">' in head
+        links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>报告此页问题</a>', body)
+        assert len(links) == 1, path
+        issue = urlsplit(unescape(links[0]))
+        assert (issue.scheme, issue.netloc, issue.path) == (
+            "https", "github.com", "/ztxtech/dstz/issues/new",
+        )
+        fields = parse_qs(issue.query, strict_parsing=True)
+        assert fields["title"][0].startswith("[文档] ") and fields["title"][0][5:].strip()
+        report = fields["body"][0]
+        assert "<!-- dstz-page-report -->" in report and f"页面：{canonical}\n" in report
+        if location == "guides/tutorial/combination":
+            assert "证据融合" in fields["title"][0]
+            assert "docs/guides/tutorial/combination.md" in report
         title = re.findall(r"<title>(.+?)</title>", head)
         description = re.findall(r'<meta name="description" content="([^"]+)"', head)
         assert len(title) == len(description) == 1, path

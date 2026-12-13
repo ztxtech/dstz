@@ -6,7 +6,7 @@ image: assets/pairing.png
 
 # 5　冲突、可靠性与重复来源
 
-两台设备给了完全相同的报告，各自一半支持 a、一半支持 b。比较报告时，它们之间的距离是零。分别从两台设备独立抽一个候选集，抽到互斥结果的概率却是二分之一。两个说法可以同时成立。
+两台设备给出相同的报告，分别为互斥的 a 和 b 分配 0.5 的质量。两份报告的质量向量相同，Jousselme 距离为零。若按这两份质量独立抽取候选集，配对 (a, b) 和 (b, a) 都会产生空交集。因此冲突质量为 $2\times0.5\times0.5=0.5$。
 
 [![The two off-diagonal outcomes each contribute 0.25 to the conflict.](../../assets/pairing.png){ .lesson-figure }](../../assets/pairing.png)
 
@@ -24,7 +24,7 @@ image: assets/pairing.png
 
 ## 5.1　一份冲突，四种去向 {#_1}
 
-设框架有 a、b、c 三个互斥原子。两份证据分别断言 a 和 b。两个来源都只点名了一个原子。第三个原子 c 能否重新进入结果，取决于把冲突交给谁。
+设框架有 a、b、c 三个互斥原子。两份证据分别断言 a 和 b。两个焦元的交集为空，冲突质量为 1。比较下列四种规则，判断哪一种会使 c 仍有可能成立。
 
 ```pycon
 >>> from dstz.evpiece import conjunctive_rule, yager_rule, dubois_prade_rule, pcr5_rule
@@ -49,11 +49,13 @@ image: assets/pairing.png
 | Dubois–Prade 混合规则 | 至少保留冲突双方提到的候选 | 每对冲突分别进各自的并集，相容对仍求交 |
 | PCR5 | 双方争议的质量回到双方 | 若两项质量为 $x,y>0$，乘积 $xy$ 中有 $x^2y/(x+y)$ 回到第一项 |
 
+在这四种结果中，只有 Yager 规则把冲突分配给含 c 的全集，因此 c 的 Pl 为 1。Dubois–Prade 规则把这对冲突分配给 {a,b}，因此 c 的 Pl 为 0。
+
 析取会对**所有**配对取并集。把一方换成 {a,b}，另一方仍为 {a}，就能看出析取和 Dubois–Prade 混合规则的区别。多来源 PCR6 要一次传入所有来源，中途先分一次冲突可能改变结果。[Yager 1987](https://doi.org/10.1016/0020-0255%2887%2990007-7) · [Dubois 与 Prade 1988](https://doi.org/10.1111/j.1467-8640.1988.tb00279.x) · [PCR5](https://arxiv.org/abs/cs/0408064) · [PCR6](https://arxiv.org/abs/0806.1797)
 
-## 5.2　多源融合时，先后次序有多大影响 {#redistribution}
+## 5.2　一次合并与逐对合并为何产生不同结果 {#redistribution}
 
-三个独立来源分别肯定 a、a、b。PCR6 对这一组三方冲突按各自投入的质量分配。三方各投入 1，前两方都指向 a，合计拿回三分之二。若先合掉两个 a，就只剩一份质量为 1 的报告，下一步看到的双方势均力敌。
+三个独立来源分别将全部质量分配给 a、a、b。PCR6 将冲突乘积按各来源参与冲突的质量比例分配。三项质量均为 1，每个来源分得 $1/3$，其中两项对应 a，合计为 $2/3$。若先合并支持 a 的两份报告，中间结果只保留 a 的质量 1，无法体现原来的来源数。再与 b 合并时，两方各分得 $1/2$。两源 PCR6 与 PCR5 等价，因此下面用两次 PCR5 演示逐对合并。
 
 ```pycon
 >>> from dstz.evpiece import pcr6_rule, mean_rule, disjunctive_rule, florea_rule
@@ -160,13 +162,13 @@ True
 
 ```
 
-最后一行引入另一件事。若来源以 0.8 的概率可靠，其余时候只给全集，原来的 0.6 会变成 $0.8\times0.6$。折扣描述单个来源的可靠性。谨慎合取处理多个来源的信息重叠。一般规范权重可能大于 1，直接作概率解释只适用于普通简单支持因子。DSTZ 当前分解要求同框架且全集质量严格为正。[Denœux 的非独立来源组合](https://doi.org/10.1016/j.artint.2007.05.008)
+最后一行演示可靠性折扣。设来源可靠的概率为 0.8，来源不可靠时只支持全集。折扣后 a 的质量为 $0.8\times0.6=0.48$，全集的质量为 $0.8\times0.4+0.2=0.52$。折扣描述单个来源的可靠性。谨慎合取处理多个来源的信息重叠。一般规范权重可能大于 1，直接作概率解释只适用于普通简单支持因子。DSTZ 当前分解要求同框架且全集质量严格为正。[Denœux 的非独立来源组合](https://doi.org/10.1016/j.artint.2007.05.008)
 
 要从一份合取结果里反求多个简单支持，继续做[规范分解、内部冲突与证据撤回](decomposition.md)。
 
-## 5.7　变式　给副本打折能替代去重吗 {#_3}
+## 5.7　变式　对副本做可靠性折扣能否替代去重 {#_3}
 
-**解答。** 原件与一份打过八折的副本按独立合取，a 会得到 $1-0.4\times0.52=0.792$，仍高于原件的 0.6。查看[如何折扣](../functions/evpiece/single.md#usage-dstz.evpiece.single.shafer_discounting)和[谨慎合取源码](../../api/evpiece/decomposition.md#dstz.evpiece.decomposition.cautious_rule)，分别找出可靠性乘法和权重取小的位置。再用[冲突处理源码](../../api/evpiece/fusion.md#dstz.evpiece.fusion.pcr5_rule)核对 0.6 与 0.3 这对冲突会怎样分配。
+**解答。** 若把原件与可靠性取 0.8 的副本当作独立来源进行合取，a 的质量为 $1-0.4\times0.52=0.792$，仍高于原件的 0.6。查看[如何折扣](../functions/evpiece/single.md#usage-dstz.evpiece.single.shafer_discounting)和[谨慎合取源码](../../api/evpiece/decomposition.md#dstz.evpiece.decomposition.cautious_rule)，分别找出可靠性乘法和权重取小的位置。再用[冲突处理源码](../../api/evpiece/fusion.md#dstz.evpiece.fusion.pcr5_rule)核对 0.6 与 0.3 这对冲突会怎样分配。
 
 ## 5.8　相关资源 {#resources}
 

@@ -53,6 +53,13 @@ def test_fields() -> None:
     assert parse_request(event) == ("10.9876/title", "")
     inputs = {"doi": _DOI.upper(), "focus": "式\n" + "甲" * 200}
     assert parse_request({"inputs": inputs}) == (_DOI, "式 " + "甲" * 158)
+    report = {"title": "参考文献链接失效", "body": f"<!-- dstz-page-report -->\n{_DOI}"}
+    assert parse_request({"action": "opened", "issue": report}) == ("", "")
+    edit = {"action": "edited", "issue": report, "changes": {"body": {"from": ""}}}
+    assert parse_request(edit) == ("", "")
+    edit["changes"]["body"]["from"] = report["body"]
+    report["body"] = _DOI
+    assert parse_request(edit) == (_DOI, "")
 
 
 def test_edits() -> None:

@@ -1,5 +1,21 @@
 {% extends "base.html" %}
 
+{% block content %}
+  {{ super() }}
+  {% if page and config.repo_url %}
+    {% set topic = (page.meta.title or page.title) | striptags %}
+    {% set title = "[文档] " ~ topic %}
+    {% set body = "<!-- dstz-page-report -->\n页面：" ~ (page.canonical_url or page.url)
+        ~ "\n\n源文件：`docs/" ~ page.file.src_uri ~ "`"
+        ~ "\n\n### 问题位置\n请注明小节标题、公式或代码行。"
+        ~ "\n\n### 问题描述\n请说明哪里有误或难以理解。如果是代码问题，请附上实际输出和预期结果。" %}
+    <p>
+      <a class="md-button" href="{{ config.repo_url }}/issues/new?title={{ title | urlencode }}&amp;body={{ body | urlencode }}"
+         target="_blank" rel="noopener noreferrer" aria-label="报告此页问题（在新标签页打开 GitHub Issue）">报告此页问题</a>
+    </p>
+  {% endif %}
+{% endblock %}
+
 {# API 和用法共用模块路径，借用中文任务名区分同名模块。 #}
 {% if page and not page.is_homepage %}
   {% set path = page.file.src_uri %}
