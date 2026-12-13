@@ -33,7 +33,55 @@ True
 
 ```
 
-`combine_focals` 将两个焦元的原始取值交给二元函数，对相同结果累加质量乘积。它要求每一对只产生一个结果。`wang_orthogonal_rule` 允许多种候选顺序，另行均分该对的质量。`graph_rule` 默认按非空质量之和归一化，传 `normalize=False` 就能保留冲突。图只要还有顶点就不算空。
+1. **两个焦元怎么运算？** `combine_focals` 把两个焦元的原始取值交给 `operation`，每对得到一个结果。上例用 `Graph.intersection` 求图交。
+2. **两份质量（mass）怎么合并？** [`combine_focals`](../api/evpiece/dual.md#dstz.evpiece.dual.combine_focals) 把每对焦元的质量相乘，再对相同结果累加乘积。若要改变质量的合并方式，就需要另写质量计算函数。
+
+一对排列可能产生多种候选顺序，`wang_orthogonal_rule` 会把这对排列的质量乘积均分给各个候选。`graph_rule` 默认按非空图的质量之和归一化，传 `normalize=False` 可保留冲突。图只要还有顶点就不算空。
+
+## 用 NetworkX 扩展随机图集
+
+在随机图集（Random Graph Set，RGS）中，一张图就是一个焦元，质量分给整张图。`A → B → C` 和 `A → C` 都能从 A 到达 C。要让融合结果保留这种共同的可达关系，只需给 `graph_rule` 的 `operation` 传入一个接收两张图、返回一张图的函数。
+
+可用 `python -m pip install networkx` 安装本例的可选依赖 NetworkX。先向有向图加入全部顶点，再加入边，这样能保留孤立点和边的方向。用 [`transitive_closure`](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dag.transitive_closure.html) 给可达的顶点对补上边，`reflexive=None` 可避免生成自环。
+
+```pycon
+>>> import networkx as nx
+>>> from dstz import Element, Evidence, Graph, graph_rule
+>>> def reachability(graph: Graph) -> Graph:
+...     network = nx.DiGraph()
+...     network.add_nodes_from(graph.vertices)
+...     network.add_edges_from(graph.edges)
+...     paths = nx.transitive_closure(network, reflexive=None)
+...     return Graph(paths.nodes, paths.edges)
+...
+>>> def common_reachability(left: Graph, right: Graph) -> Graph:
+...     return reachability(left).intersection(reachability(right))
+...
+>>> chain = Graph.from_order(("A", "B", "C"))
+>>> shortcut = Graph.from_order(("A", "C"))
+>>> first = Evidence({Element(chain): 0.6, Element(shortcut): 0.4})
+>>> second = Evidence({Element(shortcut): 0.75, Element(Graph({"D"})): 0.25})
+>>> direct = graph_rule(first, second, normalize=False)
+>>> reachable = graph_rule(first, second, operation=common_reachability, normalize=False)
+>>> target = Element(shortcut)
+>>> isolated = Element(Graph({"A", "C"}))
+>>> empty = Element(Graph(()))
+>>> for result in (direct, reachable):
+...     print(f"{result.get(target, 0.0):.2f}",
+...           f"{result.get(isolated, 0.0):.2f}",
+...           f"{result.get(empty, 0.0):.2f}")
+0.30 0.45 0.25
+0.75 0.00 0.25
+
+```
+
+三列依次给出只有一条边的图 `A → C`、只有 A 和 C 两个孤立点的图、空图的原始质量。
+
+第一行的箭头表示直达。只有两条直达路线相交才保留这条边，质量为 `0.4 × 0.75 = 0.30`。链与直达路线求交只剩两个孤立点，得到 `0.6 × 0.75 = 0.45`。第二行的箭头表示可达，经过 B 也算，所以 `A → C` 的质量为 `0.30 + 0.45 = 0.75`。
+
+只有 D 的图与第一份证据中的两张图都没有共同顶点，所以两次冲突都是 `0.25`。试着把 D 换成 A，重新运行示例。此时两行的冲突都为零，用 `reachable.get(Element(Graph({"A"})), 0.0)` 就能读出只有顶点 A 的图得到的 `0.25`。
+
+想保留任一来源支持的可达关系，可以先把第二份证据中的 A 换回原例的 D，再把 `common_reachability` 里的 `intersection` 换成 `union`。
 
 ## 画出连接关系
 
