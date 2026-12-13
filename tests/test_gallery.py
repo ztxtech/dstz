@@ -53,12 +53,21 @@ def test_examples(tmp_path: Path) -> None:
     assert "https://arxiv.org/abs/2402.13058v2" in page
     assert "10.48550/arXiv.2402.13058" in page
     assert page.count('class="equation"') == len(methods)
-    assert page.count('class="node"') == len(methods)
+    labels = gallery.load_labels(methods)
+    for tag, label in labels.items():
+        trail = page.split(f'<template id="trail-{tag}">', 1)[1].split('</template>', 1)[0]
+        assert re.findall(r'class="node" data-inspect="([a-z0-9-]+)"', trail) == [
+            *label["previous"], tag, *label["next"],
+        ]
+        assert f'id="reading-{tag}"' in page and f'href="#papers/{tag}"' in page
+        assert label["classic"]["url"] in page
+    assert page.count('class="branch current"') == len(labels)
     assert 'href="#map/edl"' in page and 'data-from="edl" data-to="tmc"' in page
     assert 'href="https://arxiv.org/pdf/2102.02051v1#page=3"' in page
     assert (tmp_path / "figures/deng-entropy.png").read_bytes().startswith(b"\x89PNG")
     for method in methods:
         key = method["id"]
+        assert f'href="#map/{key}"' in page
         assert f'id="implementation-{key}"' in page
         for field, output in (("code", "output"), ("test", "test_output")):
             block = re.search(f'<code id="{field}-{key}">(.*?)</code>', page, re.DOTALL)
@@ -73,6 +82,58 @@ def test_examples(tmp_path: Path) -> None:
             )
             assert result.returncode == 0, (key, result.stderr)
             assert result.stdout.strip() == method[output].strip(), key
+
+
+def test_research_labels(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """核对研究标签的时间顺序、多标签命中、最新论文与错误配置。
+
+    Args:
+        tmp_path: 临时存放倒置前后序关系的词表副本。
+        monkeypatch: 在测试范围内临时替换词表路径。
+
+    Returns:
+        None: 检查新增题录只更新对应方向的最新论文，并保留人工指定的经典。
+
+    Examples:
+        ```python
+        test_research_labels(tmp_path, monkeypatch)
+        ```
+    """
+    methods = gallery.load_methods()
+    labels = gallery.load_labels(methods)
+    papers = [
+        {"title": "Evidence, Theory and Practice", "url": "https://doi.org/10.1234/none", "module": None},
+        {"title": "Deep Evidential Regression for Evidential Deep Learning",
+         "url": "https://doi.org/10.1234/new", "module": None},
+        {"title": "Evidential Deep Learning", "url": "https://arxiv.org/abs/1806.01768v3",
+         "module": "edl"},
+        {"title": "Dempster, shafer, and aggregate uncertainty", "doi": "10.1109/NORBERT.2014.6893894",
+         "url": "https://doi.org/10.1109/NORBERT.2014.6893894", "module": None},
+    ]
+    gallery.link_labels(methods, papers, labels)
+    assert papers[0]["labels"] == []
+    assert {"edl", "regression"} <= set(papers[1]["labels"])
+    assert papers[2]["labels"][0] == "edl" and "dirichlet" in papers[2]["labels"]
+    assert papers[3]["labels"] == ["dst"]
+    edl = labels["edl"]
+    assert edl["previous"] == ["dirichlet", "prototype"]
+    assert edl["next"] == ["regression", "multiview"]
+    assert edl["count"] == 2 and edl["classic"]["module"] == "edl"
+    assert edl["latest"] == labels["regression"]["latest"] == papers[1]
+    for tag, label in labels.items():
+        assert label["previous"] or label["next"]
+        for other in label["similar"]:
+            assert tag in labels[other]["similar"]
+        for earlier in label["previous"]:
+            assert tag in labels[earlier]["next"]
+            assert labels[earlier]["classic"]["year"] < label["classic"]["year"]
+    invalid = tmp_path / "labels.yml"
+    definitions = gallery.yaml.safe_load(gallery.LABELS.read_text(encoding="utf-8"))
+    definitions["edl"]["previous"] = ["regression"]
+    invalid.write_text(gallery.yaml.safe_dump(definitions), encoding="utf-8")
+    monkeypatch.setattr(gallery, "LABELS", invalid)
+    with pytest.raises(ValueError, match="前序标签年份"):
+        gallery.load_labels(methods)
 
 
 def test_feed_versions() -> None:
@@ -177,6 +238,10 @@ def test_paged_queries(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gallery, "_fetch", fetch)
     assert len(gallery.fetch_papers(since)) == 2
     assert "start=1" in fetch.call_args.args[0]
+    unrelated = atom.replace(b"Paper", b"Market Impact: Evidence, Theory and Practice")
+    fetch = Mock(side_effect=[(unrelated, ""), (atom.replace(b"13058", b"12345"), "")])
+    monkeypatch.setattr(gallery, "_fetch", fetch)
+    assert [paper["id"] for paper in gallery.fetch_papers(since)] == ["2402.12345"]
 
 
 def test_incremental_refresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

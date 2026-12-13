@@ -1,0 +1,208 @@
+shannon:
+  name: Shannon 熵
+  classic: shannon
+  terms: [Shannon entropy, mathematical theory of communication]
+  methods: [shannon]
+  previous: []
+  similar: [nonspecificity]
+
+combination:
+  name: Dempster 组合规则
+  classic: dempster
+  terms: [Dempster's rule, Dempster's combination rule, Dempster rule, Dempster combination rule, Dempster-Shafer combination rule, upper and lower probabilities induced by a multivalued mapping]
+  methods: [dempster]
+  previous: []
+  similar: [cautious, pcr]
+
+conflict:
+  name: 冲突证据融合
+  classic: yager
+  terms: [conflict evidence fusion, conflict evidence combination, conflict data fusion, conflict-aware evidential fusion, conflicting evidence, conflicting belief functions, conflict redistribution, Dempster-Shafer framework and new combination rules, representation and combination of uncertainty with belief functions and possibility measures]
+  methods: [yager, dubois-prade, pcr-five, pcr-six]
+  previous: [combination]
+  similar: [distance]
+
+nonspecificity:
+  name: 非特异性度量
+  classic: hartley
+  terms: [nonspecificity, weighted Hartley, properties of measures of information in evidence and possibility theories]
+  methods: [hartley]
+  previous: []
+  similar: [distance]
+
+likelihood:
+  name: 似然与信念函数推断
+  classic: generalized-bayes
+  terms: [generalized Bayesian theorem, generalised Bayesian theorem, likelihood-based belief function, belief functions a likelihood-based approach, belief functions with likelihood-based inference, belief function approach to likelihood, maximum likelihood estimation from uncertain data in the belief function framework]
+  methods: [generalized-bayes]
+  previous: [combination, transferable]
+  similar: [regression]
+
+dirichlet:
+  name: Dirichlet 证据建模
+  classic: idm
+  terms: [imprecise Dirichlet, Dirichlet Dempster-Shafer, belief functions as Dirichlet, inferences from multinomial data learning about a bag of marbles]
+  methods: [idm, edl, tmc]
+  previous: [likelihood]
+  similar: [prototype]
+
+prototype:
+  name: 原型证据网络
+  classic: enn
+  terms: [distance to prototype based evidential, generalization of the evidential neural network based on, extension of the evidential neural network classifier based on contextual discounting, neural network classifier based on Dempster-Shafer theory]
+  methods: [enn]
+  previous: [classification]
+  similar: [multiview]
+
+distance:
+  name: 证据距离
+  classic: jousselme
+  terms: [Jousselme distance, evidence distance, distance of evidence, distance between two bodies of evidence, distance between belief functions, distance between continuous belief functions, distance between m-functions, distance for belief functions, evidential distance measure, distance measure of belief function, belief function distance, belief interval-based distance, distance measure in Dempster-Shafer evidence theory]
+  methods: [jousselme]
+  previous: [transferable]
+  similar: [belief-entropy]
+
+pcr:
+  name: 比例冲突再分配
+  classic: pcr-five
+  terms: [proportional conflict redistribution]
+  methods: [pcr-five, pcr-six]
+  previous: [conflict]
+  similar: [cautious]
+
+cautious:
+  name: 谨慎合取
+  classic: cautious
+  terms: [cautious conjunctive, cautious rule of combination, nondistinct bodies of evidence]
+  methods: [cautious]
+  previous: [conflict, distance]
+  similar: []
+
+clustering:
+  name: 证据聚类
+  classic: ecm
+  terms: [evidential clustering, evidential c-means, credal partition, evidential version of the fuzzy c-means]
+  methods: [ecm]
+  previous: [prototype]
+  similar: [multiview]
+
+belief-entropy:
+  name: 信念熵与 Deng 熵
+  classic: deng-entropy
+  terms: [Deng entropy, belief entropy, belief function entropy]
+  methods: [deng-entropy]
+  previous: [shannon, nonspecificity]
+  similar: []
+
+edl:
+  name: 证据深度学习
+  classic: edl
+  terms: [evidential deep learning, deep evidential learning]
+  methods: [edl, der, tmc]
+  previous: [prototype, dirichlet]
+  similar: [classification, clustering, networks]
+
+regression:
+  name: 证据回归
+  classic: der
+  terms: [evidential regression]
+  methods: [der]
+  previous: [edl]
+  similar: [multiview]
+
+multiview:
+  name: 可信多视图学习
+  classic: tmc
+  terms: [trusted multi-view, trustworthy multi-view, conflict-aware multiview information fusion via evidential deep learning, multiview uncertainty-aware fusion, multi-view graph learning with dynamic evidential fusion, multi-view deep evidential learning]
+  methods: [tmc]
+  previous: [edl, combination]
+  similar: []
+
+permutation:
+  name: 随机排列集
+  classic: rps-entropy
+  terms: [random permutation set]
+  methods: [rps-entropy, rps]
+  previous: [belief-entropy]
+  similar: [nonspecificity]
+
+graph:
+  name: 随机图集
+  classic: rgs
+  terms: [random graph set, evidence pattern reasoning model]
+  methods: [rgs]
+  previous: [permutation]
+  similar: [fusion]
+
+dst:
+  name: Dempster–Shafer 证据理论
+  classic: dempster
+  include: [10.1109/norbert.2014.6893894]
+  terms: [Dempster-Shafer, Shafer's theory of evidence, evidence theory, evidence theories, upper and lower probabilities induced by a multivalued mapping]
+  methods: [dempster, yager, enn]
+  previous: []
+  similar: [combination]
+
+belief:
+  name: 信念函数
+  classic: 10.1111/j.2517-6161.1982.tb01211.x
+  terms: [belief function]
+  methods: [dubois-prade, generalized-bayes, cautious]
+  previous: [dst]
+  similar: [likelihood]
+
+transferable:
+  name: 可转移信念模型
+  classic: 10.1109/34.55104
+  terms: [transferable belief model]
+  methods: []
+  previous: [belief]
+  similar: [dirichlet]
+
+reasoning:
+  name: 证据推理
+  classic: 10.1109/21.259681
+  terms: [evidential reasoning]
+  methods: []
+  previous: [dst]
+  similar: [fusion]
+
+classification:
+  name: 证据分类
+  classic: 10.1109/21.376493
+  terms: [evidential classification, evidential classifier, evidential deep learning to quantify classification uncertainty, trusted multi-view classification, k-nearest neighbor classification rule based on Dempster-Shafer theory, neural network classifier based on Dempster-Shafer theory]
+  methods: [enn, edl, tmc]
+  previous: [belief]
+  similar: [clustering, rule-base]
+
+fusion:
+  name: 多源证据融合
+  classic: 10.1109/36.763297
+  terms: [evidential fusion, evidence fusion, evidential data fusion, fusion of evidence, evidential information fusion]
+  methods: [tmc]
+  previous: [transferable]
+  similar: [combination, multiview]
+
+rule-base:
+  name: 信念规则库
+  classic: 10.1109/tsmca.2005.851270
+  terms: [belief rule base, belief rule mining]
+  methods: []
+  previous: [reasoning]
+  similar: [clustering]
+
+assignment:
+  name: 基本信念分配
+  classic: 10.1109/cac.2013.6775807
+  terms: [basic probability assignment, basic belief assignment, elementary belief assignment]
+  methods: []
+  previous: [belief, classification]
+  similar: [distance, belief-entropy]
+
+networks:
+  name: 证据神经网络
+  classic: enn
+  terms: [evidential neural network, Dempster-Shafer neural network, neural network classifier based on Dempster-Shafer theory]
+  methods: [enn, edl, der, tmc]
+  previous: [classification]
+  similar: [prototype]

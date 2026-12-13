@@ -14,7 +14,7 @@
 
 想系统学习，可以从[动手学证据理论](guides/tutorial/index.md)开始。先解释两份同样报出 50% 降雨概率的记录有什么区别，再沿着示例读到函数实现。最后在[配送实验](guides/tutorial/lab.md)里找出一条改变决策的重复消息。
 
-在[证据理论方法库](https://ztxtech.github.io/dstz/)中按论文或函数名查找算法，查看原文图表、数学推导和函数实现，复制 Python 示例与测试。试试从[证据深度学习分类](https://ztxtech.github.io/dstz/#method/edl)读起，在[论文脉络图](https://ztxtech.github.io/dstz/#map/edl)中追踪引用，或检索[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)。
+在[证据理论方法库](https://ztxtech.github.io/dstz/)中按论文或函数名查找算法，查看原文图表、数学推导和函数实现，复制 Python 示例与测试。试试从[证据深度学习分类](https://ztxtech.github.io/dstz/#method/edl)读起，在[论文脉络图](https://ztxtech.github.io/dstz/#map/edl)中点选前序、后续和相似标签，对照各方向的经典与最新论文。也可按[标签年表](https://ztxtech.github.io/dstz/#map/all)浏览，或检索[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)。
 
 | 入口 | 在这里可以找到 |
 | --- | --- |

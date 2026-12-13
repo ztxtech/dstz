@@ -32,6 +32,14 @@
         </label>
       </div>
       <img src="density.png" alt="" class="density">
+      <div class="map-choice" hidden>
+        <select id="direction" aria-label="研究标签">
+          {% for key, label in labels.items()|sort(attribute="1.classic.year") %}
+          <option value="{{ key }}" data-name="{{ label.name }}">{{ label.classic.year }} · {{ label.name }}</option>
+          {% endfor %}
+        </select>
+        <a href="#map/all" class="all-labels">标签年表</a>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -51,7 +59,13 @@
       <div class="count">
         <label class="figure-filter"><input type="checkbox" id="illustrated"> 仅看论文原图</label>
         <span role="status" id="count">{{ methods|length }} 个方法</span>
-        <select aria-label="发表年份">
+        <select id="paper-label" aria-label="研究标签" hidden>
+          <option value="">全部标签</option>
+          {% for key, label in labels.items() %}
+          <option value="{{ key }}">{{ label.name }} ({{ label.count }})</option>
+          {% endfor %}
+        </select>
+        <select id="year" aria-label="发表年份">
           <option value="">全部年份</option>
           {% for year in years %}
           <option>{{ year }}</option>
@@ -68,7 +82,7 @@
     {% endmacro %}
     <section class="methods" aria-label="方法示例">
       {% for m in methods %}
-      <article class="card" data-topic="{{ m.topic }}" data-year="{{ m.year }}" data-key="{{ m.id }}">
+      <article class="card" data-topic="{{ m.topic }}" data-year="{{ m.year }}" data-key="{{ m.id }}" data-labels="{{ m.labels|join(' ') }}">
         <div class="meta">
           <span class="tag"><i aria-hidden="true"></i>{{ m.topic }}</span>
           <span>{{ m.venue }} · {{ m.year }}</span>
@@ -156,11 +170,22 @@
             {{ sample(m, "test", "Python · 独立运行", "测试") }}
             <h4>测试输出</h4>
             <pre class="output"><code>{{ m.test_output }}</code></pre>
-            <h3 data-part="links">关联论文</h3>
-            <a href="#map/{{ m.id }}" class="map-link">在脉络图中查看 {{ m.related|length }} 条关系 ↗</a>
-            <ul class="connections">
+            <div class="section-heading" data-part="links">
+              <h3>关联论文</h3>
+              <a href="#map/{{ m.id }}" class="map-link">展开论文脉络 ↗</a>
+            </div>
+            <div class="label-list" aria-label="论文标签">
+              <span>本文标签</span>
+              {% for tag in m.labels %}
+              <button data-label="{{ tag }}">{{ labels[tag].name }}</button>
+              {% endfor %}
+            </div>
+            <div class="lineage"></div>
+            <details class="references">
+              <summary>{{ m.name }} · 引用与方法对照（{{ m.related|length }}）</summary>
+              <ul class="connections">
               {% for edge in m.related %}
-              <li>
+              <li data-from="{{ edge.from }}" data-to="{{ edge.to }}">
                 {% if edge.reference is defined %}
                 <span>{{ "本文引用" if edge.to == m.id else "引用本文" }}</span>
                 {% else %}
@@ -171,7 +196,8 @@
                 {% if edge.note is defined %}<p>{{ edge.note }}</p>{% endif %}
               </li>
               {% endfor %}
-            </ul>
+              </ul>
+            </details>
             <div role="status" class="notice"></div>
           </div>
         </dialog>
@@ -179,43 +205,105 @@
       {% endfor %}
     </section>
 
-    <section class="map" aria-label="论文脉络图" hidden>
-      <div class="legend">
-        <span>实线从被引用论文指向引用它的论文</span>
-        <span>虚线表示方法对照</span>
-        <a href="#map">查看全图</a>
+    {% macro branch(keys, heading, side) %}
+      <div class="branch {{ side }}">
+        <div class="phase">{{ heading }}</div>
+        <div class="milestones">
+          {% for tag in keys %}
+          {% set label = labels[tag] %}
+          <button class="node" data-inspect="{{ tag }}" aria-pressed="false">
+            <time>{{ label.classic.year }}</time>
+            <span>{{ label.count }} 篇</span>
+            <strong>{{ label.name }}</strong>
+          </button>
+          {% endfor %}
+        </div>
       </div>
-      <div class="map-scroll" tabindex="0">
-        <svg viewBox="0 0 1040 560" role="group" aria-label="点击论文聚焦它的直接关系">
-          <defs>
-            <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0 0 L7 3.5 L0 7Z" fill="#3967c6"/>
-            </marker>
-          </defs>
-          {% for edge in relations %}
-          <path class="edge {{ 'citation' if edge.reference is defined else 'comparison' }}"
-                data-from="{{ edge.from }}" data-to="{{ edge.to }}" {% if edge.extra|default(false) %}data-extra{% endif %}>
-            <title>{{ by_id[edge.from].name }} → {{ by_id[edge.to].name }} · {{ edge.note|default(edge.reference) }}</title>
-          </path>
-          {% endfor %}
-          {% for row in map_rows %}
-          {% set y = 70 + 140 * loop.index0 %}
-          {% for key in row %}
-          {% set m = by_id[key] %}
-          <a class="node" href="#map/{{ key }}" data-key="{{ key }}" data-topic="{{ m.topic }}" transform="translate({{ 100 + 210 * loop.index0 }},{{ y }})">
-            <title>{{ m.title }}</title>
-            <rect x="-87" y="-36" width="174" height="72" rx="12"/>
-            <text y="-4">{{ m.name }}</text>
-            <text y="19">{{ m.year }} · {{ m.topic }}</text>
-          </a>
-          {% endfor %}
+    {% endmacro %}
+    {% macro wires(keys, outgoing) %}
+      <div class="wires" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"
+             stroke="{{ '#51ab9f' if outgoing else '#759aeb' }}" stroke-width="1.6">
+          {% for tag in keys %}
+          {% set y = 100 * (loop.index0 + 0.5) / loop.length %}
+          {% set start = 50 if outgoing else y %}
+          {% set end = y if outgoing else 50 %}
+          <path d="M0 {{ start }} C48 {{ start }} 52 {{ end }} 100 {{ end }}" vector-effect="non-scaling-stroke"/>
           {% endfor %}
         </svg>
       </div>
-      <div class="map-detail" hidden>
-        <h2></h2>
-        <button class="map-open">查看原理、代码和测试 ↗</button>
-        <ul class="connections"></ul>
+    {% endmacro %}
+    {% for key, label in labels.items() %}
+    <template id="trail-{{ key }}">
+      <div class="timeline" role="group" aria-label="{{ label.name }}的前序和后续标签">
+        {% if label.previous %}
+        {{ branch(label.previous, "前序标签", "before") }}
+        {{ wires(label.previous, false) }}
+        {% endif %}
+        {{ branch([key], "当前标签", "current") }}
+        {% if label.next %}
+        {{ wires(label.next, true) }}
+        {{ branch(label.next, "后续标签", "after") }}
+        {% endif %}
+      </div>
+      {% if label.similar %}
+      <div class="label-list peers">
+        <span>相似方向</span>
+        {% for tag in label.similar %}
+        <button data-inspect="{{ tag }}" aria-pressed="false">{{ labels[tag].name }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="reading" aria-live="polite"></div>
+    </template>
+    {% set classic = label.classic %}
+    {% set latest = label.latest %}
+    <template id="reading-{{ key }}">
+      <div class="reading-head">
+        <strong>{{ label.name }}</strong>
+        <a class="refocus" href="#map/label/{{ key }}">以此标签展开 →</a>
+        <a href="#papers/{{ key }}">查看全部 {{ label.count }} 篇 ↗</a>
+      </div>
+      <div class="pair">
+        <article>
+          <div>经典论文 <time>{{ classic.year }}</time></div>
+          <a class="paper-title" href="{{ classic.url }}" target="_blank" rel="noopener noreferrer">{{ classic.title }} ↗</a>
+          <small>{{ classic.authors }}</small>
+          {% if classic.module %}<button data-open="{{ classic.module }}">原理、代码与测试 ↗</button>{% endif %}
+        </article>
+        {% if latest %}
+        <article>
+          <div>库内最新 <time>{{ latest.published }}</time></div>
+          {% if (latest.module and latest.module == classic.module) or latest.url|lower == classic.url|lower %}
+          <span class="same-paper">{{ "这个标签目前只收录了这篇经典论文。" if label.count == 1 else "库内日期最近的也是这篇经典论文。" }}</span>
+          {% else %}
+          <a class="paper-title" href="{{ latest.url }}" target="_blank" rel="noopener noreferrer">{{ latest.title }} ↗</a>
+          <small>{{ latest.authors[:2]|join(" · ") }}{{ " 等" if latest.authors|length > 2 else "" }}</small>
+          {% if latest.module %}<button data-open="{{ latest.module }}">原理、代码与测试 ↗</button>{% endif %}
+          {% endif %}
+        </article>
+        {% endif %}
+      </div>
+    </template>
+    {% endfor %}
+    <section class="map" aria-label="论文脉络图" hidden>
+      <div class="focus-paper" hidden></div>
+      <div class="lineage"></div>
+      <div class="map-references"></div>
+      <div class="chronology" hidden>
+        {% for year, group in labels.items()|groupby("1.classic.year") %}
+        <div class="era">
+          <time>{{ year }}</time>
+          <div>
+            {% for key, label in group %}
+            <article>
+              <a href="#map/label/{{ key }}">{{ label.name }} →</a>
+              <a href="{{ label.classic.url }}" target="_blank" rel="noopener noreferrer">{{ label.classic.title }}&nbsp;↗</a>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
       </div>
     </section>
     <template id="paper-index">{{ paper_index }}</template>

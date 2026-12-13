@@ -26,12 +26,7 @@ from scripts.paper_source import _fetch
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/gallery"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
-MAP_ROWS = (
-    ("shannon", "hartley", "deng-entropy", "rps-entropy", "rps"),
-    ("dempster", "yager", "dubois-prade", "pcr-five", "pcr-six"),
-    ("generalized-bayes", "cautious", "jousselme", "ecm", "rgs"),
-    ("idm", "enn", "edl", "der", "tmc"),
-)
+LABELS = ROOT / "data/labels.yml"
 
 
 def load_methods() -> list[dict]:
@@ -86,7 +81,7 @@ def attach_materials(methods: list[dict]) -> list[dict]:
         list[dict]: 每条关系仅出现一次的绘图数据。
 
     Raises:
-        ValueError: 方法未布置到图谱、图源不安全、关系重复或有孤立节点。
+        ValueError: 图源不安全、关系重复或有孤立节点。
 
     Examples:
         >>> bool(attach_materials(load_methods()))
@@ -95,9 +90,8 @@ def attach_materials(methods: list[dict]) -> list[dict]:
     figures = yaml.safe_load((ASSETS / "figures/index.yml").read_text(encoding="utf-8"))
     relations = yaml.safe_load((ROOT / "data/relations.yml").read_text(encoding="utf-8"))
     by_id = {m["id"]: m for m in methods}
-    layout = [key for row in MAP_ROWS for key in row]
-    if set(layout) != by_id.keys() or len(layout) != len(methods) or figures.keys() - by_id.keys():
-        raise ValueError("图谱、插图与方法标识不一致")
+    if figures.keys() - by_id.keys():
+        raise ValueError("插图与方法标识不一致")
     for method in methods:
         figure = figures.get(method["id"])
         method["figure"] = figure
@@ -128,6 +122,126 @@ def attach_materials(methods: list[dict]) -> list[dict]:
     if any(not method["related"] for method in methods):
         raise ValueError("图谱中存在孤立节点")
     return relations
+
+
+def load_labels(methods: list[dict]) -> dict[str, dict]:
+    """定位经典论文，按其年份生成后序标签，并补全双向的相似关系。
+
+    Args:
+        methods: 方法库记录。经典论文可由方法标识或种子库中的 DOI 指定。
+
+    Returns:
+        dict[str, dict]: 以稳定标识索引的标签、题名匹配词和阅读顺序。
+
+    Raises:
+        ValueError: 标签、论文或关系无效，或前序年份未早于当前年份。
+
+    Examples:
+        >>> load_labels(load_methods())["edl"]["classic"]["year"]
+        2018
+    """
+    labels = yaml.safe_load(LABELS.read_text(encoding="utf-8"))
+    by_id = {m["id"]: m for m in methods}
+    records = (json.loads(line) for line in library.SEED.read_text(encoding="utf-8").splitlines())
+    by_doi = {paper["doi"].lower(): paper for paper in records if paper["doi"]}
+    for key, label in labels.items():
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or not label["name"].strip():
+            raise ValueError(f"标签缺少有效标识或名称 {key}")
+        if set(label["methods"]) - by_id.keys():
+            raise ValueError(f"{key} 引用了未知方法")
+        label["include"] = {doi.lower() for doi in label.get("include", [])}
+        if label["include"] - by_doi.keys():
+            raise ValueError(f"{key} 指定的论文不在种子库中")
+        ref = label["classic"]
+        if ref in by_id and ref in label["methods"]:
+            source = by_id[ref]
+            label["classic"] = {
+                "title": source["title"], "authors": source["authors"], "year": source["year"],
+                "url": source["url"], "module": ref,
+            }
+        elif ref.lower() in by_doi:
+            source = by_doi[ref.lower()]
+            label["classic"] = {
+                "title": source["title"], "authors": " · ".join(source["authors"]),
+                "year": int(source["published"][:4]), "url": "https://doi.org/" + quote(source["doi"]),
+                "module": None,
+            }
+        else:
+            raise ValueError(f"{key} 经典论文无法定位 {ref}")
+        label["terms"] = [library.normalized(term) for term in label["terms"]]
+        if not all(label["terms"]):
+            raise ValueError(f"{key} 的题名匹配词为空")
+        label.update(next=[], latest=None, count=0)
+
+    years = {key: label["classic"]["year"] for key, label in labels.items()}
+    for key, label in labels.items():
+        for edge in ("previous", "similar"):
+            targets = label[edge]
+            if key in targets or set(targets) - labels.keys() or len(set(targets)) != len(targets):
+                raise ValueError(f"{key} 的 {edge} 关系无效")
+        for earlier in label["previous"]:
+            if years[earlier] >= years[key]:
+                raise ValueError(f"{key} 的前序标签年份无效 {earlier}")
+            labels[earlier]["next"].append(key)
+        for peer in label["similar"]:
+            if key not in labels[peer]["similar"]:
+                labels[peer]["similar"].append(key)
+    for key, label in labels.items():
+        if set(label["similar"]).intersection(label["previous"] + label["next"]):
+            raise ValueError(f"{key} 的时序和相似关系重复")
+        for edge in ("previous", "next", "similar"):
+            label[edge].sort(key=years.__getitem__)
+    return labels
+
+
+def link_labels(methods: list[dict], papers: list[dict], labels: dict[str, dict]) -> None:
+    """给方法和题录添加研究标签，并选出每个方向在库内最近的论文。
+
+    Args:
+        methods: 方法库记录，优先使用人工指定的标签，再补充题名命中项。
+        papers: 按出版日期倒序排列的页面索引，含原文链接和匹配的方法标识。
+        labels: 本次构建读取的标签词表。人工指定的 DOI 独立于题名短语匹配。
+
+    Returns:
+        None: 原地写入方法和题录的标签，更新标签收录数和最新论文。
+
+    Raises:
+        ValueError: 方法缺少研究标签。
+
+    Examples:
+        >>> methods = load_methods()
+        >>> link_labels(methods, [], load_labels(methods))
+        >>> all(method["labels"] for method in methods)
+        True
+    """
+    by_id = {m["id"]: m for m in methods}
+    for key, method in by_id.items():
+        keys = [tag for tag, label in labels.items() if key in label["methods"]]
+        if not keys:
+            raise ValueError(f"{key} 缺少研究标签")
+        method["labels"] = sorted(keys, key=lambda tag: (
+            labels[tag]["classic"]["module"] != key, len(labels[tag]["methods"]),
+        ))
+    for paper in papers:
+        # 列举中的 “Evidence, Theory” 不能合成研究术语 “evidence theory”。
+        title = " ".join(library.normalized(part) for part in re.split(r"[,;，；]", paper["title"]))
+        method = by_id.get(paper["module"])
+        keys = list(method["labels"]) if method else []
+        for tag, label in labels.items():
+            if tag in keys:
+                continue
+            if (paper.get("doi", "").lower() in label["include"]
+                    or paper["url"].lower() == label["classic"]["url"].lower()
+                    or any(term in title for term in label["terms"])):
+                keys.append(tag)
+        paper["labels"] = keys
+        if method:
+            method["labels"] = keys
+        for tag in keys:
+            label = labels[tag]
+            label["count"] += 1
+            if label["latest"] is None:
+                label["latest"] = paper
 
 
 def source_excerpt(api: str) -> tuple[str, str]:
@@ -239,7 +353,9 @@ def fetch_papers(since: date | None = None) -> list[dict]:
             while True:
                 url = "https://export.arxiv.org/api/query?" + urlencode(params)
                 data, _ = _fetch(url, 4 * 1024 * 1024, frozenset({"export.arxiv.org"}))
-                records.extend(parse_feed(data))
+                for paper in parse_feed(data):
+                    if not re.search(r"\bevidence\s*[,;]\s*theor(?:y|ies)\b", paper["title"], re.IGNORECASE):
+                        records.append(paper)
                 feed = ET.fromstring(data)
                 entries = feed.findall("{*}entry")
                 date_field = "{*}updated" if order == "lastUpdatedDate" else "{*}published"
@@ -364,6 +480,8 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
             "module": modules.get(preprint.lower()) or modules.get(doi_url.lower()),
         })
 
+    labels = load_labels(methods)
+    link_labels(methods, paper_index, labels)
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
@@ -372,7 +490,7 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         methods=methods, topics=TOPICS, revision=revision, image_hosts=sorted(image_hosts),
         frame_hosts=sorted(frame_hosts),
         paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
-        paper_count=len(papers), relations=relations, map_rows=MAP_ROWS, by_id=by_id,
+        labels=labels, by_id=by_id,
         years=sorted({method["year"] for method in methods}, reverse=True),
         updated=updated or {},
     )

@@ -1,4 +1,4 @@
-# 阅读路线从前篇指向后篇。有 reference 时，后篇引用前篇。extra 只在聚焦某篇时显示。
+# 阅读路线从前篇指向后篇。有 reference 时，后篇引用前篇。方法间的引用和对照独立于标签的时间顺序。
 - from: shannon
   to: deng-entropy
   note: 焦元全是单元素集合时，内部状态数都是 1，Deng 熵就等于 Shannon 熵。
@@ -94,98 +94,79 @@
   note: 多视图模型将单类质量与全集质量代入归一化组合规则，处理不同视图给出的冲突判断。
   reference: PDF 第 9 页 · Dempster (1967)
   url: https://arxiv.org/pdf/2102.02051v1#page=9
-- extra: true
-  from: dempster
+- from: dempster
   to: deng-entropy
   reference: Crossref 参考文献第 5 条
   url: https://api.crossref.org/works/10.1016/j.chaos.2016.07.014
-- extra: true
-  from: dempster
+- from: dempster
   to: rps
   reference: Crossref 参考文献第 10 条
   url: https://api.crossref.org/works/10.1016/j.fss.2024.109034
-- extra: true
-  from: deng-entropy
+- from: deng-entropy
   to: rps
   reference: Crossref 参考文献第 16 条
   url: https://api.crossref.org/works/10.1016/j.fss.2024.109034
-- extra: true
-  from: dempster
+- from: dempster
   to: dubois-prade
   reference: Crossref 参考文献第 13 条
   url: https://api.crossref.org/works/10.1111/j.1467-8640.1988.tb00279.x
-- extra: true
-  from: enn
+- from: enn
   to: cautious
   reference: Crossref 参考文献第 5 条
   url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
-- extra: true
-  from: dubois-prade
+- from: dubois-prade
   to: cautious
   reference: Crossref 参考文献第 11 条
   url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
-- extra: true
-  from: generalized-bayes
+- from: generalized-bayes
   to: cautious
   reference: Crossref 参考文献第 31 条
   url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
-- extra: true
-  from: yager
+- from: yager
   to: cautious
   reference: Crossref 参考文献第 40 条
   url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
-- extra: true
-  from: dempster
+- from: dempster
   to: jousselme
   reference: Crossref 参考文献第 2 条
   url: https://api.crossref.org/works/10.1016/S1566-2535(01)00026-4
-- extra: true
-  from: dubois-prade
+- from: dubois-prade
   to: generalized-bayes
   reference: Crossref 参考文献第 12 条
   url: https://api.crossref.org/works/10.1016/0888-613X(93)90005-X
-- extra: true
-  from: dempster
+- from: dempster
   to: hartley
   reference: Crossref 参考文献第 5 条
   url: https://api.crossref.org/works/10.1016/0165-0114(87)90088-1
-- extra: true
-  from: generalized-bayes
+- from: generalized-bayes
   to: pcr-five
   reference: PDF 第 41 页 · [19]
   url: https://arxiv.org/pdf/cs/0408064v3#page=41
-- extra: true
-  from: dempster
+- from: dempster
   to: pcr-six
   reference: PDF 第 16 页 · [2]
   url: https://arxiv.org/pdf/0806.1797v1#page=16
-- extra: true
-  from: dubois-prade
+- from: dubois-prade
   to: pcr-six
   reference: PDF 第 16 页 · [7]
   url: https://arxiv.org/pdf/0806.1797v1#page=16
-- extra: true
-  from: generalized-bayes
+- from: generalized-bayes
   to: pcr-six
   reference: PDF 第 17 页 · [21]
   url: https://arxiv.org/pdf/0806.1797v1#page=17
-- extra: true
-  from: yager
+- from: yager
   to: pcr-six
   reference: PDF 第 17 页 · [25]
   url: https://arxiv.org/pdf/0806.1797v1#page=17
-- extra: true
-  from: dempster
+- from: dempster
   to: rgs
   reference: PDF 第 12 页 · [1] (Springer reprint, 2008)
   url: https://arxiv.org/pdf/2402.13058v2#page=12
-- extra: true
-  from: rps-entropy
+- from: rps-entropy
   to: rgs
   reference: PDF 第 12 页 · [19] (Soft Computing, 2022)
   url: https://arxiv.org/pdf/2402.13058v2#page=12
-- extra: true
-  from: dempster
+- from: dempster
   to: rps-entropy
   reference: PDF 第 13 页 · Dempster (1967)
   url: https://arxiv.org/pdf/2203.11941v1#page=13
