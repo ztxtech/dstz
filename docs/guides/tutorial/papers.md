@@ -60,7 +60,8 @@
 | 文献 | 精读问题 | 动手对照 |
 | --- | --- | --- |
 | [Yang 等 2006 · RIMER](https://doi.org/10.1109/TSMCA.2005.851270) | 什么决定一条规则的激活程度，什么决定它的后件？ | [置信规则库的匹配、激活与合成](reasoning.md#brb) |
-| [Yang 等 2007 · Optimization Models for Training Belief-Rule-Based Systems](https://doi.org/10.1109/TSMCA.2007.897606) | 如何从训练样本估计规则权重、属性权重和后件置信度？ | [固定参数检查式 (5)、(8)–(9) 的推理结果](reasoning.md#incomplete)，优化模型读原文 |
+| [Yang 等 2007 · Optimization Models for Training Belief-Rule-Based Systems](https://doi.org/10.1109/TSMCA.2007.897606) | 如何从训练样本估计规则权重、属性权重和后件置信度？ | [从订单评分反推后件](reasoning.md#training) |
+| [Zhou 等 2010 · A Sequential Learning Algorithm for Online Constructing Belief-Rule-Based Systems](https://doi.org/10.1016/j.eswa.2009.07.067) | 新样本到来时，应该增加一条规则还是调整旧规则？ | [重复添加一条规则的影响](reasoning.md#online) |
 | [Chang 等 2013 · Structure Learning for Belief Rule Base Expert System](https://doi.org/10.1016/j.knosys.2012.10.016) | 哪些前件和规则需要保留？ | [把一个属性的权重调到零](reasoning.md#activation)，结构搜索读原文 |
 | [Liu 等 2013 · A Novel Belief Rule Base Representation](https://doi.org/10.1016/j.knosys.2013.08.019) | 如何让单条规则保留输入本身的不确定性？ | [传统 BRB 和 EBRB 的前件](reasoning.md#extended) |
 | [Yang 与 Xu 2013 · Evidential Reasoning Rule for Evidence Combination](https://doi.org/10.1016/j.artint.2013.09.003) | 重要性与可靠性分别进入哪一项？ | [手算两源特例](reasoning.md) |

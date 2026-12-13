@@ -113,6 +113,16 @@ ORDER BY p.published DESC;
 
 题录按来源提供的内容保存文献类型、出版商、语言、卷期、页码、文章编号、OpenAlex 标识及方法入口。`keywords`、`issn`、`isbn` 和 `authors` 使用 JSON 数组。`keywords` 保留来源给出的分类或关键词，规范标签通过 `paper_tags` 查询。
 
+### 按原文标注方法 {#paper-methods}
+
+题名和关键词可以帮你选论文。读到原文里可复算的步骤后，把方法写进 `data/paper_methods.yml`。例如，Yang 等 2007 年的论文既使用规则激活，又讨论了几种训练目标。检索 `brb-activation` 可以找到共用这一步的两篇论文，检索 `brb-numerical-training` 则定位到数值输出的优化模型。
+
+1. 核对 `data/papers.jsonl` 中的 DOI 或 arXiv 编号和版本。新论文先补题录，保留同一工作的两种编号。章节和原刊有各自的 DOI 时，按实际阅读的版本引用。
+2. 在 `data/paper_methods.yml` 复用已有方法的 `id`，向 `sources` 追加 `[文献编号, 原文定位和计算内容]`。预印本写成 `1806.01768v3`。新方法另起一条，填写唯一的 `id`、`name` 和 `data/labels.yml` 中的 `branch`。同一篇可以支持多个方法。纯理论工作可记录定义、命题或反例。遇到新方向时同步[增加分支和练习](index.md#research-branches)。
+3. `api` 填写实现这个步骤的完整函数名。`tutorial` 指向动手学里演示该方法的小节，例如 `reasoning.md#activation`。只演示特例或局部步骤时用 `exercise`。没有对应入口时省略相应字段。用 `python -m pytest tests/test_gallery.py tests/test_documentation.py` 检查标注与示例。
+
+运行 `python -m scripts.paper_coverage` 在本地核对引用和方法入口。`--site` 可指定含 `papers.json` 的预览目录，`--resume-pages` 可读取已发布的快照。题录与标注按标识符合并。预印本版本变化后重新读相应段落再更新编号。构建项目站时，`papers.json` 和 SQLite 的 `paper_tags.evidence` 会保留以 `paper:` 开头的原文定位，可按方法标识筛选。每条标注只说明所列步骤的出处。
+
 ### 构建与每日检索
 
 在仓库根目录运行以下命令。打开临时目录中的 `index.html` 即可预览首页。省略 `--refresh` 可以离线构建方法库。

@@ -155,7 +155,25 @@ dst:
   aliases: [Dempster-Shafer, Dempster Shafer theory, DST, evidence theory, D-S 证据理论, 证据理论]
   name: Dempster–Shafer 证据理论
   classic: dempster
-  include: [10.1109/norbert.2014.6893894]
+  include:
+    - 10.1109/norbert.2014.6893894
+    - 10.1515/9780691214696
+    - 10.1111/j.2517-6161.1968.tb00722.x
+    # 选集里题名省略了证据理论的章节。
+    - 10.1007/978-3-540-44792-4_2
+    - 10.1007/978-3-540-44792-4_4
+    - 10.1007/978-3-540-44792-4_6
+    - 10.1007/978-3-540-44792-4_7
+    - 10.1007/978-3-540-44792-4_8
+    - 10.1007/978-3-540-44792-4_9
+    - 10.1007/978-3-540-44792-4_11
+    - 10.1007/978-3-540-44792-4_13
+    - 10.1007/978-3-540-44792-4_15
+    - 10.1007/978-3-540-44792-4_17
+    - 10.1007/978-3-540-44792-4_19
+    - 10.1007/978-3-540-44792-4_26
+    - 10.1007/978-3-540-44792-4_27
+    - 10.1007/978-3-540-44792-4_30
   terms: [Dempster-Shafer, Shafer's theory of evidence, evidence theory, evidence theories, upper and lower probabilities induced by a multivalued mapping]
   methods: [dempster, yager, enn]
   previous: []
@@ -214,6 +232,15 @@ rule-base:
   methods: [brb]
   previous: [reasoning]
   similar: [clustering]
+
+brb-learning:
+  aliases: [belief rule base learning, BRB learning, 置信规则库训练]
+  name: 置信规则库学习
+  classic: 10.1109/tsmca.2007.897606
+  terms: [training belief rule based systems, structure learning for belief rule base, belief rule base learning]
+  methods: []
+  previous: [rule-base]
+  similar: []
 
 assignment:
   aliases: [basic belief assignment, basic probability assignment, BPA, BBA, 基本概率分配]

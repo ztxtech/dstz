@@ -385,3 +385,86 @@ def test_incremental_refresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     with pytest.raises(ValueError, match="所有检索源"):
         gallery.collect(tmp_path, True, False)
     assert library.history(tmp_path, False)["papers"] == papers
+
+
+def test_paper_methods(tmp_path: Path) -> None:
+    """验证原文标签经合并与导出后仍能逐方法查漏。
+
+    Args:
+        tmp_path: pytest 提供的临时论文库目录。
+
+    Returns:
+        None: 多篇共用方法、同篇不同方法、缺失来源或版本处理错误时断言失败。
+
+    Examples:
+        ```python
+        test_paper_methods(tmp_path)
+        ```
+    """
+    from scripts import paper_coverage as review
+    from scripts import paper_library as library
+
+    annotations = gallery.load_paper_methods()
+    records, _ = gallery.collect(tmp_path, False, False)
+    papers, _, catalog = gallery.index_papers(gallery.load_methods(), records, annotations)
+    pages = {path.name: path.read_text(encoding="utf-8") for path in review.COURSE.glob("*.md")}
+    report = review.coverage(papers, annotations, pages)
+    assert not report["missing_papers"]
+    assert not report["changed_versions"]
+    doi = "10.1109/tsmca.2007.897606"
+    assert {"brb-activation", "brb-numerical-training"} <= set(report["by_paper"][doi])
+    assert catalog["brb-activation"]["count"] >= 2
+    assert report["counts"]["annotated"] + len(report["reading_queue"]) == len(papers)
+    library.export(tmp_path, papers, {}, catalog)
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        rows = dict(db.execute("SELECT tag_id, evidence FROM paper_tags WHERE citation = ?", (doi,)))
+        assert rows["brb-activation"].startswith("paper:")
+        assert "III-B" in rows["brb-numerical-training"]
+    restored = library.history(tmp_path, False)["papers"]
+    rebuilt, _, _ = gallery.index_papers(gallery.load_methods(), restored, annotations)
+    assert rebuilt == papers
+
+    revised = {"arxiv": "1806.01768", "version": 4, "authors": ["A"], "published": "2026", "title": "New"}
+    newer, _, _ = gallery.index_papers(gallery.load_methods(), [revised], annotations)
+    assert newer[0]["module"] is None and "edl-mse" not in newer[0]["tags"]
+    report = review.coverage(newer, annotations, pages)
+    assert any(row.get("method") == "edl-mse" for row in report["changed_versions"])
+    assert any(row.get("page") == "deep.md" and row["source"] == "1806.01768v3"
+               for row in report["changed_versions"])
+    assert not report["by_paper"] and len(report["reading_queue"]) == 1
+
+
+def test_independent_method_gaps() -> None:
+    """用同方向的两个方法验证局部覆盖和错误入口。
+
+    **Args:** 无需传参，使用题录和小节样本。
+
+    Returns:
+        None: 错把某项实现传播给整个分支或漏报失效入口时断言失败。
+
+    Examples:
+        >>> test_independent_method_gaps()
+    """
+    from scripts import paper_coverage as review
+
+    record = {"arxiv": "1234.5678", "version": 1, "doi": "10.1234/EX", "title": "A",
+              "authors": ["B"], "published": "2024"}
+    known = {"id": "existing", "name": "已有算法", "branch": "rule-base",
+             "sources": [["10.1234/ex", "式 (1)"]], "api": "dstz.evpiece.brb.rule_activation",
+             "tutorial": "a.md#one"}
+    other = {"id": "other", "name": "另一算法", "branch": "rule-base",
+             "sources": [["1234.5678v1", "式 (2)"]]}
+    pages = {"a.md": "## 练习 {#one}\n>>> rule_activation([[1]])\n\n## 后记 {#two}\n"
+             "[甲](https://doi.org/10.48550/arXiv.1234.5678)与[乙](https://doi.org/10.1234/a(90)b)"}
+    papers, labels, _ = gallery.index_papers(gallery.load_methods(), [record, record], [known, other])
+    assert labels["rule-base"]["count"] == 1
+    report = review.coverage(papers, [known, other], pages)
+    assert report["without_api"] == report["without_lesson"] == ["other"]
+    assert report["missing_papers"] == {"10.1234/a(90)b": ["a.md"]}
+    assert report["by_paper"] == {"10.1234/EX": ["existing", "other"]}
+    for invalid in (dict(known, tutorial="a.md#missing"), dict(known, tutorial="a.md#two"),
+                    dict(known, api="dstz.edl.rule_activation"), dict(known, api="dstz.edl.regression_loss")):
+        with pytest.raises(ValueError):
+            review.check_links(invalid, pages)
+    with pytest.raises(ValueError):
+        gallery.index_papers(gallery.load_methods(), [record], [known, known])

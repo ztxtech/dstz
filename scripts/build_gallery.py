@@ -506,6 +506,99 @@ def collect(output: Path, refresh: bool, deployed: bool) -> tuple[list[dict], di
     return library.merge(*batches), updated
 
 
+def load_paper_methods() -> list[dict]:
+    """读取按原文定位的方法标签。
+
+    **Args:** 无需传参，读取 data/paper_methods.yml。
+
+    Returns:
+        list[dict]: 每个方法的研究方向、出处及可选的实现与教学入口。
+
+    Examples:
+        >>> bool(load_paper_methods())
+        True
+    """
+    return yaml.safe_load((ROOT / "data/paper_methods.yml").read_text(encoding="utf-8"))
+
+
+def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict]) -> tuple[list, dict, dict]:
+    """合并题录，关联方法卡、自动标签和按原文核对的算法。
+
+    Args:
+        methods: 方法卡，原地补充研究方向。
+        papers: 多来源题录，允许只构建部分论文。
+        annotations: 各方法对应的 DOI 或带版本的 arXiv 编号与原文位置。
+
+    Returns:
+        tuple[list, dict, dict]: 论文索引、方向和标签词表。预印本只匹配指定版本。
+
+    Raises:
+        ValueError: 标签重复、分支未知或原文依据无效。
+
+    Examples:
+        >>> index_papers(load_methods(), [], [])[0]
+        []
+    """
+    papers = library.merge(papers)
+    paper_index = []
+    modules = {m["url"].lower(): m["id"] for m in methods}
+    for paper in papers:
+        identifier = paper["arxiv"]
+        preprint = "https://arxiv.org/abs/" + identifier
+        doi_url = "https://doi.org/" + paper["doi"]
+        version = f'v{paper["version"]}' if paper["version"] else ""
+        paper_index.append({
+            **paper,
+            "url": preprint + version if identifier else "https://doi.org/" + quote(paper["doi"]),
+            "citation": paper["doi"] or f"10.48550/arXiv.{identifier}",
+            "module": (modules.get((preprint + version).lower()) or modules.get(preprint.lower())
+                       or modules.get(doi_url.lower())),
+        })
+
+    labels = load_labels(methods)
+    link_labels(methods, paper_index, labels)
+    catalog = annotate_papers(paper_index, labels)
+    identifiers = {}
+    for paper in paper_index:
+        if paper["doi"]:
+            identifiers[paper["doi"].lower()] = paper
+        if paper["arxiv"]:
+            identifiers[f'{paper["arxiv"]}v{paper["version"]}'.lower()] = paper
+    names = {library.normalized(alias) for tag in catalog.values() for alias in [tag["name"], *tag["aliases"]]}
+    for item in annotations:
+        key, name, branch = item["id"], item["name"], item["branch"]
+        token = library.normalized(name)
+        if (not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in catalog or not token or token in names
+                or branch not in labels or not item["sources"]):
+            raise ValueError(f"方法标签或来源无效：{key}")
+        names.add(token)
+        catalog[key] = {"name": name, "kind": "technique", "aliases": [], "count": 0}
+        seen = set()
+        for source, location in item["sources"]:
+            if (not re.fullmatch(rf"{library.DOI}|{library.ARXIV}v[1-9]\d*", source)
+                    or source.lower().startswith("10.48550/arxiv.")
+                    or not location.strip() or source.lower() in seen):
+                raise ValueError(f"方法来源重复或缺少原文定位：{key} {source}")
+            seen.add(source.lower())
+            paper = identifiers.get(source.lower())
+            if paper is None:
+                continue
+            if key in paper["tags"]:
+                raise ValueError(f"同一论文重复标注：{key} {source}")
+            evidence = f"paper:{source} {location}"
+            paper["tags"][key] = evidence
+            catalog[key]["count"] += 1
+            if branch not in paper["labels"]:
+                paper["labels"].append(branch)
+                paper["tags"][branch] = evidence
+                catalog[branch]["count"] += 1
+                labels[branch]["count"] += 1
+                latest = labels[branch]["latest"]
+                if latest is None or paper["published"] > latest["published"]:
+                    labels[branch]["latest"] = paper
+    return paper_index, labels, catalog
+
+
 def build(output: Path, papers: list[dict], revision: str, updated: dict | None = None) -> None:
     """生成静态首页与样式脚本，核对指向同一版本 MkDocs 的函数链接。
 
@@ -556,24 +649,7 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
                 (output / "figures").mkdir(exist_ok=True)
                 shutil.copyfile(ASSETS / image, output / image)
 
-    papers = library.merge(papers)
-    paper_index = []
-    modules = {re.sub(r"v\d+$", "", m["url"]).lower(): m["id"] for m in methods}
-    for paper in papers:
-        identifier = paper["arxiv"]
-        preprint = "https://arxiv.org/abs/" + identifier
-        doi_url = "https://doi.org/" + paper["doi"]
-        version = f'v{paper["version"]}' if paper["version"] else ""
-        paper_index.append({
-            **paper,
-            "url": preprint + version if identifier else "https://doi.org/" + quote(paper["doi"]),
-            "citation": paper["doi"] or f"10.48550/arXiv.{identifier}",
-            "module": modules.get(preprint.lower()) or modules.get(doi_url.lower()),
-        })
-
-    labels = load_labels(methods)
-    link_labels(methods, paper_index, labels)
-    catalog = annotate_papers(paper_index, labels)
+    paper_index, labels, catalog = index_papers(methods, papers, load_paper_methods())
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,

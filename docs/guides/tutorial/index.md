@@ -67,6 +67,7 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | 可转移信念模型与决策 | [BetP 和最坏损失](decisions.md) · [主观逻辑的基率](deep.md#opinion) |
 | 可能性、模糊集与连续证据 | [随机模糊集的隶属度](possibility.md#random-fuzzy) · [实轴上的区间密度](continuous.md) |
 | 证据推理与置信规则库（BRB） | [从输入到后件合成](reasoning.md#brb) · [扩展置信规则库](reasoning.md#extended) |
+| 置信规则库学习 | [从样本拟合后件](reasoning.md#training) · [分布与混合输出](reasoning.md#distribution-training) · [分层训练](reasoning.md#hierarchical) · [在线增添规则](reasoning.md#online) |
 | 层次假设、证据网络与动态模型 | [树上合并](hierarchy.md) · [变量消元与 Markov 预测](networks.md) |
 | 数值计算与近似推理 | [组合矩阵](transforms.md#smets-table) · [条件重要性抽样](sampling.md) |
 | 频谱分析 | [Walsh–Hadamard 符号表](spectral.md) · [傅里叶采样与反演](spectral.md#fourier) |

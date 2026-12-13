@@ -1,0 +1,91 @@
+# 一条记录对应一个可单独核对的方法。原文位置按发表版本或指定的预印本版本填写。
+- id: brb-activation
+  name: BRB 合取型规则激活
+  branch: rule-base
+  api: dstz.evpiece.brb.rule_activation
+  tutorial: reasoning.md#activation
+  sources:
+    - [10.1109/tsmca.2005.851270, 规则激活，式 (6)–(7) 的合取情形]
+    - [10.1109/tsmca.2007.897606, 式 (5)，按相对属性权重计算匹配强度]
+    - [10.1016/j.eswa.2009.07.067, 式 (5)，归一化单个样本的各规则激活强度]
+- id: brb-aggregation
+  name: BRB 完整输入下的后件合成
+  branch: rule-base
+  api: dstz.evpiece.brb.brb_inference
+  tutorial: reasoning.md#incomplete
+  sources:
+    - [10.1109/tsmca.2005.851270, 式 (10) 后的 ER 递推，保留未分配置信度]
+    - [10.1109/tsmca.2007.897606, 式 (8)–(9)，解析合成各等级与未决量]
+- id: brb-numerical-training
+  name: BRB 数值输出约束训练
+  branch: brb-learning
+  exercise: reasoning.md#training
+  sources:
+    - [10.1109/tsmca.2007.897606, §III-B 式 (11)–(12f)，最小化效用预测的均方误差]
+- id: brb-distribution-training
+  name: BRB 分布输出多目标训练
+  branch: brb-learning
+  exercise: reasoning.md#distribution-training
+  sources:
+    - [10.1109/tsmca.2007.897606, §III-C 式 (13)–(18)，按等级计算误差并进行多目标优化]
+- id: brb-hybrid-training
+  name: BRB 混合输出训练
+  branch: brb-learning
+  exercise: reasoning.md#distribution-training
+  sources:
+    - [10.1109/tsmca.2007.897606, §III-D 式 (19)–(22)，联合利用数值与分布观测]
+- id: brb-hierarchical-training
+  name: 分层 BRB 联合训练
+  branch: brb-learning
+  exercise: reasoning.md#hierarchical
+  sources:
+    - [10.1109/tsmca.2007.897606, §IV 式 (30)–(34)，底层分布传入上层，按顶层观测联合训练]
+- id: brb-sequential-learning
+  name: BRB 在线序贯学习
+  branch: brb-learning
+  exercise: reasoning.md#online
+  sources:
+    - [10.1016/j.eswa.2009.07.067, §3 式 (9) 与 §4.4，按统计效用调整规则并递推更新参数]
+- id: edl-opinion
+  name: 分类证据到 Dirichlet 意见的映射
+  branch: edl
+  api: dstz.edl.dirichlet
+  tutorial: deep.md#dirichlet
+  sources:
+    - [1806.01768v3, 式 (1)–(2)，从证据量得到信念、未决量和预测均值]
+    - [2102.02051v1, 式 (1)–(2)，逐视图生成意见]
+- id: edl-mse
+  name: Dirichlet 期望平方误差
+  branch: edl
+  api: dstz.edl.classification_loss
+  tutorial: deep.md#loss
+  sources:
+    - [1806.01768v3, 式 (5)，平方误差的贝叶斯风险，取 kind=mse]
+- id: tmc-fusion
+  name: TMC 多视图意见合成
+  branch: multiview
+  api: dstz.edl.fuse_views
+  tutorial: deep.md#tmc
+  sources:
+    - [2102.02051v1, 式 (3)–(6)，逐视图合成并反推证据量]
+- id: tmc-loss
+  name: TMC 单视图与融合视图联合损失
+  branch: multiview
+  api: dstz.edl.multiview_loss
+  exercise: deep.md#joint-loss
+  sources:
+    - [2102.02051v1, 式 (8)–(11)，联合优化单视图和融合意见]
+- id: der-prediction
+  name: 正态逆伽马预测与方差分解
+  branch: regression
+  api: dstz.edl.regression_prediction
+  tutorial: deep.md#regression
+  sources:
+    - [1910.02600v2, 式 (5) 与 (7)，两项方差与 Student t 预测]
+- id: der-loss
+  name: 深度证据回归正则化损失
+  branch: regression
+  api: dstz.edl.regression_loss
+  exercise: deep.md#der-loss
+  sources:
+    - [1910.02600v2, 式 (8)–(10)，负对数似然加证据正则]
