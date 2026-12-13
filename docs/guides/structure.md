@@ -123,6 +123,47 @@ True
 
 一对排列可能产生多种候选顺序，`wang_orthogonal_rule` 会把这对排列的质量乘积均分给各个候选。`graph_rule` 默认按非空图的质量之和归一化，传 `normalize=False` 可保留冲突。图只要还有顶点就不算空。
 
+## 用邻接矩阵表示排列
+
+对角线记录哪些项出现过，非对角线只连接相邻的两项。在 `A → B → C` 中去掉 B，排列仍能断定 A 在 C 前面，因此限制到 A、C 时要把路径重新接起来。
+
+```pycon
+>>> from dstz import Element, Evidence, encode_adjacency, decode_adjacency, rps_measures
+>>> from dstz.element.adjacency import adjacency_intersection
+>>> abc = encode_adjacency("ABC", "ABC")
+>>> ca = encode_adjacency("CA", "ABC")
+>>> decode_adjacency(adjacency_intersection(abc, ca), "ABC").value
+('A', 'C')
+>>> decode_adjacency(adjacency_intersection(abc, ca, side="right"), "ABC").value
+('C', 'A')
+>>> rankings = Evidence({Element(("A", "C")): .7, Element(("C", "A")): .3})
+>>> scores = rps_measures("AC", rankings)
+>>> scores["pl_sup"], scores["pl_oc"]
+(1.0, 0.7)
+
+```
+
+两份排列都包含 A 和 C，所以支持集似然为 1。如果还要求两者的先后关系一致，就只剩 0.7。
+给定多组评分时，可以用 [sample_rankings、fuse_rankings 和 rps_marginal](functions/evpiece/rps.md) 从观测生成排列证据、按可靠度融合，再按位置分配质量。这里分数高的排在前面。[Cheng 等，定义 9–12 和第 6.2 节](https://doi.org/10.1016/j.cja.2026.104569)
+
+## 从分数区间推断图上的次序
+
+第一组里 A 和 B 的取值范围在 2 处相交，第二组能把它们分开。`score_evidence` 根据区间重叠生成图证据。这里的箭头从低分指向高分，`ranking_decision` 返回从低到高的路径。
+
+```pycon
+>>> from dstz import eprm, pattern_fusion
+>>> from dstz.evpiece import score_evidence, ranking_pattern, ranking_decision
+>>> group1 = score_evidence({"A": [1, 2], "B": [2, 3], "C": [4]})
+>>> group2 = score_evidence({"A": [1], "B": [2], "C": [3]})
+>>> sorted(eprm([group1, group2], ranking_pattern, ranking_decision))
+[('A', 'B', 'C')]
+
+```
+
+要查看决策前的各张图及其质量，调用 `pattern_fusion([group1, group2], ranking_pattern)`。
+它按给定顺序逐对融合，每步都除以非空事件的总质量。完全冲突时抛出 `ValueError`。
+具体约定见 [模式融合与决策](functions/evpiece/eprm.md) 和 [Zhan 等，第 3.5 节及算法 1–5](https://arxiv.org/abs/2402.13058v2)。
+
 ## 用 NetworkX 扩展随机图集
 
 在随机图集（Random Graph Set，RGS）中，一张图就是一个焦元，质量分给整张图。`A → B → C` 和 `A → C` 都能从 A 到达 C。要让融合结果保留这种共同的可达关系，只需给 `graph_rule` 的 `operation` 传入一个接收两张图、返回一张图的函数。

@@ -207,6 +207,50 @@ $$
 
 这里 `axis=0` 沿来源相乘，保留全部子集。转发同一份预报会重复计算同一来源的支持，使用这种做法前要核对消息的来源。
 
+## 频率取零和 π 时，能读出什么
+
+沿用子集顺序 `∅, A, B, AB`。在原点，所有质量都同号，所以谱值是 1。
+把 A 的频率调到 π，包含 A 的两项变号。下面的例子中，包含 A 的质量是
+`0.3 + 0.5 = 0.8`，该频点的值就是 `0.2 - 0.8 = -0.6`。
+
+```pycon
+>>> import numpy as np
+>>> from dstz import fourier_transform, inverse_fourier_transform, walsh_hadamard_transform
+>>> m = [0, .3, .2, .5]
+>>> corners = np.pi * np.array([[0, 0], [1, 0], [0, 1], [1, 1]])
+>>> spectrum = walsh_hadamard_transform(m)
+>>> spectrum.round(6).tolist()
+[1.0, -0.6, -0.4, 0.0]
+>>> np.testing.assert_allclose(fourier_transform(m, corners), spectrum, atol=1e-12)
+>>> np.testing.assert_allclose(walsh_hadamard_transform(spectrum, inverse=True), m, atol=1e-12)
+
+```
+
+只要这些顶点就能恢复所有质量。若还想看中间频率的相位，可按原子顺序铺开网格，每轴从 0 开始，等距取满一个周期，省去重复的 2π。`indexing="ij"` 保证第一轴对应 A，第二轴对应 B。
+
+```pycon
+>>> axis = np.arange(4) * np.pi / 2
+>>> grid = np.stack(np.meshgrid(axis, axis, indexing="ij"), axis=-1)
+>>> sampled = fourier_transform(m, grid)
+>>> np.testing.assert_allclose(inverse_fourier_transform(sampled, 2), m, atol=1e-12)
+
+```
+
+傅里叶变换在原点的混合偏导乘以 $i^{|S|}$，正好得到包含 $S$ 的焦元质量和 $q(S)$。
+因此可用 `powerset_transform(m)` 一次算出所有混合原点矩。两份证据的 Walsh–Hadamard 谱相乘再反演，得到对称差。若两边都只支持 A，异或把质量放在空集，同或放在全集。
+
+```pycon
+>>> from dstz import combine_vectors
+>>> certain_a = [0, 1, 0, 0]
+>>> combine_vectors(certain_a, certain_a, rule="xor").tolist()
+[1.0, 0.0, 0.0, 0.0]
+>>> combine_vectors(certain_a, certain_a, rule="xnor").tolist()
+[0.0, 0.0, 0.0, 1.0]
+
+```
+
+参见 [Fourier transform of basic probability assignment，式 (22)–(24)、(28)–(37)](https://doi.org/10.1016/j.ins.2025.122818) 和 [Walsh-Hadamard Transform of Basic Probability Assignment，例 2、命题 8](https://doi.org/10.1007/978-3-032-41960-6_30)。
+
 ## 选接口与读原文
 
 | 手头的数据 | 从哪里开始 |

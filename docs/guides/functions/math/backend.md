@@ -61,6 +61,8 @@ numpy
 >>> from dstz.math.backend import as_array
 >>> as_array([0, 1]).tolist()
 [0.0, 1.0]
+>>> as_array([1j], complex_values=True).tolist()
+[1j]
 
 ```
 

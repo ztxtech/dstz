@@ -85,5 +85,7 @@
 [1.0, 0.0, 0.0, 0.0]
 >>> combine_vectors([0, 1, 0, 0], [0, 0, 1, 0], rule="disjunctive").tolist()
 [0.0, 0.0, 0.0, 1.0]
+>>> combine_vectors([0, 1, 0, 0], [0, 1, 0, 0], rule="xor").tolist()
+[1.0, 0.0, 0.0, 0.0]
 
 ```

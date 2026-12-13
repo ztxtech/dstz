@@ -1,10 +1,11 @@
 """数组库的唯一适配入口。稀疏 Evidence 仍使用 Python 浮点数。"""
 
+from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from importlib import import_module
 from types import ModuleType
-from typing import Any, Iterator
+from typing import Any
 
 import numpy
 
@@ -123,8 +124,8 @@ def array_namespace() -> Iterator[ModuleType]:
         yield import_module(_MODULES[name])
 
 
-def as_array(values: Any, *, like: Any = None) -> Any:
-    """把实数序列或当前后端的张量转换为双精度数组，保留原生求导关系。
+def as_array(values: Any, *, like: Any = None, complex_values: bool = False) -> Any:
+    """把数值序列或当前后端的张量转换为双精度数组，保留原生求导关系。
 
     Usage:
         把输入数据放到模型所在的设备上
@@ -134,12 +135,13 @@ def as_array(values: Any, *, like: Any = None) -> Any:
         让新数组与特征张量放在同一设备上。
 
     Args:
-        values: 形状一致的实数序列或当前后端的数组。
+        values: 形状一致的数值序列或当前后端的数组。
         like: 参考数组，Torch 下让新张量跟随其设备。默认 `None` 时沿用
             原张量设备或后端默认设备。NumPy 和 JAX 使用原生放置策略。
+        complex_values: 默认 `False` 使用实数，`True` 保留频谱等输入的虚部。
 
     Returns:
-        Any: 形状不变的 `float64` 数组。按后端返回 `numpy.ndarray`、
+        Any: 形状不变的 `float64` 或 `complex128` 数组。按后端返回 `numpy.ndarray`、
             `torch.Tensor` 或 `jax.Array`，可能与输入共享存储。
 
     References:
@@ -151,14 +153,17 @@ def as_array(values: Any, *, like: Any = None) -> Any:
         >>> from dstz.math.backend import as_array
         >>> as_array([0, 1]).tolist()
         [0.0, 1.0]
+        >>> as_array([1j], complex_values=True).tolist()
+        [1j]
     """
     with array_namespace() as arrays:
+        dtype = arrays.complex128 if complex_values else arrays.float64
         if get_backend() == "torch":
             if isinstance(values, numpy.ndarray) and any(stride < 0 for stride in values.strides):
                 values = values.copy()
             device = None if like is None else like.device
-            return arrays.as_tensor(values, dtype=arrays.float64, device=device)
-        return arrays.asarray(values, dtype=arrays.float64)
+            return arrays.as_tensor(values, dtype=dtype, device=device)
+        return arrays.asarray(values, dtype=dtype)
 
 
 def constant(values: list) -> numpy.ndarray:

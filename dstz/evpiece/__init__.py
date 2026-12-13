@@ -17,6 +17,13 @@ from dstz.evpiece.dual import (
     rps_right_rule,
     wang_orthogonal_rule,
 )
+from dstz.evpiece.eprm import (
+    pattern_fusion,
+    ranking_decision,
+    ranking_pattern,
+    score_evidence,
+    score_interval_counts,
+)
 from dstz.evpiece.frame import (
     coarsening,
     marginalization,
@@ -36,6 +43,14 @@ from dstz.evpiece.fusion import (
 )
 from dstz.evpiece.markov import markov_predict
 from dstz.evpiece.network import infer_marginal
+from dstz.evpiece.rps import (
+    adjacency_rule,
+    fuse_rankings,
+    rps_marginal,
+    rps_measures,
+    rps_support_mass,
+    sample_rankings,
+)
 from dstz.evpiece.sampling import (
     from_histogram,
     generalized_bayes,
@@ -55,6 +70,7 @@ from dstz.evpiece.single import (
 
 __all__ = [
     "IntervalEvidence",
+    "adjacency_rule",
     "canonical_weights",
     "cautious_rule",
     "coarsening",
@@ -70,6 +86,7 @@ __all__ = [
     "florea_rule",
     "from_canonical_weights",
     "from_histogram",
+    "fuse_rankings",
     "generalized_bayes",
     "get_fod",
     "graph_rule",
@@ -81,14 +98,23 @@ __all__ = [
     "mean_rule",
     "monte_carlo_bayes",
     "monte_carlo_conjunctive",
+    "pattern_fusion",
     "pcr5_rule",
     "pcr6_rule",
     "pignistic_probability_transformation",
     "plausibility_transformation",
+    "ranking_decision",
+    "ranking_pattern",
     "refinement",
     "rps_left_rule",
+    "rps_marginal",
+    "rps_measures",
     "rps_right_rule",
+    "rps_support_mass",
     "sample_focals",
+    "sample_rankings",
+    "score_evidence",
+    "score_interval_counts",
     "shafer_discounting",
     "temperature_transformation",
     "ternary_mass",

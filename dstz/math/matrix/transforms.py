@@ -5,13 +5,16 @@ r"""按二进制子集顺序计算快速 Möbius 变换及其逆变换。
 $\emptyset$、$\{A\}$、$\{B\}$ 和 $\{A,B\}$。
 """
 
-from typing import Any, Sequence
+from collections.abc import Sequence
+from functools import partial
+from typing import Any
 
 from dstz.core.atom import Element
 from dstz.core.distribution import Evidence
 from dstz.element.combination import focal_set
 from dstz.math.backend import array_namespace, as_array
 from dstz.math.matrix.func import get_ones_indices
+from dstz.math.matrix.spectral import walsh_hadamard_transform
 
 
 def mass_vector(ev: Evidence, frame: Sequence) -> Any:
@@ -254,7 +257,8 @@ def powerset_transform(values: Any, *, domain: str = "commonality",
 def combine_vectors(left: Any, right: Any, *, rule: str = "conjunctive") -> Any:
     r"""批量组合在同一框架上编码的质量向量。
 
-    合取用超集和变换，析取用子集和变换。记所选变换为 $T$，$\odot$ 表示逐项乘法。
+    合取用超集和变换，析取用子集和变换，异或用 Walsh–Hadamard 变换。
+    同或把异或结果的每个下标映射到其补集。记所选变换为 $T$，$\odot$ 表示逐项乘法。
 
     $$
     m=T^{-1}\bigl(T(m_1)\odot T(m_2)\bigr)
@@ -270,7 +274,8 @@ def combine_vectors(left: Any, right: Any, *, rule: str = "conjunctive") -> Any:
     Args:
         left: 形状 `(..., 2**n)` 的左质量数组。
         right: 同样编码的右质量数组，前导维度允许广播。
-        rule: `conjunctive`（默认）取交，`disjunctive` 取并。
+        rule: `conjunctive`（默认）取交，`disjunctive` 取并，
+            `xor` 取对称差，`xnor` 取对称差的补集。
 
     Returns:
         Any: 批次维取广播结果，末轴长度 `2**n` 的双精度数组。
@@ -281,6 +286,8 @@ def combine_vectors(left: Any, right: Any, *, rule: str = "conjunctive") -> Any:
 
     References:
         Smets（2002），[The application of the matrix calculus to belief functions](https://doi.org/10.1016/S0888-613X(02)00066-X)。
+        Cheng 与 Deng，[Fourier transform of basic probability assignment](https://doi.org/10.1016/j.ins.2025.122818)，式 (29)–(37)。
+        [Walsh-Hadamard Transform of Basic Probability Assignment](https://doi.org/10.1007/978-3-032-41960-6_30)，命题 8。
 
     Examples:
         >>> from dstz.math.matrix.transforms import combine_vectors
@@ -288,14 +295,20 @@ def combine_vectors(left: Any, right: Any, *, rule: str = "conjunctive") -> Any:
         [1.0, 0.0, 0.0, 0.0]
         >>> combine_vectors([0, 1, 0, 0], [0, 0, 1, 0], rule="disjunctive").tolist()
         [0.0, 0.0, 0.0, 1.0]
+        >>> combine_vectors([0, 1, 0, 0], [0, 1, 0, 0], rule="xor").tolist()
+        [1.0, 0.0, 0.0, 0.0]
     """
     domains = {"conjunctive": "commonality", "disjunctive": "implicability"}
-    if rule not in domains:
-        raise ValueError("rule 应为 conjunctive 或 disjunctive")
-    domain = domains[rule]
-    with array_namespace():
-        first = powerset_transform(left, domain=domain)
-        second = powerset_transform(right, domain=domain)
+    if rule not in (*domains, "xor", "xnor"):
+        raise ValueError("rule 应为 conjunctive、disjunctive、xor 或 xnor")
+    with array_namespace() as arrays:
+        if rule in domains:
+            transform = partial(powerset_transform, domain=domains[rule])
+        else:
+            transform = walsh_hadamard_transform
+        first = transform(left)
+        second = transform(right)
         if first.shape[-1] != second.shape[-1]:
             raise ValueError("两组质量向量的子集轴长度必须相同")
-        return powerset_transform(first * second, domain=domain, inverse=True)
+        result = transform(first * second, inverse=True)
+        return arrays.flip(result, (-1,)) if rule == "xnor" else result
