@@ -9,7 +9,11 @@
 }
 
 .md-typeset .dstz-title img {
-  width: min(43%, 10rem);
+  width: min(100%, 11rem);
+}
+
+.md-logo img {
+  border-radius: 20%;
 }
 
 .md-typeset .dstz-badges {

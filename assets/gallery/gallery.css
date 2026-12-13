@@ -41,13 +41,9 @@ nav a[aria-current="page"]::after {
 }
 .brand { gap: 12px; margin-right: 24px; font: 800 25px/1 Inter, Arial, sans-serif; letter-spacing: -.9px; color: var(--ink); }
 .mark {
-  width: 27px;
-  height: 27px;
-  border-radius: 6px;
-  transform: scaleY(.58) rotate(45deg);
-  background: #3467ed;
-  box-shadow: 5px 5px 0 white, 8px 8px 0 #3467ed, 13px 13px 0 white, 16px 16px 0 #3467ed;
-  margin: -12px 3px 0;
+  width: 40px;
+  height: 40px;
+  margin: 0 -5px;
 }
 .docs { margin-left: auto; }
 .repo, .docs { font-size: 14px; }
@@ -409,7 +405,7 @@ summary { cursor: pointer; font-size: 14px; }
   nav { gap: 18px; height: 62px; font-size: 14px; }
   nav a { line-height: 62px; }
   .brand { font-size: 21px; margin: 0; gap: 8px; }
-  .mark { width: 21px; height: 21px; }
+  .mark { width: 32px; height: 32px; }
   .repo span, .docs span, kbd { display: none; }
   .hero { padding: 32px 0 24px; }
   .intro { width: 100%; }

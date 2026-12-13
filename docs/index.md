@@ -1,4 +1,4 @@
-# ![DSTZ](assets/dstz.png) 证据理论 {#dstz .dstz-title}
+# ![ZTX Tech](assets/dstz.png) DSTZ 证据理论 {#dstz .dstz-title}
 
 [![Python 3.9+](assets/python.png)](guides/index.md)
 [![Package on PyPI](assets/package.png)](https://pypi.org/project/dstz/)
