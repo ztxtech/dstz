@@ -25,7 +25,7 @@ class Evidence(dict):
     或下标赋值重建对象。
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """按 `dict` 的规则初始化，随后逐项校验键与值。
 
         参数原样交给 `dict.__init__`，插入完成后再遍历自身条目，先查键、
@@ -33,11 +33,19 @@ class Evidence(dict):
         之后，条目顺序决定第一个被检查到的非法项。
 
         Args:
-            *args: 传给 `dict` 构造器的位置参数，如映射、可迭代键值对。
-            **kwargs: 传给 `dict` 构造器的关键字参数。
+            *args (object): 传给 `dict` 构造器的位置参数，如映射、可迭代键值对。
+            **kwargs (object): 传给 `dict` 构造器的关键字参数，字符串键不符合要求。
+
+        Returns:
+            None: 初始化当前分布。
 
         Raises:
             TypeError: 任一键不是 `Item` 实例，或任一值不是 `float`。
+
+        Examples:
+            >>> from dstz.core.atom import Element
+            >>> len(Evidence({Element({'A'}): 1.0}))
+            1
         """
         super(Evidence, self).__init__(*args, **kwargs)
         for key, value in self.items():
@@ -46,7 +54,7 @@ class Evidence(dict):
             if not isinstance(value, float):
                 raise TypeError('Value must be a float')
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key, value) -> None:
         """校验通过后写入一对键值，键为 `Item`、值为 `float`。
 
         先查键再查值，任一不合格都不写入；通过校验才调用 `dict` 的实现，
@@ -56,8 +64,16 @@ class Evidence(dict):
             key (Item): 证据元素，必须是 `Item` 实例。
             value (float): 与该键关联的权重。
 
+        Returns:
+            None: 更新或新增一个条目。
+
         Raises:
             TypeError: 键不是 `Item` 实例，或值不是 `float`。
+
+        Examples:
+            >>> from dstz.core.atom import Element
+            >>> source = Evidence()
+            >>> source[Element({'A'})] = 1.0
         """
         if not isinstance(key, Item):
             raise TypeError('Key must be an instance of Item')
@@ -65,7 +81,7 @@ class Evidence(dict):
             raise TypeError('Value must be a float')
         super(Evidence, self).__setitem__(key, value)
 
-    def __getitem__(self, item):
+    def __getitem__(self, item) -> float:
         """按键取值，并先校验键的类型。
 
         只校验键，不校验值；键不存在时按 `dict` 的语义抛出 `KeyError`。
@@ -80,6 +96,11 @@ class Evidence(dict):
         Raises:
             TypeError: 键不是 `Item` 实例。
             KeyError: 键类型合法但字典中不存在该键。
+
+        Examples:
+            >>> from dstz.core.atom import Element
+            >>> Evidence({Element('A'): 1.0})[Element('A')]
+            1.0
         """
         if not isinstance(item, Item):
             raise TypeError('Key must be an instance of Item')

@@ -7,41 +7,38 @@
     BFRM = [[1, 0], [1, 1]]
     QFRM = [[1, 1], [0, 1]]
 
-与 `dstz.math.matrix.dual` 的用法对应：BFRM 用于 disjunctive 规则（变换到 belief
-域），QFRM 用于 conjunctive 规则（变换到 commonality 域），`de_*` 则在同一个域内
+与 `dstz.math.matrix.dual` 的用法对应，BFRM 用于析取（含空集的子集和，
+implicability），QFRM 用于合取（超集和，commonality），`de_*` 在同一个域内
 做逐点除法。两个基矩阵的行列式都是 1，故任意次 Kronecker 幂都可逆，这是 `de_*`
 规则成立的前提。
 """
 
-import numpy as np
+from typing import Any
 
-# Belief Function Relation Matrix (BFRM) for a single element.
-# Used for transformations between mass functions and belief/plausibility functions.
-BFRM = np.array([
+from dstz.math.backend import array_namespace, as_array, constant
+
+BFRM = constant([
     [1, 0],
     [1, 1]])
 
-# Commonality Function Relation Matrix (QFRM) for a single element.
-# Used for transformations between mass functions and commonality functions.
-QFRM = np.array([
+QFRM = constant([
     [1, 1],
     [0, 1]])
 
 
-def matrix_self_kron(matrix, n):
+def matrix_self_kron(matrix, n) -> Any:
     """计算矩阵的 n 次 Kronecker 幂。
 
-    从 1x1 单位矩阵出发反复调用 `np.kron`，等价于把 `matrix` 与自己做 n 次
+    从 1x1 单位矩阵出发反复调用当前后端的 `kron`，等价于把 `matrix` 与自己做 n 次
     Kronecker 积；输入为 2x2 时结果形状为 `(2 ** n, 2 ** n)`。n = 0 时按定义返回
     1x1 单位矩阵，保证返回值始终可直接参与矩阵运算。
 
     Args:
-        matrix (np.ndarray): 参与 Kronecker 积的方阵，通常为 `BFRM` 或 `QFRM`。
+        matrix (array): 参与 Kronecker 积的实矩阵，通常为 `BFRM` 或 `QFRM`。
         n (int): Kronecker 幂次，必须为非负整数。
 
     Returns:
-        np.ndarray: `(2 ** n * matrix.shape[0], 2 ** n * matrix.shape[1])` 的方阵；
-        n = 0 时为 `np.ones((1, 1))`。
+        Any: 当前后端形状为 `(行数 ** n, 列数 ** n)` 的矩阵，零次幂为 `[[1.0]]`。
 
     Raises:
         ValueError: `n` 为负数时抛出。
@@ -54,13 +51,15 @@ def matrix_self_kron(matrix, n):
     """
     if n < 0:
         raise ValueError(f"Kronecker 幂次必须为非负整数，实际为 {n}")
-    res = np.ones((1, 1))
-    for _ in range(n):
-        res = np.kron(res, matrix)
-    return res
+    with array_namespace() as arrays:
+        factor = as_array(matrix)
+        result = arrays.ones_like(factor[:1, :1])
+        for _ in range(n):
+            result = arrays.kron(result, factor)
+        return result
 
 
-def get_qfrm(n):
+def get_qfrm(n) -> Any:
     """生成帧大小为 n 的公共函数关系矩阵 QFRM。
 
     返回 `QFRM` 的 n 次 Kronecker 幂，形状为 `(2 ** n, 2 ** n)`。按字典序把
@@ -71,22 +70,30 @@ def get_qfrm(n):
         n (int): FoD 中单元素的个数。
 
     Returns:
-        np.ndarray: 形状为 `(2 ** n, 2 ** n)` 的矩阵；n = 0 时为 `[[1.0]]`。
+        Any: 当前后端形状为 `(2 ** n, 2 ** n)` 的矩阵，零阶为 `[[1.0]]`。
+
+    Examples:
+        >>> get_qfrm(1).tolist()
+        [[1.0, 1.0], [0.0, 1.0]]
     """
     return matrix_self_kron(QFRM, n)
 
 
-def get_bfrm(n):
-    """生成帧大小为 n 的信任函数关系矩阵 BFRM。
+def get_bfrm(n) -> Any:
+    """生成框架大小为 n 的子集和矩阵 BFRM。
 
     返回 `BFRM` 的 n 次 Kronecker 幂，形状为 `(2 ** n, 2 ** n)`。按字典序把
-    mass 向量写成 `m`、belief 向量写成 `bel`，则 `bel = M_B · m`，其中
-    `M_B` 即本函数返回值。
+    mass 向量写成 `m`，则 `M_B @ m` 为含空集质量的子集和（implicability）。
+    仅 `m(∅) = 0` 时它等于 `bel`。
 
     Args:
         n (int): FoD 中单元素的个数。
 
     Returns:
-        np.ndarray: 形状为 `(2 ** n, 2 ** n)` 的矩阵；n = 0 时为 `[[1.0]]`。
+        Any: 当前后端形状为 `(2 ** n, 2 ** n)` 的矩阵，零阶为 `[[1.0]]`。
+
+    Examples:
+        >>> get_bfrm(1).tolist()
+        [[1.0, 0.0], [1.0, 1.0]]
     """
     return matrix_self_kron(BFRM, n)

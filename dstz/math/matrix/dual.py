@@ -2,7 +2,7 @@
 
 四个对外函数共享同一条流水线，差别只在变换矩阵与域内运算：
 
-    disjunctive:  belief 域      bel = M_B · m，bel = bel1 ⊙ bel2，m = M_B^{-1} · bel
+    disjunctive:  子集和域       b = M_B · m，b = b1 ⊙ b2，m = M_B^{-1} · b
     conjunctive:  commonality 域 q   = M_Q · m，q   = q1   ⊙ q2，m = M_Q^{-1} · q
     de_*:         在同一个域内做逐点除法，用于"撤回"一次组合
 
@@ -13,24 +13,99 @@
 两条规则都不做冲突归一化：冲突质量留在空集分量上原样返回（质量之和仍为 1），是否
 按 `1 - m(∅)` 归一化由调用方决定。
 
-矩阵向量化要求两次输入落在同一 FoD 上：先取 `get_fod` 的并集再按它建向量，不在
-该 FoD 内的焦点元素会被静默当成 0 质量，这是调用方需要保证的前提。
+标准规则通过快速 Möbius 变换应用相同的矩阵。`matrix_rule` 仍支持显式传入
+可逆矩阵。所有输入使用同一个有序框架，超出框架的焦元会报错。
 """
 
-import numpy as np
+from typing import Any, Sequence
 
 from dstz.core.atom import Element
 from dstz.core.distribution import Evidence
 from dstz.evpiece.single import get_fod
-from dstz.math.matrix.const import get_qfrm, get_bfrm
-from dstz.math.matrix.func import get_ones_indices
+from dstz.math.backend import array_namespace, as_array
+from dstz.math.matrix.transforms import from_mass_vector, mass_vector, powerset_transform
 
-# 反变换后小于该阈值的分量视为零：矩阵乘法在 2 ** n 维上累积的舍入误差约为
-# 1e-17，远低于任何有意义的 mass 值。
 _MASS_EPS = 1e-12
 
 
-def matrix_rule(ev1, ev2, matrix, fod, mul=True, curItem=Element):
+def _combine(first: Any, second: Any, mul: bool) -> Any:
+    """在变换域内合成或撤销已知因子。
+
+    Args:
+        first: 左侧一维数组。
+        second: 右侧同形数组。
+        mul: `True` 为合成，`False` 为撤销，约定 0/0 取 0。
+
+    Returns:
+        Any: 按分量相乘或相除的后端数组。
+
+    Raises:
+        ValueError: 要求用零除非零数。
+
+    Examples:
+        >>> _combine(as_array([1, 0]), as_array([2, 0]), False).tolist()
+        [0.5, 0.0]
+    """
+    if mul:
+        return first * second
+    zeros = second == 0
+    invalid = zeros & (first != 0)
+    if invalid.any():
+        indices = [index for index, flag in enumerate(invalid.tolist()) if flag]
+        raise ValueError(f"除数的第 {indices} 个域内分量为 0，但被除数不为 0，逆组合无定义")
+    with array_namespace() as arrays:
+        return first / arrays.where(zeros, arrays.ones_like(second), second)
+
+
+def _positive_masses(values: Any, frame: Sequence) -> Evidence:
+    """过滤舍入残差，保留正质量，拒绝有实质负分量的候选解。
+
+    Args:
+        values: 经过逆变换的一维数组。
+        frame: 编码时使用的有序原子序列。
+
+    Returns:
+        Evidence: 过滤阈值为 `1e-12` 的稀疏分布。
+
+    Raises:
+        ValueError: 逆变换无法得到非负分布。
+
+    Examples:
+        >>> _positive_masses([0, 1], ['A'])[Element({'A'})]
+        1.0
+    """
+    masses = from_mass_vector(values, frame, atol=_MASS_EPS)
+    if any(mass < 0 for mass in masses.values()):
+        raise ValueError("逆变换出现负质量，当前逆组合没有得到合法的非负解")
+    return masses
+
+
+def _standard_rule(ev1: Evidence, ev2: Evidence, domain: str, mul: bool) -> Evidence:
+    """在统一框架中应用标准变换，避免显式求逆。
+
+    Args:
+        ev1: 左侧集合证据。
+        ev2: 右侧集合证据。
+        domain: `commonality` 用于交，`implicability` 用于并。
+        mul: `True` 组合，`False` 撤销。
+
+    Returns:
+        Evidence: 还原到质量域的正分量。
+
+    Examples:
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> _standard_rule(source, source, 'commonality', True) == source
+        True
+    """
+    frame = list(get_fod(ev1) | get_fod(ev2))
+    with array_namespace():
+        first = powerset_transform(mass_vector(ev1, frame), domain=domain)
+        second = powerset_transform(mass_vector(ev2, frame), domain=domain)
+        values = powerset_transform(_combine(first, second, mul), domain=domain, inverse=True)
+        return _positive_masses(values, frame)
+
+
+def matrix_rule(ev1, ev2, matrix, fod, mul=True, curItem=Element) -> Evidence:
     """用给定的变换矩阵组合两个 mass 函数。
 
     流程固定为四步：
@@ -44,85 +119,50 @@ def matrix_rule(ev1, ev2, matrix, fod, mul=True, curItem=Element):
     Args:
         ev1 (Evidence): 第一个 mass 函数。
         ev2 (Evidence): 第二个 mass 函数，焦点元素需与 `ev1` 落在同一个 FoD 上。
-        matrix (np.ndarray): 形状为 `(2 ** n, 2 ** n)` 的可逆变换矩阵，通常由
+        matrix (array): 形状为 `(2 ** n, 2 ** n)` 的可逆变换矩阵，通常由
             `get_qfrm` 或 `get_bfrm` 生成。
         fod (list): 有序的单元素列表，决定向量下标的编码顺序，长度 n 必须与
-            `matrix` 规模匹配；不在其中的元素不会进入向量。
+            `matrix` 规模匹配，必须覆盖全部焦元。
         mul (bool): `True` 时域内相乘（组合），`False` 时相除（逆组合）。
             默认为 `True`。
         curItem (callable): 仅为兼容签名保留，函数体未使用——输出元素固定由
             `Element` 构造。默认为 `Element`。
 
     Returns:
-        Evidence: 组合结果。反变换后只保留大于 `_MASS_EPS` 的有限分量，因此零质量
-        与浮点残渣（量级 1e-17 的舍入误差）不会写进结果；冲突保留在空集分量上，
-        不做归一化，质量之和未必为 1。
+        Evidence: 组合结果。反变换后只保留大于 `_MASS_EPS` 的有限分量，
+            冲突保留在空集分量上。不做归一化，质量之和未必为 1。
 
     Raises:
         ValueError: `mul=False` 且除数在域内某分量为 0、而被除数在同一分量上不为
             0 时，这对输入不可能由该组合规则产生，逆组合无定义，抛出并给分量下标。
-            两者同为 0 的分量取 0 作为一致解，不会报错。
-        np.linalg.LinAlgError: `matrix` 不是二维方阵或不可逆时，`np.linalg.inv`
-            抛出。
+            两者同为 0 的分量取 0 作为候选，若反演产生实质负质量也会报错。
+        ValueError: 框架或矩阵大小错误，或求解结果非有限。奇异矩阵也可能直接
+            触发后端的线性代数异常。
 
     Note:
         反变换结果理论上不应出现负质量，但浮点误差可能给出 -1e-16 量级的负值；
-        这些分量同样小于 `_MASS_EPS`，会被丢弃。若出现明显负值，说明输入本身不是
-        合法的 mass 函数，或矩阵与该 FoD 不匹配。
+        绝对值小于等于 `_MASS_EPS` 的分量会被丢弃。更大的负值会报错，
+        避免截断负数后增加总质量。
+
+    Examples:
+        >>> from dstz.math.matrix.const import get_qfrm
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> matrix_rule(source, source, get_qfrm(1), ['A']) == source
+        True
     """
-    ev = Evidence()
-    events = []
-    # Create vector representations of the mass functions
-    ev1_m = np.zeros(2 ** len(fod))
-    ev2_m = np.zeros(2 ** len(fod))
-    for i in range(2 ** len(fod)):
-        event = set()
-        event_index = get_ones_indices(i)
-        if event_index:
-            for j in get_ones_indices(i):
-                event.add(fod[j])
-        element = Element(event)
-        events.append(element)
-        if element in ev1:
-            ev1_m[i] = ev1[element]
-        if element in ev2:
-            ev2_m[i] = ev2[element]
-
-    # Transform, combine, and inverse-transform
-    ev1_q = np.dot(matrix, ev1_m)
-    ev2_q = np.dot(matrix, ev2_m)
-    if mul:
-        ev_q = ev1_q * ev2_q
-    else:
-        # 域内相除模拟"撤回"：乘积为 0 的分量无法唯一还原因子，分两种情况处理。
-        # 除数为 0 且被除数也为 0 时，任意因子都能得到乘积 0，取 0 是一致的解；
-        # 除数为 0 而被除数非 0 时，这对输入不可能是乘积的结果，直接报错。
-        zeros = ev2_q == 0
-        if zeros.any():
-            violated = np.flatnonzero(zeros & (ev1_q != 0))
-            if violated.size:
-                raise ValueError(
-                    f"除数的第 {violated.tolist()} 个域内分量为 0，但被除数不为 0，"
-                    "这对输入无法由该组合规则产生，逆组合无定义")
-            ev_q = np.zeros_like(ev1_q)
-            ev_q[~zeros] = ev1_q[~zeros] / ev2_q[~zeros]
-        else:
-            ev_q = ev1_q / ev2_q
-    matrix_inv = np.linalg.inv(matrix)
-    ev_m = np.dot(matrix_inv, ev_q)
-
-    # Convert the resulting vector back to an Evidence object
-    for i in range(len(events)):
-        if np.isfinite(ev_m[i]) and ev_m[i] > _MASS_EPS:
-            ev[events[i]] = ev_m[i]
-    return ev
+    with array_namespace() as arrays:
+        transform = as_array(matrix)
+        if transform.shape != (1 << len(fod),) * 2:
+            raise ValueError("矩阵形状与辨识框架不匹配")
+        first = transform @ mass_vector(ev1, fod)
+        second = transform @ mass_vector(ev2, fod)
+        return _positive_masses(arrays.linalg.solve(transform, _combine(first, second, mul)), fod)
 
 
-def conjunctive_rule(ev1, ev2, curItem=Element):
+def conjunctive_rule(ev1, ev2, curItem=Element) -> Evidence:
     """用矩阵法实现交组合（QFRM）。
 
-    FoD 取 `ev1` 与 `ev2` 单元素集合的并集并转成列表，变换矩阵为
-    `get_qfrm(len(fod))`，即走 `matrix_rule` 的 `mul=True` 分支。与
+    FoD 取 `ev1` 与 `ev2` 单元素集合的并集，按位应用 QFRM。与
     `dstz.evpiece.dual.ds_rule` 不同，这里不做冲突归一化：冲突质量留在空集分量上
     原样返回。
 
@@ -133,17 +173,20 @@ def conjunctive_rule(ev1, ev2, curItem=Element):
 
     Returns:
         Evidence: 交组合结果，只保留反变换后大于阈值的有限分量；冲突质量留在
-        空集分量上，不做归一化。
+            空集分量上，不做归一化。
+
+    Examples:
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> conjunctive_rule(source, source) == source
+        True
     """
-    fod = list(get_fod(ev1).union(get_fod(ev2)))
-    return matrix_rule(ev1, ev2, get_qfrm(len(fod)), fod)
+    return _standard_rule(ev1, ev2, "commonality", True)
 
 
-def de_conjunctive_rule(ev1, ev2, curItem=Element):
+def de_conjunctive_rule(ev1, ev2, curItem=Element) -> Evidence:
     """用矩阵法实现交组合的逆运算（QFRM 域内相除）。
 
-    在 commonality 域逐点相除，用于从 `ev1` 中撤回 `ev2` 的影响。要求 `ev2` 各个
-    commonality 分量非零，否则撤回没有定义；反变换后只保留大于阈值的有限分量。
+    在公共函数域逐点相除。遇到 0/0 时因子不唯一，取 0 作为候选值。
 
     Args:
         ev1 (Evidence): 被除的 mass 函数。
@@ -155,19 +198,20 @@ def de_conjunctive_rule(ev1, ev2, curItem=Element):
 
     Raises:
         ValueError: `ev2` 在 commonality 域某分量为 0，而 `ev1` 在同一分量上不为
-            0 时抛出——`ev1` 不能是 `ev2` 与某个 mass 函数的交组合结果。两者同为
-            0 的分量按 0 处理，不报错。
-        np.linalg.LinAlgError: `matrix_rule` 在矩阵不可逆时抛出。
+            0，或候选解反演后含超过容差的负质量。
+
+    Examples:
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> de_conjunctive_rule(source, source) == source
+        True
     """
-    fod = list(get_fod(ev1).union(get_fod(ev2)))
-    return matrix_rule(ev1, ev2, get_qfrm(len(fod)), fod, False)
+    return _standard_rule(ev1, ev2, "commonality", False)
 
 
-def disjunctive_rule(ev1, ev2, curItem=Element):
+def disjunctive_rule(ev1, ev2, curItem=Element) -> Evidence:
     """用矩阵法实现并组合（BFRM）。
 
-    FoD 取 `ev1` 与 `ev2` 单元素集合的并集并转成列表，变换矩阵为
-    `get_bfrm(len(fod))`，即在 belief 域逐点相乘后反变换。冲突保留在空集分量上，
+    FoD 取 `ev1` 与 `ev2` 单元素集合的并集，在子集和域逐点相乘后反变换。
     不做归一化。
 
     Args:
@@ -178,16 +222,19 @@ def disjunctive_rule(ev1, ev2, curItem=Element):
     Returns:
         Evidence: 并组合结果，只保留反变换后大于阈值的有限分量；冲突质量留在空集
         分量上，不做归一化。
+
+    Examples:
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> disjunctive_rule(source, source) == source
+        True
     """
-    fod = list(get_fod(ev1).union(get_fod(ev2)))
-    return matrix_rule(ev1, ev2, get_bfrm(len(fod)), fod)
+    return _standard_rule(ev1, ev2, "implicability", True)
 
 
-def de_disjunctive_rule(ev1, ev2, curItem=Element):
+def de_disjunctive_rule(ev1, ev2, curItem=Element) -> Evidence:
     """用矩阵法实现并组合的逆运算（BFRM 域内相除）。
 
-    在 belief 域逐点相除，用于从 `ev1` 中撤回 `ev2` 的影响。要求 `ev2` 的各个
-    belief 分量非零：`bel(B) = 0` 表示该子集上没有任何支持，撤回方向不可逆。
+    在子集和域逐点相除。遇到 0/0 时因子不唯一，取 0 作为候选值。
 
     Args:
         ev1 (Evidence): 被除的 mass 函数。
@@ -198,9 +245,11 @@ def de_disjunctive_rule(ev1, ev2, curItem=Element):
         Evidence: 逆组合结果，只保留反变换后大于阈值的有限分量。
 
     Raises:
-        ValueError: `ev2` 在 belief 域某分量为 0（该子集上没有任何支持），而
-            `ev1` 在同一分量上不为 0 时抛出；两者同为 0 的分量按 0 处理。
-        np.linalg.LinAlgError: `matrix_rule` 在矩阵不可逆时抛出。
+        ValueError: 非零数除以零，或候选解反演后含超过容差的负质量。
+
+    Examples:
+        >>> source = Evidence({Element({'A'}): 1.0})
+        >>> de_disjunctive_rule(source, source) == source
+        True
     """
-    fod = list(get_fod(ev1).union(get_fod(ev2)))
-    return matrix_rule(ev1, ev2, get_bfrm(len(fod)), fod, False)
+    return _standard_rule(ev1, ev2, "implicability", False)

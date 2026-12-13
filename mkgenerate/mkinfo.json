@@ -1,6 +1,14 @@
 {
   "site_name": "dstz (Dempster-Shafer Theory · ztxtech) PyPi package",
-  "site_description": "Documentation for the project",
+  "site_description": "DST、随机排列集、随机图集与证据深度学习",
+  "guide_navigation": [
+    {"Tutorials": [
+      {"从一份预报读懂证据": "guides/evidence.md"},
+      {"集合、排列、图与数值后端": "guides/structure.md"},
+      {"训练证据分类与回归模型": "guides/learning.md"}
+    ]},
+    {"算法、文献与功能对照": "guides/coverage.md"}
+  ],
   "repo_url": "https://github.com/ztxtech/dstz",
   "repo_name": "ztxtech/dstz",
   "theme": {

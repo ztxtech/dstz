@@ -1,0 +1,7 @@
+version = 1
+
+[categories.source]
+description = "DSTZ 的 Python 源码沿用 setuptools 收集的 dstz 包目录。"
+allowed = ["dstz/*.py", "dstz/**/*.py"]
+preferred = "dstz"
+severity = "block"

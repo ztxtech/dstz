@@ -12,7 +12,7 @@ from dstz.element.permutation import permutation_set
 
 
 def max_entropy_distribution(n, simple_generator, event_generator,
-                             component_generator=set, condition_func=None):
+                             component_generator=set, condition_func=None) -> Evidence:
     """在给定事件空间上构造最大熵 mass 函数。
 
     先由 `simple_generator(n)` 生成单元素空间 `ss`，再交给 `event_generator` 展开成
@@ -37,23 +37,24 @@ def max_entropy_distribution(n, simple_generator, event_generator,
 
     Returns:
         Evidence: 归一化后的 mass 函数，值之和为 1。权重为 0 的事件仍以 `0.0`
-        质量保留在结果中，不会被删除。
+            质量保留在结果中，不会被删除。
 
     Raises:
-        ZeroDivisionError: 所有事件权重之和为 0（如 `condition_func` 筛掉了全部
-        结果，或事件空间为空）时，归一化除零。
+        ZeroDivisionError: 事件空间非空但全部权重为零，无法归一化。
 
     Note:
         结果的键按 `es` 的迭代顺序插入；权重由 `float(count)` 生成，因此所有质量
         都是 `float`。
-    """
 
+    Examples:
+        >>> len(max_entropy_distribution(2, simple_space, powerset))
+        3
+    """
     res = Evidence()
     ss = simple_generator(n)
     # 物化成列表：下面要遍历两次，若传入的是一次性生成器，第二次会拿到空序列
     es = list(event_generator(ss))
 
-    # Compute a weight for each event in the distribution.
     for element in es:
         # 生成器可能直接给 Element，也可能给裸取值（如无权重的原始元组）
         item = element if isinstance(element, Element) else Element(element)
@@ -61,7 +62,6 @@ def max_entropy_distribution(n, simple_generator, event_generator,
             if condition_func else len(event_generator(component_generator(item)))
         res[item] = float(count)
 
-    # Normalize the weights to create a valid distribution.
     states = sum(res.values())
     for item in res:
         res[item] /= states
@@ -69,7 +69,7 @@ def max_entropy_distribution(n, simple_generator, event_generator,
     return res
 
 
-def max_deng_entropy_distribution(n):
+def max_deng_entropy_distribution(n) -> Evidence:
     """构造 Deng 熵意义下的最大熵 mass 函数。
 
     取 `simple_space(n)` 为单元素空间、`powerset` 为事件空间（不含空集），于是每个
@@ -85,11 +85,15 @@ def max_deng_entropy_distribution(n):
 
     Returns:
         Evidence: 归一化后的 mass 函数。
+
+    Examples:
+        >>> round(max_deng_entropy_distribution(2)[Element({'A', 'B'})], 2)
+        0.6
     """
     return max_entropy_distribution(n, simple_space, powerset)
 
 
-def max_rps_entropy_distribution(n):
+def max_rps_entropy_distribution(n) -> Evidence:
     """构造 RPS 熵意义下的最大熵 mass 函数。
 
     取 `simple_space(n)` 为单元素空间、`permutation_set` 为事件空间，焦点元素是有序
@@ -105,5 +109,9 @@ def max_rps_entropy_distribution(n):
 
     Returns:
         Evidence: 归一化后的 mass 函数，键为排列构成的 `Element`。
+
+    Examples:
+        >>> max_rps_entropy_distribution(2)[Element(('A', 'B'))]
+        0.4
     """
     return max_entropy_distribution(n, simple_space, permutation_set)

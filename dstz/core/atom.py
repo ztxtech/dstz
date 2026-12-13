@@ -9,7 +9,8 @@
 """
 
 from abc import ABC, abstractmethod
-from typing import Hashable
+from typing import Any, Hashable, Iterator, Sequence
+
 
 class Item(ABC):
     """以指定属性集合作为身份标识的抽象基类。
@@ -22,13 +23,21 @@ class Item(ABC):
             `Element` 并不使用它。
     """
 
-    def __init__(self):
-        """初始化 `Item`，把内部槽位 `_value` 置为 `None`。"""
+    def __init__(self) -> None:
+        """将基类的内部槽位置空。
+
+        Returns:
+            None: 只初始化当前对象。
+
+        Examples:
+            >>> Element('A')._value is None
+            True
+        """
         self._value = None
 
     @property
     @abstractmethod
-    def idattr(self):
+    def idattr(self) -> Sequence[str]:
         """返回参与身份判定的属性名序列。
 
         子类必须实现本属性。列出的名字要能被 `getattr` 取到，取值可哈希
@@ -36,11 +45,15 @@ class Item(ABC):
         按这些属性计算。
 
         Returns:
-            list 或 tuple：属性名序列，例如 `['value']`。
-        """
-        pass
+            Sequence[str]: 标识属性名。子类须指定具体的标识。
 
-    def __eq__(self, other):
+        Examples:
+            >>> Element('A').idattr
+            ['value']
+        """
+        return ()
+
+    def __eq__(self, other) -> bool:
         """按 `idattr` 列出的属性比较两个对象是否相等。
 
         先做类型检查：`other` 必须是 `type(self)` 的实例（`isinstance`
@@ -54,12 +67,16 @@ class Item(ABC):
         Returns:
             bool: 类型匹配且所有标识属性取值都相等时为 `True`，否则为
                 `False`。
+
+        Examples:
+            >>> Element({'A'}) == Element({'A'})
+            True
         """
         if not isinstance(other, type(self)):
             return False
         return all(getattr(self, attr) == getattr(other, attr) for attr in self.idattr)
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """按 `idattr` 属性的取值计算哈希值。
 
         逐个取标识属性，取值不可哈希时（`isinstance(value, Hashable)`
@@ -70,6 +87,10 @@ class Item(ABC):
 
         Returns:
             int: 由标识属性元组算出的哈希值。
+
+        Examples:
+            >>> hash(Element({'A', 'B'})) == hash(Element({'B', 'A'}))
+            True
         """
         attrs = []
         for attr in self.idattr:
@@ -91,26 +112,37 @@ class Element(Item):
         value (Any): 元素承载的取值，默认 `None`。
     """
 
-    def __init__(self, value=None):
+    def __init__(self, value=None) -> None:
         """初始化 `Element` 并保存取值。
 
         Args:
             value (Any, optional): 元素取值，原样保存，不做拷贝、不做类型
                 检查。默认为 `None`。
+
+        Returns:
+            None: 将取值保存在当前对象上，作为字典键时应保持该取值不变。
+
+        Examples:
+            >>> Element(('B', 'A')).value
+            ('B', 'A')
         """
         super(Element, self).__init__()
         self.value = value
 
     @property
-    def idattr(self):
+    def idattr(self) -> list:
         """返回身份标识属性名。
 
         Returns:
             list: 固定为 `['value']`，即相等性与哈希只取决于 `value`。
+
+        Examples:
+            >>> Element(1).idattr
+            ['value']
         """
         return ['value']
 
-    def __str__(self):
+    def __str__(self) -> str:
         """返回取值的文本形式，不带 `Element(...)` 外壳。
 
         等价于 `str(self.value)`，例如 `str(Element({'A', 'B'}))` 得到
@@ -118,10 +150,14 @@ class Element(Item):
 
         Returns:
             str: `str(self.value)` 的结果。
+
+        Examples:
+            >>> str(Element('rain'))
+            'rain'
         """
         return str(self.value)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """返回与 `__str__` 完全一致的表示。
 
         因此 `Element` 被放进 set、dict、tuple 时，显示的是裸取值而不是
@@ -129,10 +165,14 @@ class Element(Item):
 
         Returns:
             str: `str(self.value)` 的结果。
+
+        Examples:
+            >>> repr(Element((2, 1)))
+            '(2, 1)'
         """
         return self.__str__()
 
-    def __len__(self):
+    def __len__(self) -> int:
         """返回 `len(self.value)`，使 `len(element)` 可用。
 
         本类未定义 `__bool__`，真值判断因此走本方法：`Element(set())` 与
@@ -144,10 +184,14 @@ class Element(Item):
         Raises:
             TypeError: `value` 不支持 `len()` 时（如 `int`）由内置 `len()`
                 直接抛出，本方法不拦截。
+
+        Examples:
+            >>> len(Element({'red', 'blue'}))
+            2
         """
         return len(self.value)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Any]:
         """按 `value` 的成员逐个产出，字符串与不可迭代取值都产出空序列。
 
         只要 `value` 有 `__iter__` 且不是 `str` 就逐个 `yield`；其余情况
@@ -157,12 +201,19 @@ class Element(Item):
 
         Yields:
             Any: `value` 中的一个成员。
+
+        Returns:
+            None: 遍历结束，不返回额外值。
+
+        Examples:
+            >>> list(Element(('red', 'blue')))
+            ['red', 'blue']
         """
         if hasattr(self.value, '__iter__') and not isinstance(self.value, str):
             yield from self.value
 
 
-def atom_set(value):
+def atom_set(value) -> set:
     """把 `Element.value` 规整成"搭在该取值上的原子集合"。
 
     `Element.value` 有两种形态：焦点元素持有原子容器（DST 为 `set`、RPS 为
@@ -175,6 +226,10 @@ def atom_set(value):
 
     Returns:
         set: 该取值对应的原子集合；标量与字符串返回单元素集合。
+
+    Examples:
+        >>> atom_set('red') == {'red'}
+        True
     """
     if isinstance(value, (str, bytes)) or not hasattr(value, '__iter__'):
         return {value}

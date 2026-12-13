@@ -15,7 +15,7 @@ version = "0.0.8"
 authors = [
     { name = "Tianxiang Zhan", email = "zhantianxianguestc@hotmail.com" },
 ]
-description = "一个轻量、易用的Python证据理论库，专注于Dempster-Shafer理论及其扩展。"
+description = "支持 Dempster-Shafer 理论、随机排列集、随机图集和证据深度学习的 Python 库。"
 readme = "README.md"
 # 3.7 / 3.8 已停止维护；CI 覆盖 3.9–3.13。
 requires-python = ">=3.9"
@@ -32,6 +32,9 @@ keywords = [
     "reasoning",
     "Deng entropy",
     "random permutation set",
+    "random graph set",
+    "evidential deep learning",
+    "evidential clustering",
 ]
 
 # PyPI 分类器，帮助用户发现项目。许可证改用 SPDX 表达式后不再重复声明许可证分类器。
@@ -54,6 +57,12 @@ classifiers = [
 dependencies = [
     "numpy",
 ]
+
+[project.optional-dependencies]
+torch = ["torch>=2"]
+jax = ["jax>=0.8.1"]
+plot = ["matplotlib>=3.6"]
+edl = ["scipy>=1.9"]
 
 # 项目链接，显示在 PyPI 侧边栏。
 [project.urls]

@@ -1,5 +1,5 @@
-site_name: "dstz (Dempster-Shafer Theory \xB7 ztxtech) PyPi package"
-site_description: Documentation for the project
+site_name: dstz (Dempster-Shafer Theory · ztxtech) PyPi package
+site_description: DST、随机排列集、随机图集与证据深度学习
 repo_url: https://github.com/ztxtech/dstz
 repo_name: ztxtech/dstz
 theme:
@@ -21,32 +21,49 @@ theme:
   - content.tabs.link
 nav:
 - Home: index.md
+- Tutorials:
+  - 从一份预报读懂证据: guides/evidence.md
+  - 集合、排列、图与数值后端: guides/structure.md
+  - 训练证据分类与回归模型: guides/learning.md
+- 算法、文献与功能对照: guides/coverage.md
 - API Reference:
   - Api Overview: api/index.md
+  - Clustering: api/clustering.md
   - Core:
     - Core Overview: api/core/index.md
     - Atom: api/core/atom.md
     - Distribution: api/core/distribution.md
+  - EDL: api/edl.md
   - Element:
     - Element Overview: api/element/index.md
     - Combination: api/element/combination.md
+    - Graph: api/element/graph.md
     - Permutation: api/element/permutation.md
+  - ENN: api/enn.md
   - Evpiece:
     - Evpiece Overview: api/evpiece/index.md
+    - Decision: api/evpiece/decision.md
+    - Decomposition: api/evpiece/decomposition.md
     - Dual: api/evpiece/dual.md
+    - Frame: api/evpiece/frame.md
+    - Fusion: api/evpiece/fusion.md
+    - Sampling: api/evpiece/sampling.md
     - Single: api/evpiece/single.md
   - Math:
     - Math Overview: api/math/index.md
+    - Backend: api/math/backend.md
     - Func: api/math/func.md
     - Matrix:
       - Matrix Overview: api/math/matrix/index.md
       - Const: api/math/matrix/const.md
       - Dual: api/math/matrix/dual.md
       - Func: api/math/matrix/func.md
+      - Transforms: api/math/matrix/transforms.md
     - Stat:
       - Stat Overview: api/math/stat/index.md
       - Distribution: api/math/stat/distribution.md
       - Moment: api/math/stat/moment.md
+  - Visualization: api/visualization.md
 plugins:
 - search
 - mkdocstrings:
@@ -55,3 +72,7 @@ plugins:
         options:
           show_root_heading: true
           show_source: true
+          docstring_style: google
+          docstring_options:
+            returns_named_value: false
+            returns_multiple_items: false

@@ -1,3 +1,7 @@
+"""在独立输出目录生成 MkDocs 配置、教程副本和 API 页面。"""
+
+from __future__ import annotations
+
 import argparse
 import json
 import shutil
@@ -8,7 +12,19 @@ import yaml
 
 
 def load_or_create_config(config_path: Path) -> dict | None:
-    """加载配置，如果不存在则创建模板并返回 None。"""
+    """读取 JSON 配置，首次使用时在指定路径写入模板。
+
+    Args:
+        config_path: 配置文件路径。
+
+    Returns:
+        dict | None: 已有配置的内容。首次创建模板时返回 None。
+
+    Examples:
+        >>> isinstance(load_or_create_config(Path("mkgenerate/mkinfo.json")), dict)
+        从 'mkgenerate/mkinfo.json' 加载配置...
+        True
+    """
     if config_path.exists():
         print(f"从 '{config_path}' 加载配置...")
         with open(config_path, 'r', encoding='utf-8') as f:
@@ -46,8 +62,23 @@ def load_or_create_config(config_path: Path) -> dict | None:
         return None
 
 
-def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Path):
-    """为 Python 文件创建对应的 Markdown 文件并填充 mkdocstrings 引用。"""
+def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Path) -> None:
+    """写入一个指向 Python 模块的 mkdocstrings 页面。
+
+    Args:
+        md_path: 输出页面的路径。
+        package_name: 可导入的顶层包名。
+        py_path: 要导出文档的模块文件。
+        src_root: 顶层包目录。
+
+    Returns:
+        None: 创建所需的父目录并写入页面。
+
+    Examples:
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as folder:
+        ...     create_md_file(Path(folder) / 'edl.md', 'dstz', Path('dstz/edl.py'), Path('dstz'))
+    """
     relative_py_path = py_path.relative_to(src_root)
     module_path_parts = list(relative_py_path.parts)
     module_path_parts[-1] = module_path_parts[-1].replace('.py', '')
@@ -63,7 +94,19 @@ def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Pa
 
 
 def build_nav_recursive(current_dir: Path, docs_root: Path) -> list:
-    """递归构建导航结构。"""
+    """按文件名构建 API 导航，优先展示各级索引。
+
+    Args:
+        current_dir: 当前 API 目录。
+        docs_root: 页面路径的起点。
+
+    Returns:
+        list: MkDocs 使用的嵌套导航列表。
+
+    Examples:
+        >>> build_nav_recursive(Path("docs/api"), Path("docs"))[0]
+        {'Api Overview': 'api/index.md'}
+    """
     nav = []
     items = sorted(list(current_dir.iterdir()))
     index_file = current_dir / 'index.md'
@@ -78,14 +121,25 @@ def build_nav_recursive(current_dir: Path, docs_root: Path) -> list:
             if sub_nav:
                 nav.append({item.name.replace('_', ' ').capitalize(): sub_nav})
         elif item.is_file() and item.suffix == '.md':
-            title = item.stem.replace('_', ' ').capitalize()
+            title = (item.stem.upper() if item.stem in {'edl', 'enn'}
+                     else item.stem.replace('_', ' ').capitalize())
             path = item.relative_to(docs_root).as_posix()
             nav.append({title: path})
     return nav
 
 
-def main():
-    """主执行函数"""
+def main() -> None:
+    """读取命令行路径和配置，生成完整文档目录。
+
+    Returns:
+        None: 重建指定的输出目录。只应使用独立的生成目录。
+
+    Examples:
+        ```python
+        import subprocess
+        subprocess.run([sys.executable, 'mkgenerate/generate_docs.py', 'dstz'], check=True)
+        ```
+    """
     script_dir = Path(__file__).resolve().parent
 
     parser = argparse.ArgumentParser(
@@ -156,7 +210,8 @@ def main():
 
     # --- 5. 生成 API 文档 ---
     for py_file in src_path.rglob("*.py"):
-        if "__pycache__" in py_file.parts: continue
+        if "__pycache__" in py_file.parts:
+            continue
         relative_path = py_file.relative_to(src_path)
         md_file = relative_path.with_suffix(
             '.md') if py_file.name != '__init__.py' else relative_path.parent / 'index.md'
@@ -166,9 +221,13 @@ def main():
 
     # --- 6. 生成导航和 mkdocs.yml ---
     nav_structure = [{'Home': 'index.md'}]
+    if config.get('guide_navigation'):
+        shutil.copytree(script_dir.parent / 'docs' / 'guides', docs_path / 'guides')
+        nav_structure.extend(config['guide_navigation'])
     if api_docs_path.is_dir():
         api_nav = build_nav_recursive(api_docs_path, docs_path)
-        if api_nav: nav_structure.append({'API Reference': api_nav})
+        if api_nav:
+            nav_structure.append({'API Reference': api_nav})
 
     mkdocs_config = {
         'site_name': config['site_name'], 'site_description': config['site_description'],
@@ -178,14 +237,22 @@ def main():
             'search',
             {'mkdocstrings': {
                 'handlers': {'python': {
-                    'options': {'show_root_heading': True, 'show_source': True}
+                    'options': {
+                        'show_root_heading': True, 'show_source': True,
+                        'docstring_style': 'google',
+                        'docstring_options': {
+                            'returns_named_value': False,
+                            'returns_multiple_items': False,
+                        },
+                    }
                 }}
             }}
         ],
     }
 
     with open(output_path / 'mkdocs.yml', 'w', encoding='utf-8') as f:
-        yaml.dump(mkdocs_config, f, sort_keys=False, default_flow_style=False, indent=2)
+        yaml.dump(mkdocs_config, f, sort_keys=False, default_flow_style=False, indent=2,
+                  allow_unicode=True)
     print("mkdocs.yml 文件已生成。")
 
     print(f"\n🎉 成功! 文档骨架已在 '{output_path}' 目录中生成。")

@@ -10,21 +10,49 @@
 
 ## 简介
 
-`dstz`是一个用于证据理论的Python包，提供了一系列工具和函数，帮助用户处理和应用证据理论。
+`dstz` 让一份证据保留暂时无法区分的可能性。用 `Element` 表示集合、排列或有向图，用 `Evidence` 保存各焦元的质量。可以直接组合两份证据，也可以从网络输出或聚类结果得到质量分配。
 
 ## 安装
 
-使用`pip`安装`dstz`:
+已发布的版本可用 `python -m pip install dstz` 安装。使用当前仓库的新增功能时，在仓库根目录安装开发版。
 
 ```bash
-pip install dstz
+python -m pip install -e .
 ```
 
-要求 Python >= 3.9。
+基础包需要 Python 3.9 或以上版本和 NumPy。完整示例建议用 Python 3.12。
+
+| 用途 | 在仓库根目录执行 |
+| --- | --- |
+| 焦元与信任区间绘图 | `python -m pip install -e '.[plot]'` |
+| NumPy 特殊函数、PyTorch 训练和六视图数据读取 | `python -m pip install -e '.[edl,torch]'` |
+| JAX 自动求导，要求 Python 3.11 或以上版本 | `python -m pip install -e '.[jax]'` |
+
+## 从模型输出到融合
+
+两台设备分别给出下雨和不下雨的支持量。`to_evidence` 为单类和全集分配质量，`ds_rule` 组合两个独立来源。
+
+```python
+from dstz import Element, ds_rule, edl, plot_evidence, use_backend
+
+classes = ["rain", "dry"]
+radar = edl.to_evidence([2, 0], classes)
+station = edl.to_evidence([0, 2], classes)
+combined = ds_rule(radar, station)
+print(combined[Element(set(classes))])
+
+with use_backend("numpy"):
+    fused = edl.fuse_views([[2, 0], [0, 2]])
+    print(edl.dirichlet(fused).probability.tolist())
+```
+
+融合后还有三分之一的质量留在全集，两个类别的预测概率各为 0.5。安装绘图扩展后用 `plot_evidence(combined).savefig("weather.svg")` 导出。排列和图证据用 `plot_focals`。
+
+将 `use_backend` 的参数换成 `"torch"` 或 `"jax"` 即可切换数组计算。训练时保留张量，转成 `Evidence` 时结束自动求导。经典合取 `conjunctive_rule` 保留空集质量，`ds_rule` 按非空质量之和归一化，完全冲突时抛出 `ValueError`。
 
 ## 例子
 
-仓库中的示例脚本用模块方式运行，例如：
+仓库中的示例脚本用模块方式运行。
 
 ```bash
 git clone https://github.com/ztxtech/dstz.git
@@ -33,7 +61,7 @@ pip install -e .
 python -m example.space_example
 ```
 
-直接运行 `python example/space_example.py` 会因为包路径不在 `sys.path` 上而报 `ModuleNotFoundError`，请始终用 `python -m example.<脚本名>`。
+在仓库根目录运行 `python -m example.<脚本名>`，确保解释器能找到本地包。
 
 - 见[`./example/conflict_example.py`](https://github.com/ztxtech/dstz/blob/main/example/conflict_example.py)
   中实现了一个经典的证据冲突的融合。
@@ -51,7 +79,22 @@ python -m example.space_example
 
 ## 文档
 
-完整的[API文档](https://dstz.readthedocs.io/)和使用指南可在项目主页上找到。
+在 [在线文档](https://dstz.readthedocs.io/) 的 Tutorials 栏目或仓库的 `docs/guides/` 中按顺序阅读。
+
+1. `evidence.md` 从天气预报入门，比较冲突处理、规范分解与框架变换。
+2. `structure.md` 介绍随机排列集、随机图集、快速变换与信息量。
+3. `learning.md` 训练分类、回归与多视图证据模型，演示原型层和证据聚类。
+4. `coverage.md` 对照其他证据库，列出文献、复现范围与尚缺功能。
+
+在全功能环境中运行测试、教程和严格文档构建。两个独立对照库的安装版本见 `.github/workflows/ci.yml`。
+
+```bash
+python -m pip install -e '.[edl,plot,torch,jax]' pytest -r docs/requirements.txt
+python -m pytest
+python -m pytest --doctest-modules dstz
+python -m pytest --doctest-glob='*.md' docs/guides
+python -m mkdocs build --strict
+```
 
 ## 发布
 

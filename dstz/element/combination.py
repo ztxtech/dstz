@@ -6,10 +6,35 @@
 
 from itertools import combinations
 
-from dstz.core.atom import Element
+from dstz.core.atom import Element, atom_set
+from dstz.element.graph import Graph
 
 
-def _raw_atoms(items):
+def focal_set(value: object) -> set:
+    """将 DST 焦元规整为原子集合，阻止排列或图被隐式投影。
+
+    Args:
+        value: 集合、标量或包装这两类取值的 `Element`，字符串表示一个原子。
+
+    Returns:
+        set: 焦元的原子集合。允许将二元组放在集合内表示积空间原子。
+
+    Raises:
+        TypeError: 传入图、排列或其他非集合容器。
+
+    Examples:
+        >>> focal_set('red') == {'red'}
+        True
+    """
+    if isinstance(value, Element):
+        value = value.value
+    if isinstance(value, Graph) or (hasattr(value, "__iter__") and not isinstance(
+            value, (set, frozenset, str, bytes))):
+        raise TypeError("DST 需要集合或标量，请先显式投影 RPS 排列或图焦元")
+    return atom_set(value)
+
+
+def _raw_atoms(items) -> list:
     """取出元素序列里的原始原子取值。
 
     `simple_space` 里的元素通常是 `Element`，而用户也可能直接传入裸标量
@@ -24,11 +49,15 @@ def _raw_atoms(items):
     Returns:
         list: 与输入等长的列表，`Element` 成员被替换为其 `.value`，其余成员
             原样保留。
+
+    Examples:
+        >>> _raw_atoms([Element('A'), 'B'])
+        ['A', 'B']
     """
     return [getattr(item, "value", item) for item in items]
 
 
-def simple_space(n):
+def simple_space(n) -> set:
     """生成由前 `n` 个大写字母组成的单元素空间。
 
     第 i 个元素的取值是 `chr(ord('A') + i)`，即从 `'A'` 开始按字母表顺序
@@ -54,7 +83,7 @@ def simple_space(n):
     return {Element(chr(ord('A') + i)) for i in range(n)}
 
 
-def powerset(simple_space, allow_empty=False):
+def powerset(simple_space, allow_empty=False) -> set:
     """求给定元素集合的幂集，每个子集包装成一个 `Element`。
 
     对参数中的元素做 `itertools.combinations`，按子集大小从 `start_index`

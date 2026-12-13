@@ -24,7 +24,7 @@ from itertools import combinations, permutations
 from dstz.core.atom import Element
 
 
-def _raw_atoms(items):
+def _raw_atoms(items) -> list:
     """取出元素序列里的原始原子取值。
 
     `simple_space` 里的元素通常是 `Element`，而用户也可能直接传入裸标量
@@ -38,11 +38,15 @@ def _raw_atoms(items):
     Returns:
         list: 与输入等长的列表，`Element` 成员被替换为其 `.value`，其余成员
             原样保留。
+
+    Examples:
+        >>> _raw_atoms([Element('B'), 'A'])
+        ['B', 'A']
     """
     return [getattr(item, "value", item) for item in items]
 
 
-def permutation_set(simple_space, allow_empty=False):
+def permutation_set(simple_space, allow_empty=False) -> set:
     """枚举给定空间中所有子集的所有排列，每个排列包装成一个 `Element`。
 
     对子集大小从 `start_index` 枚举到 `len(simple_space)`，先用
@@ -77,7 +81,7 @@ def permutation_set(simple_space, allow_empty=False):
     return {Element(tuple(_raw_atoms(perm))) for perm in res}
 
 
-def left_intersection(a, b):
+def left_intersection(a, b) -> tuple:
     """求两个排列事件的左交（left intersection, LI）。
 
     按 Deng 的定义，左交保留 `a` 中所有同时出现在 `b` 里的元素，次序沿用 `a`，
@@ -104,7 +108,7 @@ def left_intersection(a, b):
     return tuple(x for x in a if x in right)
 
 
-def order_code_intersection(a, b):
+def order_code_intersection(a, b) -> list[tuple]:
     """求两个有序序列的公共元素，并按合并后的位置码把它们排成若干顺序。
 
     这是 Wang 正交和使用的顺序码交，与 `left_intersection` 不是同一个算子。
@@ -137,7 +141,7 @@ def order_code_intersection(a, b):
         [('c', 'b')]
     """
 
-    def swap_key_value(input_dict):
+    def swap_key_value(input_dict) -> dict:
         """把“元素 -> 位置码”的字典翻转为“位置码 -> 元素列表”。
 
         同一个位置码对应多个元素时，这些元素按它们在原字典中的插入顺序追加到
@@ -148,6 +152,10 @@ def order_code_intersection(a, b):
 
         Returns:
             dict: 新字典，键是原字典的值，值是由原字典的键组成的列表。
+
+        Examples:
+            >>> swap_key_value({'red': 1, 'blue': 1})
+            {1: ['red', 'blue']}
         """
         output_dict = {}
         for key, value in input_dict.items():
