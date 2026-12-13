@@ -62,12 +62,53 @@ def test_aligned_fractions() -> None:
     page = "    a        z\nx =   and y =    (12)\n    b        t"
     assert fraction_hints(page, "(12)") == ["x = a / b", "y = z / t"]
     assert fraction_hints("     N\nu =        (5)\n     D", "(5)") == ["u = N / D"]
+    paired = "       ek        K\nbk =      and u = ,       (1)\n       S         S"
+    assert fraction_hints(paired, "(1)") == ["bk = ek / S", "u = K / S"]
     assert fraction_hints(page, "(1)") == []
     for invalid in (
         page.replace("b", " b"), page.replace("a  ", "a+c"), page.replace("x = ", "x =1"),
         page + "\nSee (12)", "x =    (12)", "    a\nx =   (12)\n    denominator",
+        page.replace("and", "+  "), page.replace("x =", "-x="),
+        page + "\nSee （12）", page + "\nSee ( 12 )",
     ):
         assert fraction_hints(invalid, "(12)") == []
+
+
+@pytest.mark.parametrize("line", [
+    "u =   + 1    (1)", "u =     × c   (1)", "-u =        (1)",
+    "u =      (1) (1)", "u =      (1) residual", "u =      (1)   + 1",
+])
+def test_ambiguous_fraction(line: str) -> None:
+    """拒绝把复合公式的一部分或重复编号的排版当成简单分式。
+
+    Args:
+        line: 包含额外运算、正文或歧义编号的公式行。
+
+    Returns:
+        None: 确认保留原文且不附加分式提示。
+
+    Examples:
+        >>> test_ambiguous_fraction("u =   + 1    (1)")
+    """
+    assert fraction_hints(f"    K\n{line}\n    S", "(1)") == []
+
+
+def test_fraction_at_excerpt_boundary() -> None:
+    r"""选段刚好截到分母的第一个符号时，不能据此推断完整分式。
+
+    Returns:
+        None: 核对分母后仍有运算或编号的情况，以及完整行结束的情况。
+
+    Examples:
+        >>> test_fraction_at_excerpt_boundary()
+    """
+    formula = "\n    K\nu =      (1)\n    S"
+    text = "a" * (2300 - len(formula)) + formula
+    for suffix in (" + T", " (1)", "um", " " * 10000 + "+ T"):
+        page = select_pages(text + suffix, "式 (1)")[1]
+        assert "u =      (1)" in page and len(page) <= 9500
+        assert fraction_hints(page, "(1)") == []
+    assert fraction_hints(select_pages(text + "\nAppendix", "式 (1)")[1], "(1)") == ["u = K / S"]
 
 
 def test_default_budget() -> None:

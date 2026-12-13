@@ -21,6 +21,14 @@
 
 ```
 
+这两个例子都是二分类。再换成三分类的 `[1, 1, 1]`，总强度为 `2 + 2 + 2 = 6`，所以 `u = 3 / 6 = 0.5`。如果代码把类别数写死为 2，就会算出 `2 / (3 + 2) = 0.4`。
+
+```pycon
+>>> edl.dirichlet([1, 1, 1]).uncertainty.item()
+0.5
+
+```
+
 ## 查看结果
 
 1. 提交后，在 [Actions 的论文复现列表](https://github.com/ztxtech/dstz/actions/workflows/paper.yml)中找到对应的 `Issue #编号`，打开运行摘要。

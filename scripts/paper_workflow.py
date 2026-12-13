@@ -82,7 +82,7 @@ def prepare(work: Path, doi: str, focus: str) -> None:
         focus: 目标算法或公式，空串表示自动选段。
 
     Returns:
-        None: 在工作目录中保存选段，仅将来源摘要放入 `review`。
+        None: 在工作目录中保存选段，将运行编号、运行次数和来源摘要放入 `review`。
 
     Raises:
         ValueError: 没有公开 PDF、转换失败或缺少文字。
@@ -94,7 +94,10 @@ def prepare(work: Path, doi: str, focus: str) -> None:
     work.mkdir()
     review = work / "review"
     review.mkdir()
-    report = {"doi": doi, "base": os.getenv("GITHUB_SHA"), "stage": "download"}
+    report = {
+        "doi": doi, "base": os.getenv("GITHUB_SHA"), "stage": "download",
+        "run_id": os.getenv("GITHUB_RUN_ID"), "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+    }
     _save(review / "report.json", report)
     pdf, source = download_paper(doi)
     report.update(stage="extract", host=urlsplit(source).hostname,

@@ -79,8 +79,8 @@ def locate_equation(pages: dict[int, str], focus: str) -> Optional[tuple[int, st
 def fraction_hints(page: str, anchor: str) -> list[str]:
     r"""从编号公式上下两行的对齐位置辨认简单分式。
 
-    `pdftotext -layout` 可能丢失分数线。仅在等号右侧留白、上下两行的
-    单个符号同列且逐一对应时给出提示。复杂分子、跨栏文字和错位排版保留原文。
+    `pdftotext -layout` 可能丢失分数线。仅在编号唯一、上下两行的短符号
+    同列且逐一对应时给出提示。整行只允许简单赋值、分隔符和末尾的编号。
 
     Args:
         page: 保留空格和换行的 PDF 页内选段。
@@ -93,25 +93,37 @@ def fraction_hints(page: str, anchor: str) -> list[str]:
         >>> fraction_hints("    a\nx =      (7)\n    b", "(7)")
         ['x = a / b']
     """
+    target = _LABEL.fullmatch(anchor)
+    if not target:
+        return []
     lines = page.splitlines()
     positions = [
-        index for index, line in enumerate(lines)
-        if any(" ".join(label[0].split()) == anchor for label in _LABEL.finditer(line))
+        (index, label) for index, line in enumerate(lines) for label in _LABEL.finditer(line)
+        if label[1].casefold() == target[1].casefold()
     ]
-    if len(positions) != 1 or not 0 < positions[0] < len(lines) - 1:
+    if len(positions) != 1:
         return []
-    index = positions[0]
+    index, label = positions[0]
+    if not 0 < index < len(lines) - 1 or lines[index][label.end():].strip():
+        return []
     above = list(re.finditer(r"\S+", lines[index - 1]))
     below = list(re.finditer(r"\S+", lines[index + 1]))
-    line = lines[index]
+    line = lines[index][:label.start()]
     assignments = list(re.finditer(r"\b([^\W\d_]\w{0,3})\s*=", line))
-    if not len(above) == len(below) == len(assignments):
+    if not assignments or not len(above) == len(below) == len(assignments):
+        return []
+    if line[:assignments[0].start()].strip():
         return []
     hints = []
     for position, left in enumerate(assignments):
         top, bottom = above[position], below[position]
+        end = max(top.end(), bottom.end())
+        last = position + 1 == len(assignments)
+        stop = len(line) if last else assignments[position + 1].start()
+        separator = r"[,，;；.。]?" if last else r"[,，;；]?(?:\s*(?:and|和|与))?"
         if (top.start() != bottom.start() or not 0 <= top.start() - left.end() <= 4
-                or line[left.end():max(top.end(), bottom.end())].strip()
+                or end > stop or line[left.end():end].strip()
+                or not re.fullmatch(separator, line[end:stop].strip(), re.IGNORECASE)
                 or not all(re.fullmatch(r"\w{1,4}", token[0]) for token in (top, bottom))):
             return []
         hints.append(f"{left[1]} = {top[0]} / {bottom[0]}")
@@ -127,6 +139,7 @@ def select_pages(text: str, focus: str) -> dict[int, str]:
 
     Returns:
         dict[int, str]: 从 1 起算的页码及页内原文，总长至多 9500 字符。
+            编号公式的下一行若被截断，用省略号标明分母可能不完整。
 
     Raises:
         ValueError: 所有页面均无可读文字。
@@ -172,8 +185,15 @@ def select_pages(text: str, focus: str) -> dict[int, str]:
         if any(abs(start - pos) < 2300 for pos in selected.get(number, {})):
             continue
         separator = 3 if number in selected else 0
-        end = start + min(2300, remaining - separator)
-        part = pages[number - 1][start:end].strip()
+        page = pages[number - 1]
+        budget = remaining - separator
+        end = start + min(2300, budget)
+        part = page[start:end]
+        tail = part.rsplit("\n", 2)
+        if (end < len(page) and page[end] != "\n" and len(tail) > 1
+                and tail[-1].strip() and _LABEL.search(tail[-2])):
+            part = part[:budget - 1] + "…"
+        part = part.strip()
         if part:
             selected.setdefault(number, {})[start] = part
             remaining -= len(part) + separator

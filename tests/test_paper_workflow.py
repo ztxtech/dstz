@@ -93,9 +93,9 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     model = subprocess.CompletedProcess([], 0, json.dumps(dict(_DRAFT, anchor="(1)")).encode()
                                         + b" [end of text]\n")
     checked = subprocess.CompletedProcess([], code, log)
-    with patch.object(workflow, "download_paper", return_value=pdf), patch.object(
-        workflow.subprocess, "run", side_effect=[converted, model, checked]
-    ) as run:
+    with patch.dict(os.environ, GITHUB_RUN_ID="8123", GITHUB_RUN_ATTEMPT="2"), \
+            patch.object(workflow, "download_paper", return_value=pdf), \
+            patch.object(workflow.subprocess, "run", side_effect=[converted, model, checked]) as run:
         workflow.prepare(work, _DOI, _FOCUS)
         (work / "engine").mkdir()
         (work / "engine/llama-cli").touch()
@@ -116,6 +116,7 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     review = work / "review"
     assert {path.name for path in review.iterdir()} == {"report.json", "candidate.patch", "pytest.txt"}
     report = json.loads((review / "report.json").read_text(encoding="utf-8"))
+    assert report["run_id"] == "8123" and report["run_attempt"] == "2"
     assert report["stage"] == stage and report["pytest_exit"] == code
     assert report["page"] == 3 and "discard" not in str(report)
     assert report["pages"] == [3] and report["equation"] == report["anchor"] == "(1)"
@@ -135,6 +136,33 @@ def test_stages(tmp_path: Path, code: int, log: bytes, stage: str) -> None:
     assert (review / "pytest.txt").read_bytes() == log
     assert not (work / "candidate/.git").exists()
     assert "pytest.approx(0.5" in (review / "candidate.patch").read_text(encoding="utf-8")
+
+
+def test_compound_formula(tmp_path: Path) -> None:
+    """检查复合公式的原文能进入提示词，且审查报告与提示词都不包含截短的分式。
+
+    Args:
+        tmp_path: 用于存放模拟下载和选段的独立目录。
+
+    Returns:
+        None: 核对公式定位、原文及分式提示的缺省行为。
+
+    Examples:
+        >>> callable(test_compound_formula)
+        True
+    """
+    work = tmp_path / "paper"
+    text = "Definition\n    K\nu =   + 1    (1)\n    S"
+    converted = subprocess.CompletedProcess([], 0, text.encode())
+    with patch.object(workflow, "download_paper", return_value=(b"%PDF", "https://arxiv.org/pdf")), \
+            patch.object(workflow, "_sandbox", return_value=converted):
+        workflow.prepare(work, _DOI, _FOCUS)
+    report = json.loads((work / "review/report.json").read_text(encoding="utf-8"))
+    pages = json.loads((work / "pages.json").read_text(encoding="utf-8"))
+    message = workflow.prompt({1: pages["1"]}, _FOCUS)
+    data = json.loads(message.split("<|im_start|>user\n")[1].split("<|im_end|>")[0])
+    assert report["equation"] == "(1)" and data["pages"] == {"1": text}
+    assert "layout_fractions" not in report and "layout_fractions" not in data
 
 
 def test_extraction_timeout(tmp_path: Path) -> None:
@@ -283,6 +311,8 @@ def test_workflow_contract() -> None:
     yaml = pytest.importorskip("yaml")
     github = Path(__file__).resolve().parents[1] / ".github"
     config = yaml.safe_load((github / "workflows/paper.yml").read_text(encoding="utf-8"))
+    events = config.get("on") or config[True]
+    assert set(events["issues"]["types"]) == {"opened", "edited"}
     assert config["run-name"].endswith("}}") and "Issue #{0}" in config["run-name"]
     assert config["permissions"] == {"contents": "read"}
     steps = config["jobs"]["draft"]["steps"]
@@ -292,4 +322,6 @@ def test_workflow_contract() -> None:
     values = {"title": "Paper", "doi": _DOI, "focus": _FOCUS}
     body = "\n\n".join(f"### {field['attributes']['label']}\n\n{values[field['id']]}"
                        for field in form["body"] if field["type"] == "input")
+    inputs = {name: values[name] for name in events["workflow_dispatch"]["inputs"]}
+    assert workflow.parse_request({"inputs": inputs}) == (_DOI, _FOCUS)
     assert workflow.parse_request({"action": "opened", "issue": {"body": body}}) == (_DOI, _FOCUS)
