@@ -2,6 +2,8 @@
 
 投稿方法见[申请复现论文算法](../guides/paper.md)。每次运行处理一个 DOI，候选代码只保存在 Actions 产物中。工作流没有写仓库、发评论、合并或发布权限。
 
+读到原文时，对照[研究分支索引](../guides/tutorial/index.md#branches)。论文提出了课程尚未覆盖的研究方向，就按[从论文扩展研究分支](index.md#research-branches)补上练习。即使候选补丁生成失败或已有等价实现，也可以根据原文完成这一步。
+
 ## 从原文核对数值
 
 1. 在 `report.json` 中核对 `run_id` 与 Actions 运行页面网址末尾的 ID。`run_attempt` 表示这次运行的第几次尝试。再核对 `base`、`doi`、`host`、`pdf_sha256` 和 PDF 页码。页码从文件首页算起。出现 `layout_fractions` 时，打开原 PDF 逐项核对分子和分母。预印本修订后，先比较文件摘要，再查公式是否变化。
