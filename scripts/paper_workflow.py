@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlsplit
 
 from scripts.paper_draft import SCHEMA, draft_files, make_patch, prompt
@@ -142,13 +143,14 @@ def _decode(stdout: bytes) -> dict:
     return draft
 
 
-def _infer(engine: Path, pages: dict[int, str], focus: str) -> dict:
+def _infer(engine: Path, pages: dict[int, str], focus: str, correction: Optional[dict] = None) -> dict:
     """用校验过的本地权重和语法约束生成一份 JSON。
 
     Args:
         engine: 只含推理程序、运行库及模型的目录。
         pages: 原 PDF 页号与相关片段。
         focus: 目标公式或算法，空串表示自动选择。
+        correction: 需要修正的字段和上一份草稿，默认首次生成时不传。
 
     Returns:
         dict: 内容尚待校验的模型输出。
@@ -165,7 +167,7 @@ def _infer(engine: Path, pages: dict[int, str], focus: str) -> dict:
     binary = binaries[0]
     binary.chmod(0o755)
     program = Path("/work") / binary.relative_to(engine)
-    (engine / "prompt.txt").write_text(prompt(pages, focus), encoding="utf-8")
+    (engine / "prompt.txt").write_text(prompt(pages, focus, correction=correction), encoding="utf-8")
     _save(engine / "schema.json", SCHEMA)
     inference = _sandbox(engine, [
         "env", f"LD_LIBRARY_PATH={program.parent}", str(program), "-m", "model.gguf",
@@ -173,7 +175,7 @@ def _infer(engine: Path, pages: dict[int, str], focus: str) -> dict:
         "-f", "prompt.txt", "--json-schema-file", "schema.json", "-ngl", "0",
         "-t", "4", "-c", "16384", "-n", "1536", "--temp", "0.2", "--top-p", "0.8",
         "--repeat-penalty", "1.08", "--seed", "42",
-    ], 1000, "8g")
+    ], 660, "8g")
     if inference.returncode:
         raise ValueError(f"推理进程失败，退出码 {inference.returncode}。")
     return _decode(inference.stdout)
@@ -204,14 +206,25 @@ def generate(work: Path, doi: str, focus: str) -> None:
     pages = json.loads((work / "pages.json").read_text(encoding="utf-8"))
     pages = {int(number): text for number, text in pages.items()}
     started = time.monotonic()
-    report.update(model="Qwen3 4B Instruct 2507", engine="llama.cpp b6500")
+    report.update(model="Qwen3 4B Instruct 2507", engine="llama.cpp b6500", validation_errors=[])
+    correction = None
     try:
-        draft = _infer(work / "engine", pages, focus)
-        report.update(stage="validate")
+        for attempt in (1, 2):
+            report.update(attempt=attempt, stage="model")
+            _save(report_path, report)
+            draft = _infer(work / "engine", pages, focus, correction)
+            report.update(stage="validate")
+            try:
+                files = draft_files(draft, doi, pages)
+                break
+            except ValueError as error:
+                report["validation_errors"].append(str(error))
+                if attempt == 2 or draft.get("page") == 0:
+                    raise
+                correction = {"error": str(error), "draft": json.dumps(draft, ensure_ascii=False)[:4000]}
     finally:
         report.update(inference_seconds=round(time.monotonic() - started, 2))
         _save(report_path, report)
-    files = draft_files(draft, doi, pages)
     sandbox = work / "candidate"
     shutil.copytree(_ROOT / "dstz", sandbox / "dstz", ignore=shutil.ignore_patterns("__pycache__"))
     (sandbox / "tests").mkdir()

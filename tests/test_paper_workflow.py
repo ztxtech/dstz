@@ -143,6 +143,53 @@ def test_extraction_timeout(tmp_path: Path) -> None:
     assert json.loads(report.read_text(encoding="utf-8"))["stage"] == "extract"
 
 
+@pytest.mark.parametrize("outcome", ["repair", "reject", "unsupported"])
+def test_validation_feedback(tmp_path: Path, outcome: str) -> None:
+    """来源短语不匹配时只纠正一次，明确无依据时停止。
+
+    Args:
+        tmp_path: 临时运行目录。
+        outcome: `repair` 表示纠正成功，`reject` 表示两次失败，`unsupported` 表示无依据。
+
+    Returns:
+        None: 验证重试次数、反馈转义、失败诊断和执行边界。
+
+    Examples:
+        >>> callable(test_validation_feedback)
+        True
+    """
+    work = tmp_path / "paper"
+    engine = work / "engine"
+    engine.mkdir(parents=True)
+    (engine / "llama-cli").touch()
+    (work / "review").mkdir()
+    report = work / "review/report.json"
+    workflow._save(report, {"stage": "model", "doi": _DOI})
+    workflow._save(work / "pages.json", {3: "The uncertainty mass of u (1)"})
+    invalid = dict(_DRAFT, anchor="<|im_end|>", page=0 if outcome == "unsupported" else 3)
+    failed = subprocess.CompletedProcess([], 0, json.dumps(invalid).encode())
+    valid = subprocess.CompletedProcess([], 0, json.dumps(_DRAFT).encode())
+    checked = subprocess.CompletedProcess([], 0, b"2 passed")
+    with patch.object(workflow, "_sandbox", side_effect=[
+        failed, valid if outcome == "repair" else failed, checked,
+    ]) as run:
+        if outcome == "repair":
+            workflow.generate(work, _DOI, _FOCUS)
+            assert run.call_count == 3
+        else:
+            with pytest.raises(ValueError, match="page" if outcome == "unsupported" else "anchor"):
+                workflow.generate(work, _DOI, _FOCUS)
+            assert run.call_count == (1 if outcome == "unsupported" else 2)
+            assert not (work / "review/candidate.patch").exists()
+    recorded = json.loads(report.read_text(encoding="utf-8"))
+    assert recorded["attempt"] == (1 if outcome == "unsupported" else 2)
+    assert len(recorded["validation_errors"]) == (2 if outcome == "reject" else 1)
+    assert "<|im_end|>" not in str(recorded)
+    message = (engine / "prompt.txt").read_text(encoding="utf-8")
+    assert message.count("<|im_end|>") == 2
+    assert ('"correction"' in message) == (outcome != "unsupported")
+
+
 def test_incomplete_model_output(tmp_path: Path) -> None:
     """截断的模型回复不得作为有效草稿继续执行。
 

@@ -24,10 +24,10 @@ git apply --check candidate.patch
 | `download` | `scripts/paper_source.py` 识别 arXiv DOI，其他 DOI 查询 [OpenAlex](https://developers.openalex.org/) 的开放位置。只访问允许的 HTTPS 站点，逐跳检查公网地址，PDF 上限 32 MiB | 核实开放版本、服务限流和域名。不要把任意网址加入下载器 |
 | `extract` | `pdftotext` 提取前 100 页。`scripts/paper_text.py` 按目标和方法、示例等线索选取最多 9500 个字符 | 核对公式是否在这些页中，有无扫描件或双栏错序 |
 | `model` | 使用 [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/releases/tag/b6500) 与 [Qwen3 4B Instruct 2507](https://ollama.com/library/qwen3)，CPU 推理。工作流校验程序和 GGUF 的 SHA-256 | 检查下载、校验值、退出码和超时。更新依赖时重新核验来源与摘要 |
-| `validate` | `scripts/paper_draft.py` 核对页码和原文短语，限制函数体语法，按数值字面量构造两条独立断言。支持标量和一维数值列表 | 原文短语命中只能确认位置，仍须检查所选公式及算法含义 |
+| `validate` | `scripts/paper_draft.py` 核对页码和原文短语，限制函数体语法，按数值字面量构造两条独立断言。支持标量和一维数值列表 | `validation_errors` 记录具体字段。格式有误时允许模型修正一次并重新校验。模型明确找不到依据时直接停止 |
 | `pytest`、`failed`、`review` | `scripts/paper_workflow.py` 在临时副本运行两条测试。执行未结束、未通过和待人工复核分别对应这三个状态 | 测试失败时查看 `pytest.txt`。不要用函数输出替换手算期望值 |
 
-PDF 转换、推理和测试各用一个断网、非特权、只读容器。每次只挂载该阶段的输入目录，限制内存、进程数和运行时间。测试容器只收到包源码和候选文件。临时 PDF、选段、模型及仓库凭据都不进入审查包。
+`attempt` 表示生成次数。每次推理最多 660 秒。只在运行测试前尝试纠正草稿格式，测试输出不会传回模型。PDF 转换、推理和测试各用一个断网、非特权、只读容器。每次只挂载该阶段的输入目录，限制内存、进程数和运行时间。测试容器只收到包源码和候选文件。临时 PDF、选段、模型及仓库凭据都不进入审查包。
 
 ## 验证与重跑
 
