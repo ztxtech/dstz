@@ -58,7 +58,7 @@ jobs:
         run: |
           python -m pytest
           python -m pytest --doctest-modules dstz
-          python -m pytest --doctest-glob='*.md' docs/guides
+          python -m pytest --doctest-glob='*.md' docs/guides docs/development
 
   package:
     name: 发行包校验
@@ -106,7 +106,13 @@ jobs:
       - name: 安装项目与文档依赖
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e . -r docs/requirements.txt
+          python -m pip install -e . pytest -r docs/requirements.txt
+
+      - name: 校验导航、API 页面与生成器
+        run: |
+          python mkgenerate/generate_docs.py dstz --check
+          python -m pytest tests/test_documentation.py
+          python -m pytest --doctest-modules mkgenerate/generate_docs.py
 
       - name: 构建 MkDocs 文档
         run: python -m mkdocs build --strict

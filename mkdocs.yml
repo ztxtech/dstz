@@ -1,4 +1,4 @@
-site_name: dstz (Dempster-Shafer Theory · ztxtech) PyPi package
+site_name: DSTZ 证据理论
 site_description: DST、随机排列集、随机图集与证据深度学习
 repo_url: https://github.com/ztxtech/dstz
 repo_name: ztxtech/dstz
@@ -20,50 +20,64 @@ theme:
   - search.highlight
   - content.tabs.link
 nav:
-- Home: index.md
-- Tutorials:
+- 首页: index.md
+- 使用文档:
+  - 安装与快速上手: guides/index.md
   - 从一份预报读懂证据: guides/evidence.md
   - 集合、排列、图与数值后端: guides/structure.md
+  - 多变量推理与状态预测: guides/network.md
   - 训练证据分类与回归模型: guides/learning.md
-- 算法、文献与功能对照: guides/coverage.md
-- API Reference:
-  - Api Overview: api/index.md
-  - Clustering: api/clustering.md
-  - Core:
-    - Core Overview: api/core/index.md
-    - Atom: api/core/atom.md
-    - Distribution: api/core/distribution.md
+  - 用 JSON 保存和恢复证据: guides/serialization.md
+  - 从其他证据库迁移: guides/coverage.md
+- API:
+  - API 索引: api/index.md
+  - clustering: api/clustering.md
+  - core:
+    - core 模块: api/core/index.md
+    - atom: api/core/atom.md
+    - distribution: api/core/distribution.md
   - EDL: api/edl.md
-  - Element:
-    - Element Overview: api/element/index.md
-    - Combination: api/element/combination.md
-    - Graph: api/element/graph.md
-    - Permutation: api/element/permutation.md
+  - element:
+    - element 模块: api/element/index.md
+    - combination: api/element/combination.md
+    - graph: api/element/graph.md
+    - permutation: api/element/permutation.md
   - ENN: api/enn.md
-  - Evpiece:
-    - Evpiece Overview: api/evpiece/index.md
-    - Decision: api/evpiece/decision.md
-    - Decomposition: api/evpiece/decomposition.md
-    - Dual: api/evpiece/dual.md
-    - Frame: api/evpiece/frame.md
-    - Fusion: api/evpiece/fusion.md
-    - Sampling: api/evpiece/sampling.md
-    - Single: api/evpiece/single.md
-  - Math:
-    - Math Overview: api/math/index.md
-    - Backend: api/math/backend.md
-    - Func: api/math/func.md
-    - Matrix:
-      - Matrix Overview: api/math/matrix/index.md
-      - Const: api/math/matrix/const.md
-      - Dual: api/math/matrix/dual.md
-      - Func: api/math/matrix/func.md
-      - Transforms: api/math/matrix/transforms.md
-    - Stat:
-      - Stat Overview: api/math/stat/index.md
-      - Distribution: api/math/stat/distribution.md
-      - Moment: api/math/stat/moment.md
-  - Visualization: api/visualization.md
+  - evpiece:
+    - evpiece 模块: api/evpiece/index.md
+    - decision: api/evpiece/decision.md
+    - decomposition: api/evpiece/decomposition.md
+    - dual: api/evpiece/dual.md
+    - frame: api/evpiece/frame.md
+    - fusion: api/evpiece/fusion.md
+    - markov: api/evpiece/markov.md
+    - network: api/evpiece/network.md
+    - sampling: api/evpiece/sampling.md
+    - single: api/evpiece/single.md
+  - math:
+    - math 模块: api/math/index.md
+    - backend: api/math/backend.md
+    - func: api/math/func.md
+    - matrix:
+      - matrix 模块: api/math/matrix/index.md
+      - const: api/math/matrix/const.md
+      - dual: api/math/matrix/dual.md
+      - func: api/math/matrix/func.md
+      - transforms: api/math/matrix/transforms.md
+    - stat:
+      - stat 模块: api/math/stat/index.md
+      - distribution: api/math/stat/distribution.md
+      - moment: api/math/stat/moment.md
+  - serialization: api/serialization.md
+  - visualization: api/visualization.md
+- 开发文档:
+  - 开发环境与工作流程: development/index.md
+  - 架构与扩展: development/architecture.md
+  - 算法验证与复现: development/validation.md
+  - 维护文档与发布: development/documentation.md
+validation:
+  nav:
+    omitted_files: warn
 plugins:
 - search
 - mkdocstrings:

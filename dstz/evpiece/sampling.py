@@ -10,7 +10,7 @@ sample、combine_conjunctive 和 from_samples 的 IDM 估计。
 import math
 import operator
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from numbers import Real
 from typing import Optional, Union
@@ -18,6 +18,12 @@ from typing import Optional, Union
 from dstz.core.atom import Element, atom_set
 from dstz.core.distribution import Evidence
 from dstz.element.combination import focal_set
+
+Likelihoods = Union[Mapping, Iterable[tuple]]
+"""条件似然的输入类型。接受映射或由 `(单假设, 似然)` 组成的可迭代对象。"""
+
+Seed = Optional[int]
+"""随机种子的输入类型。整数可复现抽样，`None` 表示自动初始化。"""
 
 
 def _probability(value: Real) -> float:
@@ -39,30 +45,30 @@ def _probability(value: Real) -> float:
     """
     if isinstance(value, bool) or not isinstance(value, Real):
         raise TypeError('概率必须是实数')
-    if not 0 <= value <= 1:
+    if value < 0 or not value <= 1:
         raise ValueError('概率必须在 [0, 1] 内')
     return float(value)
 
 
-def generalized_bayes(
-    likelihoods: Union[Mapping, Iterable[tuple]], *, normalize: bool = True
-) -> Evidence:
-    """按广义贝叶斯定理枚举焦元，集合内乘似然，集合外乘一减似然。
+def _split_likelihoods(
+    likelihoods: Likelihoods, normalize: bool
+) -> tuple[set, list[tuple[set, float]]]:
+    """校验单假设及似然，跳过不可能的假设。
 
     Args:
-        likelihoods: 单假设到条件似然的映射或二元组序列，字符串视为整体。
-        normalize: 默认 True，按非空事件归一化。False 保留空集质量。
+        likelihoods: 单假设到似然的映射或二元组序列。
+        normalize: True 要求至少一项似然为正，False 允许全零。
 
     Returns:
-        Evidence: 以集合为焦元的精确质量分布，仅枚举不确定假设的组合。
+        tuple[set, list[tuple[set, float]]]: 必选集合及按输入顺序排列的不确定单例和概率。
 
     Raises:
         TypeError: 参数类型错误。
-        ValueError: 假设重复或非单例、似然越界或全部质量落在空集且要求归一化。
+        ValueError: 假设重复或非单例、似然越界或要求归一化但无正似然。
 
     Examples:
-        >>> generalized_bayes({'甲': 1, '乙': 0.2})[Element({'甲'})]
-        0.8
+        >>> _split_likelihoods({'甲': 1, '乙': 0}, True)
+        ({'甲'}, [])
     """
     if not isinstance(normalize, bool):
         raise TypeError('normalize 必须为布尔值')
@@ -80,7 +86,30 @@ def generalized_bayes(
             certain.update(atoms)
         elif probability > 0:
             uncertain.append((atoms, probability))
+    if normalize and not certain and not uncertain:
+        raise ValueError('全部质量落在空集，无法归一化')
+    return certain, uncertain
 
+
+def generalized_bayes(likelihoods: Likelihoods, *, normalize: bool = True) -> Evidence:
+    """按广义贝叶斯定理枚举焦元，集合内乘似然，集合外乘一减似然。
+
+    Args:
+        likelihoods: 单假设到条件似然的映射或二元组序列，字符串视为整体。
+        normalize: 默认 True，按非空事件归一化。False 保留空集质量。
+
+    Returns:
+        Evidence: 以集合为焦元的精确质量分布，仅枚举不确定假设的组合。
+
+    Raises:
+        TypeError: 参数类型错误。
+        ValueError: 假设重复或非单例、似然越界或全部质量落在空集且要求归一化。
+
+    Examples:
+        >>> generalized_bayes({'甲': 1, '乙': 0.2})[Element({'甲'})]
+        0.8
+    """
+    certain, uncertain = _split_likelihoods(likelihoods, normalize)
     masses = {frozenset(certain): 1.0}
     for atoms, probability in uncertain:
         masses = {
@@ -92,8 +121,6 @@ def generalized_bayes(
         }
     if normalize:
         masses.pop(frozenset(), None)
-        if not masses:
-            raise ValueError('全部质量落在空集，无法归一化')
     total = math.fsum(masses.values()) if normalize else 1.0
     return Evidence({Element(set(key)): mass / total for key, mass in masses.items()})
 
@@ -129,7 +156,7 @@ def _population(ev: Evidence) -> tuple[list[frozenset], list[float]]:
     return focals, weights
 
 
-def _generator(count: int, seed: Optional[int]) -> random.Random:
+def _generator(count: int, seed: Seed) -> random.Random:
     """校验抽样参数并创建独立随机数生成器。
 
     Args:
@@ -154,7 +181,57 @@ def _generator(count: int, seed: Optional[int]) -> random.Random:
     return random.Random(seed)
 
 
-def sample_focals(ev: Evidence, count: int, *, seed: Optional[int] = None,
+def monte_carlo_bayes(
+    likelihoods: Likelihoods, count: int, *, normalize: bool = True, seed: Seed = None,
+) -> Evidence:
+    """直接抽取广义贝叶斯焦元，用出现频率估计质量。
+
+    依据 Smets（1993）及模块所列 reineking/pyds 的 MassFunction.gbt。
+    各假设独立地以似然 pᵢ 入选。归一化且没有必选项时，令 qₙ = 0，
+    用 `qᵢ = pᵢ + (1 - pᵢ) qᵢ₊₁` 反推剩余项至少命中一次的概率，
+    避免上游扣除空集质量时的精度损失。首次命中前用 `pᵢ / qᵢ`，
+    之后恢复原概率。每次抽样只扫描一遍不确定项。
+
+    Args:
+        likelihoods: 单假设到似然的映射或二元组序列，字符串视为整体。
+        count: 正整数样本数。
+        normalize: 默认 True，仅抽非空集合。False 保留空集频率。
+        seed: 本地整数种子，默认 None 自动初始化。
+
+    Returns:
+        Evidence: 抽到的集合焦元及其经验质量。
+
+    Raises:
+        TypeError: 参数类型错误。
+        ValueError: 样本数非正、假设重复或非单例、似然越界或无法归一化。
+
+    Examples:
+        >>> monte_carlo_bayes({'甲': 1e-30}, 10, seed=7)[Element({'甲'})]
+        1.0
+    """
+    rng = _generator(count, seed)
+    certain, uncertain = _split_likelihoods(likelihoods, normalize)
+    conditional = []
+    if normalize and not certain:
+        nonempty = 0.0
+        for _, probability in reversed(uncertain):
+            nonempty = probability + (1 - probability) * nonempty
+            conditional.append(probability / nonempty)
+        conditional.reverse()
+
+    hits = Counter()
+    for _ in range(count):
+        focal = certain.copy()
+        for index, (atoms, probability) in enumerate(uncertain):
+            if conditional and not focal:
+                probability = conditional[index]
+            if rng.random() < probability:
+                focal.update(atoms)
+        hits[frozenset(focal)] += 1
+    return Evidence({Element(set(key)): frequency / count for key, frequency in hits.items()})
+
+
+def sample_focals(ev: Evidence, count: int, *, seed: Seed = None,
                   quantization: bool = False) -> list[Element]:
     """按质量抽取焦元，或按期望次数的最大余数分配样本。
 
@@ -195,7 +272,7 @@ def sample_focals(ev: Evidence, count: int, *, seed: Optional[int] = None,
 
 
 def _conditional_hits(draws: list[frozenset], population: tuple,
-                      rng: random.Random) -> Counter:
+                      rng: random.Random) -> dict[frozenset, float]:
     """对已抽到的左焦元按右侧相容质量加权，返回非空交集的加权计数。
 
     Args:
@@ -204,7 +281,7 @@ def _conditional_hits(draws: list[frozenset], population: tuple,
         rng: 当前调用独享的随机数生成器。
 
     Returns:
-        Counter: 对每个左焦元 A，只抽与它相交的右焦元，样本权重为 `Pl₂(A)`。
+        dict[frozenset, float]: 对每个左焦元 A，只抽与它相交的右焦元，样本权重为 `Pl₂(A)`。
             对相同 A 仅扫描一次第二源。无相容焦元时跳过该组。
 
     Examples:
@@ -213,7 +290,7 @@ def _conditional_hits(draws: list[frozenset], population: tuple,
         1.0
     """
     focals, weights = population
-    hits = Counter()
+    hits = defaultdict(float)
     for left, count in Counter(draws).items():
         indices = [index for index, right in enumerate(focals) if not left.isdisjoint(right)]
         if not indices:
@@ -228,7 +305,7 @@ def _conditional_hits(draws: list[frozenset], population: tuple,
 
 def monte_carlo_conjunctive(
     ev1: Evidence, ev2: Evidence, count: int, *, normalize: bool = False,
-    seed: Optional[int] = None, importance_sampling: bool = False,
+    seed: Seed = None, importance_sampling: bool = False,
 ) -> Evidence:
     """用独立抽样估计合取，或用条件重要性抽样估计归一化结果。
 

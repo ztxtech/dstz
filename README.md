@@ -79,22 +79,11 @@ python -m example.space_example
 
 ## 文档
 
-在 [在线文档](https://dstz.readthedocs.io/) 的 Tutorials 栏目或仓库的 `docs/guides/` 中按顺序阅读。
+阅读[在线文档](https://dstz.readthedocs.io/)，或按用途查看当前仓库的三个入口。
 
-1. `evidence.md` 从天气预报入门，比较冲突处理、规范分解与框架变换。
-2. `structure.md` 介绍随机排列集、随机图集、快速变换与信息量。
-3. `learning.md` 训练分类、回归与多视图证据模型，演示原型层和证据聚类。
-4. `coverage.md` 对照其他证据库，列出文献、复现范围与尚缺功能。
-
-在全功能环境中运行测试、教程和严格文档构建。两个独立对照库的安装版本见 `.github/workflows/ci.yml`。
-
-```bash
-python -m pip install -e '.[edl,plot,torch,jax]' pytest -r docs/requirements.txt
-python -m pytest
-python -m pytest --doctest-modules dstz
-python -m pytest --doctest-glob='*.md' docs/guides
-python -m mkdocs build --strict
-```
+- [使用文档](https://github.com/ztxtech/dstz/blob/main/docs/guides/index.md)从天气预报讲起，示范证据融合、网络推理、状态预测、绘图、证据学习和 JSON 读写。
+- [API](https://github.com/ztxtech/dstz/blob/main/docs/api/index.md)按模块列出接口。安装文档依赖并运行 `python -m mkdocs build --strict` 可查看完整签名、参数和示例。
+- [开发文档](https://github.com/ztxtech/dstz/blob/main/docs/development/index.md)说明数学后端、代码分层、算法来源、复现实验和文档同步流程。
 
 ## 发布
 

@@ -1,4 +1,4 @@
-"""在独立输出目录生成 MkDocs 配置、教程副本和 API 页面。"""
+"""生成或检查 MkDocs 导航和 API 页面，保留手写的首页、使用文档与开发文档。"""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 
@@ -27,8 +28,8 @@ def load_or_create_config(config_path: Path) -> dict | None:
     """
     if config_path.exists():
         print(f"从 '{config_path}' 加载配置...")
-        with open(config_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        with config_path.open(encoding='utf-8') as stream:
+            return json.load(stream)
     else:
         print(f"配置文件 '{config_path}' 未找到。正在为您创建一个模板...")
         default_config = {
@@ -46,7 +47,6 @@ def load_or_create_config(config_path: Path) -> dict | None:
                     "content.tabs.link"
                 ]
             },
-            # 新增字段，用于生成 requirements.txt
             "docs_requirements": [
                 "mkdocs",
                 "mkdocs-material",
@@ -54,10 +54,9 @@ def load_or_create_config(config_path: Path) -> dict | None:
                 "pyyaml"
             ]
         }
-        # 确保父目录存在
         config_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(config_path, 'w', encoding='utf-8') as f:
-            json.dump(default_config, f, indent=2, ensure_ascii=False)
+        with config_path.open('w', encoding='utf-8') as stream:
+            json.dump(default_config, stream, indent=2, ensure_ascii=False)
         print(f"模板已创建。请填写 '{config_path}' 中的信息后重新运行脚本。")
         return None
 
@@ -79,18 +78,24 @@ def create_md_file(md_path: Path, package_name: str, py_path: Path, src_root: Pa
         >>> with TemporaryDirectory() as folder:
         ...     create_md_file(Path(folder) / 'edl.md', 'dstz', Path('dstz/edl.py'), Path('dstz'))
     """
-    relative_py_path = py_path.relative_to(src_root)
-    module_path_parts = list(relative_py_path.parts)
-    module_path_parts[-1] = module_path_parts[-1].replace('.py', '')
-    if module_path_parts[-1] == '__init__':
-        module_path_parts.pop()
-    docstring_ref = f"{package_name}.{'.'.join(module_path_parts)}"
-    if not module_path_parts:
-        docstring_ref = package_name
-    content = f"::: {docstring_ref}\n"
+    relative = py_path.relative_to(src_root)
+    is_package = py_path.name == "__init__.py"
+    module = relative.parent if is_package else relative.with_suffix("")
+    reference = ".".join((package_name, *module.parts))
+    content = f"::: {reference}\n"
+    if is_package:
+        links = []
+        for child in sorted(py_path.parent.iterdir()):
+            if (child / "__init__.py").is_file():
+                links.append(f"- [`{reference}.{child.name}`]({child.name}/index.md)")
+            elif child.suffix == ".py" and child != py_path:
+                links.append(f"- [`{reference}.{child.stem}`]({child.stem}.md)")
+        if links:
+            title = "API 索引" if not module.parts else f"`{reference}` 模块"
+            content = f"# {title}\n\n" + "\n".join(links) + "\n\n" + content
+            content += "    options:\n      show_source: false\n"
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(md_path, 'w', encoding='utf-8') as f:
-        f.write(content)
+    md_path.write_text(content, encoding="utf-8")
 
 
 def build_nav_recursive(current_dir: Path, docs_root: Path) -> list:
@@ -105,13 +110,13 @@ def build_nav_recursive(current_dir: Path, docs_root: Path) -> list:
 
     Examples:
         >>> build_nav_recursive(Path("docs/api"), Path("docs"))[0]
-        {'Api Overview': 'api/index.md'}
+        {'API 索引': 'api/index.md'}
     """
     nav = []
-    items = sorted(list(current_dir.iterdir()))
+    items = sorted(current_dir.iterdir())
     index_file = current_dir / 'index.md'
     if index_file in items:
-        title = current_dir.name.replace('_', ' ').capitalize() + " Overview"
+        title = "API 索引" if current_dir == docs_root / "api" else current_dir.name + " 模块"
         path = index_file.relative_to(docs_root).as_posix()
         nav.append({title: path})
         items.remove(index_file)
@@ -119,96 +124,41 @@ def build_nav_recursive(current_dir: Path, docs_root: Path) -> list:
         if item.is_dir():
             sub_nav = build_nav_recursive(item, docs_root)
             if sub_nav:
-                nav.append({item.name.replace('_', ' ').capitalize(): sub_nav})
+                nav.append({item.name: sub_nav})
         elif item.is_file() and item.suffix == '.md':
-            title = (item.stem.upper() if item.stem in {'edl', 'enn'}
-                     else item.stem.replace('_', ' ').capitalize())
+            title = item.stem.upper() if item.stem in {'edl', 'enn'} else item.stem
             path = item.relative_to(docs_root).as_posix()
             nav.append({title: path})
     return nav
 
 
-def main() -> None:
-    """读取命令行路径和配置，生成完整文档目录。
+def _generate(src_path: Path, config: dict, output_path: Path) -> None:
+    """在独立目录生成配置、依赖清单和每个模块的 API 页面。
+
+    Args:
+        src_path: Python 包所在目录。
+        config: 已解析的站点配置。
+        output_path: 本次生成所用的空目录。
 
     Returns:
-        None: 重建指定的输出目录。只应使用独立的生成目录。
+        None: 写入生成文件，手写 Markdown 由调用方单独处理。
 
     Examples:
-        ```python
-        import subprocess
-        subprocess.run([sys.executable, 'mkgenerate/generate_docs.py', 'dstz'], check=True)
-        ```
+        >>> config = json.loads(Path("mkgenerate/mkinfo.json").read_text(encoding="utf-8"))
+        >>> with TemporaryDirectory() as folder:
+        ...     _generate(Path("dstz"), config, Path(folder))
+        ...     print((Path(folder) / "docs/api/edl.md").is_file())
+        True
     """
-    script_dir = Path(__file__).resolve().parent
-
-    parser = argparse.ArgumentParser(
-        description="(V5) 自动为 Python 软件包生成 MkDocs 文档结构。",
-        formatter_class=argparse.RawTextHelpFormatter
-    )
-    parser.add_argument("package_path", type=str, help="要为其生成文档的软件包的根目录路径。")
-    parser.add_argument(
-        "--config", type=str, default=script_dir / 'mkinfo.json',
-        help="配置 (mkinfo.json) 文件的路径。\n默认: %(default)s"
-    )
-    parser.add_argument(
-        # README 位于仓库根目录（与 pyproject.toml 的 readme 字段一致），不在 mkgenerate/ 下。
-        "--readme", type=str, default=script_dir.parent / 'README.md',
-        help="用作文档首页的 Markdown (README.md) 文件的路径。\n默认: %(default)s"
-    )
-    parser.add_argument(
-        "-o", "--output_dir", type=str, default=script_dir / 'out',
-        help="生成文档结构的输出目录路径。\n默认: %(default)s"
-    )
-
-    args = parser.parse_args()
-
-    # --- 1. 解析所有路径 ---
-    config_path = Path(args.config)
-    readme_path = Path(args.readme)
-    src_path = Path(args.package_path)
-    output_path = Path(args.output_dir)
-
-    print("--- 路径配置 ---")
-    print(f"源软件包: {src_path}")
-    print(f"配置文件: {config_path}")
-    print(f"首页文件: {readme_path}")
-    print(f"输出目录: {output_path}")
-    print("--------------------")
-
-    # --- 2. 加载配置和检查源文件 ---
-    config = load_or_create_config(config_path)
-    if config is None:
-        sys.exit(1)
-
-    if not readme_path.exists():
-        print(f"错误: 未在指定路径 '{readme_path}' 找到首页文件。")
-        sys.exit(1)
-
-    if not src_path.is_dir():
-        print(f"错误: 提供的软件包路径 '{src_path}' 不是一个有效的目录。")
-        sys.exit(1)
-
-    # --- 3. 设置和创建目录 ---
     docs_path = output_path / "docs"
     api_docs_path = docs_path / "api"
     package_name = src_path.name
-
-    if output_path.exists():
-        shutil.rmtree(output_path)
     api_docs_path.mkdir(parents=True)
-    shutil.copy(readme_path, docs_path / 'index.md')
-    print("\n文档目录结构已创建，首页文件已复制。")
-
-    # --- 4. 生成 requirements.txt ---
     requirements_list = config.get('docs_requirements', [])
     if requirements_list:
         requirements_path = docs_path / 'requirements.txt'
-        with open(requirements_path, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(requirements_list) + '\n')
-        print("docs/requirements.txt 文件已生成。")
+        requirements_path.write_text('\n'.join(requirements_list) + '\n', encoding="utf-8")
 
-    # --- 5. 生成 API 文档 ---
     for py_file in src_path.rglob("*.py"):
         if "__pycache__" in py_file.parts:
             continue
@@ -217,22 +167,18 @@ def main() -> None:
             '.md') if py_file.name != '__init__.py' else relative_path.parent / 'index.md'
         md_path = api_docs_path / md_file
         create_md_file(md_path, package_name, py_file, src_path)
-    print("API Markdown 文件已生成。")
-
-    # --- 6. 生成导航和 mkdocs.yml ---
-    nav_structure = [{'Home': 'index.md'}]
+    nav_structure: list[dict] = [{'首页': 'index.md'}]
     if config.get('guide_navigation'):
-        shutil.copytree(script_dir.parent / 'docs' / 'guides', docs_path / 'guides')
-        nav_structure.extend(config['guide_navigation'])
-    if api_docs_path.is_dir():
-        api_nav = build_nav_recursive(api_docs_path, docs_path)
-        if api_nav:
-            nav_structure.append({'API Reference': api_nav})
+        nav_structure.append({'使用文档': config['guide_navigation']})
+    nav_structure.append({'API': build_nav_recursive(api_docs_path, docs_path)})
+    if config.get('development_navigation'):
+        nav_structure.append({'开发文档': config['development_navigation']})
 
     mkdocs_config = {
         'site_name': config['site_name'], 'site_description': config['site_description'],
         'repo_url': config['repo_url'], 'repo_name': config['repo_name'],
         'theme': config['theme'], 'nav': nav_structure,
+        'validation': {'nav': {'omitted_files': 'warn'}},
         'plugins': [
             'search',
             {'mkdocstrings': {
@@ -250,16 +196,117 @@ def main() -> None:
         ],
     }
 
-    with open(output_path / 'mkdocs.yml', 'w', encoding='utf-8') as f:
-        yaml.dump(mkdocs_config, f, sort_keys=False, default_flow_style=False, indent=2,
-                  allow_unicode=True)
-    print("mkdocs.yml 文件已生成。")
+    text = yaml.safe_dump(mkdocs_config, sort_keys=False, allow_unicode=True)
+    (output_path / 'mkdocs.yml').write_text(text, encoding="utf-8")
 
-    print(f"\n🎉 成功! 文档骨架已在 '{output_path}' 目录中生成。")
-    print("\n下一步:")
-    print(f"1. 进入生成目录: cd \"{output_path}\"")
-    print("2. （可选）安装依赖: pip install -r docs/requirements.txt")
-    print("3. 启动本地开发服务器: mkdocs serve")
+
+def _synchronize(generated: Path, target: Path, *, check: bool, export: bool = False) -> None:
+    """逐一核对或更新生成文件，保留调用者维护的页面。
+
+    Args:
+        generated: 当前源码和配置对应的生成目录。
+        target: 保存 `mkdocs.yml` 与 `docs` 的目标目录。
+        check: `True` 只报告差异，`False` 写入缺失或过期的生成文件。
+        export: 默认 False，同步项目生成文件。True 为独立导出，拒绝覆盖不同内容。
+
+    Returns:
+        None: 不删除目标目录中的任何文件。
+
+    Raises:
+        SystemExit: 只读检查发现差异、存在孤立 API 页面或目标路径有冲突。
+
+    Examples:
+        >>> with TemporaryDirectory() as folder:
+        ...     root = Path(folder)
+        ...     _synchronize(root, root, check=True)
+    """
+    expected = {path.relative_to(generated) for path in generated.rglob("*") if path.is_file()}
+    existing = {path.relative_to(target) for path in (target / "docs/api").rglob("*.md")}
+    orphaned = existing - expected
+    changed = []
+    conflicts = []
+    for relative in sorted(expected):
+        current = target / relative
+        source = generated / relative
+        if not current.resolve().is_relative_to(target.resolve()):
+            conflicts.append(relative)
+            continue
+        if current.is_file() and current.read_bytes() == source.read_bytes():
+            continue
+        if (export and current.exists()) or current.is_symlink() or current.is_dir():
+            conflicts.append(relative)
+        changed.append(relative)
+    if check and changed:
+        print("待同步文件（运行生成器的 --sync）", *changed, sep="\n", file=sys.stderr)
+    if orphaned:
+        print("没有对应模块的 API 页面，请核对", *sorted(orphaned), sep="\n", file=sys.stderr)
+    if conflicts:
+        print("目标路径冲突，未写入", *conflicts, sep="\n", file=sys.stderr)
+    if (check and changed) or orphaned or conflicts:
+        raise SystemExit(1)
+    for relative in changed:
+        current = target / relative
+        current.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(generated / relative, current)
+
+
+def main() -> None:
+    """从命令行导出独立站点，或同步、检查当前项目的生成文件。
+
+    Returns:
+        None: `--sync` 更新本项目生成文件，`--check` 只检查。
+            默认输出到脚本旁的 `out` 目录，`-o` 可另选路径。
+
+    Raises:
+        SystemExit: 参数冲突、输入缺失、文档过期或存在孤立 API 页。
+
+    Examples:
+        ```python
+        import subprocess
+        subprocess.run([sys.executable, 'mkgenerate/generate_docs.py', 'dstz', '--check'], check=True)
+        ```
+    """
+    script_dir = Path(__file__).resolve().parent
+    project = script_dir.parent
+    parser = argparse.ArgumentParser(description="生成、同步或检查 MkDocs 文档。")
+    parser.add_argument("package_path", type=Path, help="Python 包目录")
+    parser.add_argument("--config", type=Path, default=script_dir / "mkinfo.json", help="站点配置")
+    parser.add_argument("--readme", type=Path, help="为独立导出指定首页")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("-o", "--output_dir", type=Path, help="独立导出的目标目录")
+    mode.add_argument("--check", action="store_true", help="只检查项目中的文档是否同步")
+    mode.add_argument("--sync", action="store_true", help="更新项目导航、依赖和 API 页面")
+    args = parser.parse_args()
+    if not args.package_path.is_dir():
+        parser.error(f"找不到包目录 {args.package_path}")
+    if (args.sync or args.check) and args.readme:
+        parser.error("--readme 仅用于导出独立站点")
+    if args.check and not args.config.is_file():
+        parser.error(f"找不到配置 {args.config}")
+    config = load_or_create_config(args.config)
+    if config is None:
+        raise SystemExit(1)
+    homepage = args.readme or project / config.get("homepage", "README.md")
+    if not homepage.is_file():
+        parser.error(f"找不到文档首页 {homepage}")
+    with TemporaryDirectory() as folder:
+        generated = Path(folder)
+        package = args.package_path.resolve()
+        _generate(package, config, generated)
+        if args.check or args.sync:
+            _synchronize(generated, project, check=args.check)
+            return
+        target = (args.output_dir or script_dir / "out").resolve()
+        if (target == project or target.is_relative_to(project / "docs")
+                or target.is_relative_to(package)):
+            parser.error("独立导出请使用单独的目录。更新当前项目请用 --sync")
+        shutil.copyfile(homepage, generated / "docs/index.md")
+        for section, directory in (("guide_navigation", "guides"),
+                                   ("development_navigation", "development")):
+            if config.get(section):
+                shutil.copytree(project / "docs" / directory, generated / "docs" / directory)
+        _synchronize(generated, target, check=False, export=True)
+        print(f"文档已导出到 {target}")
 
 
 if __name__ == "__main__":

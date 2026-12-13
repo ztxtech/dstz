@@ -101,4 +101,20 @@ True
 
 在积框架中，`Element({("rain", "calm")})` 表示由一个二元组原子组成的集合。直接写 `Element(("rain", "calm"))` 表示有顺序的排列，意义不同。
 
-下一篇介绍[焦元结构和数值后端](structure.md)。
+## 手头只有似然时
+
+假设同一条观测在雨天和晴天的条件似然分别是 0.6 和 0.3。广义贝叶斯定理给雨天单点的未归一化质量是 `0.6 × (1 − 0.3) = 0.42`，给空集的质量是 `0.4 × 0.7 = 0.28`。保留非空项并归一化后，雨天单点的质量是 `0.42 / 0.72`。
+
+```pycon
+>>> from dstz.evpiece import generalized_bayes, monte_carlo_bayes
+>>> likelihoods = {"rain": 0.6, "dry": 0.3}
+>>> exact = generalized_bayes(likelihoods)
+>>> estimate = monte_carlo_bayes(likelihoods, 10000, seed=42)
+>>> round(exact[rain], 4), round(estimate[rain], 4)
+(0.5833, 0.5874)
+
+```
+
+精确方法会枚举所有不确定假设的组合。框架较大时，可以直接抽样。默认只抽非空集合，传 `normalize=False` 会把空集也计入频率。固定 `seed` 可复现一次抽样，不能消除抽样误差。
+
+接下来可以了解[焦元结构和数值后端](structure.md)，或用这份预报[推断路面状况](network.md)。

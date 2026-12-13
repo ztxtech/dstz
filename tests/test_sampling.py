@@ -7,7 +7,11 @@ import pytest
 from dstz.core.atom import Element
 from dstz.core.distribution import Evidence
 from dstz.evpiece.sampling import (
-    from_histogram, generalized_bayes, monte_carlo_conjunctive, sample_focals,
+    from_histogram,
+    generalized_bayes,
+    monte_carlo_bayes,
+    monte_carlo_conjunctive,
+    sample_focals,
 )
 
 
@@ -48,6 +52,46 @@ def test_deterministic_likelihoods() -> None:
         assert generalized_bayes(likelihoods, normalize=False) == {Element(set()): 1.0}
         with pytest.raises(ValueError, match='空集'):
             generalized_bayes(likelihoods)
+
+
+def test_monte_carlo_bayes_distribution() -> None:
+    """用精确分布核对两种抽样模式、必选项和本地随机种子。
+
+    Returns:
+        None: 断言通过后结束。
+
+    Examples:
+        >>> test_monte_carlo_bayes_distribution()
+    """
+    state = random.getstate()
+    for inputs in ({'甲乙': 0.2, '丙': 0.4, '丁': 0.3}, {'甲': 1, '乙': 0, '丙': 0.2}):
+        for normalize in (True, False):
+            exact = generalized_bayes(inputs, normalize=normalize)
+            result = monte_carlo_bayes(iter(inputs.items()), 20000, normalize=normalize, seed=7)
+            assert result == pytest.approx(exact, abs=0.015)
+            assert result == monte_carlo_bayes(inputs, 20000, normalize=normalize, seed=7)
+            assert sum(result.values()) == pytest.approx(1.0)
+    assert random.getstate() == state
+
+
+def test_monte_carlo_bayes_extremes() -> None:
+    """检查极小似然的相对比例、全冲突和无法枚举的大框架。
+
+    Returns:
+        None: 断言通过后结束。
+
+    Examples:
+        >>> test_monte_carlo_bayes_extremes()
+    """
+    rare = monte_carlo_bayes({'甲': 1e-300, '乙': 3e-300}, 10000, seed=13)
+    assert rare == pytest.approx({Element({'甲'}): 0.25, Element({'乙'}): 0.75}, abs=0.02)
+    for inputs in ({}, {'甲': 0, '乙': 0}):
+        with pytest.raises(ValueError, match='空集'):
+            monte_carlo_bayes(inputs, 3)
+        assert monte_carlo_bayes(inputs, 3, normalize=False) == {Element(set()): 1.0}
+    large = monte_carlo_bayes(dict.fromkeys(range(2000), 0.5), 8, seed=4)
+    assert len(large) == 8 and all(mass == 0.125 for mass in large.values())
+    assert all(800 < len(key.value) < 1200 for key in large)
 
 
 def test_sampling_independence() -> None:
@@ -156,9 +200,23 @@ def test_invalid_inputs() -> None:
         with pytest.raises(ValueError):
             generalized_bayes({'甲': bad})
         with pytest.raises(ValueError):
+            monte_carlo_bayes({'甲': bad}, 1)
+        with pytest.raises(ValueError):
             sample_focals(Evidence({Element('甲'): bad}), 1)
     with pytest.raises(ValueError):
         generalized_bayes([('甲', 0), (Element({'甲'}), 1)])
+    with pytest.raises(ValueError):
+        monte_carlo_bayes([('甲', 0), (Element({'甲'}), 1)], 1)
+    with pytest.raises(ValueError):
+        monte_carlo_bayes({'甲': 1}, 0)
+    with pytest.raises(TypeError):
+        monte_carlo_bayes({'甲': 1}, True)
+    with pytest.raises(TypeError):
+        monte_carlo_bayes({'甲': 1}, 1, seed=False)
+    with pytest.raises(TypeError):
+        monte_carlo_bayes({'甲': 1}, 1, normalize=1)
+    with pytest.raises(TypeError):
+        monte_carlo_bayes({'甲': True}, 1)
     with pytest.raises(TypeError):
         generalized_bayes({'甲': True})
     with pytest.raises(TypeError):
