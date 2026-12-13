@@ -187,7 +187,8 @@ def test_paper_tags(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     enriched = dict(first, publisher="Press", keywords=["EDL", "CNN"], issn=["1234-5678"])
     fourth = dict(first, doi="10.1234/fourth", title="Reliability-based driver drowsiness detection")
     fifth = dict(first, doi="10.1234/fifth", title="Conflict-aware evidential fusion for image enhancement")
-    records = library.merge([enriched], [first, second, third, fourth, fifth])
+    sixth = dict(first, doi="10.1234/sixth", title="Credal and Interval Deep Evidential Classifications")
+    records = library.merge([enriched], [first, second, third, fourth, fifth, sixth])
     assert library.merge(records, records) == records
     for method in gallery.load_methods():
         page, anchor = method["api_path"].split("#")
@@ -206,6 +207,7 @@ def test_paper_tags(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert tags[third["doi"]] == {"cnn", "enhancement", "fusion"}
     assert tags[fourth["doi"]] == {"drowsiness"}
     assert tags[fifth["doi"]] == {"conflict", "enhancement"}
+    assert tags[sixth["doi"]] == {"classification"}
     with sqlite3.connect(tmp_path / "papers.sqlite") as db:
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute("SELECT DISTINCT tag_id FROM tag_aliases WHERE alias IN "

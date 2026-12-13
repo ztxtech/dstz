@@ -37,6 +37,10 @@ function normalize(text) {
     .replace(/\p{M}/gu, "").replaceAll("œ", "oe").replace(/[-‐–—_]/g, " ");
 }
 
+function titleWords(text) {
+  return ` ${normalize(text).replace(/[,;，；]/gu, " | ").replace(/[^\p{L}\p{N}|]+/gu, " ")} `;
+}
+
 function tagKey(text) {
   return normalize(text).replace(/[^\p{L}\p{N}]/gu, "");
 }
@@ -65,6 +69,7 @@ function loadIndex() {
     if (!paper.tags) paper.tags = Object.fromEntries(paper.labels.map(key => [key, true]));
     const arxiv = paper.url.replace("https://arxiv.org/abs/", "arXiv:");
     paper.year = paper.published.slice(0, 4);
+    paper.titleWords = titleWords(paper.title);
     paper.terms = normalize([paper.title, ...paper.authors, paper.venue, paper.citation,
       paper.url, arxiv, paper.source, paper.year, paper.publisher, ...(paper.keywords || []),
       ...Object.keys(paper.tags).flatMap(key => [catalog[key].name, ...catalog[key].aliases])].join(" "));
@@ -142,10 +147,15 @@ function filter() {
   let count = 0;
   if (!papers.hidden) {
     const tag = aliases.get(tagKey(search.value));
+    // 具体技术可能已取代通用任务标签。查任一别名时也查题名中的完整词组。
+    const phrases = tag ? [catalog[tag].name, ...catalog[tag].aliases].flatMap(term => [
+      titleWords(term), titleWords(term + "s"),
+    ]) : [];
     matches = library.filter(paper => (!year.value || paper.year === year.value)
       && (!paperLabel.value || Object.hasOwn(paper.tags, paperLabel.value))
       && (!paperProblem.value || Object.hasOwn(paper.tags, paperProblem.value))
-      && (tag ? Object.hasOwn(paper.tags, tag) : words.every(word => paper.terms.includes(word))));
+      && (tag ? Object.hasOwn(paper.tags, tag) || phrases.some(phrase => paper.titleWords.includes(phrase))
+        : words.every(word => paper.terms.includes(word))));
     count = matches.length;
     paperList.replaceChildren();
     showMore();

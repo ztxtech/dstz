@@ -326,7 +326,7 @@ def annotate_papers(papers: list[dict], labels: dict[str, dict]) -> dict[str, di
                                    ("clustering", "cluster"), ("fusion", "combine"), ("conflict", "combine")):
             if technique in tags and tags.get(problem, "").startswith("title:"):
                 phrase = tags[problem].split(":", 1)[1].casefold()
-                if phrase in tags[technique].casefold() and title.casefold().count(phrase) == 1:
+                if phrase.removesuffix("s") in tags[technique].casefold() and title.casefold().count(phrase) == 1:
                     del tags[problem]
         for key in tags:
             catalog[key]["count"] += 1
