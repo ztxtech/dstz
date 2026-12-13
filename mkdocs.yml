@@ -19,6 +19,7 @@ theme:
   - search.suggest
   - search.highlight
   - content.tabs.link
+  - content.code.copy
 nav:
 - 首页: index.md
 - 使用文档:

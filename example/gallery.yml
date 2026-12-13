@@ -1,0 +1,386 @@
+- id: edl
+  topic: 证据学习
+  name: 证据深度学习分类
+  summary: 把每一类的证据量换成预测概率，同时估计模型对分类结果的不确定性。
+  title: Evidential Deep Learning to Quantify Classification Uncertainty
+  authors: Sensoy 等
+  year: 2018
+  venue: NeurIPS
+  url: https://arxiv.org/abs/1806.01768v3
+  api: dstz.edl.dirichlet
+  code: |
+    from dstz.edl import dirichlet
+    evidence = [6, 1, 0]
+    opinion = dirichlet(evidence)
+    print(opinion.probability.tolist(), opinion.uncertainty.item())
+  output: |-
+    [0.7, 0.2, 0.1] 0.3
+
+- id: deng-entropy
+  topic: 不确定性
+  name: Deng 熵
+  summary: 衡量证据有多分散，同时考虑每个焦元包含多少种可能。
+  title: Deng entropy
+  authors: Deng
+  year: 2016
+  venue: Chaos Solitons Fract.
+  url: https://doi.org/10.1016/j.chaos.2016.07.014
+  api: dstz.math.stat.moment.deng_entropy
+  code: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import deng_entropy
+    mass = Evidence({Element({'A'}): 0.5, Element({'A', 'B'}): 0.5})
+    print(round(deng_entropy(mass), 4))
+  output: |-
+    1.7925
+
+- id: rgs
+  topic: 结构化证据
+  name: 随机图集
+  summary: 用图表示对象之间的关系，默认融合规则保留两份证据共有的顶点和有向边。
+  title: Random Graph Set and Evidence Pattern Reasoning Model
+  authors: Zhan 等
+  year: 2024
+  venue: arXiv
+  url: https://arxiv.org/abs/2402.13058v2
+  api: dstz.evpiece.dual.graph_rule
+  code: |
+    from dstz import Element, Evidence, Graph
+    from dstz.evpiece.dual import graph_rule
+    left = Graph({'A', 'B', 'C'}, [('A', 'B'), ('B', 'C')])
+    right = Graph({'A', 'B'}, [('A', 'B')])
+    result = graph_rule(Evidence({Element(left): 1.0}), Evidence({Element(right): 1.0}))
+    print(sorted(next(iter(result)).value.edges))
+  output: |-
+    [('A', 'B')]
+
+- id: rps
+  topic: 结构化证据
+  name: 随机排列集正交和
+  summary: 合并两份排序，遇到多个候选顺序时把对应的证据质量平分给它们。
+  title: A new orthogonal sum in Random Permutation Set
+  authors: Wang 等
+  year: 2024
+  venue: Fuzzy Sets Syst.
+  url: https://doi.org/10.1016/j.fss.2024.109034
+  api: dstz.evpiece.dual.wang_orthogonal_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.dual import wang_orthogonal_rule
+    left = Evidence({Element(('A', 'B')): 1.0})
+    right = Evidence({Element(('B', 'A')): 1.0})
+    result = wang_orthogonal_rule(left, right)
+    print(sorted((key.value, mass) for key, mass in result.items()))
+  output: |-
+    [(('A',), 0.5), (('B',), 0.5)]
+
+- id: tmc
+  topic: 证据学习
+  name: 可信多视图分类
+  summary: 把多个视图对同一样本给出的分类证据合成一组证据。
+  title: Trusted Multi-View Classification
+  authors: Han 等
+  year: 2021
+  venue: ICLR
+  url: https://arxiv.org/abs/2102.02051
+  api: dstz.edl.fuse_views
+  code: |
+    from dstz.edl import fuse_views
+    views = [[2, 0], [2, 1]]
+    fused = fuse_views(views)
+    print(fused.tolist())
+  output: |-
+    [6.0, 1.0]
+
+- id: ecm
+  topic: 证据学习
+  name: 证据 C 均值聚类
+  summary: 样本落在两个簇之间时，可以把质量分给这两个簇组成的集合。
+  title: "ECM: An evidential version of the fuzzy c-means algorithm"
+  authors: Masson 与 Denœux
+  year: 2008
+  venue: Pattern Recognit.
+  url: https://doi.org/10.1016/j.patcog.2007.08.014
+  api: dstz.clustering.evidential_cmeans
+  code: |
+    from dstz.clustering import evidential_cmeans
+    data = [[0], [1], [2]]
+    centers = [[0], [2]]
+    result = evidential_cmeans(data, centers)
+    print(result.masses[1].round(4).tolist())
+  output: |-
+    [0.0, 0.0, 0.0, 1.0]
+
+- id: der
+  topic: 证据学习
+  name: 深度证据回归
+  summary: 从正态逆伽马分布的参数算出预测均值，并分别估计数据噪声和模型不确定性带来的方差。
+  title: Deep Evidential Regression
+  authors: Amini 等
+  year: 2020
+  venue: NeurIPS
+  url: https://arxiv.org/abs/1910.02600
+  api: dstz.edl.regression_prediction
+  code: |
+    from dstz.edl import regression_prediction
+    parameters = [10, 2, 3, 4]
+    prediction = regression_prediction(parameters)
+    print(float(prediction.mean), float(prediction.aleatoric), float(prediction.epistemic))
+  output: |-
+    10.0 2.0 1.0
+
+- id: enn
+  topic: 证据学习
+  name: 原型证据网络
+  summary: 根据样本与原型的距离分配各类的证据，把剩余质量留给全集。
+  title: A neural network classifier based on Dempster-Shafer theory
+  authors: Denœux
+  year: 2000
+  venue: IEEE Trans. Syst. Man Cybern. A
+  url: https://doi.org/10.1109/3468.833094
+  api: dstz.enn.prototype_masses
+  code: |
+    from dstz.enn import prototype_masses
+    prototypes = [[0], [2]]
+    memberships = [[1, 0], [0, 1]]
+    masses = prototype_masses([0], prototypes, memberships, [0.8, 0.8], [1, 1])
+    print(masses.round(4).tolist())
+  output: |-
+    [0.7976, 0.003, 0.1994]
+
+- id: dempster
+  topic: 证据融合
+  name: Dempster 组合规则
+  summary: 对独立来源的判断取交集，去掉冲突后按比例分配剩余质量。
+  title: Upper and Lower Probabilities Induced by a Multivalued Mapping
+  authors: Dempster
+  year: 1967
+  venue: Ann. Math. Statist.
+  url: https://doi.org/10.1214/aoms/1177698950
+  api: dstz.evpiece.dual.ds_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.dual import ds_rule
+    a, b, frame = Element({'A'}), Element({'B'}), Element({'A', 'B'})
+    left = Evidence({a: 0.8, frame: 0.2})
+    right = Evidence({b: 0.5, frame: 0.5})
+    result = ds_rule(left, right)
+    print(round(result[a], 4))
+  output: |-
+    0.6667
+
+- id: yager
+  topic: 证据融合
+  name: Yager 规则
+  summary: 把相互冲突的质量转给全集，保留所有可能的解释。
+  title: On the dempster-shafer framework and new combination rules
+  authors: Yager
+  year: 1987
+  venue: Inf. Sci.
+  url: https://doi.org/10.1016/0020-0255(87)90007-7
+  api: dstz.evpiece.fusion.yager_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import yager_rule
+    left = Evidence({Element({'A'}): 1.0})
+    right = Evidence({Element({'B'}): 1.0})
+    frame = {'A', 'B', 'C'}
+    result = yager_rule(left, right, frame)
+    print(result[Element(frame)])
+  output: |-
+    1.0
+
+- id: dubois-prade
+  topic: 证据融合
+  name: Dubois–Prade 规则
+  summary: 两项判断互斥时，把这部分质量分给它们的并集。
+  title: Representation and combination of uncertainty with belief functions and possibility measures
+  authors: Dubois 与 Prade
+  year: 1988
+  venue: Comput. Intell.
+  url: https://doi.org/10.1111/j.1467-8640.1988.tb00279.x
+  api: dstz.evpiece.fusion.dubois_prade_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import dubois_prade_rule
+    left = Evidence({Element({'A'}): 1.0})
+    right = Evidence({Element({'B'}): 0.6, Element({'A', 'B', 'C'}): 0.4})
+    result = dubois_prade_rule(left, right)
+    print(result[Element({'A', 'B'})])
+  output: |-
+    0.6
+
+- id: pcr-five
+  topic: 证据融合
+  name: PCR5
+  summary: 两个焦元发生冲突时，按各自原有质量的比例分摊冲突质量。
+  title: Proportional Conflict Redistribution Rules for Information Fusion
+  authors: Smarandache 与 Dezert
+  year: 2004
+  venue: arXiv
+  url: https://arxiv.org/abs/cs/0408064
+  api: dstz.evpiece.fusion.pcr5_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import pcr5_rule
+    a, b = Element({'A'}), Element({'B'})
+    left = Evidence({a: 1.0})
+    right = Evidence({b: 0.5, Element({'A', 'B'}): 0.5})
+    result = pcr5_rule(left, right)
+    print(round(result[a], 4), round(result[b], 4))
+  output: |-
+    0.8333 0.1667
+
+- id: pcr-six
+  topic: 证据融合
+  name: PCR6
+  summary: 一次处理多个来源，把每组冲突质量按比例分给参与冲突的焦元。
+  title: A new generalization of the proportional conflict redistribution rule stable in terms of decision
+  authors: Martin 与 Osswald
+  year: 2008
+  venue: arXiv
+  url: https://arxiv.org/abs/0806.1797
+  api: dstz.evpiece.fusion.pcr6_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import pcr6_rule
+    a, b = Element({'A'}), Element({'B'})
+    first = Evidence({a: 1.0})
+    second = Evidence({a: 1.0})
+    third = Evidence({b: 1.0})
+    result = pcr6_rule(first, second, third)
+    print(round(result[a], 4), round(result[b], 4))
+  output: |-
+    0.6667 0.3333
+
+- id: cautious
+  topic: 证据融合
+  name: 谨慎合取
+  summary: 两份证据来源有重叠时，通过比较分解后的权重避免重复计算相同证据。
+  title: Conjunctive and disjunctive combination of belief functions induced by nondistinct bodies of evidence
+  authors: Denœux
+  year: 2008
+  venue: Artif. Intell.
+  url: https://doi.org/10.1016/j.artint.2007.05.008
+  api: dstz.evpiece.decomposition.cautious_rule
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.decomposition import cautious_rule
+    a, frame = Element({'A'}), Element({'A', 'B'})
+    source = Evidence({a: 0.75, frame: 0.25})
+    result = cautious_rule(source, source)
+    print(result[a])
+  output: |-
+    0.75
+
+- id: jousselme
+  topic: 证据融合
+  name: Jousselme 距离
+  summary: 用焦元之间的交并比衡量两份证据有多接近。
+  title: A new distance between two bodies of evidence
+  authors: Jousselme 等
+  year: 2001
+  venue: Inf. Fusion
+  url: https://doi.org/10.1016/S1566-2535(01)00026-4
+  api: dstz.evpiece.fusion.jousselme_distance
+  code: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import jousselme_distance
+    left = Evidence({Element({'A'}): 1.0})
+    right = Evidence({Element({'A', 'B'}): 1.0})
+    print(round(jousselme_distance(left, right), 4))
+  output: |-
+    0.7071
+
+- id: generalized-bayes
+  topic: 推理与决策
+  name: 广义贝叶斯定理
+  summary: 根据各个假设下观测结果出现的似然，为单个假设和假设集合分配证据质量。
+  title: "Belief functions: The disjunctive rule of combination and the generalized Bayesian theorem"
+  authors: Smets
+  year: 1993
+  venue: Int. J. Approx. Reason.
+  url: https://doi.org/10.1016/0888-613X(93)90005-X
+  api: dstz.evpiece.sampling.generalized_bayes
+  code: |
+    from dstz import Element
+    from dstz.evpiece.sampling import generalized_bayes
+    likelihoods = {'A': 1.0, 'B': 0.2}
+    result = generalized_bayes(likelihoods)
+    print(result[Element({'A'})], result[Element({'A', 'B'})])
+  output: |-
+    0.8 0.2
+
+- id: idm
+  topic: 推理与决策
+  name: 不精确 Dirichlet 模型
+  summary: 从各类别出现的次数估计证据质量，样本越少，留给全集的质量越大。
+  title: "Inferences from Multinomial Data: Learning About a Bag of Marbles"
+  authors: Walley
+  year: 1996
+  venue: J. R. Stat. Soc. B
+  url: https://doi.org/10.1111/j.2517-6161.1996.tb02065.x
+  api: dstz.evpiece.sampling.from_histogram
+  code: |
+    from dstz import Element
+    from dstz.evpiece.sampling import from_histogram
+    counts = {'red': 6, 'blue': 2}
+    result = from_histogram(counts, strength=2)
+    print(result[Element({'red', 'blue'})])
+  output: |-
+    0.2
+
+- id: shannon
+  topic: 不确定性
+  name: Shannon 熵
+  summary: 用平均信息量衡量一次随机试验的结果有多难预测。
+  title: A Mathematical Theory of Communication
+  authors: Shannon
+  year: 1948
+  venue: Bell Syst. Tech. J.
+  url: https://doi.org/10.1002/j.1538-7305.1948.tb01338.x
+  api: dstz.math.stat.moment.shannon_entropy
+  code: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import shannon_entropy
+    coin = Evidence({Element('正'): 0.5, Element('反'): 0.5})
+    print(shannon_entropy(coin))
+  output: |-
+    1.0
+
+- id: hartley
+  topic: 不确定性
+  name: 加权 Hartley 非特异性
+  summary: 按质量加权各焦元大小的对数，衡量证据还留下多少选择空间。
+  title: Properties of measures of information in evidence and possibility theories
+  authors: Dubois 与 Prade
+  year: 1987
+  venue: Fuzzy Sets Syst.
+  url: https://doi.org/10.1016/0165-0114(87)90088-1
+  api: dstz.math.stat.moment.nonspecificity
+  code: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import nonspecificity
+    frame = Element({'A', 'B', 'C', 'D'})
+    mass = Evidence({Element({'A'}): 0.5, frame: 0.5})
+    print(nonspecificity(mass))
+  output: |-
+    1.0
+
+- id: rps-entropy
+  topic: 不确定性
+  name: 随机排列集熵
+  summary: 衡量排序证据的不确定性，同时考虑每个焦元中的元素可以组成多少种非空排列。
+  title: Maximum Entropy of Random Permutation Set
+  authors: J. Deng 与 Y. Deng
+  year: 2022
+  venue: arXiv
+  url: https://arxiv.org/abs/2203.11941
+  api: dstz.math.stat.moment.rps_entropy
+  code: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import rps_entropy
+    ranking = Evidence({Element(('A', 'B')): 1.0})
+    print(rps_entropy(ranking))
+  output: |-
+    2.0

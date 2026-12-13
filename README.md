@@ -79,6 +79,8 @@ python -m example.space_example
 
 ## 文档
 
+[证据理论方法库](https://ztxtech.github.io/dstz/)提供论文原文、可复制的 Python 示例和预期输出。[论文速递](https://ztxtech.github.io/dstz/#papers)每日更新 arXiv 题录。
+
 阅读[在线文档](https://dstz.readthedocs.io/)，或按用途查看当前仓库的三个入口。
 
 - [使用文档](https://github.com/ztxtech/dstz/blob/main/docs/guides/index.md)从天气预报讲起，示范证据融合、网络推理、状态预测、绘图、证据学习和 JSON 读写。

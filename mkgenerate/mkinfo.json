@@ -39,7 +39,8 @@
       "navigation.top",
       "search.suggest",
       "search.highlight",
-      "content.tabs.link"
+      "content.tabs.link",
+      "content.code.copy"
     ]
   },
   "docs_requirements": [
