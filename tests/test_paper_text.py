@@ -17,11 +17,12 @@ def test_equation_location() -> None:
     pages = {1: "See Eq. (1) for details.", 3: "bk =      and u = ,       (1)   Right column"}
     for focus in ("公式（1）", "Eq. (1)", "Equation 1", "式 (1)", "式1的值",
                   "Equation (1) with [2,0] and [0,0]", "式 (1) 输入为 0.5",
-                  "式（1）输入为 -0.5", "式（1）的不确定性 u，比较 [2, 0] 与 [0, 0]"):
+                  "式（1）输入为 -0.5", "式（1） -0.5 代入求值", "式（1）的不确定性 u，比较 [2, 0] 与 [0, 0]"):
         assert locate_equation(pages, focus) == (3, "(1)")
     assert locate_equation(pages, "uncertainty mass") is None
     for focus in ("式 (1) 至 (3)", "公式1到3", "公式1、2", "Equation 1 and 2", "公式1～3",
-                  "公式1至第3式", "[式2] 式1", "式 (1) 和 (3)", "Eq. (1)–(3)"):
+                  "公式1至第3式", "[式2] 式1", "式 (1) 和 (3)", "Eq. (1)–(3)",
+                  "公式（1）以及（2）", "公式1-3", "式（1） - 3", "式（1） -（3）"):
         assert locate_equation(pages, focus) is None
     assert locate_equation({**pages, 5: "x = y    (1.2)"}, "公式（1.2）") == (5, "(1.2)")
     assert locate_equation({**pages, 8: "other = x     (1)"}, "式(1)") is None

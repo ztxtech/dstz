@@ -57,6 +57,10 @@ _MATH = {name for name in dir(math) if not name.startswith("_")}
 _INVALID = "模型输出未满足函数、来源和两组独立数值算例的约定。"
 
 
+class _BodyError(ValueError):
+    """只携带可反馈给模型的固定函数体诊断。"""
+
+
 def prompt(pages: dict[int, str], focus: str, *, correction: Optional[dict] = None) -> str:
     """组装 Qwen3 Instruct 的单轮输入，隔开指令与外部材料。
 
@@ -101,11 +105,13 @@ For mass vectors index subsets by bit mask starting with the empty set at index 
 Make two small hand-computable examples with different inputs AND clearly different answers.
 Use the requested input examples if provided. Otherwise choose a nontrivial interior example
 first, then a valid boundary input. Recalculate both values independently from the formula.
-Each inputs is a JSON string containing a positional array, e.g. "[[0.2,0.8],2]" for
-a vector and an integer. Each expected is a string containing a literal number or numeric
+Each inputs is a JSON string containing a positional array. A single vector argument is
+"[[0.2,0.8]]", two scalar arguments are "[0.2,0.8]". Do not write parameter names in inputs.
+Each expected is a string containing a literal number or numeric
 array. In reason give one short line of independent arithmetic like "3 + 2 = 5".
 Use plain text without TeX, control characters or markdown. No calls in expected or reason.
-body is only the Python 3.9 function body, starting at column zero. Use real newlines,
+For a simple formula use one return expression with the exact declared parameter names.
+body is only the Python 3.9 function body, starting at column zero. Use JSON newline escapes,
 no signature, markdown, imports, comments or docstring. Use only arithmetic, loops,
 math.*, sum, len, range, zip, enumerate, abs, min, max, list, float, int, ValueError.
 Never reassign input parameters or special-case examples. In review identify assumptions to check.
@@ -200,7 +206,7 @@ def _check_body(body: str, parameters: list[str]) -> str:
         parameters: 声明的参数名列表。
 
     Returns:
-        str: 规范化缩进后的函数体。
+        str: 规范化缩进后的函数体。单行源码解析失败时，尝试还原重复转义的换行符。
 
     Raises:
         ValueError: 出现导入、动态调用、未使用参数或缺少返回值。
@@ -213,16 +219,26 @@ def _check_body(body: str, parameters: list[str]) -> str:
     if not isinstance(body, str) or len(body) > 6000:
         raise ValueError(_INVALID)
     body = textwrap.dedent(body).strip()
-    tree = ast.parse(f"def candidate({', '.join(parameters)}):\n" + textwrap.indent(body, "    "),
-                     feature_version=(3, 9))
+    signature = f"def candidate({', '.join(parameters)}):\n"
+    try:
+        tree = ast.parse(signature + textwrap.indent(body, "    "), feature_version=(3, 9))
+    except SyntaxError:
+        if "\n" in body or "\\n" not in body:
+            raise
+        body = body.replace("\\n", "\n")
+        tree = ast.parse(signature + textwrap.indent(body, "    "), feature_version=(3, 9))
     nodes = list(ast.walk(tree.body[0]))
     used = {node.id for node in nodes if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)}
     assigned = {node.id for node in nodes if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)}
     reserved = set(parameters) | _BUILTINS | {"math"}
-    if (len(tree.body) != 1 or not set(parameters) <= used
-            or assigned & reserved or used - reserved - assigned
-            or not any(isinstance(node, ast.Return) and node.value for node in nodes)):
-        raise ValueError(_INVALID)
+    if len(tree.body) != 1 or not any(isinstance(node, ast.Return) and node.value for node in nodes):
+        raise _BodyError("body 缺少带数值的 return 语句")
+    if assigned & reserved:
+        raise _BodyError("body 不得重新赋值给参数、内置函数或 math")
+    if not set(parameters) <= used:
+        raise _BodyError("body 未使用全部参数，请按声明的参数名计算")
+    if used - reserved - assigned:
+        raise _BodyError("body 使用了未定义的变量，请用声明的参数名或先计算中间量")
     for node in nodes[1:]:
         if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef,
                              ast.ClassDef, ast.Lambda, ast.Global, ast.Nonlocal, ast.With,
@@ -320,14 +336,24 @@ def draft_files(draft: dict, doi: str, pages: dict[int, str]) -> dict[str, str]:
         doc_args = "\n".join(f"        {entry['name']}: {_description(entry['meaning'])}"
                              for entry in parameters)
         problem = "body 仅可包含函数体，须使用全部参数并返回数值，禁止导入或重写输入"
-        body = _check_body(draft["body"], names)
+        try:
+            body = _check_body(draft["body"], names)
+        except SyntaxError as error:
+            problem = f"body 第 {max(1, (error.lineno or 1) - 1)} 行有 Python 语法错误"
+            raise
+        except _BodyError as error:
+            problem = str(error)
+            raise
         calls = []
         answers = []
         tests = []
         for case in ("example", "boundary"):
-            problem = f"{case}.inputs 须为按参数排列的 JSON 数组，单个向量也要套外层数组"
+            problem = f"{case}.inputs 须为按参数排列的 JSON 数组，元素类型和数量须与参数一致"
             record = draft[case]
             inputs = json.loads(record["inputs"])
+            if (types == ["list[float]"] and isinstance(inputs, list)
+                    and all(type(item) in (int, float) for item in inputs)):
+                inputs = [inputs]
             if not isinstance(inputs, list) or len(inputs) != len(names):
                 raise ValueError(_INVALID)
             for index, value in enumerate(inputs):
@@ -338,7 +364,7 @@ def draft_files(draft: dict, doi: str, pages: dict[int, str]) -> dict[str, str]:
             problem = f"{case}.expected 须为有限数值或一维数值列表，不能使用表达式"
             expected = json.loads(record["expected"])
             output_type = _numeric(expected)
-            call = f"{name}({', '.join(map(repr, inputs))})"
+            call = f"_candidate({', '.join(map(repr, inputs))})"
             calls.append(inputs)
             answers.append(expected)
             if isinstance(expected, list):
@@ -388,7 +414,7 @@ def draft_files(draft: dict, doi: str, pages: dict[int, str]) -> dict[str, str]:
     """
 {textwrap.indent(body, "    ")}
 '''
-        test = f'"""核对论文算例与边界。"""\n\nimport pytest\n\nfrom dstz.{module} import {name}\n\n\n'
+        test = f'"""核对论文算例与边界。"""\n\nimport pytest\n\nfrom dstz.{module} import {name} as _candidate\n\n\n'
         test += "\n\n".join(tests)
         problem = "生成的函数或测试存在 Python 语法错误"
         for content in (source, test):

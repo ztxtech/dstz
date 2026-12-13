@@ -9,7 +9,8 @@ _NUMBER = r"(\d+(?:\.\d+)*[a-z]?)(?![\da-z]|\.\d)"
 _LABEL = re.compile(rf"[（(]\s*{_NUMBER}\s*[）)]", re.IGNORECASE)
 _TARGET = re.compile(rf"(?:\beq(?:uation)?s?\.?|\bformulas?|公式|式)\s*[（(]?\s*{_NUMBER}", re.IGNORECASE)
 _FOLLOWING = re.compile(
-    rf"\s*[）)]?\s*(?:[,，、～~–—&-]|至|到|与|和|及|\b(?:and|to)\b)\s*第?\s*[（(]?\s*{_NUMBER}"
+    r"\s*[）)]?\s*(?:[,，、～~–—&]|(?<!\s)-|-(?=[\s（(])|至|到|与|和|以及|及|\b(?:and|to)\b)"
+    rf"\s*第?\s*[（(]?\s*{_NUMBER}"
 )
 
 

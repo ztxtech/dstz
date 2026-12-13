@@ -95,7 +95,7 @@ def test_draft_patch(tmp_path: Path) -> None:
     for case, rate, answer in ((cases[0], 0.5, 3 / 8), (cases[1], 0, 0)):
         assignment, type_check, assertion = case.body[-3:]
         assert isinstance(assignment, ast.Assign) and assignment.targets[0].id == "result"
-        assert assignment.value.func.id == "discount_mass"
+        assert assignment.value.func.id == "_candidate"
         assert [ast.literal_eval(arg) for arg in assignment.value.args] == [0.75, rate]
         assert ast.unparse(type_check) == "assert type(result) in (int, float)"
         assert isinstance(assertion, ast.Assert)
@@ -105,6 +105,29 @@ def test_draft_patch(tmp_path: Path) -> None:
         expected = comparison.comparators[0]
         assert ast.unparse(expected.func) == "pytest.approx"
         assert ast.literal_eval(expected.args[0]) == answer
+
+
+@pytest.mark.parametrize("name", ["result", "type", "pytest", "test_example"])
+def test_candidate_namespace(name: str) -> None:
+    """候选名称与测试中的变量、内置函数、模块或测试函数同名时仍能正确调用。
+
+    Args:
+        name: 与测试名称空间冲突的合法函数名。
+
+    Returns:
+        None: 确认两条断言使用同一个独立导入的函数别名。
+
+    Examples:
+        >>> test_candidate_namespace("result")
+    """
+    files = draft_files(dict(_draft(), name=name), _DOI, _PAGES)
+    tree = ast.parse(files[f"tests/test_paper_{name}.py"])
+    imported = next(node for node in tree.body if isinstance(node, ast.ImportFrom))
+    assert imported.module == f"dstz.paper_{name}"
+    assert imported.names[0].name == name
+    assert imported.names[0].asname == "_candidate"
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    assert sum(isinstance(call.func, ast.Name) and call.func.id == "_candidate" for call in calls) == 2
 
 
 def test_numeric_result_types() -> None:
@@ -122,6 +145,37 @@ def test_numeric_result_types() -> None:
         draft[case]["expected"] = f'[{draft[case]["expected"]}]'
     tests = draft_files(draft, _DOI, _PAGES)["tests/test_paper_discount_mass.py"]
     assert tests.count("assert type(result) is list and all(type(item) in (int, float) for item in result)") == 2
+
+
+def test_single_vector_cases() -> None:
+    r"""核对单个向量的两种表示和被重复转义的换行符。
+
+    Returns:
+        None: 两种输入生成相同的单参数调用，非法元素和额外向量仍被拒绝。
+
+    Examples:
+        >>> test_single_vector_cases()
+    """
+    draft = _draft()
+    draft["parameters"] = [{"name": "masses", "type": "list[float]", "meaning": "原质量列表"}]
+    draft["body"] = r"rate = 0.5\nreturn sum(masses) * rate"
+    draft["example"]["inputs"] = "[0.25, 0.5]"
+    draft["boundary"]["inputs"] = "[0]"
+    draft["boundary"]["reason"] = "原质量为零时乘积为零。"
+    flat = draft_files(draft, _DOI, _PAGES)
+    draft["body"] = "rate = 0.5\nreturn sum(masses) * rate"
+    draft["example"]["inputs"] = "[[0.25, 0.5]]"
+    draft["boundary"]["inputs"] = "[[0]]"
+    assert draft_files(draft, _DOI, _PAGES) == flat
+    assert "_candidate([0.25, 0.5])" in flat["tests/test_paper_discount_mass.py"]
+    for invalid in ("[]", "[true]", "[[1], [2]]", "[1, [2]]", "[NaN]", "1"):
+        draft["example"]["inputs"] = invalid
+        with pytest.raises(ValueError, match="example.inputs"):
+            draft_files(draft, _DOI, _PAGES)
+    draft["example"]["inputs"] = "[[0.25, 0.5]]"
+    draft["body"] = r"import os\nreturn sum(masses)"
+    with pytest.raises(ValueError, match="body"):
+        draft_files(draft, _DOI, _PAGES)
 
 
 @pytest.mark.parametrize(
@@ -196,3 +250,31 @@ def test_tolerance_and_feedback() -> None:
         draft["boundary"]["expected"] = edge
         with pytest.raises(ValueError, match="容差"):
             draft_files(draft, _DOI, pages)
+
+
+@pytest.mark.parametrize(
+    ("body", "diagnostic"),
+    [
+        ("return mass", "未使用全部参数"),
+        ("return mass * rate + private_name", "未定义"),
+        ("mass = rate\nreturn mass", "不得重新赋值"),
+        ("mass * rate", "缺少带数值的 return"),
+        ("return mass * rate + private_name(", "第 1 行"),
+    ],
+)
+def test_body_diagnostics(body: str, diagnostic: str) -> None:
+    """区分函数语法、缺失返回值和名称错误，反馈不含外部代码。
+
+    Args:
+        body: 带单个错误的测试函数体。
+        diagnostic: 诊断中预期的固定说明。
+
+    Returns:
+        None: 检查错误定位和内容隔离。
+
+    Examples:
+        >>> test_body_diagnostics("return mass", "未使用全部参数")
+    """
+    with pytest.raises(ValueError, match=diagnostic) as error:
+        draft_files(dict(_draft(), body=body), _DOI, _PAGES)
+    assert "private_name" not in str(error.value)
