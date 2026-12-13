@@ -81,7 +81,7 @@ python -m example.space_example
 
 ## 文档
 
-[证据理论方法库](https://ztxtech.github.io/dstz/)提供论文原文、可复制的 Python 示例和预期输出。[论文速递](https://ztxtech.github.io/dstz/#papers)每日更新 arXiv 题录。
+[证据理论方法库](https://ztxtech.github.io/dstz/)提供原文图表、数学推导、函数实现和可独立运行的 Python 示例与测试。在[论文脉络图](https://ztxtech.github.io/dstz/#map)中查阅引用和方法对照，或从[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)下载 SQLite 和 JSON 题录。
 
 第一次接触证据理论，可以从[动手学证据理论](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/index.md)开始。试着用同一份预报手算上下界，运行 Python 示例，再打开函数源码。准备组会时可按[研究脉络](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/traditions.md)、[经典选集逐章导读](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/classics.md)或[专题书目](https://github.com/ztxtech/dstz/blob/main/docs/guides/tutorial/papers.md)选读。
 

@@ -1,0 +1,102 @@
+edl:
+  label: 图 2
+  caption: 放宽不确定性阈值后，CIFAR5 上的分类准确率明显下降，MNIST 上的准确率几乎不变。
+  source: https://arxiv.org/pdf/1806.01768v3#page=7
+  image: https://arxiv.org/html/1806.01768v3/u_vs_acc_combined.svg
+  credit: Sensoy、Kaplan 与 Kandemir，arXiv 1806.01768v3，第 7 页图 2（HTML 版标为图 3）。原图由 arXiv 托管，适用 arXiv 非独占分发许可。
+deng-entropy:
+  label: 图 4
+  caption: 算例中分给 A 的质量固定为 0.8。A 包含的元素越多，Deng 熵越高。
+  source: https://zenodo.org/records/32211/files/DengEntropyAGeneralized.pdf#page=13
+  image: figures/deng-entropy.png
+  credit: Yong Deng，Zenodo 2015 年公开稿（10.5281/zenodo.32211），第 13 页图 4。按 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）截取图区并转为 PNG，图号和页码以该稿为准。
+rgs:
+  label: 图 7
+  caption: 浅红色标出两张图各自的最短路径。论文图中合并路径后得到深红色的捷径。下方示例展示另一种图运算，取两图共有的顶点和边。
+  source: https://arxiv.org/pdf/2402.13058v2#page=7
+  image: https://arxiv.org/html/2402.13058v2/po_rgs.png
+  credit: Zhan、Li 与 Deng，arXiv 2402.13058v2，第 7 页。原图由 arXiv 托管，适用 arXiv 非独占分发许可。
+tmc:
+  label: 图 1(a)
+  caption: 两个视角分别给出类别证据，模型据此计算各自的信念和不确定性，再合并两份判断。
+  source: https://arxiv.org/pdf/2102.02051v1#page=3
+  image: https://arxiv.org/html/2102.02051v1/framework.png
+  credit: Han、Zhang、Fu 与 Zhou，arXiv 2102.02051v1，第 3 页，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）。仅展示原图的子图 (a)。
+ecm:
+  label: 图 2
+  caption: 第 6 个点在两个簇之间，质量集中在两簇的并集上。第 12 个点远离两个簇，质量主要落在空集上。
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/ecm.pdf#page=30
+  image: ''
+  credit: Masson 与 Denœux，2007 年 8 月 30 日作者预印稿，第 30 页。未确认再分发许可，请在原文中查看。
+der:
+  label: 图 3
+  caption: 上排展示数据噪声，下排展示模型的不确定性。加入正则项后，训练范围外的蓝色带在下排明显变宽。
+  source: https://arxiv.org/pdf/1910.02600v2#page=6
+  image: https://arxiv.org/html/1910.02600v2/Toy_Aleatoric_Epistemic.png
+  credit: Amini、Schwarting、Soleimany 与 Rus，arXiv 1910.02600v2，第 6 页。原图由 arXiv 托管，适用 arXiv 非独占分发许可。
+enn:
+  label: 图 2
+  caption: 网络先计算输入与各个原型的相似度，再把相似度转成一份份证据，逐步合并成最终的质量分配。
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/smc2000.pdf#page=4
+  image: ''
+  credit: Denœux，作者网站收录的 IEEE 2000 年刊版，第 134 页（PDF 第 4 页）。未确认再分发许可，请在原文中查看。
+dempster:
+  label: 图 1
+  caption: 三角形里的每个点代表一组概率。三块阴影从左到右分别示例一般凸集、由概率上下界限定的集合和由多值映射诱导的集合。
+  source: https://www.stat.purdue.edu/~chuanhai/projects/DS/docs/67Annals.pdf#page=8
+  image: ''
+  credit: A. P. Dempster，1967 年刊版，第 331 页（普渡大学存档 PDF 第 8 页）。未确认再分发许可，请在原文中查看。
+pcr-five:
+  label: 表 8
+  caption: 将第一份证据分给 B 的质量 ε 从 0.1 降到 0.0001，PCR5 合成后分给 A 的质量从 0.613333 增至约 0.62。第 27 页给出了 ε 趋近于零时的极限。
+  source: https://arxiv.org/pdf/cs/0408064v3#page=26
+  image: ''
+  credit: Smarandache 与 Dezert，arXiv cs/0408064v3，第 26 页。
+  columns: [ε, m(A), m(B), m(A∪B)]
+  rows:
+    - [0.1, 0.613333, 0.236667, 0.15]
+    - [0.01, 0.619905, 0.185095, 0.195]
+    - [0.001, 0.619999, 0.180501, 0.1995]
+    - [0.0001, 0.62, 0.180050, 0.19995]
+pcr-six:
+  label: 图 1
+  caption: 左右两图分别给出两位和三位专家的模拟结果，比较决策发生变化时的冲突分布与总体分布。
+  source: https://arxiv.org/pdf/0806.1797v1#page=10
+  image: ''
+  credit: Martin 与 Osswald，arXiv 0806.1797v1，第 10 页。适用 arXiv 非独占分发许可，请在原文中查看。
+shannon:
+  label: 图 7
+  caption: 两种结果各有一半机会时，熵达到 1 比特。任一结果确定时，熵降为 0。
+  source: https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11
+  image: ''
+  credit: C. E. Shannon，1948 年论文的勘误重印版，第 11 页，哈佛大学数学系存档。未确认再分发许可，请在原文中查看。
+rps-entropy:
+  label: 图 2
+  caption: 随着元素个数从 1 增至 10，随机排列集的最大熵比最大 Deng 熵和最大 Shannon 熵增长得更快。
+  source: https://arxiv.org/pdf/2203.11941v1#page=10
+  image: https://arxiv.org/html/2203.11941v1/fig2.png
+  credit: J. Deng 与 Y. Deng，arXiv 2203.11941v1，第 10 页。原图由 arXiv 托管，适用 arXiv 非独占分发许可。
+generalized-bayes:
+  label: 图 1
+  caption: 从条件质量出发，将证据扩展到联合空间。
+  source: https://iridia.ulb.ac.be/~psmets/GBT_%26_DRC.pdf#page=10
+  image: ''
+  credit: Smets，2005 年 1 月 17 日作者稿第 10 页，§2.3 之前。按图题定位。
+jousselme:
+  label: 图 1
+  caption: 比较质量分配逐步向单元素解 {2} 集中时的变化。
+  source: https://doi.org/10.1016/S1566-2535(01)00026-4
+  image: ''
+  credit: Jousselme、Grenier 与 Bossé，Information Fusion 第 2 卷，第 96 页。按图题定位。
+idm:
+  label: 图 1
+  caption: 取先验强度 s = 2，比较两种处理下生存概率之差的后验累积分布上下界。
+  source: https://academic.oup.com/jrsssb/article/58/1/3/7027950
+  image: ''
+  credit: Walley，1996 年刊版第 29 页，§5.4。按图题定位。
+hartley:
+  label: 图 1
+  caption: 对照只含单元素焦元的情况与焦元逐层嵌套的情况。
+  source: https://doi.org/10.1016/S0165-0114(99)80005-0
+  image: ''
+  credit: Dubois 与 Prade，1999 年重印版第 37 页。图号按重印版图题定位。

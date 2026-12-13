@@ -1,29 +1,36 @@
-"""把公开方法示例与 arXiv 题录构建成可直接托管的 DSTZ 站点。"""
+"""将论文图解、方法实现、测试和累计题录构建成 DSTZ 项目站。"""
+
+from __future__ import annotations
 
 import argparse
+import ast
+import json
 import re
 import shutil
 import time
 import xml.etree.ElementTree as ET
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from latex2mathml.converter import convert
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
+from scripts import paper_library as library
 from scripts.paper_source import _fetch
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/gallery"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
-QUERIES = (
-    "evidential deep learning", "evidential regression", "belief functions",
-    "dempster-shafer", "evidence theory", "evidential classification",
-    "evidential clustering", "deng entropy", "random graph set", "random permutation set",
+MAP_ROWS = (
+    ("shannon", "hartley", "deng-entropy", "rps-entropy", "rps"),
+    ("dempster", "yager", "dubois-prade", "pcr-five", "pcr-six"),
+    ("generalized-bayes", "cautious", "jousselme", "ecm", "rgs"),
+    ("idm", "enn", "edl", "der", "tmc"),
 )
 
 
@@ -53,7 +60,8 @@ def load_methods() -> list[dict]:
             raise ValueError(f"{key} 的分类或年份无效")
         if not re.fullmatch(r"https://(?:doi\.org/10\.\d+|arxiv\.org/abs)/\S+", method["url"]):
             raise ValueError(f"{key} 缺少原文链接")
-        for field in ("name", "title", "authors", "venue", "summary", "code", "output"):
+        for field in ("name", "title", "authors", "venue", "summary", "code", "output",
+                      "intuition", "formula", "derivation", "test_case", "test", "test_output"):
             if not isinstance(method[field], str) or not method[field].strip():
                 raise ValueError(f"{key} 的 {field} 必须是非空字符串")
         api = method["api"]
@@ -61,7 +69,95 @@ def load_methods() -> list[dict]:
             raise ValueError(f"{key} 的接口名无效")
         module = api.rsplit(".", 1)[0].replace(".", "/").removeprefix("dstz/")
         method["api_path"] = f"docs/api/{module}/#{api}"
+        method["related"] = []
+        method["math"] = convert(method["formula"], display="block")
+        compact = re.split(r",\\q+uad", method["formula"])[0]
+        method["preview"] = convert(method.get("preview_formula", compact), display="block")
     return methods
+
+
+def attach_materials(methods: list[dict]) -> list[dict]:
+    """关联图源和阅读路线。带 reference 的边指向实际引用前文的论文。
+
+    Args:
+        methods: 从方法库读入的记录，原地加入插图与双向跳转信息。
+
+    Returns:
+        list[dict]: 每条关系仅出现一次的绘图数据。
+
+    Raises:
+        ValueError: 方法未布置到图谱、图源不安全、关系重复或有孤立节点。
+
+    Examples:
+        >>> bool(attach_materials(load_methods()))
+        True
+    """
+    figures = yaml.safe_load((ASSETS / "figures/index.yml").read_text(encoding="utf-8"))
+    relations = yaml.safe_load((ROOT / "data/relations.yml").read_text(encoding="utf-8"))
+    by_id = {m["id"]: m for m in methods}
+    layout = [key for row in MAP_ROWS for key in row]
+    if set(layout) != by_id.keys() or len(layout) != len(methods) or figures.keys() - by_id.keys():
+        raise ValueError("图谱、插图与方法标识不一致")
+    for method in methods:
+        figure = figures.get(method["id"])
+        method["figure"] = figure
+        if not figure:
+            continue
+        if not re.fullmatch(r"https://[^\s]+", figure["source"]):
+            raise ValueError("缺少原图出处")
+        image = figure["image"]
+        if image and not re.fullmatch(r"https://[\w.-]+/[^\s]+|figures/[\w-]+\.(?:png|jpg|webp)", image):
+            raise ValueError("无效的插图地址")
+    pairs = set()
+    for edge in relations:
+        start, end = edge["from"], edge["to"]
+        pair = frozenset((start, end))
+        if start == end or pair in pairs or not pair <= by_id.keys():
+            raise ValueError("论文关系重复或无效")
+        if edge.get("reference"):
+            if not re.fullmatch(r"https://(?:api\.crossref\.org/works|arxiv\.org/pdf)/\S+", edge["url"]):
+                raise ValueError("无效的引用证据链接")
+        elif not edge.get("note"):
+            raise ValueError("方法对照缺少解释")
+        pairs.add(pair)
+        for key, other in ((start, end), (end, start)):
+            by_id[key]["related"].append({
+                **edge, "key": other, "name": by_id[other]["name"],
+                "source": edge.get("url", by_id[end]["url"]),
+            })
+    if any(not method["related"] for method in methods):
+        raise ValueError("图谱中存在孤立节点")
+    return relations
+
+
+def source_excerpt(api: str) -> tuple[str, str]:
+    """从同一提交读取函数实现，省略在 API 页已有的长文档字符串。
+
+    Args:
+        api: 经校验的完整函数名。
+
+    Returns:
+        tuple[str, str]: GitHub 文件和行号定位，以及带签名的实现代码。
+
+    Raises:
+        ValueError: 目标不是模块中的顶层 Python 函数。
+
+    Examples:
+        >>> source_excerpt("dstz.edl.dirichlet")[0].startswith("dstz/edl.py#L")
+        True
+    """
+    module, name = api.rsplit(".", 1)
+    path = module.replace(".", "/") + ".py"
+    source = (ROOT / path).read_text(encoding="utf-8")
+    lines = source.splitlines()
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            code = lines[node.lineno - 1:node.end_lineno]
+            if ast.get_docstring(node) is not None:
+                doc = node.body[0]
+                del code[doc.lineno - node.lineno:doc.end_lineno - node.lineno + 1]
+            return f"{path}#L{node.lineno}", "\n".join(code)
+    raise ValueError(f"未找到 {api} 的实现")
 
 
 def parse_feed(data: bytes) -> list[dict]:
@@ -70,7 +166,7 @@ def parse_feed(data: bytes) -> list[dict]:
     响应不是完整的 XML 时，解析器抛出 `ET.ParseError`。
 
     Args:
-        data (bytes): arXiv 返回的 XML 字节。只接受现代编号，版本号用于原文链接。
+        data (bytes): arXiv 返回的 XML 字节，含新旧编号及版本。
 
     Returns:
         list[dict]: 按首次提交日期倒序排列的题录，每篇保留返回的最高版本。
@@ -90,7 +186,7 @@ def parse_feed(data: bytes) -> list[dict]:
     records = {}
     for entry in ET.fromstring(data).findall("{*}entry"):
         match = re.fullmatch(
-            r"https?://arxiv\.org/abs/(\d{4}\.\d{4,5})v(\d+)", entry.findtext("{*}id", ""),
+            rf"https?://arxiv\.org/abs/({library.ARXIV})v(\d+)", entry.findtext("{*}id", ""),
         )
         title = " ".join(entry.findtext("{*}title", "").split())
         authors = [node.text.strip() for node in entry.findall("{*}author/{*}name") if node.text]
@@ -100,25 +196,28 @@ def parse_feed(data: bytes) -> list[dict]:
         if identifier in records and records[identifier]["version"] >= int(version):
             continue
         published = date.fromisoformat(entry.findtext("{*}published", "")[:10])
+        doi = entry.findtext("{*}doi", "").strip()
         records[identifier] = {
             "id": identifier, "version": int(version), "published": published,
             "title": title, "authors": authors,
+            "doi": doi if re.fullmatch(library.DOI, doi) else "",
         }
     if not records:
         raise ValueError("arXiv 未返回有效论文")
     return sorted(records.values(), key=lambda paper: paper["published"], reverse=True)
 
 
-def fetch_papers() -> list[dict]:
-    """按题名查询 arXiv，短暂故障时最多重试两次。
+def fetch_papers(since: date | None = None) -> list[dict]:
+    """按更新时间分页查询 arXiv，服务繁忙时补采最近提交的论文。
 
-    **Args:** 无需传参。请求 arXiv 固定端点，使用论文下载器的域名和响应大小检查。
+    Args:
+        since: 需要覆盖的最早日期。默认 `None` 表示从种子库采集日开始。
 
     Returns:
-        list[dict]: 最近提交的至多 48 篇相关预印本。
+        list[dict]: 读至时间边界的预印本题录及其最新版本。
 
     Raises:
-        ValueError: 请求失败、响应超过 2 MiB 或没有有效题录。
+        ValueError: 请求失败、响应超过 4 MiB 或没有有效题录。
         ET.ParseError: 最后一次响应仍无法解析。
 
     Examples:
@@ -126,30 +225,90 @@ def fetch_papers() -> list[dict]:
         papers = fetch_papers()
         ```
     """
-    query = urlencode({
-        "search_query": " OR ".join(f'ti:"{term}"' for term in QUERIES),
-        "max_results": 48, "sortBy": "submittedDate", "sortOrder": "descending",
-    })
-    url = "https://export.arxiv.org/api/query?" + query
-    for delay in (4, 12, 0):
+    since = since or date.fromisoformat(library.SEED_DATE)
+    terms = [term.lower() for term in library.QUERIES]
+    terms[terms.index("belief function")] = "belief functions"
+    for size, order, delay in ((200, "lastUpdatedDate", 4), (48, "submittedDate", 12),
+                               (48, "submittedDate", 0)):
+        params = {
+            "search_query": " OR ".join(f'ti:"{term}"' for term in terms),
+            "max_results": size, "sortBy": order, "sortOrder": "descending",
+        }
+        records = []
         try:
-            data, _ = _fetch(url, 2 * 1024 * 1024, frozenset({"export.arxiv.org"}))
-            return parse_feed(data)
+            while True:
+                url = "https://export.arxiv.org/api/query?" + urlencode(params)
+                data, _ = _fetch(url, 4 * 1024 * 1024, frozenset({"export.arxiv.org"}))
+                records.extend(parse_feed(data))
+                feed = ET.fromstring(data)
+                entries = feed.findall("{*}entry")
+                date_field = "{*}updated" if order == "lastUpdatedDate" else "{*}published"
+                last_date = date.fromisoformat(entries[-1].findtext(date_field, "")[:10])
+                offset = params.get("start", 0) + len(entries)
+                if last_date < since or offset >= int(feed.findtext("{*}totalResults", "0")):
+                    return records
+                if offset >= 10000:
+                    raise ValueError("arXiv 分页超出检索范围")
+                params["start"] = offset
+                time.sleep(4)
         except (ET.ParseError, ValueError):
             if not delay:
                 raise
+            print("::warning::arXiv 暂时不可用，将查询最近提交的 48 条并与历史库合并")
             time.sleep(delay)
 
 
-def build(output: Path, papers: list[dict], revision: str) -> None:
+def collect(output: Path, refresh: bool, deployed: bool) -> tuple[list[dict], dict]:
+    """恢复存量，分别检索来源。某个来源失败时保留上次采集日期。
+
+    Args:
+        output: 站点目录，同时保存上次本地构建的论文库。
+        refresh: `True` 检索 arXiv、OpenAlex 与 Crossref，`False` 仅合并离线题录。
+        deployed: `True` 恢复已发布快照，`False` 恢复本地快照。
+
+    Returns:
+        tuple[list[dict], dict]: 去重后的完整题录及各来源上次成功扫描的日期。
+
+    Raises:
+        ValueError: 历史快照或种子数据无效，或所有检索来源均失败。
+
+    Examples:
+        ```python
+        papers, updated = collect(Path("site"), False, False)
+        ```
+    """
+    previous = library.history(output, deployed)
+    updated = previous["updated"]
+    seed = [json.loads(line) for line in library.SEED.read_text(encoding="utf-8").splitlines()]
+    batches = [seed, previous["papers"]]
+    if refresh:
+        today = datetime.now(timezone.utc).date()
+        sources = (("arXiv", fetch_papers), ("OpenAlex", library.openalex), ("Crossref", library.crossref))
+        for source, fetch in sources:
+            since = date.fromisoformat(updated.get(source, library.SEED_DATE)) - timedelta(days=7)
+            try:
+                records = library.merge(fetch(since))
+            except (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError) as error:
+                print(f"::warning::{source} 检索失败，保留已有题录（{type(error).__name__}）")
+                continue
+            batches.append(records)
+            updated[source] = today.isoformat()
+            print(f"{source} 命中 {len(records)} 条")
+        if len(batches) == 2:
+            raise ValueError("所有检索源均失败，停止发布")
+    return library.merge(*batches), updated
+
+
+def build(output: Path, papers: list[dict], revision: str, updated: dict | None = None) -> None:
     """生成静态首页与样式脚本，核对指向同一版本 MkDocs 的函数链接。
 
     缺少文档或静态资源时，文件读取会抛出 `FileNotFoundError`。
 
     Args:
         output (Path): 站点根目录。须先将 MkDocs 构建到其 `docs` 子目录。
-        papers (list[dict]): 从 arXiv 获取的题录，离线预览传空列表。
+        papers (list[dict]): 完整题录或供单独预览的 Atom 记录。
         revision (str): 安装命令对应的 Git 提交号，或本地预览用的 `main`。
+        updated: 各检索来源最后成功日期。默认 `None` 表示离线预览。
 
     Returns:
         None: 写入首页与静态资源。
@@ -165,34 +324,71 @@ def build(output: Path, papers: list[dict], revision: str) -> None:
     if revision != "main" and not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("请使用完整 Git 提交号或 main")
     methods = load_methods()
+    relations = attach_materials(methods)
+    by_id = {method["id"]: method for method in methods}
+    image_hosts = set()
+    frame_hosts = {"https://arxiv.org", "https://people.math.harvard.edu"}
+    formatter = HtmlFormatter(nowrap=True)
+    lexer = PythonLexer()
     for method in methods:
         path, anchor = method["api_path"].split("#")
         html = (output / path / "index.html").read_text(encoding="utf-8")
         if f'id="{anchor}"' not in html:
             raise ValueError(f"API 页面缺少 {anchor}")
-        method["highlighted"] = highlight(
-            method["code"].strip(), PythonLexer(), HtmlFormatter(nowrap=True),
-        ).rstrip()
+        method["source"], method["implementation"] = source_excerpt(method["api"])
+        if method["figure"]:
+            source_host = "https://" + urlsplit(method["figure"]["source"]).netloc
+            method["figure"]["embed"] = source_host in frame_hosts
+        for field in ("code", "test", "implementation"):
+            method[field + "_html"] = highlight(method[field].strip(), lexer, formatter).rstrip()
+        if method["figure"] and method["figure"]["image"]:
+            image = method["figure"]["image"]
+            if image.startswith("https:"):
+                image_hosts.add("https://" + urlsplit(image).netloc)
+            else:
+                (output / "figures").mkdir(exist_ok=True)
+                shutil.copyfile(ASSETS / image, output / image)
+
+    papers = library.merge(papers)
+    paper_index = []
+    modules = {re.sub(r"v\d+$", "", m["url"]).lower(): m["id"] for m in methods}
+    for paper in papers:
+        identifier = paper["arxiv"]
+        preprint = "https://arxiv.org/abs/" + identifier
+        doi_url = "https://doi.org/" + paper["doi"]
+        version = f'v{paper["version"]}' if paper["version"] else ""
+        paper_index.append({
+            **paper,
+            "url": preprint + version if identifier else "https://doi.org/" + quote(paper["doi"]),
+            "citation": paper["doi"] or f"10.48550/arXiv.{identifier}",
+            "module": modules.get(preprint.lower()) or modules.get(doi_url.lower()),
+        })
 
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
     )
     html = environment.get_template("index.html.jinja").render(
-        methods=methods, papers=papers, topics=TOPICS, revision=revision,
+        methods=methods, topics=TOPICS, revision=revision, image_hosts=sorted(image_hosts),
+        frame_hosts=sorted(frame_hosts),
+        paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
+        paper_count=len(papers), relations=relations, map_rows=MAP_ROWS, by_id=by_id,
         years=sorted({method["year"] for method in methods}, reverse=True),
-        updated=datetime.now(timezone.utc).date(),
+        updated=updated or {},
     )
     for asset in ("gallery.css", "gallery.js", "density.png"):
         shutil.copyfile(ASSETS / asset, output / asset)
+    library.export(output, papers, updated or {})
     (output / "index.html").write_text(html, encoding="utf-8")
-    print(f"{len(methods)} 个方法示例，{len(papers)} 篇 arXiv 预印本")
+    print(f"{len(methods)} 个方法，{len(relations)} 条关系，{len(papers)} 篇论文")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="已含 docs/ 的站点目录")
-    parser.add_argument("--refresh", action="store_true", help="联网获取 arXiv 题录")
+    parser.add_argument("--refresh", action="store_true", help="增量检索 arXiv、OpenAlex 与 Crossref")
+    parser.add_argument("--resume-pages", action="store_true", help="恢复上次发布的题录快照")
     parser.add_argument("--revision", default="main", help="示例对应的 Git 提交号")
     args = parser.parse_args()
-    build(args.output, fetch_papers() if args.refresh else [], args.revision)
+    papers, updated = collect(args.output, args.refresh, args.resume_pages)
+    build(args.output, papers, args.revision, updated)

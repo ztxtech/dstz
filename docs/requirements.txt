@@ -2,3 +2,4 @@ mkdocs
 mkdocs-material
 mkdocstrings[python]
 pyyaml
+latex2mathml==3.81.1

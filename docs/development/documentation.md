@@ -68,7 +68,9 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 
 ## 维护项目站
 
-[方法库](https://ztxtech.github.io/dstz/)与 API 文档从同一次提交构建。新增方法时，在 `example/gallery.yml` 添加一条记录，填写论文出处、研究方向、接口全名、可独立运行的 Python 代码和预期输出。示例只依赖基础包。用 `print` 输出结果，必要时固定排序和小数位数。
+[方法库](https://ztxtech.github.io/dstz/)与 API 文档从同一次提交构建。在 `example/gallery.yml` 中按方法填写题录、接口、变量定义、LaTeX 公式与推导。示例和测试各自导入所需函数，只依赖基础包。测试用 `assert` 验证一个独立算例，两个代码块分别打印预期结果。构建时从同一次提交抽取函数实现，并将公式转为 MathML。
+
+在 `assets/gallery/figures/index.yml` 中记录核实过的图表编号、版本、页码、出处与解读。可以展示原图时填写 `image`，只有图题或页码时保留原文入口。缺少图源的方法卡片展示公式。新增节点时同步调整 `scripts/build_gallery.py` 的 `MAP_ROWS` 与图谱布局。在 `data/relations.yml` 中，引用从被引论文指向施引论文，附 `reference` 和 `url`。方法对照填写 `note`。标有 `extra` 的关系在选中相应论文时显示。
 
 在仓库根目录运行以下命令。打开临时目录中的 `index.html` 即可预览首页。省略 `--refresh` 可以离线构建方法库。
 
@@ -79,7 +81,11 @@ python -m mkdocs build --strict --site-dir "$preview/docs"
 python -m scripts.build_gallery "$preview" --refresh
 ```
 
-`.github/workflows/pages.yml` 在 `main` 更新、每日 UTC 02:17 或手动运行时发布。流程逐段执行示例，核对输出和 API 链接。论文速递按 `scripts/build_gallery.py` 中的题名关键词检索 arXiv 最近提交的 48 条记录，同一编号保留最高版本。题录只提供原文和 DOI，可通过[复现表单](../guides/paper.md)申请实现。请求连续失败或验证出错时，本轮发布停止，线上保留上次成功的版本。
+`.github/workflows/pages.yml` 在 `main` 更新、每日 UTC 02:17 或从 `main` 手动运行时发布。流程执行页面中的每段示例和测试，核对输出和 API 链接。`--resume-pages` 读取已发布的 `papers.json`，本地默认读取预览目录中的快照。两者都与 `data/papers.jsonl` 合并，再按来源最近的成功日期往前重查七天。
+
+arXiv 优先查修订日期，服务繁忙时按首次提交日期分批补录。Crossref 查新注册的 DOI，OpenAlex 按发表日期查题名短语。检索词见 `scripts/paper_library.py`。使用 DOI、arXiv 编号和题名与第一作者去重，保留最高预印本版本。下载的 `papers.sqlite` 提供 `papers` 表，`authors` 是 JSON 数组，`published` 保留原始日期精度。
+
+单个来源失败时保留其旧记录和检索日期。全部来源失败或历史快照校验失败时停止发布。可从最近一次成功的 Pages 工作流下载站点归档，取出 `papers.json` 放到预览目录，再运行上面的构建命令恢复。新题录可通过[复现表单](../guides/paper.md)申请实现。
 
 ## 发布前检查
 

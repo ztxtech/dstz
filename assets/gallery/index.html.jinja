@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' {{ image_hosts|join(' ') }}; frame-src {{ frame_hosts|join(' ') }}; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DSTZ · 证据理论方法库</title>
-  <meta name="description" content="按问题查找证据理论与证据深度学习论文，复制 Python 示例，对照输出和 DSTZ 函数文档。">
+  <meta name="description" content="从原论文图表和数学公式理解证据理论，运行 DSTZ 代码和测试，沿论文引用探索研究脉络。">
   <link rel="stylesheet" href="gallery.css">
   <script src="gallery.js" defer></script>
 </head>
@@ -14,7 +14,8 @@
     <nav class="wrap" aria-label="主导航">
       <a href="./" class="brand"><span class="mark" aria-hidden="true"></span>DSTZ</a>
       <a href="#methods" aria-current="page">方法库</a>
-      <a href="#papers">论文速递</a>
+      <a href="#map">论文脉络</a>
+      <a href="#papers">论文库</a>
       <a class="docs" href="docs/">文档 <span aria-hidden="true">↗</span></a>
       <a class="repo" href="https://github.com/ztxtech/dstz">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
@@ -23,7 +24,7 @@
     <div class="hero">
       <div class="intro">
         <h1>证据理论方法库</h1>
-        <p id="subtitle">从经典证据融合到证据深度学习，查阅原文，复制 Python 示例。</p>
+        <p id="subtitle">从原论文读懂方法，用 Python 验证每一步。</p>
         <label class="search">
           <span class="magnifier" aria-hidden="true"></span>
           <input type="search" aria-label="搜索" placeholder="搜索方法、论文、作者或函数名" autocomplete="off" aria-keyshortcuts="/">
@@ -40,8 +41,15 @@
         <button aria-pressed="false" data-topic="{{ topic }}">{{ topic }}</button>
         {% endfor %}
       </div>
-      <p class="updated" hidden>arXiv · 按首次提交日期排列 · {{ updated }} 更新</p>
+      <div class="updated" hidden>
+        {% for source, stamp in updated.items() %}
+        <span>{{ source }} 检索于 {{ stamp }}</span>
+        {% endfor %}
+        <a href="papers.sqlite" download>下载 SQLite ↓</a>
+        <a href="papers.json" download>JSON ↓</a>
+      </div>
       <div class="count">
+        <label class="figure-filter"><input type="checkbox" id="illustrated"> 仅看论文原图</label>
         <span role="status" id="count">{{ methods|length }} 个方法</span>
         <select aria-label="发表年份">
           <option value="">全部年份</option>
@@ -52,6 +60,12 @@
       </div>
     </div>
 
+    {% macro sample(m, field, label, button) %}
+    <div class="sample">
+      <div class="code-head">{{ label }}<button class="copy" data-copy="{{ field }}-{{ m.id }}">复制{{ button }}</button></div>
+      <pre tabindex="0"><code id="{{ field }}-{{ m.id }}">{{ m[field ~ '_html']|safe }}</code></pre>
+    </div>
+    {% endmacro %}
     <section class="methods" aria-label="方法示例">
       {% for m in methods %}
       <article class="card" data-topic="{{ m.topic }}" data-year="{{ m.year }}" data-key="{{ m.id }}">
@@ -59,28 +73,72 @@
           <span class="tag"><i aria-hidden="true"></i>{{ m.topic }}</span>
           <span>{{ m.venue }} · {{ m.year }}</span>
         </div>
+        <button class="preview" data-open="{{ m.id }}" aria-label="查看{{ m.name }}详情">
+          {% if m.figure and m.figure.image %}
+          <img src="{{ m.figure.image }}" alt="{{ m.figure.caption }}" loading="lazy" referrerpolicy="no-referrer">
+          <span class="figure-tag">原文{{ m.figure.label }}</span>
+          {% else %}
+          <span class="math-preview">{{ m.preview|safe }}</span>
+          <span class="figure-tag">数学基础</span>
+          {% endif %}
+        </button>
         <h2><button data-open="{{ m.id }}">{{ m.name }}</button></h2>
+        <div class="byline">{{ m.authors }} · {{ m.title }}</div>
         <p>{{ m.summary }}</p>
         <div class="actions">
           <a href="{{ m.url }}" title="{{ m.title }}" aria-label="论文原文，{{ m.title }}">
             <span class="page-icon" aria-hidden="true"></span>论文
           </a>
-          <button data-open="{{ m.id }}"><span aria-hidden="true" class="brackets">&lt;/&gt;</span>查看代码</button>
+          <button data-open="{{ m.id }}" data-jump="code"><span aria-hidden="true" class="brackets">&lt;/&gt;</span>代码与测试</button>
           <button class="copy" data-copy="code-{{ m.id }}">复制代码</button>
         </div>
         <dialog id="example-{{ m.id }}" aria-labelledby="title-{{ m.id }}">
-          <div class="panel">
+          <div class="jump-bar">
+            <button data-jump="intro">论文与原理</button>
+            <button data-jump="code">代码</button>
+            <button data-jump="test">测试</button>
+            <button data-jump="links">关联论文</button>
             <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+          </div>
+          <div class="panel">
             <h2 id="title-{{ m.id }}">{{ m.name }}</h2>
             <p>{{ m.authors }} · {{ m.venue }} · {{ m.year }}</p>
             <a href="{{ m.url }}" class="original">{{ m.title }} ↗</a>
-            <div class="sample">
-              <div class="code-head">Python<button class="copy" data-copy="code-{{ m.id }}">复制代码</button></div>
-              <pre tabindex="0"><code id="code-{{ m.id }}">{{ m.highlighted|safe }}</code></pre>
-            </div>
-            <h3>预期输出</h3>
-            <pre class="output"><code>{{ m.output }}</code></pre>
+            {% if m.figure %}
+            <figure>
+              {% if m.figure.image %}
+              <button class="zoom" aria-label="放大{{ m.figure.label }}">
+                <img src="{{ m.figure.image }}" loading="lazy" alt="{{ m.figure.caption }}" referrerpolicy="no-referrer">
+                <span>放大查看 ⤢</span>
+              </button>
+              {% elif m.figure.rows is defined %}
+              <div class="table-wrap"><table>
+                <thead><tr>{% for column in m.figure.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for row in m.figure.rows %}
+                  <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+                {% endfor %}
+                </tbody>
+              </table></div>
+              {% elif m.figure.embed %}
+              <iframe title="{{ m.name }}原文{{ m.figure.label }}" data-url="{{ m.figure.source }}" referrerpolicy="no-referrer"></iframe>
+              {% endif %}
+              <figcaption>
+                <a href="{{ m.figure.source }}" target="_blank" rel="noopener noreferrer">原文{{ m.figure.label }} ↗</a>
+                {{ m.figure.caption }}
+                <small>{{ m.figure.credit }}</small>
+              </figcaption>
+            </figure>
+            {% endif %}
+            <h3>数学基础</h3>
+            <p>{{ m.intuition }}</p>
+            <div class="equation" tabindex="0">{{ m.math|safe }}</div>
+            <p>{{ m.derivation }}</p>
+            <h3 data-part="code">运行示例</h3>
             <a href="{{ m.api_path }}" class="api">{{ m.api }} ↗</a>
+            {{ sample(m, "code", "Python", "代码") }}
+            <h4>预期输出</h4>
+            <pre class="output"><code>{{ m.output }}</code></pre>
             <details>
               <summary>安装示例对应的 DSTZ 版本</summary>
               <div class="command">
@@ -88,6 +146,32 @@
                 <button class="copy" data-copy="install-{{ m.id }}">复制命令</button>
               </div>
             </details>
+            <details>
+              <summary>查看 DSTZ 函数实现</summary>
+              <p>以下代码依赖所在模块的导入和辅助函数。<a href="https://github.com/ztxtech/dstz/blob/{{ revision }}/{{ m.source }}">完整源码 ↗</a></p>
+              {{ sample(m, "implementation", m.api.split(".")[-1], "实现") }}
+            </details>
+            <h3 data-part="test">测试用例</h3>
+            <p>{{ m.test_case }}</p>
+            {{ sample(m, "test", "Python · 独立运行", "测试") }}
+            <h4>测试输出</h4>
+            <pre class="output"><code>{{ m.test_output }}</code></pre>
+            <h3 data-part="links">关联论文</h3>
+            <a href="#map/{{ m.id }}" class="map-link">在脉络图中查看 {{ m.related|length }} 条关系 ↗</a>
+            <ul class="connections">
+              {% for edge in m.related %}
+              <li>
+                {% if edge.reference is defined %}
+                <span>{{ "本文引用" if edge.to == m.id else "引用本文" }}</span>
+                {% else %}
+                <span>方法对照</span>
+                {% endif %}
+                <button data-open="{{ edge.key }}">{{ edge.name }} · {{ by_id[edge.key].year }}</button>
+                {% if edge.reference is defined %}<a href="{{ edge.source }}" target="_blank" rel="noopener noreferrer">{{ edge.reference }} ↗</a>{% endif %}
+                {% if edge.note is defined %}<p>{{ edge.note }}</p>{% endif %}
+              </li>
+              {% endfor %}
+            </ul>
             <div role="status" class="notice"></div>
           </div>
         </dialog>
@@ -95,21 +179,49 @@
       {% endfor %}
     </section>
 
-    <section class="papers" aria-label="arXiv 新论文" hidden>
-      {% for paper in papers %}
-      <article class="paper" data-year="{{ paper.published.year }}">
-        <div>
-          <time datetime="{{ paper.published }}">{{ paper.published }}</time>
-          <h2><a href="https://arxiv.org/abs/{{ paper.id }}v{{ paper.version }}">{{ paper.title }}</a></h2>
-          <p>{{ paper.authors|join(" · ") }}</p>
-        </div>
-        <div class="links">
-          <a href="https://arxiv.org/pdf/{{ paper.id }}v{{ paper.version }}">PDF ↗</a>
-          <button class="copy" data-copy="doi-{{ paper.id }}">复制 DOI</button>
-          <span class="identifier" id="doi-{{ paper.id }}">10.48550/arXiv.{{ paper.id }}</span>
-        </div>
-      </article>
-      {% endfor %}
+    <section class="map" aria-label="论文脉络图" hidden>
+      <div class="legend">
+        <span>实线从被引用论文指向引用它的论文</span>
+        <span>虚线表示方法对照</span>
+        <a href="#map">查看全图</a>
+      </div>
+      <div class="map-scroll" tabindex="0">
+        <svg viewBox="0 0 1040 560" role="group" aria-label="点击论文聚焦它的直接关系">
+          <defs>
+            <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0 0 L7 3.5 L0 7Z" fill="#3967c6"/>
+            </marker>
+          </defs>
+          {% for edge in relations %}
+          <path class="edge {{ 'citation' if edge.reference is defined else 'comparison' }}"
+                data-from="{{ edge.from }}" data-to="{{ edge.to }}" {% if edge.extra|default(false) %}data-extra{% endif %}>
+            <title>{{ by_id[edge.from].name }} → {{ by_id[edge.to].name }} · {{ edge.note|default(edge.reference) }}</title>
+          </path>
+          {% endfor %}
+          {% for row in map_rows %}
+          {% set y = 70 + 140 * loop.index0 %}
+          {% for key in row %}
+          {% set m = by_id[key] %}
+          <a class="node" href="#map/{{ key }}" data-key="{{ key }}" data-topic="{{ m.topic }}" transform="translate({{ 100 + 210 * loop.index0 }},{{ y }})">
+            <title>{{ m.title }}</title>
+            <rect x="-87" y="-36" width="174" height="72" rx="12"/>
+            <text y="-4">{{ m.name }}</text>
+            <text y="19">{{ m.year }} · {{ m.topic }}</text>
+          </a>
+          {% endfor %}
+          {% endfor %}
+        </svg>
+      </div>
+      <div class="map-detail" hidden>
+        <h2></h2>
+        <button class="map-open">查看原理、代码和测试 ↗</button>
+        <ul class="connections"></ul>
+      </div>
+    </section>
+    <template id="paper-index">{{ paper_index }}</template>
+    <section class="papers" aria-label="累计论文库" hidden>
+      <div class="results"></div>
+      <button class="more">显示更多论文</button>
     </section>
     <div class="empty" hidden>
       <p>没有匹配的结果</p>
@@ -123,6 +235,10 @@
     <a href="docs/guides/paper/">申请复现论文算法 ↗</a>
     <a href="docs/api/">API 文档 ↗</a>
   </footer>
+  <dialog id="lightbox" aria-label="论文原图">
+    <form method="dialog"><button aria-label="关闭原图">×</button></form>
+    <img alt="" referrerpolicy="no-referrer">
+  </dialog>
   <div role="status" class="notice"></div>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # DSTZ 证据理论
 
-在[证据理论方法库](https://ztxtech.github.io/dstz/)中按任务、论文或函数名查找算法，复制 Python 示例并核对输出。[论文速递](https://ztxtech.github.io/dstz/#papers)每日更新相关预印本。
+在[证据理论方法库](https://ztxtech.github.io/dstz/)中按论文或函数名查找算法，查看原文图表、数学推导和函数实现，复制 Python 示例与测试。试试从[证据深度学习分类](https://ztxtech.github.io/dstz/#method/edl)读起，在[论文脉络图](https://ztxtech.github.io/dstz/#map/edl)中追踪引用，或检索[每日更新的论文库](https://ztxtech.github.io/dstz/#papers)。
 
 气象站有 0.42 的证据支持下雨，0.18 支持不下雨，剩下的 0.40 暂时分不清。该怎样保留这部分信息？另一台设备给出相反的判断时，怎样计算冲突？
 

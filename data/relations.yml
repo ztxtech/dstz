@@ -1,0 +1,191 @@
+# 阅读路线从前篇指向后篇。有 reference 时，后篇引用前篇。extra 只在聚焦某篇时显示。
+- from: shannon
+  to: deng-entropy
+  note: 焦元全是单元素集合时，内部状态数都是 1，Deng 熵就等于 Shannon 熵。
+- from: hartley
+  to: deng-entropy
+  note: 同一焦元有 n 个元素。非特异性计入 n 种选择，Deng 熵的内部项计入 2ⁿ−1 个非空子集。
+- from: deng-entropy
+  to: rps-entropy
+  note: 保留质量加权的自信息，把非空子集计数换成非空排列计数。两个元素分别给出 3 和 4 种内部状态。
+- from: shannon
+  to: rps-entropy
+  note: 只允许长度为 1 的排列时，最大排列集熵退化为最大 Shannon 熵。
+  reference: PDF 第 15 页 · Shannon (1948), pp. 379–423
+  url: https://arxiv.org/pdf/2203.11941v1#page=15
+- from: rps-entropy
+  to: rps
+  note: 两篇都把顺序当作信息。前者计算一个排列分布的熵，后者定义两个排列分布如何融合。
+  reference: Crossref 参考文献第 11 条
+  url: https://api.crossref.org/works/10.1016/j.fss.2024.109034
+- from: rps
+  to: rgs
+  note: 排列能表示先后，图还能表示分支。把一条链换成多条有向边后，可以分别考察顶点和边的交集。
+- from: deng-entropy
+  to: rgs
+  note: 从焦元内部有多少种选择，进一步追问对象间的关系如何编码到焦元中。
+  reference: PDF 第 12 页 · [10]
+  url: https://arxiv.org/pdf/2402.13058v2#page=12
+- from: dempster
+  to: yager
+  note: 两者都先求交。Dempster 在非冲突项上归一化，Yager 把冲突留给全集。完全冲突时两者的行为不同。
+  reference: Crossref 参考文献第 8 条
+  url: https://api.crossref.org/works/10.1016/0020-0255(87)90007-7
+- from: yager
+  to: dubois-prade
+  note: 若 A 和 B 互斥，前者将这份质量给全集，后者只给 A 与 B 的并集。至少三个类别时可以看到差异。
+  reference: Crossref 参考文献第 71 条
+  url: https://api.crossref.org/works/10.1111/j.1467-8640.1988.tb00279.x
+- from: dubois-prade
+  to: pcr-five
+  note: 同一项局部冲突，Dubois–Prade 保留并集，PCR5 按比例退回参与冲突的焦元。
+  reference: PDF 第 40 页 · [7]
+  url: https://arxiv.org/pdf/cs/0408064v3#page=40
+- from: yager
+  to: pcr-five
+  note: 比较整体转移与逐项分摊。PCR5 保留每对互斥焦元各自贡献的质量。
+  reference: PDF 第 41 页 · [25]
+  url: https://arxiv.org/pdf/cs/0408064v3#page=41
+- from: pcr-five
+  to: pcr-six
+  note: 在两个来源下可以对照两条规则的等价形式。三个及以上来源时，PCR6 逐组计算参与冲突的各项。
+  reference: PDF 第 17 页 · [17]
+  url: https://arxiv.org/pdf/0806.1797v1#page=17
+- from: dempster
+  to: cautious
+  note: 将同一条证据输入两次。普通合取可能强化判断，谨慎合取通过规范分解保持幂等。
+  reference: Crossref 参考文献第 3 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- from: dempster
+  to: generalized-bayes
+  note: 正向组合对焦元取交，反向推理要由各假设下的似然恢复假设集合上的质量。
+- from: generalized-bayes
+  to: idm
+  note: 对比两种证据来源。广义贝叶斯定理从似然出发，不精确 Dirichlet 模型从观察次数出发。
+- from: jousselme
+  to: cautious
+  note: 把重复合并前后的质量向量用 Jousselme 距离比较。对满足谨慎合取条件的同一证据，距离应为零。
+  reference: Crossref 参考文献第 18 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- from: jousselme
+  to: ecm
+  note: 两种距离作用在不同对象上。Jousselme 比较质量分布，ECM 根据样本与焦元重心的距离分配质量。
+- from: enn
+  to: ecm
+  note: 原型网络把离原型较远的样本留给全集。ECM 还可以把支持分给几个候选簇组成的集合。
+- from: idm
+  to: edl
+  note: 当先验强度取类别数时，把观测频数换为非负网络证据，两种表示分给全集的质量具有相同的分式。
+- from: enn
+  to: edl
+  note: 比较两套证据生成方式。原型网络使用样本距离，EDL 用非负网络输出构造 Dirichlet 参数。
+- from: edl
+  to: der
+  note: 类别概率用 Dirichlet 分布建模。连续目标换用正态逆伽马分布，可以分别计算数据方差和模型方差。
+  reference: PDF 第 11 页 · [42] Sensoy et al. (2018)
+  url: https://arxiv.org/pdf/1910.02600v2#page=11
+- from: edl
+  to: tmc
+  note: 先在每个视图中把证据换成 Dirichlet 参数，再把各视图的信念与不确定性组合起来。
+  reference: PDF 第 11 页 · Sensoy et al. (2018)
+  url: https://arxiv.org/pdf/2102.02051v1#page=11
+- from: dempster
+  to: tmc
+  note: 多视图模型将单类质量与全集质量代入归一化组合规则，处理不同视图给出的冲突判断。
+  reference: PDF 第 9 页 · Dempster (1967)
+  url: https://arxiv.org/pdf/2102.02051v1#page=9
+- extra: true
+  from: dempster
+  to: deng-entropy
+  reference: Crossref 参考文献第 5 条
+  url: https://api.crossref.org/works/10.1016/j.chaos.2016.07.014
+- extra: true
+  from: dempster
+  to: rps
+  reference: Crossref 参考文献第 10 条
+  url: https://api.crossref.org/works/10.1016/j.fss.2024.109034
+- extra: true
+  from: deng-entropy
+  to: rps
+  reference: Crossref 参考文献第 16 条
+  url: https://api.crossref.org/works/10.1016/j.fss.2024.109034
+- extra: true
+  from: dempster
+  to: dubois-prade
+  reference: Crossref 参考文献第 13 条
+  url: https://api.crossref.org/works/10.1111/j.1467-8640.1988.tb00279.x
+- extra: true
+  from: enn
+  to: cautious
+  reference: Crossref 参考文献第 5 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- extra: true
+  from: dubois-prade
+  to: cautious
+  reference: Crossref 参考文献第 11 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- extra: true
+  from: generalized-bayes
+  to: cautious
+  reference: Crossref 参考文献第 31 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- extra: true
+  from: yager
+  to: cautious
+  reference: Crossref 参考文献第 40 条
+  url: https://api.crossref.org/works/10.1016/j.artint.2007.05.008
+- extra: true
+  from: dempster
+  to: jousselme
+  reference: Crossref 参考文献第 2 条
+  url: https://api.crossref.org/works/10.1016/S1566-2535(01)00026-4
+- extra: true
+  from: dubois-prade
+  to: generalized-bayes
+  reference: Crossref 参考文献第 12 条
+  url: https://api.crossref.org/works/10.1016/0888-613X(93)90005-X
+- extra: true
+  from: dempster
+  to: hartley
+  reference: Crossref 参考文献第 5 条
+  url: https://api.crossref.org/works/10.1016/0165-0114(87)90088-1
+- extra: true
+  from: generalized-bayes
+  to: pcr-five
+  reference: PDF 第 41 页 · [19]
+  url: https://arxiv.org/pdf/cs/0408064v3#page=41
+- extra: true
+  from: dempster
+  to: pcr-six
+  reference: PDF 第 16 页 · [2]
+  url: https://arxiv.org/pdf/0806.1797v1#page=16
+- extra: true
+  from: dubois-prade
+  to: pcr-six
+  reference: PDF 第 16 页 · [7]
+  url: https://arxiv.org/pdf/0806.1797v1#page=16
+- extra: true
+  from: generalized-bayes
+  to: pcr-six
+  reference: PDF 第 17 页 · [21]
+  url: https://arxiv.org/pdf/0806.1797v1#page=17
+- extra: true
+  from: yager
+  to: pcr-six
+  reference: PDF 第 17 页 · [25]
+  url: https://arxiv.org/pdf/0806.1797v1#page=17
+- extra: true
+  from: dempster
+  to: rgs
+  reference: PDF 第 12 页 · [1] (Springer reprint, 2008)
+  url: https://arxiv.org/pdf/2402.13058v2#page=12
+- extra: true
+  from: rps-entropy
+  to: rgs
+  reference: PDF 第 12 页 · [19] (Soft Computing, 2022)
+  url: https://arxiv.org/pdf/2402.13058v2#page=12
+- extra: true
+  from: dempster
+  to: rps-entropy
+  reference: PDF 第 13 页 · Dempster (1967)
+  url: https://arxiv.org/pdf/2203.11941v1#page=13

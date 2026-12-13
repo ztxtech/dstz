@@ -15,6 +15,19 @@
     print(opinion.probability.tolist(), opinion.uncertainty.item())
   output: |-
     [0.7, 0.2, 0.1] 0.3
+  intuition: 对 K 个互斥且完备的类别，模型给出非负证据 eₖ。均匀基率下，用 Dirichlet 均值 pₖ 做预测，用全集质量 u 表示尚未分给具体类别的支持。
+  formula: 'S=K+\sum_j e_j,\quad b_k=\frac{e_k}{S},\quad u=\frac K S,\quad p_k=b_k+\frac uK=\frac{e_k+1}{S}'
+  derivation: 按论文式 (1)，把证据和每类一份的先验合在一起，总量为 S。取预测均值时，每类分得 u 的 K 分之一。两类证据从各 0 增至各 4，预测仍各占一半，u 却从 1 降到 1/5。库同时返回这两种量。
+  test_case: 比较两组均衡证据 [0, 0] 和 [4, 4]，检查第一类概率均为 0.5，未分配质量分别为 1 和 0.2。
+  test: |
+    from dstz.edl import dirichlet
+
+    result = dirichlet([[0, 0], [4, 4]])
+    assert result.probability[:, 0].tolist() == [0.5, 0.5]
+    assert result.uncertainty[:, 0].tolist() == [1.0, 0.2]
+    print(result.uncertainty[:, 0].tolist())
+  test_output: |-
+    [1.0, 0.2]
 
 - id: deng-entropy
   topic: 不确定性
@@ -33,6 +46,20 @@
     print(round(deng_entropy(mass), 4))
   output: |-
     1.7925
+  intuition: 设 m 是非空集合上的归一化质量，A 是正质量焦元。Deng 熵把选中 A 的不确定性和 A 内部可区分的非空子集数一起计入信息量。
+  formula: 'E_d(m)=\sum_{A:m(A)>0}m(A)\log_2\frac{2^{|A|}-1}{m(A)}'
+  derivation: 每个元素都有选和不选两种情况，去掉全不选得到 2 的 |A| 次方减 1。将焦元质量均摊到这些内部状态，再对自信息取平均，就得到该式。库以比特计。即使全部质量集中在一个三元素集合上，内部也有 7 种可能。
+  test_case: 只给三元素集合质量 1，检查熵为 log₂7，约 2.807355 比特。
+  test: |
+    from math import isclose, log2
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import deng_entropy
+
+    value = deng_entropy(Evidence({Element({1, 2, 3}): 1.0}))
+    assert isclose(value, log2(7))
+    print(round(value, 6))
+  test_output: |-
+    2.807355
 
 - id: rgs
   topic: 结构化证据
@@ -53,6 +80,22 @@
     print(sorted(next(iter(result)).value.edges))
   output: |-
     [('A', 'B')]
+  intuition: 随机图集把质量分给图。设两源独立，图 G 和 H 各有顶点集 V 和有向边集 E。这里要保留两图共同支持的顶点和关系。
+  formula: 'G\cap H=(V_G\cap V_H,E_G\cap E_H),\quad q(F)=\sum_{G\cap H=F}m_1(G)m_2(H),\quad m(F)=\frac{q(F)}{1-q(\varnothing)}\quad(V_F\ne\varnothing)'
+  derivation: 论文允许选择图运算。库默认分别对顶点和边求交，把得到同一张图的乘积质量相加。仅顶点集为空时才计冲突，默认归一化要求冲突小于 1。两图的边方向相反时，共同顶点仍能保留。若另有 1/4 的质量与对方没有共同顶点，归一化前无边图就占 3/4。
+  test_case: 让两图分别含边 1→2 和 2→1，第一源另给孤点 3 质量 0.25。关闭归一化，检查无边双顶点图和空图各占 0.75 和 0.25。
+  test: |
+    from dstz import Element, Evidence, Graph
+    from dstz.evpiece.dual import graph_rule
+
+    forward = Element(Graph({1, 2}, [(1, 2)]))
+    reverse = Element(Graph({1, 2}, [(2, 1)]))
+    source = Evidence({forward: 0.75, Element(Graph({3})): 0.25})
+    raw = graph_rule(source, Evidence({reverse: 1.0}), normalize=False)
+    assert raw == {Element(Graph({1, 2})): 0.75, Element(Graph(())): 0.25}
+    print(sorted(raw.values()))
+  test_output: |-
+    [0.25, 0.75]
 
 - id: rps
   topic: 结构化证据
@@ -73,6 +116,21 @@
     print(sorted((key.value, mass) for key, mass in result.items()))
   output: |-
     [(('A',), 0.5), (('B',), 0.5)]
+  intuition: 两个排列焦元 U、V 各自给不重复的元素排序。Wang 正交和用位置码合并顺序。记 r 为名次，C 为两侧公共元素，目标是给候选排列分配质量。
+  formula: 'r(x)=\max\{r_U(x),r_V(x)\},\quad B_j=\{x\in C:r(x)=j\},\quad T=\prod_{j:B_j\ne\varnothing}B_j,\quad \Delta q(t)=\frac{m_1(U)m_2(V)}{|T|}\ (t\in T)'
+  derivation: 按库的处理方式，先取每个公共元素较靠后的名次，再按名次递增从每个非空组中各选一个，得到笛卡尔积 T。每对焦元均分乘积质量，最后排除空排列并按剩余总量归一化。123 和 132 的首位都是 1，另两项都落在第三位，所以只生成 12、13。
+  test_case: 两源分别确定顺序 123、132，检查共同首位保留，两个候选各分得一半。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.dual import wang_orthogonal_rule
+
+    first = Evidence({Element((1, 2, 3)): 1.0})
+    second = Evidence({Element((1, 3, 2)): 1.0})
+    merged = wang_orthogonal_rule(first, second)
+    assert merged == {Element((1, 2)): 0.5, Element((1, 3)): 0.5}
+    print(len(merged), merged[Element((1, 3))])
+  test_output: |-
+    2 0.5
 
 - id: tmc
   topic: 证据学习
@@ -91,8 +149,21 @@
     print(fused.tolist())
   output: |-
     [6.0, 1.0]
+  intuition: 两个视图对同一组 K 个类别按相同顺序给出非负证据。均匀基率下，bₖ 表示单类质量，u 表示全集质量。按独立证据合成后，求每一类的新证据 eₖ。
+  formula: 'e_k=K\frac{b_{1k}b_{2k}+b_{1k}u_2+u_1b_{2k}}{u_1u_2}=e_{1k}+e_{2k}+\frac{e_{1k}e_{2k}}{K}'
+  derivation: 按 TMC 的合成规则，同一类得到双方一致和两种单方支持的质量，全集只得到双方都未分配的部分。用单类质量除以全集质量时，冲突归一化因子抵消。库直接递推右式。三类中，两视图给第一类 3 和 2，额外得到 3×2/3，合计 7。
+  test_case: 三类证据为 [3, 1, 0]、[2, 0, 4] 和全零视图，检查只有第一类得到额外支持，结果为 [7, 1, 4]。
+  test: |
+    from dstz.edl import fuse_views
+
+    scores = fuse_views([[3, 1, 0], [2, 0, 4], [0, 0, 0]])
+    assert scores.tolist() == [7, 1, 4]
+    print(scores.tolist())
+  test_output: |-
+    [7.0, 1.0, 4.0]
 
 - id: ecm
+  preview_formula: 'm_{iA}\propto (|A|^\alpha d_{iA}^2)^{-1/(\beta-1)}'
   topic: 证据学习
   name: 证据 C 均值聚类
   summary: 样本落在两个簇之间时，可以把质量分给这两个簇组成的集合。
@@ -110,6 +181,20 @@
     print(result.masses[1].round(4).tolist())
   output: |-
     [0.0, 0.0, 0.0, 1.0]
+  intuition: 样本 xᵢ 可以属于簇子集 A，也可作为离群点分给空集。各行质量非负且和为 1。用子集内中心的均值 v̄ₐ 代表 A，交替调整质量与簇中心，使总成本 J 最小。
+  formula: 'J=\sum_i\left[\sum_{A\ne\varnothing}|A|^\alpha m_{iA}^\beta\|x_i-\bar v_A\|^2+\delta^2m_{i\varnothing}^\beta\right],\quad \alpha\ge0,\ \beta>1,\ \delta>0'
+  derivation: α 控制多簇惩罚，β 控制质量的分散程度，δ 是离群距离。固定中心后，对每行加总和约束求导，成本全正时质量正比于成本的 −1/(β−1) 次方。库对多个零成本项均分。单簇中心为 0、样本为 ±2、δ 为 1、β 为 3 时，空集与单簇的成本为 1 和 4，质量比为 2 比 1。对称性使中心不移动，每个样本的成本贡献为 8/27 加 4/27。
+  test_case: 对称样本 ±2 从中心 0 开始聚类，检查两个离群质量均为 2/3，总成本为 8/9。
+  test: |
+    from math import isclose
+    from dstz.clustering import evidential_cmeans
+
+    fit = evidential_cmeans([[-2], [2]], [[0]], delta=1, beta=3)
+    assert all(isclose(row[0], 2 / 3) for row in fit.masses)
+    assert isclose(fit.objective, 8 / 9)
+    print(round(fit.objective, 4))
+  test_output: |-
+    0.8889
 
 - id: der
   topic: 证据学习
@@ -128,6 +213,20 @@
     print(float(prediction.mean), float(prediction.aleatoric), float(prediction.epistemic))
   output: |-
     10.0 2.0 1.0
+  intuition: 正态回归的均值 μ 和噪声方差 σ² 服从正态逆伽马先验。γ 是均值位置，ν 是相对精度，α、β 是逆伽马形状与尺度。要求 ν、β 为正且 α 大于 1，求预测均值及两种方差。
+  formula: '\mathbb E[\mu]=\gamma,\quad \mathbb E[\sigma^2]=\frac{\beta}{\alpha-1},\quad \operatorname{Var}(\mu)=\frac{\beta}{\nu(\alpha-1)}'
+  derivation: 给定 σ² 时，μ 的条件均值固定为 γ，条件方差为 σ²/ν。对后者取期望，代入逆伽马均值即得论文式 (5)。库分别返回噪声方差和均值方差。固定 α=4、β=6，把 ν 从 1 提到 4，噪声方差仍为 2，均值方差从 2 降到 0.5。
+  test_case: 两行参数仅改变 ν，检查预测均值都为 −3，噪声方差相同，均值方差缩小到四分之一。
+  test: |
+    from dstz.edl import regression_prediction
+
+    result = regression_prediction([[-3, 1, 4, 6], [-3, 4, 4, 6]])
+    assert result.mean.tolist() == [-3, -3]
+    assert result.aleatoric.tolist() == [2, 2]
+    assert result.epistemic.tolist() == [2, 0.5]
+    print(result.epistemic.tolist())
+  test_output: |-
+    [2.0, 0.5]
 
 - id: enn
   topic: 证据学习
@@ -147,6 +246,19 @@
     print(masses.round(4).tolist())
   output: |-
     [0.7976, 0.003, 0.1994]
+  intuition: 每个原型 pᵢ 按与输入 x 的距离提供支持 sᵢ。可靠度 aᵢ 在 0 到 1 之间，衰减系数 λᵢ 非负，类别隶属度 uᵢₖ 非负且每行和为 1。目标是融合原型对各类及全集 Ω 的支持。
+  formula: 's_i=a_i\exp(-\lambda_i\|x-p_i\|^2),\quad m_i(\{k\})=s_i u_{ik},\quad m_i(\Omega)=1-s_i,\quad m=\bigoplus_i m_i'
+  derivation: 原型先按隶属度拆分支持，剩余质量给全集，再按 Dempster 规则合成。库的 precision 直接乘平方距离，最后一列为全集。两个可靠度为 1 的原型距输入均为 1，系数为 ln 2 时各支持一半。若各指向不同类，冲突为 1/4，两类和全集各余 1/4，归一化后各占 1/3。
+  test_case: 在 −1 和 1 放置类别相反的原型，输入 0，检查三项质量都为 1/3。
+  test: |
+    from math import isclose, log
+    from dstz.enn import prototype_masses
+
+    row = prototype_masses([0], [[-1], [1]], [[1, 0], [0, 1]], [1, 1], [log(2)] * 2)
+    assert len(row) == 3 and all(isclose(value, 1 / 3) for value in row)
+    print(row.round(5).tolist())
+  test_output: |-
+    [0.33333, 0.33333, 0.33333]
 
 - id: dempster
   topic: 证据融合
@@ -168,8 +280,25 @@
     print(round(result[a], 4))
   output: |-
     0.6667
+  intuition: 独立来源在同一有限全集上给出归一化质量 m₁、m₂。随机选出的集合 A、B 同时成立时，可能答案在交集中。记空交集概率为 κ，求相容条件下非空集合 C 的质量。
+  formula: 'q(C)=\sum_{A\cap B=C}m_1(A)m_2(B),\quad \kappa=q(\varnothing)<1,\quad m(C)=\frac{q(C)}{1-\kappa}\ (C\ne\varnothing)'
+  derivation: 独立性给出每对集合的乘积概率。库把相同交集的概率相加，再以交集非空为条件。若一源等分给 {1,2} 和 {3}，另一源等分给 {2,3} 和 {1}，四对中只有 {3} 与 {1} 冲突。其余三对各占 1/4，除以 3/4 后各占 1/3。
+  test_case: 两源各有两个等质量焦元，仅一对冲突，检查归一化后只剩三个等质量单例。
+  test: |
+    from math import isclose
+    from dstz import Element, Evidence
+    from dstz.evpiece.dual import ds_rule
+
+    first = Evidence({Element({1, 2}): 0.5, Element({3}): 0.5})
+    second = Evidence({Element({2, 3}): 0.5, Element({1}): 0.5})
+    mass = ds_rule(first, second)
+    assert len(mass) == 3 and all(isclose(mass[Element({key})], 1 / 3) for key in (1, 2, 3))
+    print(round(mass[Element({2})], 6))
+  test_output: |-
+    0.333333
 
 - id: yager
+  preview_formula: 'm(\Omega)=q(\Omega)+q(\varnothing)'
   topic: 证据融合
   name: Yager 规则
   summary: 把相互冲突的质量转给全集，保留所有可能的解释。
@@ -189,6 +318,22 @@
     print(result[Element(frame)])
   output: |-
     1.0
+  intuition: 设 Ω 是已知全集，q 是两份闭世界证据按交集累加的乘积质量。Yager 规则把无法同时成立的支持视为对答案无从判断，将冲突交给全集。
+  formula: 'q(C)=\sum_{A\cap B=C}m_1(A)m_2(B),\quad m(C)=q(C)+\mathbf{1}_{C=\Omega}q(\varnothing)\ (C\ne\varnothing),\quad m(\varnothing)=0'
+  derivation: 保留所有非空交集的原始份额，把空集一项加到已有的全集质量上。库可显式指定 Ω。若两源各用一半支持不同单例、一半支持全集，全集与全集相交贡献 1/4，冲突再贡献 1/4，最终全集占一半。
+  test_case: 在三元素全集上各给一个不同单例 0.5，余量给全集，检查全集为 0.5，单例各为 0.25。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import yager_rule
+
+    rain, sun, sky = Element({1}), Element({2}), Element({1, 2, 3})
+    wet = Evidence({rain: 0.5, sky: 0.5})
+    dry = Evidence({sun: 0.5, sky: 0.5})
+    mass = yager_rule(wet, dry, sky.value)
+    assert mass == {rain: 0.25, sun: 0.25, sky: 0.5}
+    print(mass[sky])
+  test_output: |-
+    0.5
 
 - id: dubois-prade
   topic: 证据融合
@@ -209,8 +354,24 @@
     print(result[Element({'A', 'B'})])
   output: |-
     0.6
+  intuition: 两源在共同全集上给出闭世界质量。对每对焦元 A、B，若两者相容就保留共同部分，否则仅保留至少一方可能正确这一判断。用 F 表示该对的目标集合。
+  formula: 'F(A,B)=\begin{cases}A\cap B&A\cap B\ne\varnothing\\A\cup B&A\cap B=\varnothing\end{cases},\quad m(C)=\sum_{F(A,B)=C}m_1(A)m_2(B)'
+  derivation: 库逐对判断交集是否为空，每笔质量只分配一次，无需整体缩放。第一源确定为 {1,2}，另一源给 {2,3} 四分之一、给 {3} 四分之三。前者保留交集 {2}，后者转给并集 {1,2,3}。若还存在第四个选项，它不会因这笔冲突获得支持。
+  test_case: 第一源支持 {1,2}，第二源分别支持 {2,3} 和 {3}，检查相容分量 0.25 去单例，冲突分量 0.75 去并集。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import dubois_prade_rule
+
+    first = Evidence({Element({1, 2}): 1.0})
+    second = Evidence({Element({2, 3}): 0.25, Element({3}): 0.75})
+    mass = dubois_prade_rule(first, second)
+    assert mass == {Element({2}): 0.25, Element({1, 2, 3}): 0.75}
+    print(sorted(mass.values()))
+  test_output: |-
+    [0.25, 0.75]
 
 - id: pcr-five
+  preview_formula: '\Delta m(A)=\frac{x^2y}{x+y}'
   topic: 证据融合
   name: PCR5
   summary: 两个焦元发生冲突时，按各自原有质量的比例分摊冲突质量。
@@ -230,6 +391,22 @@
     print(round(result[a], 4), round(result[b], 4))
   output: |-
     0.8333 0.1667
+  intuition: 对两个闭世界来源，设焦元 A、B 的正质量分别为 x 和 y。PCR5 将相容的乘积给交集，冲突的乘积仅退给参与这次冲突的两个焦元。
+  formula: 'A\cap B=\varnothing:\quad \Delta m(A)=\frac{x^2y}{x+y},\quad \Delta m(B)=\frac{xy^2}{x+y};\qquad A\cap B\ne\varnothing:\quad\Delta m(A\cap B)=xy'
+  derivation: 冲突总量为 xy，按 x 与 y 的比例分摊，所以两份相加恰为 xy。库逐对累加。若两源分别给互斥单例 3/4 和 1/4，余量给全集，冲突 3/16 按 3 比 1 拆成 9/64 和 3/64。加上相容部分 36/64 和 4/64，两单例最终得到 45/64 和 7/64。
+  test_case: 两个互斥单例的支持度分别为 0.75 和 0.25，检查两单例的最终质量及全集保留的 3/16。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import pcr5_rule
+
+    red, blue, both = Element({1}), Element({2}), Element({1, 2})
+    first = Evidence({red: 0.75, both: 0.25})
+    second = Evidence({blue: 0.25, both: 0.75})
+    mass = pcr5_rule(first, second)
+    assert mass == {red: 45 / 64, blue: 7 / 64, both: 3 / 16}
+    print(mass[red], mass[blue])
+  test_output: |-
+    0.703125 0.109375
 
 - id: pcr-six
   topic: 证据融合
@@ -252,8 +429,26 @@
     print(round(result[a], 4), round(result[b], 4))
   output: |-
     0.6667 0.3333
+  intuition: 从至少两个闭世界来源各取一个焦元 Aᵢ，质量为正数 xᵢ。记共同交集为 I，乘积质量为 P。PCR6 在整组发生冲突时按每个来源的贡献分配 P。
+  formula: 'I=\bigcap_i A_i,\quad P=\prod_i x_i,\quad \Delta m(C)=\begin{cases}P\mathbf{1}_{C=I}&I\ne\varnothing\\P\dfrac{\sum_{i:A_i=C}x_i}{\sum_j x_j}&I=\varnothing\end{cases}'
+  derivation: 按论文式 (18)，每个参与者获得自身质量占总和的比例，重复焦元的份额再相加。库一次处理全部来源。若前两源各自确定为 1 和 2，第三源等分给 1 和 3，两组乘积各为 1/2。每组按 2 比 2 比 1 分配，第一组有两份归 1，合计得到 0.5、0.4、0.1。
+  test_case: 两个确定但互斥的来源和一个等分来源共同融合，检查三个单例依次占 0.5、0.4、0.1。
+  test: |
+    from math import isclose
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import pcr6_rule
+
+    keys = [Element({index}) for index in (1, 2, 3)]
+    mixed = Evidence({keys[0]: 0.5, keys[2]: 0.5})
+    mass = pcr6_rule(Evidence({keys[0]: 1.0}), Evidence({keys[1]: 1.0}), mixed)
+    values = [mass[key] for key in keys]
+    assert all(isclose(value, goal) for value, goal in zip(values, [0.5, 0.4, 0.1]))
+    print(values)
+  test_output: |-
+    [0.5, 0.4, 0.1]
 
 - id: cautious
+  preview_formula: 'w(A)=\min\{w_1(A),w_2(A)\}'
   topic: 证据融合
   name: 谨慎合取
   summary: 两份证据来源有重叠时，通过比较分解后的权重避免重复计算相同证据。
@@ -272,8 +467,26 @@
     print(result[a])
   output: |-
     0.75
+  intuition: 当两源可能共享信息时，谨慎合取避免重复强化。设两源在同一全集 Ω 上的全集质量都为正。对每个真子集 A，用规范权重 wᵢ(A) 表示对应广义简单支持因子给全集的系数。
+  formula: 'Q_i(B)=\sum_{C\supseteq B}m_i(C),\quad \log w_i(A)=-\sum_{B\supseteq A}(-1)^{|B|-|A|}\log Q_i(B),\quad w(A)=\min\{w_1(A),w_2(A)\}'
+  derivation: 合取使共同性函数 Q 相乘，取对数后用容斥分离各因子。每个因子在 A 和全集上的系数为 1−w 和 w。库逐项取较小权重再合取重建，保留空集冲突。若两源仅支持同一单例和全集，单例质量分别为 0.25 和 0.625，则全集权重取 0.75 与 0.375 中较小者，单例仍为 0.625。
+  test_case: 对同一单例合并强弱两份简单支持，检查强者保留，全集质量为 0.375。
+  test: |
+    from math import isclose
+    from dstz import Element, Evidence
+    from dstz.evpiece.decomposition import cautious_rule
+
+    target, whole = Element({1}), Element({1, 2})
+    weak = Evidence({target: 0.25, whole: 0.75})
+    strong = Evidence({target: 0.625, whole: 0.375})
+    mass = cautious_rule(weak, strong)
+    assert isclose(mass[target], 0.625) and isclose(mass[whole], 0.375)
+    print(round(mass[whole], 4))
+  test_output: |-
+    0.375
 
 - id: jousselme
+  preview_formula: 'd=\sqrt{\tfrac12\Delta^\top D\Delta}'
   topic: 证据融合
   name: Jousselme 距离
   summary: 用焦元之间的交并比衡量两份证据有多接近。
@@ -291,6 +504,23 @@
     print(round(jousselme_distance(left, right), 4))
   output: |-
     0.7071
+  intuition: 在同一有限全集上比较两份闭世界质量。用 Δ 表示按焦元对齐的质量差，以交并比 D 衡量非空焦元 A 和 B 的相似程度，使部分重叠的集合比互斥集合更接近。
+  formula: '\Delta=m_1-m_2,\qquad D_{AB}=\frac{|A\cap B|}{|A\cup B|},\qquad d=\sqrt{\tfrac12\Delta^\top D\Delta}'
+  derivation: 两份质量各集中于一个不同集合时，差向量为 (1,−1)。展开二次型得到两个对角项减两倍交并比，故距离平方等于 1 减交并比。库只需遍历至少一方出现的焦元。{1,2} 和 {2,3} 交集有 1 项，并集有 3 项，距离为 √(2/3)。
+  test_case: 比较两个部分重叠的二元集合，检查距离平方为 2/3，交换输入后距离相同。
+  test: |
+    from math import isclose
+    from dstz import Element, Evidence
+    from dstz.evpiece.fusion import jousselme_distance
+
+    first = Evidence({Element({1, 2}): 1.0})
+    second = Evidence({Element({2, 3}): 1.0})
+    distance = jousselme_distance(first, second)
+    assert isclose(distance ** 2, 2 / 3)
+    assert isclose(distance, jousselme_distance(second, first))
+    print(round(distance, 6))
+  test_output: |-
+    0.816497
 
 - id: generalized-bayes
   topic: 推理与决策
@@ -310,8 +540,27 @@
     print(result[Element({'A'})], result[Element({'A', 'B'})])
   output: |-
     0.8 0.2
+  intuition: 设 ℓᵢ 是假设 i 下观测的条件似然，取值在 0 到 1 之间。把各假设与观测的相容性视为独立的纳入事件，求恰好保留候选集 A 的质量 q(A)。
+  formula: 'q(A)=\prod_{i\in A}\ell_i\prod_{i\notin A}(1-\ell_i),\qquad m(A)=\frac{q(A)}{1-q(\varnothing)}\quad(A\ne\varnothing,\ q(\varnothing)<1)'
+  derivation: 集合内的假设必须纳入，集合外的必须排除，所以每一项都乘相应的似然或补数。库默认以至少一个候选相容为条件，也可关闭归一化。两项似然均为 1/2 时，空集、两个单例和全集各占 1/4。排除空集后，其余三项各占 1/3。
+  test_case: 两项似然均为 0.5，检查原始空集质量为 0.25，默认结果仅含三个各占 1/3 的集合。
+  test: |
+    from math import isclose
+    from dstz import Element
+    from dstz.evpiece.sampling import generalized_bayes
+
+    inputs = {'east': 0.5, 'west': 0.5}
+    empty = Element(set())
+    raw = generalized_bayes(inputs, normalize=False)
+    mass = generalized_bayes(inputs)
+    assert raw[empty] == 0.25 and empty not in mass
+    assert len(mass) == 3 and all(isclose(value, 1 / 3) for value in mass.values())
+    print(raw[empty], round(mass[Element(set(inputs))], 6))
+  test_output: |-
+    0.25 0.333333
 
 - id: idm
+  preview_formula: 'm(\Omega)=\frac{s}{N+s}'
   topic: 推理与决策
   name: 不精确 Dirichlet 模型
   summary: 从各类别出现的次数估计证据质量，样本越少，留给全集的质量越大。
@@ -329,6 +578,21 @@
     print(result[Element({'red', 'blue'})])
   output: |-
     0.2
+  intuition: 多项抽样中，Ω 包含所有互斥类别，nᵢ 是非负整数计数，N 是总数，s 是正的先验强度。不精确 Dirichlet 模型让先验比例自由变化，给出下一次观测落在非空真子集 A 的概率范围。
+  formula: 'n_A=\sum_{i\in A}n_i,\qquad [\underline P(A),\overline P(A)]=\left[\frac{n_A}{N+s},\frac{n_A+s}{N+s}\right],\qquad m(\Omega)=\frac{s}{N+s}\quad(|\Omega|>1)'
+  derivation: 把 s 份先验全部放在 A 外或 A 内，就得到两个端点。库用各单例质量 nᵢ/(N+s) 表示确定部分，把差额留给全集。若已观测 3 次红色、0 次蓝色且 s=1，蓝色的下界为 0，上界仍有 1/4。库还允许在 N 为正时取 s=0 得到经验频率。
+  test_case: 输入红 3 蓝 0，强度 1，检查零计数的蓝色仍在全集里，其概率范围为 [0, 0.25]。
+  test: |
+    from dstz import Element
+    from dstz.evpiece.sampling import from_histogram
+
+    mass = from_histogram({'red': 3, 'blue': 0}, strength=1)
+    lower = mass.get(Element({'blue'}), 0.0)
+    upper = sum(value for key, value in mass.items() if 'blue' in key.value)
+    assert (lower, upper) == (0.0, 0.25)
+    print(lower, upper)
+  test_output: |-
+    0.0 0.25
 
 - id: shannon
   topic: 不确定性
@@ -347,6 +611,21 @@
     print(shannon_entropy(coin))
   output: |-
     1.0
+  intuition: 对概率和为 1 的离散分布，pᵢ 是第 i 个结果的概率。Shannon 熵衡量得知一次结果平均能获得多少比特的信息。库把每个焦元当作一个结果。
+  formula: 'H(p)=\sum_{i:p_i>0}p_i\log_2\frac{1}{p_i}'
+  derivation: 独立结果的概率相乘，取对数使信息量相加。按出现概率对自信息加权，零概率项按极限贡献 0。若一个结果概率为 1/2，其余四个各为 1/8，则一半时间得到 1 比特，另一半得到 3 比特，平均为 2 比特。
+  test_case: 五个正概率结果按 1/2 和四个 1/8 分配，再加入零概率结果，检查熵仍为 2 比特。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import shannon_entropy
+
+    weights = [0.5, 0.125, 0.125, 0.125, 0.125, 0.0]
+    mass = Evidence({Element(index): value for index, value in enumerate(weights)})
+    bits = shannon_entropy(mass)
+    assert bits == 2.0
+    print(bits)
+  test_output: |-
+    2.0
 
 - id: hartley
   topic: 不确定性
@@ -366,6 +645,22 @@
     print(nonspecificity(mass))
   output: |-
     1.0
+  intuition: 设 A 是非空焦元，m(A) 是选中它的概率。Hartley 非特异性只衡量知道 A 后还剩多少候选，以区分这些候选所需的信息量表示。
+  formula: 'N(m)=\sum_{A:m(A)>0}m(A)\log_2|A|'
+  derivation: 在 k 个可能选项之间作区分需要 log₂k 比特。对不同焦元按质量求平均，单例贡献为零。库按不同原子数计大小。若两个焦元都含两个原子，无论质量如何在二者间转移，平均值始终为 1 比特。
+  test_case: 在两个二元素焦元间把质量从 1 比 3 改成 1 比 1，检查非特异性都为 1 比特。
+  test: |
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import nonspecificity
+
+    east, west = Element({1, 2}), Element({3, 4})
+    skewed = Evidence({east: 0.25, west: 0.75})
+    even = Evidence({east: 0.5, west: 0.5})
+    values = [nonspecificity(skewed), nonspecificity(even)]
+    assert values == [1.0, 1.0]
+    print(values)
+  test_output: |-
+    [1.0, 1.0]
 
 - id: rps-entropy
   topic: 不确定性
@@ -384,3 +679,18 @@
     print(rps_entropy(ranking))
   output: |-
     2.0
+  intuition: 排列焦元 π 含 k 个互不重复的元素，质量为 M(π)。排列熵同时计入焦元选择和内部顺序的不确定性。N(k) 统计从这 k 个元素中任取若干个重新排序的非空结果数。
+  formula: 'N(k)=\sum_{j=1}^k\frac{k!}{(k-j)!},\qquad H_{\mathrm{RPS}}=\sum_{\pi:M(\pi)>0}M(\pi)\log_2\frac{N(|\pi|)}{M(\pi)}'
+  derivation: 论文式 (8) 的 F(k) 包括空排列，减 1 后才是 N(k)。长度 3 可生成 3 个单项、6 个双项和 6 个三项，共 15 种。若两个相反排列各占一半，选择顺序再增加 1 比特，总熵为 log₂30。库计算给定分布的熵，无需假定已达到最大值。
+  test_case: 让 123 和 321 各占一半，检查两个顺序分别计权后的熵为 log₂30。
+  test: |
+    from math import isclose, log2
+    from dstz import Element, Evidence
+    from dstz.math.stat.moment import rps_entropy
+
+    orders = Evidence({Element((1, 2, 3)): 0.5, Element((3, 2, 1)): 0.5})
+    bits = rps_entropy(orders)
+    assert isclose(bits, log2(30))
+    print(round(bits, 6))
+  test_output: |-
+    4.906891

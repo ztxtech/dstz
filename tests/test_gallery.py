@@ -1,10 +1,14 @@
 """检查项目站可复制示例、题录更新和公开页面的内容。"""
 
 import html
+import json
 import re
+import sqlite3
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -48,18 +52,27 @@ def test_examples(tmp_path: Path) -> None:
     assert "&lt;b&gt;Graph&lt;/b&gt;" in page and "A &amp; B" in page
     assert "https://arxiv.org/abs/2402.13058v2" in page
     assert "10.48550/arXiv.2402.13058" in page
+    assert page.count('class="equation"') == len(methods)
+    assert page.count('class="node"') == len(methods)
+    assert 'href="#map/edl"' in page and 'data-from="edl" data-to="tmc"' in page
+    assert 'href="https://arxiv.org/pdf/2102.02051v1#page=3"' in page
+    assert (tmp_path / "figures/deng-entropy.png").read_bytes().startswith(b"\x89PNG")
     for method in methods:
         key = method["id"]
-        block = re.search(f'<code id="code-{key}">(.*?)</code>', page, re.DOTALL)
-        assert block and f'data-copy="code-{key}"' in page
-        source = html.unescape(re.sub(r"<[^>]+>", "", block[1]))
-        assert source == method["code"].strip()
-        result = subprocess.run(
-            [sys.executable, "-B", "-c", source], cwd=gallery.ROOT,
-            capture_output=True, text=True, timeout=20, check=False,
-        )
-        assert result.returncode == 0, (key, result.stderr)
-        assert result.stdout.strip() == method["output"].strip(), key
+        assert f'id="implementation-{key}"' in page
+        for field, output in (("code", "output"), ("test", "test_output")):
+            block = re.search(f'<code id="{field}-{key}">(.*?)</code>', page, re.DOTALL)
+            assert block and f'data-copy="{field}-{key}"' in page
+            source = html.unescape(re.sub(r"<[^>]+>", "", block[1]))
+            assert source == method[field].strip()
+            if field == "test":
+                assert "assert " in source
+            result = subprocess.run(
+                [sys.executable, "-B", "-c", source], cwd=gallery.ROOT,
+                capture_output=True, text=True, timeout=20, check=False,
+            )
+            assert result.returncode == 0, (key, result.stderr)
+            assert result.stdout.strip() == method[output].strip(), key
 
 
 def test_feed_versions() -> None:
@@ -86,3 +99,117 @@ def test_feed_versions() -> None:
     for invalid in ("<feed/>", f"<feed>{foreign}</feed>"):
         with pytest.raises(ValueError, match="有效论文"):
             gallery.parse_feed(invalid.encode())
+
+
+def test_library_roundtrip(tmp_path: Path) -> None:
+    """验证跨源去重、旧版编号、二次入库及损坏快照。
+
+    Args:
+        tmp_path: pytest 分配的独立站点目录。
+
+    Returns:
+        None: 同一论文只出现一次，历史版本和正式 DOI 可从两份文件读回。
+
+    Examples:
+        ```python
+        test_library_roundtrip(tmp_path)
+        ```
+    """
+    library = gallery.library
+    first = {"title": "Evidence", "authors": ["A"], "published": "2004", "arxiv": "cs/0408064", "version": 2}
+    journal = {
+        "title": "Evidence", "authors": ["A"], "published": "2005-07", "source": "Crossref",
+        "doi": "10.1234/Journal-#", "venue": "Journal",
+    }
+    other = dict(journal, authors=["B"], doi="10.1234/Other")
+    latest = dict(first, title="Revised", version=3, doi=journal["doi"])
+    assert library.merge([latest, dict(first, doi=journal["doi"])])[0]["title"] == "Revised"
+    assert library.merge([latest, dict(first, doi="10.9999/disputed")]) == library.merge([latest])
+    papers = library.merge([first, journal, other], [dict(first, version=1), journal])
+    assert len(papers) == 2
+    assert library.merge(papers, papers) == papers
+    library.export(tmp_path, papers, {"arXiv": "2024-03-01"})
+    assert library.history(tmp_path, False)["papers"] == papers
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        assert db.execute("SELECT doi, version FROM papers WHERE arxiv = 'cs/0408064'").fetchall() == [
+            ("10.1234/Journal-#", 2),
+        ]
+    (tmp_path / "papers.json").write_text('{"count": 2, "papers": []}', encoding="utf-8")
+    with pytest.raises(ValueError, match="快照"):
+        library.history(tmp_path, False)
+
+
+def test_paged_queries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """检查两个来源完整翻页，模拟第二页截断以及异常题录。
+
+    Args:
+        monkeypatch: pytest 提供的临时替换工具。
+
+    Returns:
+        None: 题录跨页保留，异常响应不会标为完整扫描。
+
+    Examples:
+        ```python
+        test_paged_queries(monkeypatch)
+        ```
+    """
+    library = gallery.library
+    monkeypatch.setattr(library.time, "sleep", Mock())
+    first = {"message": {"total-results": 101, "items": [{"title": ["first"]}] * 100}}
+    last = {"message": {"total-results": 101, "items": [{"title": ["last"]}]}}
+    truncated = {"message": {"total-results": 101, "items": []}}
+    broken = {"message": {"total-results": 1, "items": [None]}}
+    fetch = Mock(side_effect=[(json.dumps(value).encode(), "") for value in
+                              (first, last, first, truncated, broken)])
+    monkeypatch.setattr(library, "_fetch", fetch)
+    since = date(2024, 2, 1)
+    works = list(library.crossref_works(since))
+    assert len(works) == 101 and works[-1]["title"] == ["last"]
+    assert "offset=100" in fetch.call_args.args[0]
+    for _ in range(2):
+        with pytest.raises(ValueError):
+            list(library.crossref_works(since))
+    atom = b"""<feed><totalResults>2</totalResults>
+      <entry><id>https://arxiv.org/abs/2402.13058v2</id>
+      <title>Paper</title><author><name>A</name></author>
+      <published>2024-02-20</published><updated>2024-02-22</updated></entry></feed>"""
+    fetch = Mock(side_effect=[(atom, ""), (atom.replace(b"13058", b"12345"), "")])
+    monkeypatch.setattr(gallery, "_fetch", fetch)
+    assert len(gallery.fetch_papers(since)) == 2
+    assert "start=1" in fetch.call_args.args[0]
+
+
+def test_incremental_refresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """单一来源失败不丢失旧记录，全失败中止发布。
+
+    Args:
+        tmp_path: 保存模拟上一期题录的临时目录。
+        monkeypatch: pytest 提供的临时替换工具。
+
+    Returns:
+        None: 旧记录和旧日期均保留，另一来源成功补录。
+
+    Examples:
+        ```python
+        test_incremental_refresh(tmp_path, monkeypatch)
+        ```
+    """
+    library = gallery.library
+    original = {"title": "Old", "authors": ["A"], "published": "2023", "arxiv": "2301.12345"}
+    new = {"title": "New", "authors": ["B"], "published": "2024", "doi": "10.1234/new", "source": "Crossref"}
+    seed = tmp_path / "seed.jsonl"
+    seed.write_text(json.dumps(original), encoding="utf-8")
+    monkeypatch.setattr(library, "SEED", seed)
+    library.export(tmp_path, library.merge([original]), {"arXiv": "2023-01-15"})
+    monkeypatch.setattr(gallery, "fetch_papers", lambda since: gallery.parse_feed(b"<feed/>"))
+    monkeypatch.setattr(library, "openalex", lambda since: gallery.parse_feed(b"<feed/>"))
+    monkeypatch.setattr(library, "crossref", lambda since: [new])
+    papers, dates = gallery.collect(tmp_path, True, False)
+    assert [paper["title"] for paper in papers] == ["New", "Old"]
+    assert dates["arXiv"] == "2023-01-15" and "Crossref" in dates
+    library.export(tmp_path, papers, dates)
+    assert gallery.collect(tmp_path, False, False) == (papers, dates)
+    monkeypatch.setattr(library, "crossref", lambda since: gallery.parse_feed(b"<feed/>"))
+    with pytest.raises(ValueError, match="所有检索源"):
+        gallery.collect(tmp_path, True, False)
+    assert library.history(tmp_path, False)["papers"] == papers
