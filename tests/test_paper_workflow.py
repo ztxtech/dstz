@@ -163,6 +163,25 @@ def test_incomplete_model_output(tmp_path: Path) -> None:
     assert "完整 JSON" in str(error.value) and "untrusted" not in str(error.value)
 
 
+def test_cli_output() -> None:
+    """区分带有终端标记的完整结果、截断回复和多个相邻对象。
+
+    Returns:
+        None: 只接收单份完整的候选数据，错误中不回显输入。
+
+    Examples:
+        >>> test_cli_output()
+    """
+    data = json.dumps(_DRAFT).encode()
+    assert workflow._decode(b"startup\n\x1b[0m" + data + b"\x1b[0m [end of text]\n") == _DRAFT
+    with pytest.raises(ValueError, match="多个"):
+        workflow._decode(data + data)
+    with pytest.raises(ValueError, match="截断"):
+        workflow._decode(data[:-1])
+    with pytest.raises(ValueError, match="格式错误"):
+        workflow._decode(data[:-1] + b" [end of text]")
+
+
 def test_workflow_contract() -> None:
     """核对 GitHub 工作流的实际 YAML 值和表单与解析器的字段约定。
 

@@ -84,7 +84,14 @@ body is only the Python 3.9 function body, starting at column zero. Use real new
 no signature, markdown, imports, comments or docstring. Use only arithmetic, loops,
 math.*, sum, len, range, zip, enumerate, abs, min, max, list, float, int, ValueError.
 Never reassign input parameters or special-case examples. In review identify assumptions to check.
-Write descriptions in simplified Chinese. Use English Python identifiers.<|im_end|>
+Write descriptions in simplified Chinese. Use English Python identifiers. Be concise: one sentence
+per description, at most 20 lines of Python, one JSON object, then stop. Follow this exact format,
+replacing all placeholders and listing every parameter in argument order:
+{"page":1,"anchor":"short phrase copied from this page","formula":"equation and assumptions",
+"name":"method_name","parameters":[{"name":"values","type":"list[float]","meaning":"input meaning"}],
+"result":"output meaning","example":{"inputs":"[[1,2]]","expected":"3","reason":"arithmetic"},
+"boundary":{"inputs":"[[0,0]]","expected":"0","reason":"boundary arithmetic"},
+"body":"return expression","review":"what needs checking"}<|im_end|>
 <|im_start|>user
 """ + material + "\n<|im_end|>\n<|im_start|>assistant\n"
 

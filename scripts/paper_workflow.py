@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -108,6 +109,39 @@ def prepare(work: Path, doi: str, focus: str) -> None:
     _save(review / "report.json", report)
 
 
+def _decode(stdout: bytes) -> dict:
+    """提取命令行返回的单个 JSON 对象，不把论文或模型原文带入错误信息。
+
+    Args:
+        stdout: llama-cli 的标准输出，可能含终端控制码、启动信息和结束标记。
+
+    Returns:
+        dict: 尚需核对字段、页码和算例的模型回复。
+
+    Raises:
+        ValueError: 缺少完整对象、输出过长或包含多个对象。
+
+    Examples:
+        >>> _decode(b'{"page": 2} [end of text]')
+        {'page': 2}
+    """
+    if len(stdout) > 96000:
+        raise ValueError("模型输出超出长度限制。")
+    text = re.sub(r"\x1b\[[0-9;]*[a-zA-Z]", "", stdout.decode("utf-8", errors="replace"))
+    offset = text.find("{")
+    if offset == -1:
+        raise ValueError(f"模型未返回完整 JSON，标准输出共 {len(stdout)} 字节，没有对象起始符。")
+    try:
+        draft, end = json.JSONDecoder().raw_decode(text, offset)
+    except (json.JSONDecodeError, RecursionError) as error:
+        position = error.pos if isinstance(error, json.JSONDecodeError) else offset
+        reason = "输出可能被截断" if "[end of text]" not in text else "对象格式错误"
+        raise ValueError(f"模型未返回完整 JSON，{reason}，位置 {position}/{len(text)}。") from None
+    if end - offset > 24000 or "{" in text[end:] or "}" in text[end:]:
+        raise ValueError("模型输出过长或含有多个 JSON 对象。")
+    return draft
+
+
 def _infer(engine: Path, pages: dict[int, str], focus: str) -> dict:
     """用校验过的本地权重和语法约束生成一份 JSON。
 
@@ -137,17 +171,12 @@ def _infer(engine: Path, pages: dict[int, str], focus: str) -> dict:
         "env", f"LD_LIBRARY_PATH={program.parent}", str(program), "-m", "model.gguf",
         "--no-conversation", "--no-display-prompt", "--no-escape", "--simple-io",
         "-f", "prompt.txt", "--json-schema-file", "schema.json", "-ngl", "0",
-        "-t", "4", "-c", "16384", "-n", "2048", "--temp", "0", "--seed", "42",
+        "-t", "4", "-c", "16384", "-n", "1536", "--temp", "0.2", "--top-p", "0.8",
+        "--repeat-penalty", "1.08", "--seed", "42",
     ], 1000, "8g")
     if inference.returncode:
         raise ValueError(f"推理进程失败，退出码 {inference.returncode}。")
-    try:
-        output = inference.stdout.decode().strip().removesuffix("[end of text]").strip()
-        if len(output) > 24000:
-            raise ValueError
-        return json.loads(output)
-    except (ValueError, RecursionError):
-        raise ValueError("模型没有生成完整 JSON，请缩小目标公式的范围。") from None
+    return _decode(inference.stdout)
 
 
 def generate(work: Path, doi: str, focus: str) -> None:
@@ -175,10 +204,13 @@ def generate(work: Path, doi: str, focus: str) -> None:
     pages = json.loads((work / "pages.json").read_text(encoding="utf-8"))
     pages = {int(number): text for number, text in pages.items()}
     started = time.monotonic()
-    draft = _infer(work / "engine", pages, focus)
-    report.update(stage="validate", model="Qwen3 4B Instruct 2507", engine="llama.cpp b6500",
-                  inference_seconds=round(time.monotonic() - started, 2))
-    _save(report_path, report)
+    report.update(model="Qwen3 4B Instruct 2507", engine="llama.cpp b6500")
+    try:
+        draft = _infer(work / "engine", pages, focus)
+        report.update(stage="validate")
+    finally:
+        report.update(inference_seconds=round(time.monotonic() - started, 2))
+        _save(report_path, report)
     files = draft_files(draft, doi, pages)
     sandbox = work / "candidate"
     shutil.copytree(_ROOT / "dstz", sandbox / "dstz", ignore=shutil.ignore_patterns("__pycache__"))
