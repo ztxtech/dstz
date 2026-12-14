@@ -101,7 +101,6 @@
 | [Denœux 2022 · Regression Based on Random Fuzzy Numbers](https://doi.org/10.1007/978-3-031-17801-6_6) | 随机模糊数如何同时描述中心位置和模糊性？ | 读原文，对照[正态逆伽马模型](deep.md) |
 | [Shen 等 2024 · Are Uncertainty Quantification Capabilities of Evidential Deep Learning a Mirage?](https://arxiv.org/abs/2402.06160) | 数据变多时，用作二阶不确定性的量是否按预期变化？ | [同均值、不同浓度](deep.md) |
 | [Juergens 等 2024 · Is Epistemic Uncertainty Faithfully Represented by Evidential Deep Learning Methods?](https://proceedings.mlr.press/v235/juergens24a.html) | 不同二阶损失的解能否唯一确定？ | 读原文，对照[预测方差分解](deep.md) |
-| [He 等 2025 · Co-Evidential Fusion with Information Volume](https://doi.org/10.1016/j.patcog.2025.111639) | 信息量怎样把多路子网络的分割证据变成可信的伪标签？ | [两个视图怎样合并](deep.md#tmc)，再读原文的信息量筛选 |
 | [Zhou 等，BELIEF 2026 · Deep Learning Uncertainty Quantification with Belief Structure](https://doi.org/10.1007/978-3-032-41960-6_9) | 若分类通道互斥，网络怎样输出可以重叠的焦元？ | [三分类中的复合焦元](deep.md#power-set)，Power-Set Network 训练读原文 |
 
 ## 课程、论文集与软件 {#resources}
@@ -201,6 +200,5 @@
 69. Thierry Denœux, Anne-Laure Jousselme, Zhi-Gang Su (eds.) (2027). [Belief Functions: Theory and Applications](https://doi.org/10.1007/978-3-032-41960-6). *BELIEF 2026*, Springer.
 70. ISIPTA (2025). [Proceedings of the Fourteenth International Symposium on Imprecise Probabilities: Theories and Applications](https://proceedings.mlr.press/v290/). *Proceedings of Machine Learning Research*, 290.
 71. Deng, Y. (2014). [D numbers theory: a generalization of Dempster-Shafer evidence theory](https://arxiv.org/abs/1405.3175v1). *arXiv*, 1405.3175v1.
-72. Yuanpeng He, Lijian Li, Tianxiang Zhan, Chi-Man Pun, Wenpin Jiao, Zhi Jin (2025). [Co-evidential fusion with information volume for semi-supervised medical image segmentation](https://doi.org/10.1016/j.patcog.2025.111639). *Pattern Recognition*, 166, 111639.
 
 [学习路线](index.md) · [研究脉络](traditions.md) · [经典选集逐章导读](classics.md)
