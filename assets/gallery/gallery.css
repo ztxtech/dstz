@@ -178,6 +178,12 @@ h2 button { text-align: left; }
 .paper h2 { margin: 5px 0; font-size: 19px; overflow-wrap: anywhere; }
 .paper p, time, .venue { font-size: 14px; overflow-wrap: anywhere; }
 .venue { color: var(--muted); }
+.quoted, .versions { color: var(--muted); }
+.ccf { display: inline-block; border-radius: 4px; margin-left: 6px; padding: 0 5px;
+  font-size: 11px; font-weight: 650; line-height: 17px; vertical-align: 1px; }
+.ccf-a { color: #8a1c1c; background: #fdecec; }
+.ccf-b { color: #825200; background: #fff3df; }
+.ccf-c { color: #2f5d3a; background: #eaf5ee; }
 .results > .paper > div:first-child { min-width: 0; }
 .more { display: block; width: 100%; padding: 20px; color: var(--blue); border-top: 1px solid var(--line); }
 time { color: var(--blue); font-variant-numeric: tabular-nums; }

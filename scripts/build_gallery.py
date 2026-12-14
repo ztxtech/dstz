@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import time
+import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -21,7 +22,9 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
 from scripts import paper_library as library
+from scripts.paper_curate import DAILY_CONFERENCES, conference_papers
 from scripts.paper_source import _fetch
+from scripts.paper_venues import load_venues, venue_index, venue_rank
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/gallery"
@@ -145,15 +148,23 @@ def load_labels(methods: list[dict]) -> dict[str, dict]:
     labels = yaml.safe_load(LABELS.read_text(encoding="utf-8"))
     by_id = {m["id"]: m for m in methods}
     records = (json.loads(line) for line in library.SEED.read_text(encoding="utf-8").splitlines())
-    by_doi = {paper["doi"].lower(): paper for paper in records if paper["doi"]}
+    by_doi = {}
+    for paper in records:
+        if paper["doi"]:
+            by_doi[paper["doi"].lower()] = paper
+        # 书章重印等版本编号仍可指定经典论文，命中后归到主记录。
+        for version in paper.get("versions", []):
+            if version.get("doi"):
+                by_doi.setdefault(version["doi"].lower(), paper)
     for key, label in labels.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or not label["name"].strip():
             raise ValueError(f"标签缺少有效标识或名称 {key}")
         if set(label["methods"]) - by_id.keys():
             raise ValueError(f"{key} 引用了未知方法")
-        label["include"] = {doi.lower() for doi in label.get("include", [])}
-        if label["include"] - by_doi.keys():
+        requested = {doi.lower() for doi in label.get("include", [])}
+        if requested - by_doi.keys():
             raise ValueError(f"{key} 指定的论文不在种子库中")
+        label["include"] = {by_doi[doi]["doi"].lower() for doi in requested}
         ref = label["classic"]
         if ref in by_id and ref in label["methods"]:
             source = by_id[ref]
@@ -535,6 +546,7 @@ def collect(output: Path, refresh: bool, deployed: bool) -> tuple[list[dict], di
     batches = [seed, restored]
     if refresh:
         today = datetime.now(timezone.utc).date()
+        found = 0
         sources = (("arXiv", fetch_papers), ("OpenAlex", library.openalex), ("Crossref", library.crossref))
         for source, fetch in sources:
             since = date.fromisoformat(updated.get(source, library.SEED_DATE)) - timedelta(days=7)
@@ -546,11 +558,29 @@ def collect(output: Path, refresh: bool, deployed: bool) -> tuple[list[dict], di
                 print(f"::warning::{source} 检索失败，保留已有题录（{type(error).__name__}）")
                 continue
             batches.append(records)
+            found += 1
             updated[source] = today.isoformat()
             print(f"{source} 命中 {len(records)} 条")
-        if len(batches) == 2:
+        # 没有 DOI 的会议录（NeurIPS、ICML、ICLR 等）只能从 Semantic Scholar 补。
+        try:
+            records = library.merge(conference_papers(today - timedelta(days=730), DAILY_CONFERENCES))
+            batches.append(records)
+            found += 1
+            updated["Semantic Scholar"] = today.isoformat()
+            print(f"Semantic Scholar 会议检索命中 {len(records)} 条")
+        except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as error:
+            print(f"::warning::会议检索失败，保留已有题录（{type(error).__name__}）")
+        if not found:
             raise ValueError("所有检索源均失败，停止发布")
-    return library.merge(*batches), updated
+    papers = library.merge(*batches)
+    if refresh:
+        try:
+            count = library.enrich_citations(papers)
+            print(f"Semantic Scholar 补充 {count} 条引用次数")
+        except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+            print(f"::warning::引用次数补全失败，保留已有统计（{type(error).__name__}）")
+        papers = library.merge(papers)
+    return papers, updated
 
 
 def load_paper_methods() -> list[dict]:
@@ -586,7 +616,8 @@ def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict
         >>> index_papers(load_methods(), [], [])[0]
         []
     """
-    papers = library.merge(papers)
+    papers = library.consolidate(library.merge(papers))
+    venues = venue_index(load_venues())
     paper_index = []
     modules = {m["url"].lower(): m["id"] for m in methods}
     for paper in papers:
@@ -594,13 +625,20 @@ def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict
         preprint = "https://arxiv.org/abs/" + identifier
         doi_url = "https://doi.org/" + paper["doi"]
         version = f'v{paper["version"]}' if paper["version"] else ""
-        paper_index.append({
+        rank = venue_rank(paper["venue"], venues)
+        if rank is None:
+            rank = next((found for entry in paper.get("versions", [])
+                         if (found := venue_rank(entry.get("venue", ""), venues))), None)
+        entry = {
             **paper,
             "url": preprint + version if identifier else "https://doi.org/" + quote(paper["doi"]),
             "citation": paper["doi"] or f"10.48550/arXiv.{identifier}",
             "module": (modules.get((preprint + version).lower()) or modules.get(preprint.lower())
                        or modules.get(doi_url.lower())),
-        })
+        }
+        if rank:
+            entry.update(ccf=rank["ccf"], ccf_type=rank["type"], venue_short=rank["short"])
+        paper_index.append(entry)
 
     labels = load_labels(methods)
     link_labels(methods, paper_index, labels)

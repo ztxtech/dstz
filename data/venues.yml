@@ -1,0 +1,3460 @@
+# 中国计算机学会推荐国际学术会议和期刊目录（2026 年 3 月，第七版）。
+# 来源：https://ccf.atom.im/  用 `python -m scripts.paper_venues --update` 更新。
+- short: AFT
+  name: Advances in Financial Technologies
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: AMIA
+  name: American Medical Informatics Association Annual Symposium
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: APBC
+  name: Asia Pacific Bioinformatics Conference
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: BIBM
+  name: IEEE International Conference on Bioinformatics and Biomedicine
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: COSIT
+  name: International Conference on Spatial Information Theory
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: CogSci
+  name: Annual Meeting of the Cognitive Science Society
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: EMSOFT
+  name: International Conference on Embedded Software
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: ICIC
+  name: International Conference on Intelligent Computing
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: ICSS
+  name: International Conference on Service Science
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: IEEE BigData
+  name: IEEE International Conference on Big Data
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: IEEE CLOUD
+  name: IEEE International Conference on Cloud Computing
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: IJTCS-FAW
+  name: International Joint Conference on Theoretical Computer Science-Frontier of Algorithmic Wisdom
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: ISBRA
+  name: International Symposium on Bioinformatics Research and Applications
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: ISMB
+  name: International conference on Intelligent Systems for Molecular Biology
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: MICCAI
+  name: International Conference on Medical Image Computing and Computer-Assisted Intervention
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: RECOMB
+  name: Annual International Conference on Research inComputational Molecular Biology
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: RTSS
+  name: IEEE Real-Time Systems Symposium
+  ccf: A
+  type: 会议
+  field: 交叉/综合/新兴
+- short: SAGT
+  name: International Symposium on Algorithmic Game Theory
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: SIGSPATIAL
+  name: ACM Special Interest Group on Spatial Information
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: SMC
+  name: IEEE International Conference on Systems, Man, and Cybernetics
+  ccf: C
+  type: 会议
+  field: 交叉/综合/新兴
+- short: WINE
+  name: Conference on Web and Internet Economics
+  ccf: B
+  type: 会议
+  field: 交叉/综合/新兴
+- short: WWW
+  name: The Web Conference
+  ccf: A
+  type: 会议
+  field: 交叉/综合/新兴
+  aliases:
+  - The Web Conference
+  - International World Wide Web Conference
+- short: AAAI
+  name: AAAI Conference on Artificial Intelligence
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Proceedings of the AAAI Conference on Artificial Intelligence
+- short: AAMAS
+  name: International Joint Conference on Autonomous Agents and Multi-agent Systems
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - International Joint Conference on Autonomous Agents and Multiagent Systems
+- short: ACCV
+  name: Asian Conference on Computer Vision
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ACL
+  name: Annual Meeting of the Association for Computational Linguistics
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Proceedings of the Annual Meeting of the Association for Computational Linguistics
+- short: ACML
+  name: Asian Conference on Machine Learning
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: AISTATS
+  name: International Conference on Artificial Intelligence and Statistics
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ALT
+  name: International Conference on Algorithmic Learning Theory
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: BMVC
+  name: British Machine Vision Conference
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: COLING
+  name: International Conference on Computational Linguistics
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: COLT
+  name: Annual Conference on Computational Learning Theory
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: CVPR
+  name: IEEE/CVF Computer Vision and Pattern Recognition Conference
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  - IEEE Conference on Computer Vision and Pattern Recognition
+- short: CoNLL
+  name: Conference on Computational Natural Language Learning
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: DAI
+  name: International Conference on Distributed Artificial Intelligence
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ECAI
+  name: European Conference on Artificial Intelligence
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: ECCV
+  name: European Conference on Computer Vision
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - European Conference on Computer Vision
+- short: EMNLP
+  name: Conference on Empirical Methods in Natural Language Processing
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Conference on Empirical Methods in Natural Language Processing
+- short: FG
+  name: IEEE International Conference on AutomaticFace and Gesture Recognition
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: GECCO
+  name: Genetic and Evolutionary Computation Conference
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ICANN
+  name: International Conference on Artificial Neural Networks
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ICAPS
+  name: International Conference on Automated Planning and Scheduling
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: ICCBR
+  name: International Conference on Case-Based Reasoning
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: ICCV
+  name: International Conference on Computer Vision
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - IEEE/CVF International Conference on Computer Vision
+  - IEEE International Conference on Computer Vision
+- short: ICDAR
+  name: International Conference on Document Analysis and Recognition
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ICLR
+  name: International Conference on Learning Representations
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - International Conference on Learning Representations
+- short: ICML
+  name: International Conference on Machine Learning
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Proceedings of the International Conference on Machine Learning
+- short: ICONIP
+  name: International Conference on Neural Information Processing
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ICPR
+  name: International Conference on Pattern Recognition
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ICRA
+  name: IEEE International Conference on Robotics and Automation
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - IEEE International Conference on Robotics and Automation
+- short: ICTAI
+  name: IEEE International Conference on Tools with Artificial Intelligence
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: IEEE CEC
+  name: Congress on Evolutionary Computation
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: IJCAI
+  name: International Joint Conference on Artificial Intelligence
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Proceedings of the International Joint Conference on Artificial Intelligence
+- short: IJCB
+  name: International Joint Conference onBiometrics
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: IJCNN
+  name: International Joint Conference on Neural Networks
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: ILP
+  name: International Conference on Inductive Logic Programming
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: IROS
+  name: IEEE/RSJ International Conference on Intelligent Robots and Systems
+  ccf: C
+  type: 会议
+  field: 人工智能
+  aliases:
+  - IEEE/RSJ International Conference on Intelligent Robots and Systems
+- short: KR
+  name: International Conference on Principles of Knowledge Representation and Reasoning
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: KSEM
+  name: International conference on Knowledge Science,Engineering and Management
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: NAACL
+  name: North American Chapter of the Associationfor Computational Linguistics
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - North American Chapter of the Association for Computational Linguistics
+- short: NLPCC
+  name: CCF International Conference on Natural Language Processing and Chinese Computing
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: NeurIPS
+  name: Conference on Neural Information Processing Systems
+  ccf: A
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Advances in Neural Information Processing Systems
+  - NIPS
+  - Conference on Neural Information Processing Systems
+- short: PPSN
+  name: Parallel Problem Solving from Nature
+  ccf: B
+  type: 会议
+  field: 人工智能
+- short: PRICAI
+  name: Pacific Rim International Conference on Artificial Intelligence
+  ccf: C
+  type: 会议
+  field: 人工智能
+- short: UAI
+  name: Conference on Uncertainty in ArtificialIntelligence
+  ccf: B
+  type: 会议
+  field: 人工智能
+  aliases:
+  - Conference on Uncertainty in Artificial Intelligence
+- short: ''
+  name: IEEE World Haptics Conference
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: ASSETS
+  name: International ACM SIGACCESS Conference on Computers and Accessibility
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: AVI
+  name: International Working Conference on Advanced Visual Interfaces
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: CHI
+  name: ACM Conference on Human Factors in Computing Systems
+  ccf: A
+  type: 会议
+  field: 人机交互与普适计算
+- short: CSCW
+  name: ACM Conference on Computer Supported Cooperative Work and Social Computing
+  ccf: A
+  type: 会议
+  field: 人机交互与普适计算
+- short: CSCWD
+  name: International Conference on Computer Supported Cooperative Work in Design
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: CollaborateCom
+  name: International Conference on Collaborative Computing:Networking, Applications and Worksharing
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: CoopIS
+  name: International Conference on Cooperative Information Systems
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: DIS
+  name: ACM SIGCHI Conference on Designing Interactive Systems
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: ECSCW
+  name: European Conference on Computer Supported Cooperative Work
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: GI
+  name: Graphics Interface
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: GPC
+  name: Conference on Green, Pervasive and Cloud Computing
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: GROUP
+  name: ACM International Conference on Supporting Group Work
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: ICMI
+  name: ACM International Conference on Multimodal Interaction
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: ICWSM
+  name: The International AAAI Conference on Web and Social Media
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: ICXR
+  name: CCF International Conference on Extended Reality
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: IDC
+  name: ACM Interaction Design and Children
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: INTERACT
+  name: International Conference on Human- Computer Interaction of International Federation for Information Processing
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: ISS
+  name: ACM International Conference on Interactive Surfaces and Spaces
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: IUI
+  name: ACM International Conference on Intelligent User Interfaces
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: MobiQuitous
+  name: 'International Conference on Mobile and Ubiquitous Systems: Computing,Networking and Services'
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: MobileHCI
+  name: ACM International Conference on Mobile Human-Computer Interaction
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: PERCOM
+  name: IEEE International Conference on Pervasive Computing and Communications
+  ccf: B
+  type: 会议
+  field: 人机交互与普适计算
+- short: UIC
+  name: IEEE International Conference on Ubiquitous Intelligence and Computing
+  ccf: C
+  type: 会议
+  field: 人机交互与普适计算
+- short: UIST
+  name: ACM Symposium on User Interface Software and Technology
+  ccf: A
+  type: 会议
+  field: 人机交互与普适计算
+- short: UbiComp
+  name: ACM International Joint Conference on Pervasive and Ubiquitous Computing
+  ccf: A
+  type: 会议
+  field: 人机交互与普适计算
+- short: ADMA
+  name: International Conference on Advanced Data Mining and Applications
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: APWeb
+  name: Asia Pacific Web Conference
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: CIDR
+  name: Conference on Innovative DataSystems Research
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: CIKM
+  name: ACM International Conference on Information and Knowledge Management
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+  aliases:
+  - ACM International Conference on Information and Knowledge Management
+- short: DASFAA
+  name: International Conference on Database Systems for Advanced Applications
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: DEXA
+  name: International Conference on Database and Expert System Applications
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ECIR
+  name: European Conference on Information Retrieval
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ECML-PKDD
+  name: European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: EDBT
+  name: International Conference on Extending DatabaseTechnology
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ER
+  name: International Conference on Conceptual Modeling
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ESWC
+  name: Extended Semantic Web Conference
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ICDE
+  name: IEEE International Conference on Data Engineering
+  ccf: A
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ICDM
+  name: IEEE International Conference on Data Mining
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+  aliases:
+  - IEEE International Conference on Data Mining
+- short: ICDT
+  name: International Conference on Database Theory
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ISWC
+  name: IEEE International Semantic Web Conference
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: MDM
+  name: International Conference on Mobile Data Management
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: PAKDD
+  name: Pacific-Asia Conference on Knowledge Discovery and Data Mining
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: PODS
+  name: ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: RecSys
+  name: ACM Conference on Recommender Systems
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: SDM
+  name: SIAM International Conference on Data Mining
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: SIGIR
+  name: International ACM SIGIR Conference on Research and Development in Information Retrieval
+  ccf: A
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+  aliases:
+  - International ACM SIGIR Conference on Research and Development in Information Retrieval
+- short: SIGKDD
+  name: ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+  ccf: A
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+  aliases:
+  - ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+  - KDD
+- short: SIGMOD
+  name: ACM SIGMOD Conference
+  ccf: A
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: SSDBM
+  name: International Conference on Scientific andStatistical Database Management
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: SSTD
+  name: International Symposium on Spatial and Temporal Databases
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: VLDB
+  name: International Conference on Very Large Data Bases
+  ccf: A
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: WAIM
+  name: International Conference on Web Age Information Management
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: WISA
+  name: Web Information Systems and Applications
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: WISE
+  name: Web Information Systems Engineering Conference
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: WSDM
+  name: ACM International Conference on Web Search and Data Mining
+  ccf: B
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: WebDB
+  name: International Workshop on Web andDatabases
+  ccf: C
+  type: 会议
+  field: 数据库/数据挖掘/内容检索
+- short: ACISP
+  name: AustralasiaConferenceonInformation SecurityandPrivacy
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ACNS
+  name: International Conference on Applied Cryptography and Network Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ACSAC
+  name: Annual Computer Security Applications Conference
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: ASIACRYPT
+  name: Annual International Conference on the Theory and Application of Cryptology and Information Security
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: AsiaCCS
+  name: ACM Asia Conference on Computer and Communications Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: BlockSys
+  name: International Conference on Blockchain, Artificial Intelligence, and Trustworthy Systems
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: CCS
+  name: ACM Conference on Computer and Communications Security
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: CHES
+  name: International Conference on Cryptographic Hardware and Embedded Systems
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: CODASPY
+  name: Conference on Data and Application Security and Privacy
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: CRYPTO
+  name: International Cryptology Conference
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: CSCloud
+  name: International Conference on Cyber Security and Cloud Computing
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: CSFW
+  name: IEEE Computer Security Foundations Workshop
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: CT-RSA
+  name: The Cryptographer’s Track at RSA Conference
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: DFRWS
+  name: Digital Forensic Research Workshop
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: DIMVA
+  name: Conference on Detection of Intrusions and Malware & VulnerabilityAssessment
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: DRM
+  name: ACM Workshop on Digital Rights Management
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: DSN
+  name: International Conference on Dependable Systems and Networks
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: ESORICS
+  name: European Symposium on Research in Computer Security
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: EUROCRYPT
+  name: International Conference on the Theory and Applications of Cryptographic Techniques
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: EuroS&P
+  name: IEEE European Symposium on Security and Privacy
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: FC
+  name: Financial Cryptography and Data Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: FSE
+  name: Fast Software Encryption
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: HotSec
+  name: USENIX Workshop on Hot Topics in Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ICDF2C
+  name: International Conference on Digital Forensics & Cyber Crime
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ICICS
+  name: International Conference on Information and Communications Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: IFIP WG 11.9
+  name: IFIP Working Group 11.9 International Conference on Digital Forensics
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: IH&MMSec
+  name: ACM Workshop on Information Hiding and Multimedia Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ISC
+  name: Information Security Conference
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: Inscrypt
+  name: International Conference on Information Security and Cryptology
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: NDSS
+  name: Network and Distributed System Security Symposium
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: NSPW
+  name: New Security Paradigms Workshop
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: PAM
+  name: Passive and Active Measurement Conference
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: PETS
+  name: Privacy Enhancing Technologies Symposium
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: PKC
+  name: International Workshop on Practice and Theory in Public Key Cryptography
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: RAID
+  name: International Symposium on Recent Advances in Intrusion Detection
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: S&P
+  name: IEEE Symposium on Security and Privacy
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: SAC
+  name: Selected Areas in Cryptography
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: SACMAT
+  name: ACM Symposium on Access Control Models and Technologies
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: SEC
+  name: IFIP International Information Security Conference
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: SOUPS
+  name: Symposium On Usable Privacy and Security
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: SRDS
+  name: IEEE International Symposium on Reliable Distributed Systems
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: SecureComm
+  name: International Conference on Security and Privacy in Communication Networks
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: TCC
+  name: Theory of Cryptography Conference
+  ccf: B
+  type: 会议
+  field: 网络与信息安全
+- short: TrustCom
+  name: IEEE International Conference on Trust,Security and Privacy in Computing and Communications
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: USENIX Security
+  name: USENIX Security Symposium
+  ccf: A
+  type: 会议
+  field: 网络与信息安全
+- short: WiSec
+  name: ACM Conference on Security and Privacy in Wireless and Mobile Networks
+  ccf: C
+  type: 会议
+  field: 网络与信息安全
+- short: ACM SIGOPS ATC
+  name: ACM SIGOPS Annual Technical Conference
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: APPT
+  name: International Symposium on Advanced Parallel Processing Technology
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ASAP
+  name: IEEE International Conference on Application-Specific Systems, Architectures, and Processors
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ASP-DAC
+  name: Asia and South Pacific Design Automation Conference
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ASPLOS
+  name: International Conference on Architectural Support for Programming Languages and Operating Systems
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ATS
+  name: IEEE Asian Test Symposium
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CASES
+  name: International Conference on Compilers, Architectures, and Synthesis for Embedded Systems
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CCGRID
+  name: IEEE/ACM International Symposium on Cluster, Cloud and Grid Computing
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CF
+  name: ACM International Conference on Computing Frontiers
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CGO
+  name: The International Symposium on Code Generation and Optimization
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CLUSTER
+  name: IEEE International Conference on Cluster Computing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CODES+ISSS
+  name: International Conference on Hardware/Software Co-design and System Synthesis
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: DAC
+  name: Design Automation Conference
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: DATE
+  name: Design, Automation & Test in Europe
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ETS
+  name: IEEE European Test Symposium
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: Euro-Par
+  name: European Conference on Parallel and Distributed Computing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: EuroSys
+  name: European Conference on Computer Systems
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FAST
+  name: USENIX Conference on File and Storage Technologies
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FCCM
+  name: IEEE Symposium on Field-Programmable Custom Computing Machines
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FPGA
+  name: ACM/SIGDA International Symposium on Field-Programmable Gate Arrays
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FPL
+  name: International Conference on Field-Programmable Logic and Applications
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FPT
+  name: International Conference on Field-Programmable Technology
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: GLSVLSI
+  name: Great Lakes Symposium on VLSI
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HOT CHIPS
+  name: 'Hot Chips: A Symposium on High Performance Chips'
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HOTI
+  name: IEEE Symposium on High-Performance Interconnects
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HPCA
+  name: IEEE International Symposium on High Performance Computer Architecture
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HPCC
+  name: IEEE International Conference on High Performance Computing and Communications
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HPDC
+  name: The International ACM Symposium on High-Performance Parallel and Distributed Computing
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HiPC
+  name: IEEE International Conference on High Performance Computing, Data and Analytics
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HiPEAC
+  name: International Conference on High Performance and Embedded Architectures and Compilers
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: HotStorage
+  name: Hot Topics in Storage and File Systems
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICA3PP
+  name: International Conference on Algorithms and Architectures for Parallel Processing
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICCAD
+  name: International Conference on Computer-Aided Design
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICCD
+  name: International Conference on Computer Design
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICDCS
+  name: IEEE International Conference on Distributed Computing Systems
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICPADS
+  name: International Conference on Parallel and Distributed Systems
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICPP
+  name: International Conference on Parallel Processing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ICS
+  name: International Conference on Supercomputing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: IPDPS
+  name: IEEE International Parallel & Distributed Processing Symposium
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ISCA
+  name: International Symposium on Computer Architecture
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ISCAS
+  name: IEEE International Symposium on Circuits and Systems
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ISLPED
+  name: International Symposium on Low Power Electronics and Design
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ISPA
+  name: IEEE International Symposium on Parallel and Distributed Processing with Applications
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ISPD
+  name: International Symposium on Physical Design
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ITC
+  name: International Test Conference
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ITC-Asia
+  name: International Test Conference in Asia
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JCC
+  name: International Conference on Joint Cloud Computing
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: LISA
+  name: Large Installation System Administration Conference
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: MASCOTS
+  name: International Symposium on Modeling, Analysis, andSimulation of Computer and Telecommunication Systems
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: MICRO
+  name: IEEE/ACM International Symposium on Microarchitecture
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: MSST
+  name: Mass Storage Systems and Technologies
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: NAS
+  name: International Conference on Networking, Architecture and Storages
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: NOCS
+  name: ACM/IEEE International Symposium on Networks-on-Chip
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: NPC
+  name: IFIP International Conference on Network and Parallel Computing
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: PACT
+  name: International Conference on Parallel Architectures and Compilation Techniques
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: PODC
+  name: ACM Symposium on Principles of Distributed Computing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: PPoPP
+  name: ACM SIGPLAN Symposium on Principles & Practice of Parallel Programming
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: Performance
+  name: International Symposium on Computer Performance, Modeling, Measurements and Evaluation
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: RTAS
+  name: IEEE Real-Time and Embedded Technology and ApplicationsSymposium
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SC
+  name: International Conference for High Performance Computing, Networking, Storage, and Analysis
+  ccf: A
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SEC
+  name: ACM/IEEE Symposium on Edge Computing
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SIGMETRICS
+  name: International Conference on Measurement and Modeling of Computer Systems
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SPAA
+  name: ACM Symposium on Parallelism in Algorithms and Architectures
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SYSTOR
+  name: ACM International Systems and Storage Conference
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: SoCC
+  name: ACM Symposium on Cloud Computing
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: VEE
+  name: International Conference on Virtual Execution Environments
+  ccf: B
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: VTS
+  name: IEEE VLSI Test Symposium
+  ccf: C
+  type: 会议
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: 3DV
+  name: International Conference on 3D Vision
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ACM MM
+  name: ACM International Conference on Multimedia
+  ccf: A
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ASRU
+  name: Automatic Speech Recognition and Understanding Workshop
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: CAD/Graphics
+  name: International Conference on Computer-Aided Design and Computer Graphics
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: CASAXR
+  name: International Conference on Computer Animation, Social Agents, and Extended Reality
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: CGI
+  name: Computer Graphics International
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: CVM
+  name: Computational Visual Media
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: DCC
+  name: Data Compression Conference
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: EGSR
+  name: Eurographics Symposium on Rendering
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: EuroVis
+  name: Eurographics Conference on Visualization
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: Eurographics
+  name: Annual Conference of the European Association for Computer Graphics
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: GMP
+  name: Geometric Modeling and Processing
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: I3D
+  name: ACM SIGGRAPH Symposium onInteractive 3D Graphics and Games
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ICASSP
+  name: IEEE International Conference on Acoustics,Speech and Signal Processing
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+  aliases:
+  - IEEE International Conference on Acoustics, Speech and Signal Processing
+- short: ICIG
+  name: International Conference on Image and Graphics
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ICIP
+  name: IEEE International Conference on Image Processing
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ICME
+  name: IEEE International Conference on Multimedia& Expo
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ICMR
+  name: ACM SIGMM International Conference on Multimedia Retrieval
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: IEEE VIS
+  name: IEEE Visualization Conference
+  ccf: A
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: INTERSPEECH
+  name: Conference of the International Speech Communication Association
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: ISMAR
+  name: International Symposium on Mixed and Augmented Reality
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: MMAsia
+  name: ACM Multimedia Asia
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: MMM
+  name: International Conference on Multimedia Modeling
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: NCMMSC
+  name: National Conference on Man-Machine Speech Communication
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: PG
+  name: Pacific Conference on Computer Graphics and Applications
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: PRCV
+  name: Chinese Conference on Pattern Recognition and Computer Vision
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: PacificVis
+  name: IEEE Pacific Visualization Symposium
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SCA
+  name: ACM SIGGRAPH/Eurographics Symposium on Computer Animation
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SGP
+  name: Eurographics Symposium on Geometry Processing
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SIGGRAPH
+  name: ACM Special Interest Group on Computer Graphics
+  ccf: A
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SLT
+  name: Spoken Language Technology
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SMI
+  name: Shape Modeling International
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: SPM
+  name: Symposium on Solid and Physical Modeling
+  ccf: B
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: VR
+  name: IEEE Conference on Virtual Reality and 3D User Interfaces
+  ccf: A
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: VRST
+  name: ACM Symposium on Virtual Reality Software and Technology
+  ccf: C
+  type: 会议
+  field: 计算机图形学与多媒体
+- short: CADE
+  name: Conference on Automated Deduction
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: CAV
+  name: International Conference on Computer Aided Verification
+  ccf: A
+  type: 会议
+  field: 计算机科学理论
+- short: CCC
+  name: Conference on Computational Complexity
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: COCOON
+  name: International Computing and Combinatorics Conference
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: CONCUR
+  name: International Conference on Concurrency Theory
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: CSL
+  name: Computer Science Logic
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: DSAA
+  name: IEEE International Conference on Data Science and Advanced Analytics
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: ESA
+  name: European Symposium on Algorithms
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: FMCAD
+  name: Formal Methods in Computer-Aided Design
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: FOCS
+  name: IEEE Annual Symposium on Foundations of Computer Science
+  ccf: A
+  type: 会议
+  field: 计算机科学理论
+- short: FSCD
+  name: International Conference on Formal Structures for Computation and Deduction
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: FSTTCS
+  name: Foundations of Software Technology and Theoretical Computer Science
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: HSCC
+  name: 'International Conference on Hybrid Systems: Computation and Control'
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: ICALP
+  name: International Colloquium on Automata, Languages and Programming
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: ICTAC
+  name: International Colloquium on Theoretical Aspects of Computing
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: IPCO
+  name: International Conference on Integer Programming and Combinatorial Optimization
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: ISAAC
+  name: International Symposium on Algorithms and Computation
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: LICS
+  name: ACM/IEEE Symposium on Logic in Computer Science
+  ccf: A
+  type: 会议
+  field: 计算机科学理论
+- short: MFCS
+  name: International Conference on Mathematical Foundations of Computer Science
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: SAT
+  name: International Conference on Theory and Applications of Satisfiability Testing
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: SETTA
+  name: 'International Symposium on Software Engineering: Theories, Tools, and Applications'
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: SODA
+  name: ACM-SIAM Symposium on Discrete Algorithms
+  ccf: A
+  type: 会议
+  field: 计算机科学理论
+- short: STACS
+  name: Symposium on Theoretical Aspects of Computer Science
+  ccf: C
+  type: 会议
+  field: 计算机科学理论
+- short: STOC
+  name: ACM Symposium on the Theory of Computing
+  ccf: A
+  type: 会议
+  field: 计算机科学理论
+- short: SoCG
+  name: International Symposium on Computational Geometry
+  ccf: B
+  type: 会议
+  field: 计算机科学理论
+- short: ANCS
+  name: ACM/IEEE Symposium on Architectures for Networking and Communication Systems
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: APNOMS
+  name: Asia-Pacific Network Operations and Management Symposium
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: APNet
+  name: Asia-Pacific Workshop on Networking
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: CoNEXT
+  name: ACM International Conference on emerging Networking EXperiments and Technologies
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: FORTE
+  name: International Conference on Formal Techniques for Distributed Objects, Components, and Systems
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: GLOBECOM
+  name: IEEE Global Communications Conference
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: HotNets
+  name: ACM The Workshop on Hot Topics in Networks
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: ICC
+  name: IEEE International Conference on Communications
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: ICCCN
+  name: IEEE International Conference on Computer Communications and Networks
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: ICNP
+  name: IEEE International Conference on Network Protocols
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: IM
+  name: IFIP/IEEE International Symposium on Integrated NetworkManagement
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: IMC
+  name: ACM Internet Measurement Conference
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: INFOCOM
+  name: IEEE International Conference on Computer Communications
+  ccf: A
+  type: 会议
+  field: 计算机网络
+- short: IPCCC
+  name: IEEE International Performance Computing and Communications Conference
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: IPSN
+  name: International Conference on Information Processing in Sensor Networks
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: ISCC
+  name: IEEE Symposium on Computers and Communications
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: IWQoS
+  name: IEEE/ACM International Workshop on Quality of Service
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: LCN
+  name: IEEE Conference on Local Computer Networks
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: MASS
+  name: IEEE International Conference on Mobile Ad-hoc and Sensor Systems
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: MSN
+  name: International Conference on Mobility, Sensing and Networking
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: MSWiM
+  name: International Conference on Modeling, Analysis and Simulation of Wireless and Mobile Systems
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: MobiCom
+  name: ACM International Conference on Mobile Computing and Networking
+  ccf: A
+  type: 会议
+  field: 计算机网络
+- short: MobiHoc
+  name: International Symposium on Theory, Algorithmic Foundations, and Protocol Design for Mobile Networks and Mobile Computing
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: MobiSys
+  name: ACM International Conference on Mobile Systems, Applications, and Services
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: NOSSDAV
+  name: International Workshop on Network and Operating System Support for Digital Audio and Video
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: NSDI
+  name: Symposium on Network System Design and Implementation
+  ccf: A
+  type: 会议
+  field: 计算机网络
+- short: Networking
+  name: IFIP International Conferences on Networking
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: P2P
+  name: IEEE International Conference on P2P Computing
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: SECON
+  name: IEEE International Conference on Sensing, Communication, and Networking
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: SIGCOMM
+  name: ACM International Conference on Applications, Technologies, Architectures, and Protocols for Computer Communication
+  ccf: A
+  type: 会议
+  field: 计算机网络
+- short: SenSys
+  name: ACM Conference on Embedded Networked Sensor Systems
+  ccf: B
+  type: 会议
+  field: 计算机网络
+- short: WASA
+  name: The International Conference on Wireless Artificial Intelligent Computing Systems and Applications
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: WCNC
+  name: IEEE Wireless Communications and Networking Conference
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: WoWMoM
+  name: IEEE International Symposium on a World of Wireless Mobile and Multimedia Networks
+  ccf: C
+  type: 会议
+  field: 计算机网络
+- short: APLAS
+  name: Asian Symposium on Programming Languages and Systems
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: APSEC
+  name: Asia-Pacific Software Engineering Conference
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ASE
+  name: International Conference on Automated Software Engineering
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ATVA
+  name: International Symposium on Automated Technology for Verification and Analysis
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: CAiSE
+  name: International Conference on Advanced Information Systems Engineering
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: CC
+  name: International Conference on Compiler Construction
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: COMPSAC
+  name: International Computer Software and Applications Conference
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: CP
+  name: International Conference on Principles and Practice of Constraint Programming
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: EASE
+  name: International Conference on Evaluation and Assessment in Software Engineering
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ECOOP
+  name: European Conference on Object-Oriented Programming
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ESEM
+  name: International Symposium on Empirical Software Engineering and Measurement
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ETAPS
+  name: European Joint Conferences on Theory and Practice of Software
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: FM
+  name: International Symposium on Formal Methods
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: FSE
+  name: ACM International Conference on the Foundations of Software Engineering
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: HotOS
+  name: USENIX Workshop on Hot Topics in Operating Systems
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICECCS
+  name: International Conference on Engineering of Complex Computer Systems
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICFEM
+  name: International Conference on Formal Engineering Methods
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICFP
+  name: ACM SIGPLAN International Conference on Function Programming
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICPC
+  name: IEEE International Conference on Program Comprehension
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICSE
+  name: International Conference on Software Engineering
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICSME
+  name: International Conference on Software Maintenance and Evolution
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICSOC
+  name: International Conference on Service Oriented Computing
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICSR
+  name: International Conference on Software Reuse
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICSSP
+  name: International Conference on Software and System Process
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICST
+  name: IEEE International Conference on Software Testing, Verification and Validation
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICWE
+  name: International Conference on Web Engineering
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ICWS
+  name: IEEE International Conference on Web Services
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ISPASS
+  name: IEEE International Symposium on Performance Analysis of Systems and Software
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ISSRE
+  name: IEEE International Symposium on Software Reliability Engineering
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ISSTA
+  name: International Symposium on Software Testing and Analysis
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: Internetware
+  name: Asia-Pacific Symposium on Internetware
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: LCTES
+  name: ACM SIGPLAN/SIGBED International Conference on Languages, Compilers andTools for Embedded Systems
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: LOPSTR
+  name: International Symposium on Logic-based Program Synthesis and Transformation
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: MEMOCODE
+  name: International Conference on Formal Methods and Models for Co-Design
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: MSR
+  name: Mining Software Repositories
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: Middleware
+  name: International Middleware Conference
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: MoDELS
+  name: ACM/IEEE International Conference on Model Driven Engineering Languages and Systems
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: OOPSLA
+  name: Conference on Object-Oriented Programming Systems, Languages,and Applications
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: OSDI
+  name: USENIX Symposium on Operating Systems Design and Implementation
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: PASTE
+  name: ACMSIGPLAN-SIGSOFT Workshop on Program Analysis for Software Tools and Engineering
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: PEPM
+  name: ACM SIGPLAN Workshop on Partial Evaluation and Program Manipulation
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: PLDI
+  name: ACM SIGPLAN Conference on Programming Language Design and Implementation
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: POPL
+  name: ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: QRS
+  name: International Conference on Software Quality, Reliability and Security
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: RE
+  name: IEEE International Requirements Engineering Conference
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: REFSQ
+  name: 'Requirements Engineering: Foundation for Software Quality'
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: RV
+  name: International Conference on Runtime Verification
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SANER
+  name: IEEE International Conference on Software Analysis, Evolution,and Reengineering
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SAS
+  name: International Static Analysis Symposium
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SCAM
+  name: IEEE International Working Conference on Source Code Analysis and Manipulation
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SEKE
+  name: International Conference on Software Engineering and Knowledge Engineering
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SOSP
+  name: ACM Symposium on Operating Systems Principles
+  ccf: A
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SPIN
+  name: International Symposium on Model Checking of Software
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: SSE
+  name: IEEE International Conference on Software Services Engineering
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: TASE
+  name: Theoretical Aspects of Software Engineering Conference
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: VMCAI
+  name: International Conference on Verification,Model Checking, and Abstract Interpretation
+  ccf: B
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: WICSA
+  name: Working IEEE/IFIP Conference on Software Architecture
+  ccf: C
+  type: 会议
+  field: 软件工程/系统软件/程序设计语言
+- short: ''
+  name: Briefings in Bioinformatics
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: PLOS Computational Biology
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: The Computer Journal
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: BMC Bioinformatics
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: Cybernetics and Systems
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: IEEE Geoscience and Remote Sensing Letters
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: IET Intelligent Transport Systems
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: Medical Image Analysis
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ''
+  name: IEEE Transactions on Reliability
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: ACM DLT
+  name: 'ACM Distributed Ledger Technologies: Research and Practice'
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: BCRA
+  name: 'Blockchain: Research and Applications'
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: Bioinformatics
+  name: Bioinformatics
+  ccf: A
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: Cognition
+  name: Cognition
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: EITEE
+  name: ENGINEERING Information Technology & Electronic Engineering
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: FCS
+  name: Frontiers of Computer Science
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: HEALTH
+  name: ACM Transactions on Computing for Healthcare
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: JACM
+  name: Journal of the ACM
+  ccf: A
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: JAMIA
+  name: Journal of the American Medical Informatics Association
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: JBHI
+  name: IEEE Journal of Biomedical and Health Informatics
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: JBI
+  name: Journal of Biomedical Informatics
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: JCST
+  name: Journal of Computer Science and Technology
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: Proc. IEEE
+  name: Proceedings of the IEEE
+  ccf: A
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: SCIS
+  name: Science China Information Sciences
+  ccf: A
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TASAE
+  name: IEEE Transactions on Automation Science and Engineering
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TBD
+  name: IEEE Transactions on Big Data
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TCBB
+  name: IEEE/ACM Transactions on Computational Biology and Bioinformatics
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TCPS
+  name: ACM Transactions on Cyber-Physical Systems
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TCSS
+  name: IEEE Transactions on Computational Social Systems
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TGARS
+  name: IEEE Transactions on Geoscience and Remote Sensing
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TII
+  name: IEEE Transactions on Industrial Informatics
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TITS
+  name: IEEE Transactions on Intelligent Transportation Systems
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TMI
+  name: IEEE Transactions on Medical Imaging
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TOCE
+  name: ACM Transactions on Computing Education
+  ccf: C
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: TR
+  name: IEEE Transactions on Robotics
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+- short: WWW
+  name: The Web Conference
+  ccf: B
+  type: 期刊
+  field: 交叉/综合/新兴
+  aliases:
+  - The Web Conference
+  - International World Wide Web Conference
+- short: ''
+  name: Computational Linguistics
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Evolutionary Computation
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: IEEE Transactions on Cybernetics
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Journal of Automated Reasoning
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Machine Learning
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Neural Computation
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Neural Networks
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Applied Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Artificial Life
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Computational Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Computer Speech & Language
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Connection Science
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Expert Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Fuzzy Sets and Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: IET Signal Processing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Machine Translation
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Machine Vision and Applications
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Natural Computing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Neurocomputing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: Soft Computing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: AAMAS
+  name: Autonomous Agents and Multi-Agent Systems
+  ccf: B
+  type: 期刊
+  field: 人工智能
+  aliases:
+  - International Joint Conference on Autonomous Agents and Multiagent Systems
+- short: AI
+  name: Artificial Intelligence
+  ccf: A
+  type: 期刊
+  field: 人工智能
+- short: AIM
+  name: Artificial Intelligence in Medicine
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: CVIU
+  name: Computer Vision and Image Understanding
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: DKE
+  name: Data & Knowledge Engineering
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: DSS
+  name: Decision Support Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: EAAI
+  name: Engineering Applications of Artificial Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ESWA
+  name: Expert Systems with Applications
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IDA
+  name: Intelligent Data Analysis
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IET-CVI
+  name: IET Computer Vision
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJAR
+  name: International Journal of Approximate Reasoning
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: IJCIA
+  name: International Journal of Computational Intelligence and Applications
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJCV
+  name: International Journal of Computer Vision
+  ccf: A
+  type: 期刊
+  field: 人工智能
+- short: IJDAR
+  name: International Journal on Document Analysis and Recognition
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJIS
+  name: International Journal of Intelligent Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJNS
+  name: International Journal of Neural Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJPRAI
+  name: International Journal of Pattern Recognition and Artificial Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IJUFKS
+  name: International Journal of Uncertainty,Fuzziness and Knowledge-Based Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: IVC
+  name: Image and Vision Computing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: JAIR
+  name: Journal of Artificial Intelligence Research
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: JATS
+  name: ACM Journal on Autonomous Transportation Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: JETAI
+  name: Journal of Experimental and Theoretical Artificial Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: JMLR
+  name: Journal of Machine Learning Research
+  ccf: A
+  type: 期刊
+  field: 人工智能
+- short: JSLHR
+  name: Journal of Speech, Language, and Hearing Research
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: KBS
+  name: Knowledge-Based Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: NCA
+  name: Neural Computing and Applications
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: NLE
+  name: Natural Language Engineering
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: NPL
+  name: Neural Processing Letters
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: PAA
+  name: Pattern Analysis and Applications
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: PR
+  name: Pattern Recognition
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: PRL
+  name: Pattern Recognition Letters
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: TAC
+  name: IEEE Transactions on Affective Computing
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TACL
+  name: Transactions of the Association for Computational Linguistics
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TALLIP
+  name: ACM Transactions on Asian and Low-Resource Language Information Processing
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: TAP
+  name: ACM Transactions on Applied Perception
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TASLP
+  name: IEEE Transactions on Audio, Speech and Language Processing
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TEC
+  name: IEEE Transactions on Evolutionary Computation
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TELO
+  name: ACM Transactions on Evolutionary Learning and Optimization
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: TFS
+  name: IEEE Transactions on Fuzzy Systems
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TG
+  name: IEEE Transactions on Games
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: TIIS
+  name: ACM Transactions on Interactive Intelligent Systems
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: TNNLS
+  name: IEEE Transactions on Neural Networks and learning systems
+  ccf: B
+  type: 期刊
+  field: 人工智能
+- short: TPAMI
+  name: IEEE Transactions on Pattern Analysis and Machine Intelligence
+  ccf: A
+  type: 期刊
+  field: 人工智能
+- short: WI
+  name: Web Intelligence
+  ccf: C
+  type: 期刊
+  field: 人工智能
+- short: ''
+  name: IEEE Transactions on Human-Machine Systems
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: BIT
+  name: Behaviour & Information Technology
+  ccf: C
+  type: 期刊
+  field: 人机交互与普适计算
+- short: CCF TPCI
+  name: CCF Transactions on Pervasive Computing and Interaction
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: CSCW
+  name: Computer Supported Cooperative Work
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: HCI
+  name: Human-Computer Interaction
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: IJHCI
+  name: International Journal of Human-Computer Interaction
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: IJHCS
+  name: International Journal of Human-Computer Studies
+  ccf: A
+  type: 期刊
+  field: 人机交互与普适计算
+- short: IWC
+  name: Interacting with Computers
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: PACMHCI
+  name: Proceedings of the ACM on Human-Computer Interaction
+  ccf: C
+  type: 期刊
+  field: 人机交互与普适计算
+- short: PMC
+  name: Pervasive and Mobile Computing
+  ccf: C
+  type: 期刊
+  field: 人机交互与普适计算
+- short: PUC
+  name: Personal and Ubiquitous Computing
+  ccf: C
+  type: 期刊
+  field: 人机交互与普适计算
+- short: THRI
+  name: ACM Transactions on Human-Robot Interaction
+  ccf: C
+  type: 期刊
+  field: 人机交互与普适计算
+- short: TOCHI
+  name: ACM Transactions on Computer-Human Interaction
+  ccf: A
+  type: 期刊
+  field: 人机交互与普适计算
+- short: TSMC
+  name: 'IEEE Transactions on Systems, Man, and Cybernetics: Systems'
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: UMUAI
+  name: User Modeling and User-Adapted Interaction
+  ccf: B
+  type: 期刊
+  field: 人机交互与普适计算
+- short: ''
+  name: GeoInformatica
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: ''
+  name: Information Sciences
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: ''
+  name: Discover Computing
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: AEI
+  name: Advanced Engineering Informatics
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: DKE
+  name: Data & Knowledge Engineering
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: DMKD
+  name: Data Mining and Knowledge Discovery
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: DPD
+  name: Distributed and Parallel Databases
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: DSE
+  name: Data Science and Engineering
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: EJIS
+  name: European Journal of Information Systems
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: I&M
+  name: Information & Management
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IJCIS
+  name: International Journal of Cooperative Information Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IJGIS
+  name: International Journal of Geographical Information Science
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IJIS
+  name: International Journal of Intelligent Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IJKM
+  name: International Journal of Knowledge Management
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IJSWIS
+  name: International Journal on Semantic Web and Information Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IPL
+  name: Information Processing Letters
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IPM
+  name: Information Processing and Management
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: IS
+  name: Information Systems
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JASIST
+  name: Journal of the Association for Information Science and Technology
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JCIS
+  name: Journal of Computer Information Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JDM
+  name: Journal of Database Management
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JGITM
+  name: Journal of Global Information Technology Management
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JIIS
+  name: Journal of Intelligent Information Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JSIS
+  name: The Journal of Strategic Information Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: JWS
+  name: Journal of Web Semantics
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: KAIS
+  name: Knowledge and Information Systems
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TIST
+  name: ACM Transactions on Intelligent Systems and Technology
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TKDD
+  name: ACM Transactions on Knowledge Discovery from Data
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TKDE
+  name: IEEE Transactions on Knowledge and Data Engineering
+  ccf: A
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TODS
+  name: ACM Transactions on Database Systems
+  ccf: A
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TOIS
+  name: ACM Transactions on Information Systems
+  ccf: A
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TORS
+  name: ACM Transactions on Recommender Systems
+  ccf: C
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: TWEB
+  name: ACM Transactions on the Web
+  ccf: B
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: VLDBJ
+  name: The VLDB Journal
+  ccf: A
+  type: 期刊
+  field: 数据库/数据挖掘/内容检索
+- short: ''
+  name: Journal of Cryptology
+  ccf: A
+  type: 期刊
+  field: 网络与信息安全
+- short: ''
+  name: Computers & Security
+  ccf: B
+  type: 期刊
+  field: 网络与信息安全
+- short: ''
+  name: Designs, Codes and Cryptography
+  ccf: B
+  type: 期刊
+  field: 网络与信息安全
+- short: ''
+  name: EURASIP Journal on Information Security
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: ''
+  name: IET Information Security
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: CLSR
+  name: Computer Law & Security Review
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: Cybersecurity
+  name: Cybersecurity
+  ccf: B
+  type: 期刊
+  field: 网络与信息安全
+- short: HCC
+  name: High-Confidence Computing
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: IJICS
+  name: International Journal of Information and Computer Security
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: IJISP
+  name: International Journal of Information Security and Privacy
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: IMCS
+  name: Information and Computer Security
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: JCS
+  name: Journal of Computer Security
+  ccf: B
+  type: 期刊
+  field: 网络与信息安全
+- short: JISA
+  name: Journal of Information Security and Applications
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: SCN
+  name: Security and Communication Networks
+  ccf: C
+  type: 期刊
+  field: 网络与信息安全
+- short: TDSC
+  name: IEEE Transactions on Dependable and Secure Computing
+  ccf: A
+  type: 期刊
+  field: 网络与信息安全
+- short: TIFS
+  name: IEEE Transactions on Information Forensics and Security
+  ccf: A
+  type: 期刊
+  field: 网络与信息安全
+- short: TOPS
+  name: ACM Transactions on Privacy and Security
+  ccf: B
+  type: 期刊
+  field: 网络与信息安全
+- short: ''
+  name: Parallel Computing
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ''
+  name: 'Performance Evaluation: An International Journal'
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: ''
+  name: 'Concurrency and Computation: Practice and Experience'
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: CCF-THPC
+  name: CCF Transactions on High Performance Computing
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: DC
+  name: Distributed Computing
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: FGCS
+  name: Future Generation Computer Systems
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: Integration
+  name: Integration, the VLSI Journal
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JETC
+  name: ACM Journal on Emerging Technologies in Computing Systems
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JETTA
+  name: Journal of Electronic Testing-Theory and Applications
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JGC
+  name: The Journal of Grid computing
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JPDC
+  name: Journal of Parallel and Distributed Computing
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: JSA
+  name: 'Journal of Systems Architecture: Embedded Software Design'
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: RTS
+  name: Real-Time Systems
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TAAS
+  name: ACM Transactions on Autonomous and Adaptive Systems
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TACO
+  name: ACM Transactions on Architecture and Code Optimization
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TC
+  name: IEEE Transactions on Computers
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TCAD
+  name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TCASI
+  name: 'IEEE Transactions on Circuits and Systems I: Regular Papers'
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TCC
+  name: IEEE Transactions on Cloud Computing
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TECS
+  name: ACM Transactions on Embedded Computing Systems
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TJSC
+  name: The Journal of Supercomputing
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TOCS
+  name: ACM Transactions on Computer Systems
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TODAES
+  name: ACM Transactions on Design Automation of Electronic Systems
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TOS
+  name: ACM Transactions on Storage
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TPDS
+  name: IEEE Transactions on Parallel and Distributed Systems
+  ccf: A
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TRETS
+  name: ACM Transactions on Reconfigurable Technology and Systems
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TSUSC
+  name: IEEE Transactions on Sustainable Computing
+  ccf: C
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: TVLSI
+  name: IEEE Transactions on Very Large Scale Integration (VLSI) Systems
+  ccf: B
+  type: 期刊
+  field: 计算机体系结构/并行与分布计算/存储系统
+- short: C&G
+  name: Computers & Graphics
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CAD
+  name: Computer-Aided Design
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CAGD
+  name: Computer Aided Geometric Design
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CAVW
+  name: computer animation & virtual worlds
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CGF
+  name: Computer Graphics Forum
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CGTA
+  name: 'Computational Geometry: Theory and Applications'
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: CVMJ
+  name: Computational Visual Media
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: DCG
+  name: Discrete & Computational Geometry
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: GMOD
+  name: Graphical Models
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: IET-IPR
+  name: IET Image Processing
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: IMAGE
+  name: 'Signal Processing: Image Communication'
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: JASA
+  name: The Journal of the Acoustical Society of America
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: JVCIR
+  name: Journal of Visual Communication and Image Representation
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: MS
+  name: Multimedia Systems
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: MTA
+  name: Multimedia Tools and Applications
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: SIGPRO
+  name: Signal Processing
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: SIIMS
+  name: SIAM Journal on Imaging Sciences
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: SPECOM
+  name: Speech Communication
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: SPL
+  name: IEEE Signal Processing Letters
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TCSVT
+  name: IEEE Transactions on Circuits and Systems for Video Technology
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TIP
+  name: IEEE Transactions on Image Processing
+  ccf: A
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TMM
+  name: IEEE Transactions on Multimedia
+  ccf: A
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TOG
+  name: ACM Transactions on Graphics
+  ccf: A
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TOMM
+  name: ACM Transactions on Multimedia Computing,Communications and Applications
+  ccf: B
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TVC
+  name: The Visual Computer
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: TVCG
+  name: IEEE Transactions on Visualization and Computer Graphics
+  ccf: A
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: VI
+  name: Visual Informatics
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: VRIH
+  name: Virtual Reality & Intelligent Hardware
+  ccf: C
+  type: 期刊
+  field: 计算机图形学与多媒体
+- short: ''
+  name: Theory of Computing Systems
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: ACTA
+  name: Acta Informatica
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: APAL
+  name: Annals of Pure and Applied Logic
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: Algorithmica
+  name: Algorithmica
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: CC
+  name: Computational complexity
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: DAM
+  name: Discrete Applied Mathematics
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: FAC
+  name: Formal Aspects of Computing
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: FMSD
+  name: Formal Methods in System Design
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: FUIN
+  name: Fundamenta Informaticae
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: IANDC
+  name: Information and Computation
+  ccf: A
+  type: 期刊
+  field: 计算机科学理论
+- short: INFORMS
+  name: INFORMS Journal on Computing
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: IPL
+  name: Information Processing Letters
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: JCOMPLEXITY
+  name: Journal of Complexity
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: JCSS
+  name: Journal of Computer and System Sciences
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: JGO
+  name: Journal of Global Optimization
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: JSC
+  name: Journal of Symbolic Computation
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: JSL
+  name: The Journal of Symbolic Logic
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: LMCS
+  name: Logical Methods in Computer Science
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: LOGCOM
+  name: Journal of Logic and Computation
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: MSCS
+  name: Mathematical Structures in Computer Science
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: SICOMP
+  name: SIAM Journal on Computing
+  ccf: A
+  type: 期刊
+  field: 计算机科学理论
+- short: SIDMA
+  name: SIAM Journal on Discrete Mathematics
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: TALG
+  name: ACM Transactions on Algorithms
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: TCS
+  name: Theoretical Computer Science
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: TIT
+  name: IEEE Transactions on Information Theory
+  ccf: A
+  type: 期刊
+  field: 计算机科学理论
+- short: TOCL
+  name: ACM Transactions on Computational Logic
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: TOMS
+  name: ACM Transactions on Mathematical Software
+  ccf: B
+  type: 期刊
+  field: 计算机科学理论
+- short: TQC
+  name: ACM Transactions in Quantum Computing
+  ccf: C
+  type: 期刊
+  field: 计算机科学理论
+- short: ''
+  name: Ad hoc Networks
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: ''
+  name: IET Communications
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: ''
+  name: Networks
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: ''
+  name: Wireless Networks
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: CC
+  name: Computer Communications
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: CN
+  name: Computer Networks
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: IOT
+  name: IEEE Internet of Things Journal
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: JNCA
+  name: Journal of Network and Computer Applications
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: JSAC
+  name: IEEE Journal on Selected Areas in Communications
+  ccf: A
+  type: 期刊
+  field: 计算机网络
+- short: MONET
+  name: Mobile Networks and Applications
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: PPNA
+  name: Peer-to-Peer Networking and Applications
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: TCOM
+  name: IEEE Transactions on Communications
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: TIOT
+  name: ACM Transactions on Internet of Things
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: TMC
+  name: IEEE Transactions on Mobile Computing
+  ccf: A
+  type: 期刊
+  field: 计算机网络
+- short: TNSM
+  name: IEEE Transactions on Network and Service Management
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: TOIT
+  name: ACM Transactions on Internet Technology
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: TOMM
+  name: ACM Transactions on Multimedia Computing, Communications and Applications
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: TON
+  name: IEEE Transactions on Networking
+  ccf: A
+  type: 期刊
+  field: 计算机网络
+- short: TOSN
+  name: ACM Transactions on Sensor Networks
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: TWC
+  name: IEEE Transactions on Wireless Communications
+  ccf: B
+  type: 期刊
+  field: 计算机网络
+- short: WCMC
+  name: Wireless Communications and Mobile Computing
+  ccf: C
+  type: 期刊
+  field: 计算机网络
+- short: ''
+  name: 'Journal of Software: Evolution and Process'
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: ASE
+  name: Automated Software Engineering
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: CL
+  name: Computer Languages, Systems and Structures
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: ESE
+  name: Empirical Software Engineering
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: IETS
+  name: IET Software
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: IJSEKE
+  name: International Journal of Software Engineering and Knowledge Engineering
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: IST
+  name: Information and Software Technology
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: JFP
+  name: Journal of Functional Programming
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: JLAMP
+  name: Journal of Logical and Algebraic Methods in Programming
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: JSS
+  name: Journal of Systems and Software
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: JWE
+  name: Journal of Web Engineering
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: PACM PL
+  name: Proceedings of the ACM on Programming Languages
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: RE
+  name: Requirements Engineering
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: SCP
+  name: Science of Computer Programming
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: SOCA
+  name: Service Oriented Computing and Applications
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: SPE
+  name: 'Software: Practice and Experience'
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: SQJ
+  name: Software Quality Journal
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: STTT
+  name: International Journal of Software Tools for Technology Transfer
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: STVR
+  name: Software Testing, Verification and Reliability
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: SoSyM
+  name: Software and Systems Modeling
+  ccf: B
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: TOPLAS
+  name: ACM Transactions on Programming Languages and Systems
+  ccf: A
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: TOSEM
+  name: ACM Transactions on Software Engineering and Methodology
+  ccf: A
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: TPLP
+  name: Theory and Practice of Logic Programming
+  ccf: C
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: TSC
+  name: IEEE Transactions on Services Computing
+  ccf: A
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言
+- short: TSE
+  name: IEEE Transactions on Software Engineering
+  ccf: A
+  type: 期刊
+  field: 软件工程/系统软件/程序设计语言

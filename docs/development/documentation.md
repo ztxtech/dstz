@@ -140,7 +140,25 @@ python -m scripts.build_gallery "$preview" --refresh
 
 `.github/workflows/pages.yml` 在 `main` 更新、每日 UTC 02:17 或从 `main` 手动运行时发布。流程执行页面中的每段示例和测试，核对输出和 API 链接。`--resume-pages` 读取已发布的 `papers.json`，本地默认读取预览目录中的快照。两者都与 `data/papers.jsonl` 合并，再按来源最近的成功日期往前重查七天。
 
-arXiv 优先查修订日期，服务繁忙时按首次提交日期分批补录。Crossref 查新注册的 DOI，OpenAlex 按发表日期查题名短语。检索词见 `scripts/paper_library.py`。使用 DOI、arXiv 编号和题名与第一作者去重，保留最高预印本版本。`published` 保留原始日期精度。
+arXiv 优先查修订日期，服务繁忙时按首次提交日期分批补录。Crossref 查新注册的 DOI，OpenAlex 按发表日期查题名短语。检索词见 `scripts/paper_library.py`。使用 DOI、arXiv 编号和题名与第一作者姓氏去重：正式发表版作主记录，书章重印和预印本的其他编号写入 `versions`；题名被改写、作者和词集合高度重合的预印本由 `library.consolidate` 并回。`published` 保留原始日期精度。
+
+Semantic Scholar 按批补齐引用次数，缺号时用 Crossref 逐条查询，`citation_source` 和 `cited_at` 记录来源与统计日期。没有 DOI 或尚未被索引的会议论文可能暂时没有数字，条目只显示刊名。论文库默认按引用次数从高到低排，可切换为按发表时间；接口限流时可重复运行，`.agents/local/citation-cache.json` 记录已查过的 DOI。
+
+`ccf`、`ccf_type` 和 `venue_short` 来自 `data/venues.yml`，该文件由 [CCF 2026 推荐目录](https://ccf.atom.im/)生成：
+
+```bash
+python -m scripts.paper_venues --update
+```
+
+匹配期刊全称、会议全称、简称和别名。期刊只做精确与别名匹配，避免把 “Journal of Advanced Computational Intelligence and Intelligent Informatics” 误判成 “Computational Intelligence”；会议名允许 “Proceedings of” 和年份前缀。等级随目录版本变化，更新后重新构建即可。
+
+没有 DOI 的会议录（NeurIPS、ICML、ICLR、UAI）在每日构建中通过 Semantic Scholar 的会议过滤补录，其余会议有 Crossref DOI，随新 DOI 入库。一次性补齐和整理用：
+
+```bash
+python -m scripts.paper_curate --conferences --enrich --merge --rank --write --report
+```
+
+该命令依次检索 CCF A、B 类会议、补引用、合并同题、标注等级，再写回 `data/papers.jsonl` 并更新 `.agents/local/paper-duplicates.md`。`--enrich` 分批查询 Semantic Scholar，单批限流时跳过，剩余的再由 Crossref 逐条补齐。
 
 单个来源失败时保留其旧记录和检索日期。全部来源失败或历史快照校验失败时停止发布。可从最近一次成功的 Pages 工作流下载站点归档，取出 `papers.json` 放到预览目录，再运行上面的构建命令恢复。新题录可通过[复现表单](../guides/paper.md)申请实现。
 

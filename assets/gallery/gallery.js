@@ -3,6 +3,7 @@
 const search = document.querySelector("input[type=search]");
 const topics = document.querySelector(".topics");
 const year = document.querySelector("#year");
+const paperSort = document.querySelector("#paper-sort");
 const paperLabel = document.querySelector("#paper-label");
 const paperProblem = document.querySelector("#paper-problem") || document.createElement("select");
 const direction = document.querySelector("#direction");
@@ -123,7 +124,22 @@ function showMore() {
     const row = addElement(paperList, "article", "", "paper");
     const citation = addElement(row, "div");
     addElement(citation, "time", paper.published).dateTime = paper.published;
-    addElement(citation, "span", ` · ${paper.venue || paper.source}`, "venue");
+    addElement(citation, "span", ` · ${paper.venue || paper.publisher || paper.source}`, "venue");
+    if (paper.cited_by != null) {
+      const count = addElement(citation, "span",
+        ` · 引用 ${paper.cited_by.toLocaleString("zh-CN")}`, "quoted");
+      count.title = `${paper.citation_source || "引用统计"}，统计于 ${paper.cited_at || "未知日期"}`;
+    }
+    if (paper.ccf) {
+      const badge = addElement(citation, "span", `CCF ${paper.ccf}`, `ccf ccf-${paper.ccf.toLowerCase()}`);
+      badge.title = `中国计算机学会推荐目录 ${paper.ccf_type || "会议或期刊"} ${paper.ccf} 类`;
+    }
+    if (paper.versions?.length) {
+      const versions = addElement(citation, "span",
+        ` · 另有 ${paper.versions.length} 个版本`, "versions");
+      versions.title = paper.versions
+        .map(version => version.doi ? `DOI:${version.doi}` : `arXiv:${version.arxiv}`).join("\n");
+    }
     addElement(addElement(citation, "h2"), "a", paperTitle(paper)).href = paper.url;
     addElement(citation, "p", paper.authors.join(" · "));
     addPaperLabels(citation, paper);
@@ -157,6 +173,11 @@ function filter() {
       && (!paperProblem.value || Object.hasOwn(paper.tags, paperProblem.value))
       && (tag ? Object.hasOwn(paper.tags, tag) || phrases.some(phrase => paper.titleWords.includes(phrase))
         : words.every(word => paper.terms.includes(word))));
+    matches.sort(paperSort.value === "recent"
+      ? (a, b) => b.published.localeCompare(a.published)
+        || (b.cited_by ?? 0) - (a.cited_by ?? 0)
+      : (a, b) => (b.cited_by ?? 0) - (a.cited_by ?? 0)
+        || b.published.localeCompare(a.published));
     count = matches.length;
     paperList.replaceChildren();
     showMore();
@@ -329,6 +350,7 @@ function showSection() {
   document.querySelector(".map-choice").hidden = !map;
   paperLabel.hidden = !recent;
   paperProblem.hidden = !recent;
+  paperSort.hidden = !recent;
   document.querySelector(".toolbar").classList.toggle("paper-tools", recent);
   document.querySelector(".toolbar").hidden = map;
   document.querySelector(".search").hidden = map;
@@ -345,7 +367,7 @@ function showSection() {
   if (recent) loadIndex();
   topics.hidden = recent;
   document.querySelector("h1").textContent = recent ? "论文库" : "证据理论方法库";
-  subtitle.textContent = recent ? "每日检索 arXiv、Crossref 和 OpenAlex，按论文日期倒序排列。" : methodSubtitle;
+  subtitle.textContent = recent ? "每日检索 arXiv、Crossref、OpenAlex 与 Semantic Scholar，默认按引用次数排序。" : methodSubtitle;
   search.placeholder = recent ? "搜索技术、问题、论文、作者、刊物或编号" : methodHint;
   const options = recent ? [...new Set(library.map(row => row.year))].map(y => new Option(y)) : years;
   year.replaceChildren(year.options[0], ...options);
@@ -380,6 +402,7 @@ async function copy(button) {
 
 search.addEventListener("input", filter);
 year.addEventListener("change", filter);
+paperSort.addEventListener("change", filter);
 direction.addEventListener("change", () => { location.hash = `#map/label/${direction.value}`; });
 for (const select of [paperLabel, paperProblem]) {
   select.addEventListener("change", () => {

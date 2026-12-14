@@ -6,6 +6,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
@@ -259,7 +260,9 @@ def test_library_roundtrip(tmp_path: Path) -> None:
     other = dict(journal, authors=["B"], doi="10.1234/Other")
     latest = dict(first, title="Revised", version=3, doi=journal["doi"])
     assert library.merge([latest, dict(first, doi=journal["doi"])])[0]["title"] == "Revised"
-    assert library.merge([latest, dict(first, doi="10.9999/disputed")]) == library.merge([latest])
+    disputed = library.merge([latest, dict(first, doi="10.9999/disputed")])[0]
+    assert disputed["doi"] == journal["doi"]
+    assert [version.get("doi") for version in disputed["versions"]] == ["10.9999/disputed"]
     papers = library.merge([first, journal, other], [dict(first, version=1), journal])
     assert len(papers) == 2
     assert library.merge(papers, papers) == papers
@@ -376,12 +379,16 @@ def test_incremental_refresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(gallery, "fetch_papers", lambda since: gallery.parse_feed(b"<feed/>"))
     monkeypatch.setattr(library, "openalex", lambda since: gallery.parse_feed(b"<feed/>"))
     monkeypatch.setattr(library, "crossref", lambda since: [new])
+    monkeypatch.setattr(library, "enrich_citations", lambda papers, **options: 0)
+    monkeypatch.setattr(gallery, "conference_papers", lambda since, venues=None: [])
     papers, dates = gallery.collect(tmp_path, True, False)
     assert [paper["title"] for paper in papers] == ["New", "Old"]
     assert dates["arXiv"] == "2023-01-15" and "Crossref" in dates
     library.export(tmp_path, papers, dates)
     assert gallery.collect(tmp_path, False, False) == (papers, dates)
     monkeypatch.setattr(library, "crossref", lambda since: gallery.parse_feed(b"<feed/>"))
+    monkeypatch.setattr(gallery, "conference_papers",
+                        Mock(side_effect=urllib.error.URLError("down")))
     with pytest.raises(ValueError, match="所有检索源"):
         gallery.collect(tmp_path, True, False)
     assert library.history(tmp_path, False)["papers"] == papers
@@ -522,3 +529,128 @@ def test_abstract_and_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert not library.relevant_title("Evidential reasoning in argument writing")
     assert not library.relevant_title("Markets: Evidence, Theory, and Practice")
     assert library.relevant_title("Estimating basic probability assignments")
+
+def test_merge_versions_and_citations() -> None:
+    """检查同一工作在不同来源中的编号合并为一条主记录。
+
+    Returns:
+        None: 书章版并入期刊版，引用次数取较大值，另一编号保留在 `versions`。
+
+    Examples:
+        ```python
+        test_merge_versions_and_citations()
+        ```
+    """
+    library = gallery.library
+    journal = library.record({
+        "title": "Upper and Lower Probabilities Induced by a Multivalued Mapping",
+        "authors": ["A. P. Dempster"], "published": "1967",
+        "doi": "10.1214/aoms/1177698950", "venue": "The Annals of Mathematical Statistics",
+        "type": "journal-article", "source": "Crossref", "cited_by": 900,
+    })
+    chapter = library.record({
+        "title": "Upper and Lower Probabilities Induced by a Multivalued Mapping",
+        "authors": ["Arthur P. Dempster"], "published": "2008",
+        "doi": "10.1007/978-3-540-44792-4_3", "venue": "Classic Works of the Dempster-Shafer Theory",
+        "type": "book-chapter", "source": "Crossref", "cited_by": 5,
+    })
+    papers = library.merge([journal, chapter])
+    assert len(papers) == 1
+    assert papers[0]["doi"] == "10.1214/aoms/1177698950"
+    assert papers[0]["cited_by"] == 900
+    assert [version["doi"] for version in papers[0]["versions"]] == ["10.1007/978-3-540-44792-4_3"]
+
+def test_consolidate_preprint() -> None:
+    """检查题名被改写的预印本并入正式发表版本。
+
+    Returns:
+        None: 两条记录合成一条，arXiv 编号保留在主记录上。
+
+    Examples:
+        ```python
+        test_consolidate_preprint()
+        ```
+    """
+    library = gallery.library
+    published = library.record({
+        "title": "Co-evidential fusion with information volume for semi-supervised medical image segmentation",
+        "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-10",
+        "doi": "10.1016/j.patcog.2025.111639", "venue": "Pattern Recognition",
+        "type": "journal-article", "source": "Crossref",
+    })
+    preprint = library.record({
+        "title": "Co-Evidential Fusion with Information Volume for Medical Image Segmentation",
+        "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-06-03",
+        "arxiv": "2506.02492", "source": "arXiv",
+    })
+    papers = library.consolidate(library.merge([published, preprint]))
+    assert len(papers) == 1
+    assert papers[0]["doi"] == published["doi"]
+    assert papers[0]["arxiv"] == "2506.02492"
+
+def test_record_validates_metadata() -> None:
+    """检查引用次数、CCF 等级和版本列表的取值校验。
+
+    Returns:
+        None: 越界或未知编号抛出 `ValueError`。
+
+    Examples:
+        ```python
+        test_record_validates_metadata()
+        ```
+    """
+    library = gallery.library
+    base = {"title": "Evidence", "authors": ["A"], "published": "2024", "doi": "10.1234/evidence"}
+    for extra in ({"cited_by": -1}, {"ccf": "D"},
+                  {"citation_source": "Google Scholar"}, {"versions": "10.1/x"}):
+        with pytest.raises(ValueError):
+            library.record(dict(base, **extra))
+    paper = library.record(dict(base, cited_by=3, citation_source="Crossref",
+                                cited_at="2024-03-01", ccf="A", ccf_type="会议"))
+    assert paper["cited_by"] == 3 and paper["ccf"] == "A"
+
+def test_venue_rank() -> None:
+    """检查 CCF 目录对会议全称、简称和期刊名的匹配。
+
+    Returns:
+        None: AAAI 与 NeurIPS 标为 A，Pattern Recognition 标为 B。
+
+    Examples:
+        ```python
+        test_venue_rank()
+        ```
+    """
+    from scripts import paper_venues as venues
+    index = venues.venue_index(venues.load_venues())
+    aaai = venues.venue_rank("Proceedings of the AAAI Conference on Artificial Intelligence", index)
+    assert aaai["ccf"] == "A" and aaai["type"] == "会议"
+    assert venues.venue_rank("Advances in Neural Information Processing Systems", index)["ccf"] == "A"
+    pr = venues.venue_rank("Pattern Recognition", index)
+    assert pr["ccf"] == "B" and pr["type"] == "期刊"
+
+def test_export_metadata_columns(tmp_path: Path) -> None:
+    """检查引用、CCF 等级和版本列表写入 SQLite。
+
+    Args:
+        tmp_path: pytest 分配的独立站点目录。
+
+    Returns:
+        None: 表结构与写入值一致。
+
+    Examples:
+        ```python
+        test_export_metadata_columns(tmp_path)
+        ```
+    """
+    library = gallery.library
+    paper = library.record({
+        "title": "Evidence", "authors": ["A"], "published": "2024",
+        "doi": "10.1234/evidence", "cited_by": 7, "citation_source": "Crossref",
+        "cited_at": "2024-03-01", "ccf": "B", "ccf_type": "期刊",
+        "versions": [{"doi": "10.1234/chapter", "published": "2023", "version": 0}],
+    })
+    library.export(tmp_path, [paper], {})
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        row = db.execute("SELECT cited_by, ccf, ccf_type, versions FROM papers").fetchone()
+    assert row[:3] == (7, "B", "期刊")
+    assert json.loads(row[3]) == [{"doi": "10.1234/chapter", "version": 0, "published": "2023"}]

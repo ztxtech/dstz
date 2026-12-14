@@ -83,6 +83,12 @@ def coverage(papers: list[dict], annotations: list[dict], pages: dict[str, str])
         for identifier in (paper["doi"], paper["arxiv"]):
             if identifier:
                 known[identifier.lower()] = paper
+        # 合并后的其他版本编号仍应能定位到同一篇论文，教程里可能引用书章或旧版编号。
+        for version in paper.get("versions", []):
+            entry = {**paper, "version": version.get("version", paper["version"])}
+            for identifier in (version.get("doi", ""), version.get("arxiv", "")):
+                if identifier:
+                    known[identifier.lower()] = entry
     stale = []
     references = {}
     link = re.compile(r"\]\(https://(?:doi\.org/|arxiv\.org/abs/)((?:[^\s()#?]|\([^()\s]*\))+)")
