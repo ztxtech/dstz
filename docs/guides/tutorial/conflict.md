@@ -130,6 +130,24 @@ True
 
 ```
 
+### 5.4.1　D 数怎样保留尚未分配的份额 {#d-numbers}
+
+两组评委在同一张百分制评分表上给出 60 分和 90 分。甲组给两档的支持分别是 0.4 和 0.4，还有 0.2 未分配。乙组给两档各 0.5。只对已经给出的支持求加权平均，两组都是 75 分。还能从这个均分看出哪一组保留了意见吗？
+
+[D 数原文](https://arxiv.org/abs/1405.3175v1)的定义 9 允许总量小于 1，候选描述也可以重叠。这里取式 (16) 的数值单点情形，令空集项为零。式 (17) 的积分表示是 $I(D)=\sum_i b_i v_i$，其中 $b_i$ 是分数，$v_i$ 是该分数的支持量。
+
+```pycon
+>>> for votes in ([(60, 0.4), (90, 0.4)], [(60, 0.5), (90, 0.5)]):
+...     total = sum(weight for score, weight in votes)
+...     value = sum(score * weight for score, weight in votes)
+...     print(round(1 - total, 1), value, value / total)
+0.2 60.0 75.0
+0.0 75.0 75.0
+
+```
+
+三列依次是未分配份额、积分值和按已分配份额计算的均分。甲组的积分值少了 15 分，恰好等于 $0.2\times75$。保留前两列，才能区分“全体给 60 分”和“只分配了八成支持，已分配部分平均 75 分”。
+
 ## 5.5　质量本身带相位时 {#complex}
 
 [复数信念分配](https://doi.org/10.1007/s10489-019-01617-y)把质量写成带幅值和相位的复数。用 Python 的复数构造一个二元例子，空集质量为零，两个单点的虚部互相抵消。检查“先求和再取模”和“先取模再求和”。
@@ -188,5 +206,6 @@ True
 10. Fuyuan Xiao (2020). [Generalization of Dempster–Shafer theory: A complex mass function](https://doi.org/10.1007/s10489-019-01617-y). *Applied Intelligence*, 50(10), 3266–3275.
 11. Thierry Denœux (2008). [Conjunctive and disjunctive combination of belief functions induced by nondistinct bodies of evidence](https://doi.org/10.1016/j.artint.2007.05.008). *Artificial Intelligence*, 172(2-3), 234–264.
 12. Philippe Smets (2007). [Analyzing the combination of conflicting belief functions](https://doi.org/10.1016/j.inffus.2006.04.003). *Information Fusion*, 8(4), 387–412.
+13. Deng, Y. (2014). [D numbers theory: a generalization of Dempster-Shafer evidence theory](https://arxiv.org/abs/1405.3175v1). *arXiv*, 1405.3175v1.
 
 [下一单元　从信念到行动](decisions.md) · [学习路线](index.md)

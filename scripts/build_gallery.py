@@ -227,7 +227,7 @@ def link_labels(methods: list[dict], papers: list[dict], labels: dict[str, dict]
     aliases = {}
     for key, label in labels.items():
         terms = "|".join(map(re.escape, [label["name"], *label["aliases"]]))
-        aliases[key] = re.compile(r"(?<!\w)(?:" + terms + r")(?!\w)", re.I)
+        aliases[key] = re.compile(r"(?<!\w)(?:" + terms + r")(?!\w)", re.IGNORECASE)
     for paper in papers:
         # 列举中的 “Evidence, Theory” 不能合成研究术语 “evidence theory”。
         title = " ".join(library.normalized(part) for part in re.split(r"[,;，；]", paper["title"]))
@@ -271,8 +271,36 @@ def link_labels(methods: list[dict], papers: list[dict], labels: dict[str, dict]
                 label["latest"] = paper
 
 
+def extract_abstract_terms(records: list[dict]) -> None:
+    """从摘要中提取词表内的多词术语，排除单词和缩写的歧义。
+
+    Args:
+        records: 各来源返回的题录列表，摘要字符串放在 `abstract` 字段。
+
+    Returns:
+        None: 原地移除原始摘要，将匹配短语按出现顺序去重后写入 `abstract_terms`。
+            缺少摘要时保留已有术语。
+
+    Examples:
+        >>> rows = [{"abstract": "We study fault diagnosis using a CNN."}]
+        >>> extract_abstract_terms(rows)
+        >>> rows
+        [{'abstract_terms': ['fault diagnosis']}]
+    """
+    entries = yaml.safe_load(TAGS.read_text(encoding="utf-8"))
+    terms = {term for _, _, _, *aliases in entries for term in aliases if " " in term}
+    patterns = [r"[\s_‐‑–—-]+".join(map(re.escape, term.split()))
+                for term in sorted(terms, key=len, reverse=True)]
+    pattern = re.compile(r"(?<!\w)(" + "|".join(patterns) + r")s?(?!\w)", re.IGNORECASE)
+    for paper in records:
+        text = paper.pop("abstract", "")
+        if text:
+            matches = (" ".join(match[1].split()) for match in pattern.finditer(text))
+            paper["abstract_terms"] = list(dict.fromkeys(matches))
+
+
 def annotate_papers(papers: list[dict], labels: dict[str, dict]) -> dict[str, dict]:
-    """归并中英文别名，按题名和来源关键词给论文标注技术与研究问题。
+    """归并中英文别名，按题名、来源关键词和摘要术语标注技术与研究问题。
 
     Args:
         papers: 已由 `link_labels` 关联研究方向的题录，原地补充标签及其依据。
@@ -308,22 +336,26 @@ def annotate_papers(papers: list[dict], labels: dict[str, dict]) -> dict[str, di
             continue
         phrases = sorted([tag["name"], *tag["aliases"]], key=len, reverse=True)
         alternatives = [r"[\s_‐‑–—-]+".join(map(re.escape, phrase.split())) for phrase in phrases]
-        patterns[key] = re.compile(r"(?<!\w)(?:" + "|".join(alternatives) + r")s?(?!\w)", re.I)
+        patterns[key] = re.compile(r"(?<!\w)(?:" + "|".join(alternatives) + r")s?(?!\w)", re.IGNORECASE)
     for paper in papers:
         tags = paper["tags"]
         # 电力设备的状态评估可能使用同一英文名称。
         title = re.sub(r"\b(?:power[ -]+transformers?|transformer(?=[ -]+condition))\b",
-                       ",", paper["title"], flags=re.I)
+                       ",", paper["title"], flags=re.IGNORECASE)
         for key, pattern in patterns.items():
             match = pattern.search(title)
             if match:
                 tags[key] = "title:" + match.group()
-        for phrase in paper.get("keywords", []):
-            key = owners.get(library.normalized(phrase))
-            if key in patterns:
-                tags.setdefault(key, "keyword:" + phrase)
+        for field, source in (("keywords", "keyword"), ("abstract_terms", "abstract")):
+            for phrase in paper.get(field, []):
+                key = owners.get(library.normalized(phrase))
+                if key in patterns:
+                    tags.setdefault(key, source + ":" + phrase)
+        if "edl" in tags or "bayesian-evidential" in tags:
+            tags.pop("evidential-learning", None)
         # 同一短语若已指明具体技术，不再从中截取通用任务词。
         for technique, problem in (("classification", "classify"), ("regression", "regress"),
+                                   ("logistic", "regress"), ("rough-sets", "approximation"),
                                    ("clustering", "cluster"), ("fusion", "combine"), ("conflict", "combine")):
             if technique in tags and tags.get(problem, "").startswith("title:"):
                 phrase = tags[problem].split(":", 1)[1].casefold()
@@ -404,6 +436,7 @@ def parse_feed(data: bytes) -> list[dict]:
         records[identifier] = {
             "id": identifier, "version": int(version), "published": published,
             "title": title, "authors": authors,
+            "abstract": entry.findtext("{*}summary") or "",
             "keywords": [node.get("term") for node in entry.findall("{*}category") if node.get("term")],
             "doi": doi if re.fullmatch(library.DOI, doi) else "",
         }
@@ -445,7 +478,7 @@ def fetch_papers(since: date | None = None) -> list[dict]:
                 url = "https://export.arxiv.org/api/query?" + urlencode(params)
                 data, _ = _fetch(url, 4 * 1024 * 1024, frozenset({"export.arxiv.org"}))
                 for paper in parse_feed(data):
-                    if not re.search(r"\bevidence\s*[,;]\s*theor(?:y|ies)\b", paper["title"], re.IGNORECASE):
+                    if not library.unrelated_title(paper["title"]):
                         records.append(paper)
                 feed = ET.fromstring(data)
                 entries = feed.findall("{*}entry")
@@ -487,14 +520,28 @@ def collect(output: Path, refresh: bool, deployed: bool) -> tuple[list[dict], di
     previous = library.history(output, deployed)
     updated = previous["updated"]
     seed = [json.loads(line) for line in library.SEED.read_text(encoding="utf-8").splitlines()]
-    batches = [seed, previous["papers"]]
+    # 恢复历史题录时尊重种子库中人工更正和删除的关联。
+    known = {code.lower(): row for row in seed for code in (row.get("doi"), row.get("arxiv")) if code}
+    restored = []
+    for paper in previous["papers"]:
+        if library.unrelated_title(paper["title"]):
+            continue
+        current = known.get(paper.get("doi", "").lower()) or known.get(paper.get("arxiv", "").lower())
+        if current:
+            paper.pop("repository", None)
+            if paper.get("version", 0) <= current.get("version", 0):
+                paper.pop("abstract_terms", None)
+        restored.append(paper)
+    batches = [seed, restored]
     if refresh:
         today = datetime.now(timezone.utc).date()
         sources = (("arXiv", fetch_papers), ("OpenAlex", library.openalex), ("Crossref", library.crossref))
         for source, fetch in sources:
             since = date.fromisoformat(updated.get(source, library.SEED_DATE)) - timedelta(days=7)
             try:
-                records = library.merge(fetch(since))
+                records = fetch(since)
+                extract_abstract_terms(records)
+                records = library.merge(records)
             except (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError) as error:
                 print(f"::warning::{source} 检索失败，保留已有题录（{type(error).__name__}）")
                 continue

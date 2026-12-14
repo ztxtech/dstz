@@ -67,6 +67,7 @@
 | [Yang 与 Xu 2013 · Evidential Reasoning Rule for Evidence Combination](https://doi.org/10.1016/j.artint.2013.09.003) | 重要性与可靠性分别进入哪一项？ | [手算两源特例](reasoning.md) |
 | [Deng · Generalized Evidence Theory](https://doi.org/10.1007/s10489-015-0661-2) | 如何表达框架之外仍有可能答案？ | [同一张表的两种来历](conflict.md#open-world)，广义组合读原文 |
 | [Xiao · Generalization of Dempster–Shafer Theory](https://doi.org/10.1007/s10489-019-01617-y) | 换成复数质量之后，幅值、相位和冲突如何定义？ | [比较求和与取模的次序](conflict.md#complex)，复数组合读原文 |
+| [Deng · D Numbers Theory](https://arxiv.org/abs/1405.3175v1) | 支持只分配了八成时，归一化会抹掉什么信息？ | [复算式 (17) 的积分表示](conflict.md#d-numbers) |
 | [Deng 2022 · Random Permutation Set](https://doi.org/10.15837/ijccc.2022.1.4542) | 哪一侧决定交集保留的顺序？ | [交换左右输入](graphset.md) |
 | [Wang、Li 与 Deng 2024 · A New Orthogonal Sum](https://doi.org/10.1016/j.fss.2024.109034) | 顺序冲突怎样产生多个候选结果？ | [两份反向排名](ranking.md) |
 | [Cheng 等 2026 · 排列的邻接矩阵表示](https://doi.org/10.1016/j.cja.2026.104569) | 如何从重复评分得到排名，再给候选分配质量？ | [邻接编码与排名](ranking.md) |
@@ -198,5 +199,6 @@
 68. Qianli Zhou et al. (2026). [Deep Learning Uncertainty Quantification with Belief Structure](https://doi.org/10.1007/978-3-032-41960-6_9). *BELIEF 2026*, 82–92.
 69. Thierry Denœux, Anne-Laure Jousselme, Zhi-Gang Su (eds.) (2027). [Belief Functions: Theory and Applications](https://doi.org/10.1007/978-3-032-41960-6). *BELIEF 2026*, Springer.
 70. ISIPTA (2025). [Proceedings of the Fourteenth International Symposium on Imprecise Probabilities: Theories and Applications](https://proceedings.mlr.press/v290/). *Proceedings of Machine Learning Research*, 290.
+71. Deng, Y. (2014). [D numbers theory: a generalization of Dempster-Shafer evidence theory](https://arxiv.org/abs/1405.3175v1). *arXiv*, 1405.3175v1.
 
 [学习路线](index.md) · [研究脉络](traditions.md) · [经典选集逐章导读](classics.md)

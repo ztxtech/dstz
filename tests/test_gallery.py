@@ -468,3 +468,57 @@ def test_independent_method_gaps() -> None:
             review.check_links(invalid, pages)
     with pytest.raises(ValueError):
         gallery.index_papers(gallery.load_methods(), [record], [known, known])
+
+
+def test_abstract_and_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """检查摘要标注、同名词消歧、仓库地址以及预印本改版后的旧标签。
+
+    Args:
+        tmp_path: pytest 提供的独立论文导出目录。
+        monkeypatch: 将种子库切换到模拟人工修订的临时题录。
+
+    Returns:
+        None: 核对实际导出的题录、标签来源和版本变化。
+
+    Examples:
+        ```python
+        test_abstract_and_repository(tmp_path, monkeypatch)
+        ```
+    """
+    library = gallery.library
+    record = {"arxiv": "2401.12345", "version": 1, "authors": ["A"], "published": "2024",
+              "title": "Logistic regression with rough approximation spaces",
+              "abstract": "We study fault diagnosis and confidence calibration with CNNs.",
+              "repository": "https://github.com/example/model"}
+    gallery.extract_abstract_terms([record])
+    papers, _, catalog = gallery.index_papers(gallery.load_methods(), [record], [])
+    tags = papers[0]["tags"]
+    assert tags["faults"] == "abstract:fault diagnosis"
+    assert {"rough-sets", "logistic", "calibration"} <= tags.keys()
+    assert not {"regress", "approximation", "cnn"}.intersection(tags)
+    library.export(tmp_path, papers, {}, catalog)
+    restored = library.history(tmp_path, False)["papers"]
+    assert "abstract" not in restored[0]
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        assert db.execute("SELECT repository FROM papers").fetchone() == (record["repository"],)
+    newer = dict(record, version=2, abstract_terms=["image enhancement"])
+    for batches in ((restored, [newer]), ([newer], restored)):
+        assert library.merge(*batches)[0]["abstract_terms"] == ["image enhancement"]
+    seed = tmp_path / "papers.jsonl"
+    monkeypatch.setattr(library, "SEED", seed)
+    corrected = dict(record, repository="https://github.com/example/revised",
+                     abstract_terms=["confidence calibration"])
+    seed.write_text(json.dumps(corrected), encoding="utf-8")
+    assert gallery.collect(tmp_path, False, False)[0] == [library.record(corrected)]
+    del corrected["repository"], corrected["abstract_terms"]
+    seed.write_text(json.dumps(corrected), encoding="utf-8")
+    assert gallery.collect(tmp_path, False, False)[0] == [library.record(corrected)]
+    library.export(tmp_path, [library.record(newer)], {})
+    updated = gallery.collect(tmp_path, False, False)[0][0]
+    assert updated["abstract_terms"] == ["image enhancement"] and "repository" not in updated
+    with pytest.raises(ValueError, match="仓库"):
+        library.record(dict(record, repository="https://github.com.example.org/owner/project"))
+    assert not library.relevant_title("A scholar of evidential learning")
+    assert not library.relevant_title("Evidential reasoning in argument writing")
+    assert not library.relevant_title("Markets: Evidence, Theory, and Practice")
+    assert library.relevant_title("Estimating basic probability assignments")

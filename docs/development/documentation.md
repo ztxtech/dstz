@@ -98,7 +98,11 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 
 已有研究方向沿用 `data/labels.yml` 的标识。其他技术和问题写入 `data/tags.yml`，每行依次为标识、类别（`technique` 或 `problem`）、显示名和匹配短语。新增前先查现有名称和别名，同义词追加到原条目。构建时会检查重复标识和跨标签的名称冲突，比较时忽略大小写、重音、空格与标点。每次构建对全库重新标注，修订词表也会更新旧论文。
 
-标注依据包括已核对的方法、指定论文、题名短语和来源关键词。题名只写出技术时，问题可以留空。下载的 `papers.json` 中，顶层 `tags` 是词表，每篇的 `tags` 将标识映射到标注依据。`labels` 存放能进入脉络图的技术标识。
+标注依据包括已核对的方法、指定论文、题名短语、来源关键词和摘要术语。缺少研究问题的依据时可以留空。下载的 `papers.json` 中，顶层 `tags` 是词表，每篇的 `tags` 将标识映射到标注依据。`labels` 存放能进入脉络图的技术标识。
+
+增量检索从 arXiv、OpenAlex 和 Crossref 提供的摘要中提取词表内的多词短语。`abstract_terms` 保存命中的短语，`abstract:` 表示摘要提及该概念，可能出现在背景或对照实验中。要确认论文提出或采用了哪种算法，请查 `paper:` 对应的原文位置。
+
+核对作者在论文或项目页给出的代码链接后，把 GitHub 仓库主页写入题录的 `repository` 字段。论文库支持按仓库名搜索。尚未关联的条目在 SQLite 中可用 `WHERE repository IS NULL` 查找。
 
 `papers.sqlite` 用 `citation` 关联题录和标签。`paper_tags` 的联合主键保证每篇论文的同一标签只出现一次。`tags` 记录显示名和类别，`tag_aliases` 保存检索别名，`sources` 保存最近成功检索日期。下面的查询列出用 EDL 研究故障诊断的论文和判定依据。
 

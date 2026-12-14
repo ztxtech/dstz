@@ -65,6 +65,7 @@ python -m doctest -v docs/guides/tutorial/lab.md
 | 信念函数的表示与分解 | [从公共函数反演质量](transforms.md) · [规范分解与撤回](decomposition.md) |
 | 证据距离、冲突与多源融合 | [距离为零时的冲突](conflict.md) · [混合规则与 PCR5](conflict.md#_1) · [多源冲突再分配](conflict.md#redistribution) |
 | 广义证据理论与复数信念分配 | [框架外的质量](conflict.md#open-world) · [相位与幅值](conflict.md#complex) |
+| D 数与不完全分配 | [比较积分值和已分配部分的均分](conflict.md#d-numbers) |
 | 来源依赖与可靠性 | [谨慎合取和折扣](conflict.md) · [内部冲突权重](decomposition.md#internal) |
 | 可转移信念模型与决策 | [BetP 和最坏损失](decisions.md) · [主观逻辑的基率](deep.md#opinion) |
 | 可能性、模糊集与连续证据 | [随机模糊集的隶属度](possibility.md#random-fuzzy) · [实轴上的区间密度](continuous.md) |

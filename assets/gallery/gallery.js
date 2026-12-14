@@ -71,7 +71,7 @@ function loadIndex() {
     paper.year = paper.published.slice(0, 4);
     paper.titleWords = titleWords(paper.title);
     paper.terms = normalize([paper.title, ...paper.authors, paper.venue, paper.citation,
-      paper.url, arxiv, paper.source, paper.year, paper.publisher, ...(paper.keywords || []),
+      paper.url, arxiv, paper.source, paper.year, paper.publisher, paper.repository, ...(paper.keywords || []),
       ...Object.keys(paper.tags).flatMap(key => [catalog[key].name, ...catalog[key].aliases])].join(" "));
   }
 }
@@ -129,6 +129,7 @@ function showMore() {
     addPaperLabels(citation, paper);
     const links = addElement(row, "div", "", "links");
     if (paper.module) addElement(links, "button", "方法详情").dataset.open = paper.module;
+    if (paper.repository) addElement(links, "a", "代码仓库 ↗").href = paper.repository;
     if (paper.arxiv) {
       addElement(links, "a", "PDF ↗").href = paper.url.replace("/abs/", "/pdf/");
     } else {

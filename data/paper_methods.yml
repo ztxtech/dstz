@@ -89,3 +89,127 @@
   exercise: deep.md#der-loss
   sources:
     - [1910.02600v2, 式 (8)–(10)，负对数似然加证据正则]
+- id: canonical-conjunctive-weights
+  name: 从共同性函数反演合取权重
+  branch: cautious
+  api: dstz.evpiece.decomposition.canonical_weights
+  tutorial: decomposition.md#_2
+  sources:
+    - [10.1016/j.artint.2007.05.008, 作者稿式 (25)–(27)，非教条质量的规范合取分解]
+- id: cautious-minimum
+  name: 逐焦元取较小合取权重
+  branch: cautious
+  api: dstz.evpiece.decomposition.cautious_rule
+  tutorial: decomposition.md#_3
+  sources:
+    - [10.1016/j.artint.2007.05.008, 作者稿 §3 定义 1 与式 (48)，按最小权重合取重建]
+- id: pcr5-pair
+  name: PCR5 双源局部冲突分配
+  branch: pcr
+  api: dstz.evpiece.fusion.pcr5_rule
+  tutorial: conflict.md#_1
+  sources:
+    - [cs/0408064v3, §11.2 式 (32)，按造成冲突的两份质量分摊]
+    - [0903.0279v1, §3.1 式 (15)，双源 PCR5 的幂集情形]
+- id: pcr6-joint
+  name: PCR6 多源联合冲突分配
+  branch: pcr
+  api: dstz.evpiece.fusion.pcr6_rule
+  tutorial: conflict.md#redistribution
+  sources:
+    - [0806.1797v1, 式 (18)，一次枚举所有来源的冲突组合并逐来源分配]
+    - [0903.0279v1, §3.1 式 (16)，多源 PCR6 的幂集情形]
+- id: rps-entropy-weight
+  name: 按非空子排列数计算排列熵
+  branch: permutation
+  api: dstz.math.stat.moment.rps_entropy
+  tutorial: information.md#_2
+  sources:
+    - [2203.11941v1, §2.4 定义 2.6 式 (8)，排列长度为 i 时使用 F(i)−1]
+- id: rps-entropy-optimizer
+  name: 最大排列熵对应的排列质量分布
+  branch: permutation
+  api: dstz.math.stat.distribution.max_rps_entropy_distribution
+  tutorial: information.md#_2
+  sources:
+    - [2203.11941v1, 式 (18)，各排列按非空子排列数分配质量]
+- id: rgs-fusion
+  name: 图焦元乘积质量的合并与归一化
+  branch: graph
+  api: dstz.evpiece.dual.graph_rule
+  tutorial: graphset.md#graphset
+  sources:
+    - [2402.13058v2, §4 式 (21)–(22) 和算法 1，库按正文非空质量和为 1 的要求用 1−K 作分母]
+- id: enn-prototype-mass
+  name: 原型距离到单类及全集质量的映射
+  branch: prototype
+  api: dstz.enn.prototype_masses
+  tutorial: learning.md#_1
+  sources:
+    - [10.1109/3468.833094, 式 (25)–(26)，网络第二层按原型类别隶属度分配支持]
+- id: ecm-mass-update
+  name: ECM 固定中心时的质量更新
+  branch: clustering
+  api: dstz.clustering.evidential_cmeans
+  tutorial: learning.md#_2
+  sources:
+    - [10.1016/j.patcog.2007.08.014, 作者稿式 (29)–(30)，在距离为正时更新非空簇集合与空集的质量]
+- id: ecm-center-update
+  name: ECM 原型中心的联立更新
+  branch: clustering
+  api: dstz.clustering.evidential_cmeans
+  exercise: learning.md#_2
+  sources:
+    - [10.1016/j.patcog.2007.08.014, 作者稿式 (38)，解线性方程组 HV=B 更新中心]
+- id: rps-entropy-maximum
+  name: 排列熵最大值的闭式计算
+  branch: permutation
+  api: dstz.math.stat.moment.max_rps_entropy
+  tutorial: information.md#maximum
+  sources:
+    - [2203.11941v1, 定理 4 与式 (23)，按排列长度汇总状态数后取对数]
+- id: conditional-envelope
+  name: 相容概率族的条件下包络
+  branch: belief
+  exercise: conditioning.md#_2
+  sources:
+    - [1304.1119v1, 定理 2.2，在条件事件的信任度为正时计算条件信任度和似然度]
+- id: commonality-transform
+  name: 按超集累加的公共函数快速变换
+  branch: belief
+  api: dstz.math.matrix.transforms.powerset_transform
+  tutorial: transforms.md#_1
+  sources:
+    - [1304.1122v1, §5.2，沿布尔格的各维累加超集质量]
+- id: commonality-product
+  name: 公共函数相乘后反演合取质量
+  branch: combination
+  api: dstz.math.matrix.transforms.combine_vectors
+  tutorial: transforms.md#pl
+  sources:
+    - [1304.1122v1, §5.3，变换后逐项相乘再反演，取未归一化合取]
+- id: open-world-mass
+  name: 广义基本概率分配的框架外质量
+  branch: assignment
+  exercise: conflict.md#open-world
+  sources:
+    - [1404.4801v1, §3.1 定义 1，允许给框架以外的候选分配质量]
+- id: d-number-integral
+  name: 不完全分配下的 D 数积分表示
+  branch: dst
+  exercise: conflict.md#d-numbers
+  sources:
+    - [1405.3175v1, §3.1 定义 9 和性质 2 的式 (17)，在数值单点上按原始支持量求加权和]
+- id: edl-log-risk
+  name: Dirichlet 预测均值的负对数损失
+  branch: edl
+  api: dstz.edl.classification_loss
+  sources:
+    - [1806.01768v3, 式 (3)，取 kind=log 对预测均值计算负对数似然]
+- id: edl-expected-cross-entropy
+  name: Dirichlet 分布下的交叉熵期望
+  branch: edl
+  api: dstz.edl.classification_loss
+  sources:
+    - [1806.01768v3, 式 (4)，取 kind=digamma 计算交叉熵的贝叶斯风险]
+    - [2102.02051v1, §3.3 式 (8)，各视图及合成意见使用的期望交叉熵]

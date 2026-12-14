@@ -1,5 +1,7 @@
 """合并公开题录与每日检索结果，生成站点快照和 SQLite 论文库。"""
 
+from __future__ import annotations
+
 import json
 import re
 import sqlite3
@@ -8,7 +10,6 @@ import unicodedata
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
-from typing import Optional
 from urllib.parse import urlencode
 
 from scripts.paper_source import _fetch
@@ -18,18 +19,20 @@ SEED_DATE = "2026-12-13"
 QUERIES = (
     "evidential deep learning", "evidential regression", "belief function",
     "Dempster-Shafer", "evidence theory", "evidential classification",
-    "belief rule base", "belief rule based", "belief rule mining",
+    "belief rule base", "belief rule based", "belief rule mining", "deep evidential learning",
+    "evidential reasoning", "transferable belief model", "basic probability assignment",
+    "basic belief assignment", "belief entropy", "evidential fusion", "evidential neural network",
     "evidential clustering", "Deng entropy", "random graph set", "random permutation set",
 )
 TITLE_TERMS = QUERIES + (
-    "evidential reasoning", "evidential fusion", "belief assignment",
-    "evidential learning", "evidential neural network", "evidential c-means",
-    "transferable belief model", "proportional conflict redistribution", "belief entropy",
+    "belief assignment", "evidential learning", "evidential c-means",
+    "proportional conflict redistribution", "belief entropies", "evidential classifier", "D numbers theory",
 )
 ARXIV = r"(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})"
 DOI = r"10\.\d{4,9}/\S+"
-METADATA = ("type", "publisher", "language", "volume", "issue", "pages", "openalex_id", "article_number")
-MULTIPLE = ("keywords", "issn", "isbn")
+METADATA = ("type", "publisher", "language", "volume", "issue", "pages", "openalex_id", "article_number",
+            "repository")
+MULTIPLE = ("keywords", "issn", "isbn", "abstract_terms")
 
 
 def normalized(text: str) -> str:
@@ -49,11 +52,57 @@ def normalized(text: str) -> str:
     return "".join(char for char in text if char.isalnum())
 
 
+def unrelated_title(title: str) -> bool:
+    """识别跨领域同名词和并列词造成的题名误命中。
+
+    Args:
+        title: 尚未去除标点的题名。
+
+    Returns:
+        bool: 仅由并列词、考据学或写作与论证研究造成的匹配返回真。
+
+    Examples:
+        >>> unrelated_title("Evidential reasoning in EFL argument writing")
+        True
+    """
+    if re.search(r"\b(?:Dempster|Shafer|belief functions?)\b", title, re.IGNORECASE):
+        return False
+    return bool(re.search(
+        r"\b(?:evidence\s*[,;]\s*theor(?:y|ies)|antiquarianism|Qing evidential learning|"
+        r"scholar of evidential learning|argument writing|writing style|regulatory impact assessment)\b",
+        title, re.IGNORECASE,
+    ))
+
+
+def relevant_title(title: str) -> bool:
+    """检查题名中的研究短语，避免将列举的两个名词拼成术语。
+
+    Args:
+        title: 来源返回的论文题名。
+
+    Returns:
+        bool: 至少一个短语命中且题名没有撤稿或更正标记时为真。
+
+    Examples:
+        >>> relevant_title("Markets: Evidence, Theory and Practice")
+        False
+        >>> relevant_title("Dempster–Shafer fusion")
+        True
+    """
+    if unrelated_title(title) or re.search(
+        r"\b(?:retracted|retraction|corrigendum|erratum|correction to)\b", title, re.IGNORECASE
+    ):
+        return False
+    parts = " ".join(normalized(part) for part in re.split(r"[,;，；]", title))
+    return any(normalized(term) in parts for term in TITLE_TERMS)
+
+
 def record(item: dict) -> dict:
     """校验标识、作者和出版日期，保留原有日期精度。
 
     Args:
-        item: 公开题录或 Atom 解析结果。未知版本用 0。出版信息和来源关键词可省略。
+        item: 公开题录或 Atom 解析结果。未知版本用 0。可选字段包括来源关键词、
+            摘要中命中的术语和已核对的 GitHub 仓库主页。
 
     Returns:
         dict: 可直接存档的公开字段。
@@ -89,6 +138,10 @@ def record(item: dict) -> dict:
     date.fromisoformat(published + {4: "-01-01", 7: "-01", 10: ""}[len(published)])
     extra = {key: item[key].strip() for key in METADATA
              if isinstance(item.get(key), str) and item[key].strip()}
+    if "repository" in extra and not re.fullmatch(
+        r"https://github\.com/[a-zA-Z0-9-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", extra["repository"]
+    ):
+        raise ValueError("无效的论文代码仓库地址")
     for field in MULTIPLE:
         words = item.get(field)
         if isinstance(words, list):
@@ -148,6 +201,10 @@ def merge(*batches: list[dict]) -> list[dict]:
                         or (old["source"] == paper["source"] == "arXiv"
                             and old["version"] >= paper["version"])):
                     old, paper = paper, old
+                # 预印本改版时仅沿用最新版本的摘要术语。
+                if paper["arxiv"] and paper["arxiv"] == old["arxiv"] and paper["version"] != old["version"]:
+                    older = old if old["version"] < paper["version"] else paper
+                    older.pop("abstract_terms", None)
                 paper["doi"] = paper["doi"] or old["doi"]
                 paper["arxiv"] = paper["arxiv"] or old["arxiv"]
                 paper["version"] = max(old["version"], paper["version"])
@@ -191,7 +248,7 @@ def crossref_works(since: date) -> Iterator[dict]:
         query = urlencode({
             "query.title": "evidential Dempster Shafer belief", "filter": f"from-created-date:{since}",
             "select": ("title,author,DOI,issued,container-title,type,publisher,volume,issue,page,"
-                       "subject,ISSN,ISBN,article-number"),
+                       "subject,ISSN,ISBN,article-number,abstract"),
             "rows": 100, "offset": offset,
         })
         data, _ = _fetch("https://api.crossref.org/works?" + query, 4 * 1024**2,
@@ -229,7 +286,7 @@ def crossref(since: date) -> list[dict]:
     papers = []
     for work in crossref_works(since):
         title = (work.get("title") or [""])[0]
-        if not any(normalized(term) in normalized(title) for term in TITLE_TERMS):
+        if not relevant_title(title):
             continue
         authors = [
             author.get("name") or " ".join(filter(None, (author.get("given"), author.get("family"))))
@@ -240,7 +297,7 @@ def crossref(since: date) -> list[dict]:
             continue
         if not re.fullmatch(DOI, work.get("DOI", "")):
             continue
-        papers.append(record({
+        paper = record({
             "title": title, "authors": authors, "source": "Crossref", "doi": work["DOI"],
             "published": "-".join(f"{value:02d}" for value in parts),
             "venue": (work.get("container-title") or [""])[0],
@@ -248,7 +305,9 @@ def crossref(since: date) -> list[dict]:
             "keywords": work.get("subject"), "article_number": work.get("article-number"),
             "issn": work.get("ISSN"), "isbn": work.get("ISBN"),
             "volume": work.get("volume"), "issue": work.get("issue"), "pages": work.get("page"),
-        }))
+        })
+        paper["abstract"] = re.sub(r"<[^>]+>", " ", work.get("abstract") or "")
+        papers.append(paper)
     return papers
 
 
@@ -277,7 +336,7 @@ def openalex(since: date) -> list[dict]:
             "filter": f"title.search:{phrases},from_publication_date:{since}",
             "per_page": 100, "page": page,
             "select": ("id,doi,title,publication_date,authorships,primary_location,is_retracted,"
-                       "type,language,keywords,biblio"),
+                       "type,language,keywords,biblio,abstract_inverted_index"),
         })
         data, _ = _fetch("https://api.openalex.org/works?" + query, 8 * 1024**2,
                          frozenset({"api.openalex.org"}), retry_openalex=True)
@@ -287,7 +346,7 @@ def openalex(since: date) -> list[dict]:
             doi = (work.get("doi") or "").removeprefix("https://doi.org/")
             if work.get("is_retracted") or not re.fullmatch(DOI, doi):
                 continue
-            if not any(normalized(term) in normalized(title) for term in TITLE_TERMS):
+            if not relevant_title(title):
                 continue
             authors = [person["author"]["display_name"] for person in work["authorships"]]
             if not authors or not all(authors):
@@ -295,14 +354,18 @@ def openalex(since: date) -> list[dict]:
             venue = (work.get("primary_location") or {}).get("source") or {}
             biblio = work.get("biblio") or {}
             pages = [biblio.get("first_page"), biblio.get("last_page")]
-            papers.append(record({
+            paper = record({
                 "title": title, "authors": authors, "source": "OpenAlex", "doi": doi,
                 "published": work["publication_date"], "venue": venue.get("display_name") or "",
                 "openalex_id": work.get("id"), "language": work.get("language"), "type": work.get("type"),
                 "issn": venue.get("issn"), "volume": biblio.get("volume"), "issue": biblio.get("issue"),
                 "pages": "-".join(dict.fromkeys(str(page) for page in pages if page)),
                 "keywords": [word.get("display_name") for word in work.get("keywords") or []],
-            }))
+            })
+            index = work.get("abstract_inverted_index") or {}
+            words = sorted((pos, word) for word, positions in index.items() for pos in positions)
+            paper["abstract"] = " ".join(word for _, word in words)
+            papers.append(paper)
         seen += len(result["results"])
         if seen >= result["meta"]["count"]:
             return papers
@@ -349,7 +412,7 @@ def history(output: Path, deployed: bool) -> dict:
     return snapshot
 
 
-def export(output: Path, papers: list[dict], updated: dict, catalog: Optional[dict] = None) -> None:
+def export(output: Path, papers: list[dict], updated: dict, catalog: dict | None = None) -> None:
     """导出下轮检索需要的 JSON 快照和可直接查询的 SQLite 论文库。
 
     Args:
@@ -380,7 +443,8 @@ def export(output: Path, papers: list[dict], updated: dict, catalog: Optional[di
                 arxiv TEXT UNIQUE, version INTEGER, venue TEXT, source TEXT,
                 citation TEXT COLLATE NOCASE PRIMARY KEY NOT NULL, url TEXT, module TEXT,
                 type TEXT, publisher TEXT, language TEXT, volume TEXT, issue TEXT,
-                pages TEXT, openalex_id TEXT, article_number TEXT, keywords TEXT, issn TEXT, isbn TEXT)""")
+                pages TEXT, openalex_id TEXT, article_number TEXT, repository TEXT,
+                keywords TEXT, issn TEXT, isbn TEXT, abstract_terms TEXT)""")
             db.executemany(
                 "INSERT INTO papers VALUES (" + ", ".join(["?"] * (11 + len(METADATA) + len(MULTIPLE))) + ")",
                 ((item["title"], json.dumps(item["authors"], ensure_ascii=False),

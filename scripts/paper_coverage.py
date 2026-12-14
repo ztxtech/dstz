@@ -128,6 +128,7 @@ def coverage(papers: list[dict], annotations: list[dict], pages: dict[str, str])
                 "title": paper["title"],
                 "url": paper["url"],
                 "branches": paper["labels"],
+                "repository": paper.get("repository"),
                 "cited_in": cited,
             }
         )
@@ -140,10 +141,13 @@ def coverage(papers: list[dict], annotations: list[dict], pages: dict[str, str])
             "annotated": len(per_paper),
             "unannotated": len(queue),
             "methods": len(methods),
+            "with_abstract_terms": sum(bool(p.get("abstract_terms")) for p in papers),
+            "with_repository": sum(bool(p.get("repository")) for p in papers),
             "branches": dict(branches),
         },
         "branches_without_annotations": {key: n for key, n in candidates.items() if not branches[key]},
         "missing_papers": missing,
+        "untagged": [p["citation"] for p in papers if not p.get("tags")],
         "changed_versions": stale,
         "without_api": [m["id"] for m in methods if "api" not in m],
         "without_lesson": [m["id"] for m in methods if not {"tutorial", "exercise"}.intersection(m)],
