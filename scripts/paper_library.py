@@ -37,7 +37,7 @@ DOI = r"10\.\d{4,9}/\S+"
 METADATA = ("type", "publisher", "language", "volume", "issue", "pages", "openalex_id", "article_number",
             "repository")
 MULTIPLE = ("keywords", "issn", "isbn", "abstract_terms")
-VERSION_FIELDS = ("doi", "arxiv", "version", "venue", "published", "type", "source")
+VERSION_FIELDS = ("doi", "arxiv", "link", "version", "venue", "published", "type", "source")
 
 
 def normalized(text: str) -> str:
@@ -108,13 +108,14 @@ def record(item: dict) -> dict:
     Args:
         item: 公开题录或 Atom 解析结果。未知版本用 0。可选字段包括来源关键词、
             摘要中命中的术语和已核对的 GitHub 仓库主页，以及引用次数、CCF 等级和
-            同题目的期刊、会议录或预印本版本。
+            同题目的期刊、会议录或预印本版本。没有 DOI 和 arXiv 编号的会议录
+            可以用 `link` 给出 PMLR、OpenReview 等平台的原文页。
 
     Returns:
         dict: 可直接存档的公开字段。
 
     Raises:
-        ValueError: 标识、版本、日期或题录字段无效。
+        ValueError: 标识、原文链接、版本、日期或题录字段无效。
 
     Examples:
         >>> record({"id": "2402.13058", "published": "2024", "title": "A",
@@ -123,6 +124,7 @@ def record(item: dict) -> dict:
     """
     arxiv = item.get("arxiv", item.get("id", ""))
     doi = item.get("doi", "")
+    link = item.get("link", "")
     if doi.lower().startswith("10.48550/arxiv."):
         arxiv = arxiv or doi.split(".", 2)[2]
         doi = ""
@@ -132,13 +134,14 @@ def record(item: dict) -> dict:
     title = item.get("title")
     venue = item.get("venue", "")
     source = item.get("source", "arXiv")
-    if (not (arxiv or doi) or (arxiv and not re.fullmatch(ARXIV, arxiv))
+    if (not (arxiv or doi or link) or (arxiv and not re.fullmatch(ARXIV, arxiv))
             or (doi and not re.fullmatch(DOI, doi))
+            or (link and (not isinstance(link, str) or not re.fullmatch(r"https://\S+", link)))
             or type(version) is not int or version < 0
             or not isinstance(authors, list) or not authors
             or not all(isinstance(name, str) and name.strip() for name in authors)
             or not isinstance(title, str) or not title.strip() or not isinstance(venue, str)
-            or source not in ("arXiv", "Crossref", "OpenAlex", "Semantic Scholar", "gallery")
+            or source not in ("arXiv", "Crossref", "OpenAlex", "Semantic Scholar", "PMLR", "gallery")
             or not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", published)):
         raise ValueError("无效的论文题录")
     title = html.unescape(title)
@@ -163,6 +166,8 @@ def record(item: dict) -> dict:
         "title": title.strip(), "authors": authors, "published": published, "doi": doi,
         "arxiv": arxiv, "version": version, "venue": venue, "source": source, **extra,
     }
+    if link:
+        result["link"] = link
     cited_by = item.get("cited_by")
     if cited_by is not None:
         if type(cited_by) is not int or cited_by < 0:
@@ -278,7 +283,7 @@ def _combine(first: dict, second: dict) -> dict:
     primary = _preferred(first, second)
     other = second if primary is first else first
     merged = dict(primary)
-    for key in ("doi", "arxiv", "venue", "published", "type", "source",
+    for key in ("doi", "arxiv", "link", "venue", "published", "type", "source",
                 *METADATA, *MULTIPLE, "abstract"):
         if not merged.get(key) and other.get(key):
             merged[key] = other[key]
@@ -318,7 +323,8 @@ def _combine(first: dict, second: dict) -> dict:
             same_doi = (merged["doi"] and entry.get("doi", "").lower() == merged["doi"].lower())
             plain_preprint = (not entry.get("doi") and merged["arxiv"]
                               and entry.get("arxiv", "") == merged["arxiv"])
-            if same_doi or plain_preprint or key in seen:
+            same_link = (merged.get("link") and entry.get("link") == merged["link"])
+            if same_doi or plain_preprint or same_link or key in seen:
                 continue
             seen.add(key)
             versions.append(entry)
@@ -354,7 +360,8 @@ def merge(*batches: list[dict]) -> list[dict]:
             # 同一篇论文在不同来源中可能用全名或缩写，题名相同时按姓氏核对。
             key = (normalized(paper["title"]),
                    normalized(paper["authors"][0].split()[-1]))
-            matches = {identifiers[code] for code in (doi, arxiv) if code in identifiers}
+            link = paper.get("link", "")
+            matches = {identifiers[code] for code in (doi, arxiv, link) if code in identifiers}
             if not matches and key in titles:
                 matches.add(titles[key])
             if matches:
@@ -366,7 +373,7 @@ def merge(*batches: list[dict]) -> list[dict]:
             else:
                 index = len(rows)
             rows[index] = paper
-            for code in (paper["doi"].lower(), paper["arxiv"]):
+            for code in (paper["doi"].lower(), paper["arxiv"], link):
                 if code:
                     identifiers[code] = index
             for version in paper.get("versions", []):
@@ -374,6 +381,8 @@ def merge(*batches: list[dict]) -> list[dict]:
                     identifiers[version["doi"].lower()] = index
                 if version.get("arxiv"):
                     identifiers[version["arxiv"]] = index
+                if version.get("link"):
+                    identifiers[version["link"]] = index
             for title in {paper["title"], item["title"]}:
                 titles[(normalized(title), normalized(paper["authors"][0].split()[-1]))] = index
     ordered = sorted(rows.values(), key=lambda row: row["title"])
@@ -429,14 +438,14 @@ def _same_work(first: dict, second: dict) -> bool:
             序号时始终为假。
 
     Examples:
-        >>> a = {"title": "Co-Evidential Fusion for Medical Image Segmentation",
-        ...      "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-06",
-        ...      "doi": "", "arxiv": "2506.02492", "version": 1, "venue": "",
+        >>> a = {"title": "Evidential Fusion for Medical Image Segmentation",
+        ...      "authors": ["A. Example", "B. Sample"], "published": "2025-06",
+        ...      "doi": "", "arxiv": "2506.00001", "version": 1, "venue": "",
         ...      "source": "arXiv"}
-        >>> b = {"title": "Co-Evidential Fusion for Semi-Supervised Medical Image Segmentation",
-        ...      "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-10",
-        ...      "doi": "10.1016/j.patcog.2025.111639", "arxiv": "", "version": 0,
-        ...      "venue": "Pattern Recognition", "source": "Crossref"}
+        >>> b = {"title": "Evidential Fusion for Image Segmentation",
+        ...      "authors": ["A. Example", "B. Sample"], "published": "2025-10",
+        ...      "doi": "10.0000/example.2025.0001", "arxiv": "", "version": 0,
+        ...      "venue": "Journal of Examples", "source": "Crossref"}
         >>> _same_work(a, b)
         True
     """
@@ -859,18 +868,20 @@ def export(output: Path, papers: list[dict], updated: dict, catalog: dict | None
                 title TEXT, authors TEXT, published TEXT, doi TEXT COLLATE NOCASE UNIQUE,
                 arxiv TEXT UNIQUE, version INTEGER, venue TEXT, source TEXT,
                 citation TEXT COLLATE NOCASE PRIMARY KEY NOT NULL, url TEXT, module TEXT,
-                type TEXT, publisher TEXT, language TEXT, volume TEXT, issue TEXT,
+                link TEXT, type TEXT, publisher TEXT, language TEXT, volume TEXT, issue TEXT,
                 pages TEXT, openalex_id TEXT, article_number TEXT, repository TEXT,
                 keywords TEXT, issn TEXT, isbn TEXT, abstract_terms TEXT,
                 cited_by INTEGER, citation_source TEXT, cited_at TEXT,
                 ccf TEXT, ccf_type TEXT, venue_short TEXT, versions TEXT)""")
             db.executemany(
                 "INSERT INTO papers VALUES (" + ", ".join(
-                    ["?"] * (18 + len(METADATA) + len(MULTIPLE))) + ")",
+                    ["?"] * (19 + len(METADATA) + len(MULTIPLE))) + ")",
                 ((item["title"], json.dumps(item["authors"], ensure_ascii=False),
                   item["published"], item["doi"] or None, item["arxiv"] or None,
                   item["version"], item["venue"], item["source"],
-                  item["doi"] or "10.48550/arXiv." + item["arxiv"], item.get("url"), item.get("module"),
+                  item.get("citation") or item["doi"] or (
+                      f"10.48550/arXiv.{item['arxiv']}" if item["arxiv"] else item.get("link")),
+                  item.get("url"), item.get("module"), item.get("link"),
                   *(item.get(field) for field in METADATA),
                   *(json.dumps(item.get(field, []), ensure_ascii=False) for field in MULTIPLE),
                   item.get("cited_by"), item.get("citation_source"), item.get("cited_at"),

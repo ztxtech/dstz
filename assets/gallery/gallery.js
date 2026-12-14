@@ -152,7 +152,9 @@ function showMore() {
       addElement(links, "a", "原文 ↗").href = paper.url;
     }
     const id = `doi-${paperList.childElementCount}`;
-    addElement(links, "button", "复制 DOI", "copy").dataset.copy = id;
+    if (paper.doi || paper.arxiv) {
+      addElement(links, "button", "复制 DOI", "copy").dataset.copy = id;
+    }
     addElement(links, "span", paper.citation, "identifier").id = id;
   }
   more.hidden = paperList.childElementCount >= matches.length;

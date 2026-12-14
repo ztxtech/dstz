@@ -624,6 +624,7 @@ def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict
         identifier = paper["arxiv"]
         preprint = "https://arxiv.org/abs/" + identifier
         doi_url = "https://doi.org/" + paper["doi"]
+        link = paper.get("link", "")
         version = f'v{paper["version"]}' if paper["version"] else ""
         rank = venue_rank(paper["venue"], venues)
         if rank is None:
@@ -631,8 +632,9 @@ def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict
                          if (found := venue_rank(entry.get("venue", ""), venues))), None)
         entry = {
             **paper,
-            "url": preprint + version if identifier else "https://doi.org/" + quote(paper["doi"]),
-            "citation": paper["doi"] or f"10.48550/arXiv.{identifier}",
+            "url": (preprint + version if identifier
+                    else "https://doi.org/" + quote(paper["doi"]) if paper["doi"] else link),
+            "citation": paper["doi"] or (f"10.48550/arXiv.{identifier}" if identifier else link),
             "module": (modules.get((preprint + version).lower()) or modules.get(preprint.lower())
                        or modules.get(doi_url.lower())),
         }

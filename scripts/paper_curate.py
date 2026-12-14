@@ -46,6 +46,8 @@ CONFERENCES = {
     "CIKM": "ACM International Conference on Information and Knowledge Management",
     "WSDM": "ACM International Conference on Web Search and Data Mining",
     "UAI": "Conference on Uncertainty in Artificial Intelligence",
+    "COLT": "Annual Conference on Computational Learning Theory",
+    "AISTATS": "International Conference on Artificial Intelligence and Statistics",
     "AAMAS": "International Joint Conference on Autonomous Agents and Multiagent Systems",
     "ICASSP": "IEEE International Conference on Acoustics, Speech and Signal Processing",
 }

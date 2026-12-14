@@ -573,20 +573,20 @@ def test_consolidate_preprint() -> None:
     """
     library = gallery.library
     published = library.record({
-        "title": "Co-evidential fusion with information volume for semi-supervised medical image segmentation",
-        "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-10",
-        "doi": "10.1016/j.patcog.2025.111639", "venue": "Pattern Recognition",
+        "title": "Evidential fusion with information volume for medical image segmentation",
+        "authors": ["A. Example", "B. Sample"], "published": "2025-10",
+        "doi": "10.0000/example.2025.0001", "venue": "Journal of Examples",
         "type": "journal-article", "source": "Crossref",
     })
     preprint = library.record({
-        "title": "Co-Evidential Fusion with Information Volume for Medical Image Segmentation",
-        "authors": ["Yuanpeng He", "Tianxiang Zhan"], "published": "2025-06-03",
-        "arxiv": "2506.02492", "source": "arXiv",
+        "title": "Evidential fusion with information volume for image segmentation",
+        "authors": ["A. Example", "B. Sample"], "published": "2025-06-03",
+        "arxiv": "2506.00001", "source": "arXiv",
     })
     papers = library.consolidate(library.merge([published, preprint]))
     assert len(papers) == 1
     assert papers[0]["doi"] == published["doi"]
-    assert papers[0]["arxiv"] == "2506.02492"
+    assert papers[0]["arxiv"] == "2506.00001"
 
 def test_record_validates_metadata() -> None:
     """检查引用次数、CCF 等级和版本列表的取值校验。
@@ -654,3 +654,30 @@ def test_export_metadata_columns(tmp_path: Path) -> None:
         row = db.execute("SELECT cited_by, ccf, ccf_type, versions FROM papers").fetchone()
     assert row[:3] == (7, "B", "期刊")
     assert json.loads(row[3]) == [{"doi": "10.1234/chapter", "version": 0, "published": "2023"}]
+
+def test_link_only_proceedings(tmp_path: Path) -> None:
+    """检查没有 DOI 和 arXiv 编号的会议录按原文链接存档。
+
+    Args:
+        tmp_path: pytest 分配的独立站点目录。
+
+    Returns:
+        None: 链接写入 SQLite，同一链接合并为一条。
+
+    Examples:
+        ```python
+        test_link_only_proceedings(tmp_path)
+        ```
+    """
+    library = gallery.library
+    link = "https://proceedings.mlr.press/v180/example22a.html"
+    paper = library.record({
+        "title": "Combining Evidence with Hierarchies", "authors": ["A. Example"],
+        "published": "2022", "venue": "Conference on Uncertainty in Artificial Intelligence",
+        "link": link, "source": "PMLR",
+    })
+    assert paper["doi"] == "" and paper["link"] == link
+    assert len(library.merge([paper, dict(paper, venue="UAI")])) == 1
+    library.export(tmp_path, [paper], {})
+    with sqlite3.connect(tmp_path / "papers.sqlite") as db:
+        assert db.execute("SELECT link, citation FROM papers").fetchone() == (link, link)
