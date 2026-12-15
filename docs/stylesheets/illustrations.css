@@ -35,3 +35,11 @@
   margin: 1.25em auto;
   cursor: zoom-in;
 }
+
+
+/* 思维导图：与 Material 主题一致的配色 */
+:root > body {
+  --md-mermaid-node-bg-color: #3949ab !important;
+  --md-mermaid-node-fg-color: #3949ab !important;
+  --md-mermaid-label-fg-color: #ffffff !important;
+}
