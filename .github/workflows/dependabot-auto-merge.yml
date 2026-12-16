@@ -1,6 +1,7 @@
 name: Dependabot auto-merge
 
-# 只处理 Dependabot 的同仓库 PR，且只在 patch/minor 更新时自动批准并开启 squash 自动合并。
+# 只处理 GitHub Actions 的 Dependabot 同仓库、非 fork、非草稿 PR，且只在 patch/minor 更新时自动批准并开启 squash 自动合并。
+# pip 等其它生态的 Dependabot 更新只读取元数据后跳过，留给人工审查。
 # 使用 pull_request_target 获取写权限，但不检出或执行 PR 中的任何代码。
 on:
   pull_request_target:
@@ -14,10 +15,12 @@ concurrency:
 
 jobs:
   auto-merge:
-    name: Auto-merge Dependabot patch and minor updates
+    name: Auto-merge Dependabot GitHub Actions patch and minor updates
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.repo.fork == false &&
+      github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -33,8 +36,13 @@ jobs:
       - name: 查询批准与自动合并状态
         id: status
         if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.repo.fork == false &&
+          github.event.pull_request.draft == false &&
+          steps.metadata.outputs.package-ecosystem == 'github_actions' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+           steps.metadata.outputs.update-type == 'version-update:semver-minor')
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,8 +53,13 @@ jobs:
           printf 'review_decision=%s\nauto_merge_enabled=%s\n' \
             "$review_decision" "$auto_merge_enabled" >> "$GITHUB_OUTPUT"
 
-      - name: 自动批准 patch/minor 更新
+      - name: 自动批准 GitHub Actions patch/minor 更新
         if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.repo.fork == false &&
+          github.event.pull_request.draft == false &&
+          steps.metadata.outputs.package-ecosystem == 'github_actions' &&
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
           steps.status.outputs.review_decision != 'APPROVED'
@@ -56,8 +69,13 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr review --approve "$PR_URL"
 
-      - name: 启用 squash auto-merge
+      - name: 启用 GitHub Actions squash auto-merge
         if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.repo.fork == false &&
+          github.event.pull_request.draft == false &&
+          steps.metadata.outputs.package-ecosystem == 'github_actions' &&
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
           steps.status.outputs.auto_merge_enabled != 'true'
