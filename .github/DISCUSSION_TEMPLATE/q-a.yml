@@ -1,0 +1,72 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a usage or troubleshooting question about dstz.
+        If you have a reproducible defect, use the bug report issue template instead. Report security vulnerabilities through the private vulnerability reporting link on the new issue page.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of dstz does your question concern?
+      options:
+        - Installation and dependencies
+        - Core evidence operations
+        - Random sets and graphs
+        - Evidential deep learning
+        - Documentation and tutorial
+        - Paper reproduction
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What are you trying to accomplish?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Exact behavior or error
+      description: Describe what happened, including the full error message or traceback if available.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example or command
+      description: Optional. Provide the smallest code snippet or command that demonstrates the question.
+    validations:
+      required: false
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: List the approaches, documentation, or related discussions you consulted.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the dstz version, Python version, operating system, and any relevant optional dependencies.
+      placeholder: |
+        dstz:
+        Python:
+        Operating system:
+        Optional dependencies:
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing discussions and issues for an answer.
+          required: true
+        - label: I removed credentials, tokens, private data, and other sensitive information.
+          required: true

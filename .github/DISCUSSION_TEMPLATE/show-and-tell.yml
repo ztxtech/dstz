@@ -1,0 +1,80 @@
+title: "[Show and tell] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show how you used dstz in a project, experiment, tutorial, or application.
+        Share enough detail for others to understand the assumptions and assess or reproduce the result.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of dstz is most relevant to your work?
+      options:
+        - Installation and dependencies
+        - Core evidence operations
+        - Random sets and graphs
+        - Evidential deep learning
+        - Documentation and tutorial
+        - Paper reproduction
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: built
+    attributes:
+      label: What did you build?
+      description: Describe the project, experiment, tutorial, or application.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method and assumptions
+      description: Explain how you used dstz and the assumptions that affect your results.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Representative result and takeaway
+      description: Share one representative result and what you learned from it.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Optional. Provide commands, code, notebook links, or steps needed to reproduce the example.
+    validations:
+      required: false
+  - type: input
+    id: link
+    attributes:
+      label: Public link
+      description: Optional. Link to a public repository, notebook, demo, or write-up.
+      placeholder: https://
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Optional. Describe the versions, hardware, or dependencies needed to reproduce your work.
+      placeholder: |
+        dstz:
+        Python:
+        Optional dependencies:
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing discussions for a similar project or result.
+          required: true
+        - label: I have permission to share this work and any public links I included.
+          required: true
+        - label: I removed credentials, tokens, private data, and other sensitive information from this post and all public links.
+          required: true

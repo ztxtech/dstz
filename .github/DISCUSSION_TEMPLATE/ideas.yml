@@ -1,0 +1,66 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea for improving dstz. Explain the problem or opportunity before proposing an implementation.
+        Use the feature request issue template when you are ready to request a concrete implementation change.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of dstz would this idea affect?
+      options:
+        - Installation and dependencies
+        - Core evidence operations
+        - Random sets and graphs
+        - Evidential deep learning
+        - Documentation and tutorial
+        - Paper reproduction
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What is difficult, missing, or worth improving today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired user outcome
+      description: What should a user be able to do after this change?
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Example workflow
+      description: Optional. Show how the idea would look in a realistic use case.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and tradeoffs
+      description: Optional. Describe workarounds, other designs, and their benefits or costs.
+    validations:
+      required: false
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Optional. Link relevant papers, documentation, discussions, or examples.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing discussions and issues for a similar idea.
+          required: true
+        - label: I removed credentials, tokens, private data, and other sensitive information.
+          required: true

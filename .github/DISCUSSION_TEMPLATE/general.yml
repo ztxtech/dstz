@@ -1,0 +1,59 @@
+title: "[General] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start a general discussion about dstz, its community, or related topics.
+        For usage questions, use Q&A. For a reproducible defect, use the bug report issue template, and report security vulnerabilities through the private vulnerability reporting link on the new issue page.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of dstz is most relevant to this discussion?
+      options:
+        - Installation and dependencies
+        - Core evidence operations
+        - Random sets and graphs
+        - Evidential deep learning
+        - Documentation and tutorial
+        - Paper reproduction
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: topic
+    attributes:
+      label: Topic
+      description: What would you like to discuss?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Provide the background needed to understand your topic.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback requested
+      description: What perspectives, decisions, or experiences would be most useful?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Optional. Link relevant papers, documentation, discussions, or examples.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing discussions for a similar topic.
+          required: true
+        - label: I removed credentials, tokens, private data, and other sensitive information.
+          required: true
