@@ -31,7 +31,7 @@ jobs:
     outputs:
       requested: ${{ steps.check.outputs.requested }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: check
@@ -47,7 +47,7 @@ jobs:
       group: paper-${{ github.event.issue.number || github.run_id }}
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: 准备隔离环境
@@ -77,7 +77,7 @@ jobs:
         run: python3 -B -m scripts.paper_workflow generate
       - name: 保存审查材料
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: paper-${{ github.event.issue.number || github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/paper/review/
