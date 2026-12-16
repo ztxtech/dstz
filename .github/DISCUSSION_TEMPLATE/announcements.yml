@@ -1,0 +1,71 @@
+title: "[Announcement] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a project announcement with the dstz community.
+        State the practical impact clearly and include any action readers need to take.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of dstz does this announcement concern?
+      options:
+        - Installation and dependencies
+        - Core evidence operations
+        - Random sets and graphs
+        - Evidential deep learning
+        - Documentation and tutorial
+        - Paper reproduction
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is being announced?
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and required action
+      description: Who is affected, and what should readers do? Write "None" if no action is required.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      description: What is the current state of the announced work?
+      options:
+        - Planned
+        - In progress
+        - Completed
+        - Informational
+    validations:
+      required: true
+  - type: textarea
+    id: next-steps
+    attributes:
+      label: Next steps
+      description: What will happen next, and where can readers follow progress?
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: Optional. Link relevant releases, pull requests, documentation, or discussions.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing discussions for a duplicate or conflicting announcement.
+          required: true
+        - label: I removed credentials, tokens, private data, and other sensitive information.
+          required: true
