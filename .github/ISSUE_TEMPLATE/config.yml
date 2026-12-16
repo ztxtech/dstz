@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussions
+    url: https://github.com/ztxtech/dstz/discussions
+    about: Ask usage questions, share examples, and discuss ideas with the community.
+  - name: Report a security vulnerability
+    url: https://github.com/ztxtech/dstz/security/advisories/new
+    about: Privately report a security vulnerability to the maintainers.

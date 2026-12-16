@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a new feature, API, or improvement for dstz.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem you want to solve before proposing an implementation.
+        For paper reproduction requests, use the paper reproduction issue template instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what is missing or difficult today?
+      placeholder: I need to fuse evidence from multiple graphs with different vertex sets.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or API you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Describe any workarounds or other designs you considered.
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional references, papers, examples, or related issues.
+    validations:
+      required: false
