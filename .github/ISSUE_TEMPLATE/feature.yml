@@ -1,6 +1,7 @@
 name: Feature request
 description: Suggest a new feature, API, or improvement for dstz.
 title: "[Feature] "
+labels: [enhancement]
 body:
   - type: markdown
     attributes:
