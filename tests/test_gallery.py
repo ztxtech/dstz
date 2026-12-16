@@ -64,6 +64,16 @@ def test_examples(tmp_path: Path) -> None:
     assert "https://arxiv.org/abs/2402.13058v2" in page
     assert "10.48550/arXiv.2402.13058" in page
     assert page.count('class="equation"') == len(methods)
+    assert page.count('class="paper-card"') == 1
+    assert 'id="paper-dialog"' in page and 'id="wall-data"' in page
+    assert 'id="example-edl"' in page and 'id="example-rgs"' in page
+    assert '<link rel="stylesheet" href="graph.css' in page
+    assert '<script src="graph.js' in page and '<div id="knowledge-graph"></div>' in page
+    graph_embedded = html.unescape(page.split('<template id="graph-index">')[1].split("</template>")[0])
+    graph_data = json.loads(graph_embedded)
+    assert set(graph_data["labels"]) == set(gallery.load_labels(methods))
+    assert [paper["title"] for paper in graph_data["papers"]] == ["<b>Graph</b>"]
+    assert (tmp_path / "graph.js").stat().st_size > 10000 and (tmp_path / "graph.css").exists()
     labels = gallery.load_labels(methods)
     for tag, label in labels.items():
         trail = page.split(f'<template id="trail-{tag}">', 1)[1].split('</template>', 1)[0]
@@ -681,3 +691,189 @@ def test_link_only_proceedings(tmp_path: Path) -> None:
     library.export(tmp_path, [paper], {})
     with sqlite3.connect(tmp_path / "papers.sqlite") as db:
         assert db.execute("SELECT link, citation FROM papers").fetchone() == (link, link)
+
+
+def test_home_wall_selection_normalizes_references(tmp_path: Path) -> None:
+    """验证 Top 200 与文档用过的论文取并集，并排除其余题录。
+
+    Args:
+        tmp_path: pytest 提供的临时项目目录。
+
+    Returns:
+        None: 选择数量、顺序或规范化规则不符时断言失败。
+
+    Examples:
+        ```python
+        test_home_wall_selection_normalizes_references(tmp_path)
+        ```
+    """
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "example").mkdir()
+    (tmp_path / "data/paper_methods.yml").write_text("[]", encoding="utf-8")
+    (tmp_path / "example/gallery.yml").write_text("[]", encoding="utf-8")
+    (tmp_path / "docs/references.md").write_text(
+        "[编码 DOI](https://doi.org/10.1000%2Fencoded%28one%29)，"
+        "[预印本](https://arxiv.org/abs/2402.00001v3)，"
+        "[A reprinted paper with an exact title](https://doi.org/10.1000/reprint)。", encoding="utf-8",
+    )
+    used = gallery.used_paper_identifiers(tmp_path)
+    titles = gallery.used_paper_titles(tmp_path)
+    assert used == {"doi:10.1000/encoded(one)", "arxiv:2402.00001", "doi:10.1000/reprint"}
+    assert titles == {"areprintedpaperwithanexacttitle"}
+    papers = [
+        {"citation": f"10.1000/top-{index}", "doi": f"10.1000/top-{index}", "title": f"Top {index}",
+         "authors": ["A"], "published": "2024", "cited_by": 1000 - index}
+        for index in range(200)
+    ]
+    encoded = {"citation": "10.1000/encoded(one)", "doi": "10.1000/ENCODED(ONE)", "title": "Encoded",
+               "authors": ["B"], "published": "2020", "cited_by": 2}
+    preprint = {"citation": "2402.00001", "arxiv": "2402.00001", "doi": "", "title": "Preprint",
+                "authors": ["C"], "published": "2024", "cited_by": 1}
+    original = {"citation": "10.1000/original", "doi": "10.1000/original",
+                "title": "A reprinted paper with an exact title", "authors": ["E"],
+                "published": "2023", "cited_by": 0}
+    unrelated = {"citation": "10.1000/unrelated", "doi": "10.1000/unrelated", "title": "Unrelated",
+                 "authors": ["D"], "published": "2024", "cited_by": 0}
+    selected, ranks = gallery.select_home_papers(
+        papers + [encoded, preprint, original, unrelated], used, used_titles=titles,
+    )
+    assert len(ranks) == 200
+    assert [paper["citation"] for paper in selected] == [
+        *(paper["citation"] for paper in papers), encoded["citation"], preprint["citation"],
+        original["citation"],
+    ]
+    assert unrelated["citation"] not in {paper["citation"] for paper in selected}
+
+
+def test_paper_visuals_validation_and_formula_conversion(tmp_path: Path) -> None:
+    """验证论文视觉键、LaTeX、HTTPS 与本地图片路径的严格检查。
+
+    Args:
+        tmp_path: pytest 提供的临时目录。
+
+    Returns:
+        None: 接受合法记录后，每个无效样例都应抛出 ValueError。
+
+    Examples:
+        ```python
+        test_paper_visuals_validation_and_formula_conversion(tmp_path)
+        ```
+    """
+    assets = tmp_path / "assets"
+    (assets / "figures").mkdir(parents=True)
+    (assets / "figures" / "plot.png").write_bytes(b"png")
+    (tmp_path / "outside.png").write_bytes(b"png")
+    paper = {"citation": "10.1000/demo", "doi": "10.1000/demo", "arxiv": "2402.00001"}
+    path = tmp_path / "visuals.yml"
+    path.write_text(
+        "10.1000/DEMO:\n  formula: 'x^2 + y^2'\n  preview_formula: 'x^2'\n"
+        "  note: '式 (1)'\n  source: 'https://example.org/paper'\n"
+        "  image: 'figures/plot.png'\n  label: '图 2'\n  source_url: 'https://example.org/figure'\n",
+        encoding="utf-8",
+    )
+    loaded = gallery.load_paper_visuals([paper], path, assets)
+    record = loaded["10.1000/demo"]
+    assert "display=\"block\"" in record["math"] and record["preview_math"].startswith("<math")
+
+    invalid = [
+        "10.1000/demo: {}\n10.1000/DEMO: {}\n",
+        "10.9999/missing: {}\n",
+        "10.1000/demo:\n  formula: '\\sum_'\n",
+        "10.1000/demo:\n  image: '../outside.png'\n  source_url: 'https://example.org/f'\n",
+        "10.1000/demo:\n  image: 'http://example.org/f.png'\n  source_url: 'https://example.org/f'\n",
+        "10.1000/demo:\n  image: 'figures/plot.png'\n",
+    ]
+    for text in invalid:
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(ValueError):
+            gallery.load_paper_visuals([paper], path, assets)
+
+
+def test_paper_visual_priority_and_deterministic_cover(tmp_path: Path) -> None:
+    """验证图先于公式、公式先于封面，以及封面可重复生成。
+
+    Args:
+        tmp_path: pytest 提供的临时站点目录。
+
+    Returns:
+        None: 视觉类型、封面路径或重复生成内容不符时断言失败。
+
+    Examples:
+        ```python
+        test_paper_visual_priority_and_deterministic_cover(tmp_path)
+        ```
+    """
+    paper = {"citation": "10.1000/demo", "title": "A cover paper", "authors": ["Ada"],
+             "published": "2024-05", "venue": "Journal", "cited_by": 12}
+    method = {"formula": "x", "preview": "<math><mi>x</mi></math>",
+              "figure": {"image": "https://example.org/method.png", "label": "图 1", "caption": "方法图", "source": "https://example.org/p"}}
+    visual = {"image": "https://example.org/paper.png", "source_url": "https://example.org/figure",
+              "formula": "y", "preview_math": "<math><mi>y</mi></math>", "note": "式 (2)"}
+    chosen, has_image, has_formula = gallery.paper_visual(paper, method, visual, tmp_path)
+    assert chosen["kind"] == "image" and "method.png" in chosen["html"]
+    assert has_image and has_formula
+    assert chosen["fallback_label"] == "核心公式" and "math" in chosen["fallback_html"]
+    method["figure"]["image"] = ""
+    chosen, _, _ = gallery.paper_visual(paper, method, visual, tmp_path)
+    assert "paper.png" in chosen["html"]
+    chosen, _, _ = gallery.paper_visual(paper, method, None, tmp_path)
+    assert chosen["kind"] == "formula" and chosen["html"] == "<math><mi>x</mi></math>"
+    chosen, _, _ = gallery.paper_visual(paper, None, visual, tmp_path / "other")
+    assert chosen["kind"] == "image" and "paper.png" in chosen["html"]
+    assert chosen["fallback_label"] == "核心公式" and "<math" in chosen["fallback_html"]
+    formula_only = {key: value for key, value in visual.items() if key not in {"image", "source_url"}}
+    chosen, _, _ = gallery.paper_visual(paper, None, formula_only, tmp_path)
+    assert chosen["kind"] == "formula" and chosen["html"] == "<math><mi>y</mi></math>"
+    chosen, has_image, has_formula = gallery.paper_visual(paper, None, None, tmp_path)
+    assert chosen["kind"] == "cover" and not has_image and not has_formula
+    first = (tmp_path / chosen["html"].split('"')[1]).read_bytes()
+    cover_path = chosen["html"].split('"')[1]
+    chosen, _, _ = gallery.paper_visual(paper, None, None, tmp_path)
+    assert chosen["html"].split('"')[1] == cover_path
+    assert (tmp_path / cover_path).read_bytes() == first
+    assert b"A cover paper" in first and b"Ada" in first and b"2024" in first
+
+
+def test_graph_index_builds_labels_and_papers() -> None:
+    """检查知识图谱数据保留标签年代、论文节点与引用关系。
+
+    Args:
+        无。
+
+    Returns:
+        None: 标签、论文和关系字段缺失或错配时断言失败。
+
+    Examples:
+        ```python
+        test_graph_index_builds_labels_and_papers()
+        ```
+    """
+    labels = {
+        "a": {
+            "name": "方向 A", "count": 1, "previous": [], "next": ["b"], "similar": [],
+            "methods": [], "classic": {"title": "经典", "authors": "A", "year": 2000,
+                                       "url": "https://doi.org/10.1/x", "module": None},
+            "latest": {"title": "最新", "authors": ["B"], "published": "2024-05",
+                       "venue": "V", "url": "https://doi.org/10.1/y", "module": None,
+                       "citation": "10.1/y"},
+        },
+    }
+    wall = [{
+        "citation": "10.1/x", "title": "经典", "authors": ["A"], "year": "2000",
+        "published": "2000", "venue": "V", "original_url": "https://doi.org/10.1/x",
+        "stats": {"count": 12}, "method": None, "labels": ["a"],
+        "tag_evidence": {"a": "title:经典"}, "is_top": True, "top_rank": 1,
+        "is_docs": False, "is_method": False, "summary": "",
+        "visual": {"kind": "cover", "cover": "covers/a.svg"}, "keywords": ["entropy"],
+        "repository": "", "ccf": "A", "ccf_type": "期刊",
+    }]
+    relations = [{"from": "a", "to": "a", "note": "对照"}]
+    graph = gallery.prepare_graph_index(labels, wall, {"a": {"name": "方向 A"}}, relations)
+    node = graph["labels"]["a"]
+    assert node["year"] == 2000 and node["classic"]["citation"] == "10.1/x"
+    assert node["latest"]["published"] == "2024-05"
+    paper = graph["papers"][0]
+    assert paper["citation"] == "10.1/x" and paper["cited_by"] == 12
+    assert paper["is_top"] and paper["top_rank"] == 1 and paper["labels"] == ["a"]
+    assert paper["visual"]["kind"] == "cover" and graph["relations"] == relations

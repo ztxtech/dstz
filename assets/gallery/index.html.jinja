@@ -32,13 +32,15 @@
     } | tojson }}
   </script>
   <link rel="stylesheet" href="gallery.css?v={{ revision }}">
+  <link rel="stylesheet" href="graph.css?v={{ revision }}">
+  <script src="graph.js?v={{ revision }}" defer></script>
   <script src="gallery.js?v={{ revision }}" defer></script>
 </head>
 <body>
   <header>
     <nav class="wrap" aria-label="主导航">
       <a href="./" class="brand"><img class="mark" src="docs/assets/logo.png?v={{ revision }}" alt="">DSTZ</a>
-      <a href="#methods" aria-current="page">方法库</a>
+      <a href="#methods" aria-current="page">论文墙</a>
       <a href="#map">论文脉络</a>
       <a href="#papers">论文库</a>
       <a class="docs" href="docs/">文档 <span aria-hidden="true">↗</span></a>
@@ -48,31 +50,25 @@
   <main class="wrap">
     <div class="hero">
       <div class="intro">
-        <h1>证据理论方法库</h1>
-        <p id="subtitle">用 DSTZ 的 Python 示例比较证据融合规则，量化预测不确定性。</p>
+        <h1>证据理论论文墙</h1>
+        <p id="subtitle">从高引用论文与教程用过的原文出发，沿着方法、公式和图回到证据理论。</p>
         <label class="search">
           <span class="magnifier" aria-hidden="true"></span>
-          <input type="search" aria-label="搜索" placeholder="搜索方法、论文、作者或函数名" autocomplete="off" aria-keyshortcuts="/">
+          <input type="search" aria-label="搜索" placeholder="搜索论文、作者、刊物、标签或引用键" autocomplete="off" aria-keyshortcuts="/">
           <kbd>/</kbd>
         </label>
       </div>
       <img src="density.png" alt="" class="density">
-      <div class="map-choice" hidden>
-        <select id="direction" aria-label="研究标签">
-          {% for key, label in labels.items()|sort(attribute="1.classic.year") %}
-          <option value="{{ key }}" data-name="{{ label.name }}">{{ label.classic.year }} · {{ label.name }}</option>
-          {% endfor %}
-        </select>
-        <a href="#map/all" class="all-labels">标签年表</a>
-      </div>
     </div>
 
     <div class="toolbar">
-      <div class="topics" role="group" aria-label="按研究方向筛选">
-        <button aria-pressed="true" data-topic="">全部</button>
-        {% for topic in topics %}
-        <button aria-pressed="false" data-topic="{{ topic }}">{{ topic }}</button>
-        {% endfor %}
+      <div class="topics wall-groups" role="group" aria-label="按论文来源和视觉类型筛选">
+        <button aria-pressed="true" data-wall="all">全部</button>
+        <button aria-pressed="false" data-wall="top">Top 200</button>
+        <button aria-pressed="false" data-wall="docs">MK Docs</button>
+        <button aria-pressed="false" data-wall="method">方法示例</button>
+        <button aria-pressed="false" data-wall="image">有原图</button>
+        <button aria-pressed="false" data-wall="formula">有公式</button>
       </div>
       <div class="updated" hidden>
         {% for source, stamp in updated.items() %}
@@ -82,8 +78,7 @@
         <a href="papers.json" download>JSON ↓</a>
       </div>
       <div class="count">
-        <label class="figure-filter"><input type="checkbox" id="illustrated"> 仅看论文原图</label>
-        <span role="status" id="count">{{ methods|length }} 个方法</span>
+        <span role="status" id="count">{{ paper_wall|length }} 篇论文</span>
         {% for kind, title, field in [('technique', '技术', 'paper-label'), ('problem', '研究问题', 'paper-problem')] %}
         <select id="{{ field }}" aria-label="{{ title }}" hidden>
           <option value="">全部{{ title }}</option>
@@ -111,32 +106,36 @@
       <pre tabindex="0"><code id="{{ field }}-{{ m.id }}">{{ m[field ~ '_html']|safe }}</code></pre>
     </div>
     {% endmacro %}
-    <section class="methods" aria-label="方法示例">
+    <section class="methods" aria-label="论文墙">
+      <div class="paper-wall">
+      {% for p in paper_wall %}
+      <article class="paper-card" data-paper="{{ p.id }}" data-method="{{ p.method or '' }}"
+               data-year="{{ p.year }}" data-published="{{ p.published }}" data-citations="{{ p.citations }}"
+               data-groups="{{ p.groups|join(' ') }}" data-search="{{ p.search }}">
+        <button class="paper-visual" {% if p.method %}data-open="{{ p.method }}"{% else %}data-paper="{{ p.id }}"{% endif %}
+                aria-label="查看{{ p.title }}详情">{{ p.visual.html|safe }}<span class="figure-tag">{{ p.visual.label }}</span></button>
+        <div class="paper-card-body">
+          <div class="paper-badges">
+            {% for badge in p.badges %}<span class="paper-badge badge-{{ badge.kind }}">{{ badge.label }}</span>{% endfor %}
+          </div>
+          <h2><button {% if p.method %}data-open="{{ p.method }}"{% else %}data-paper="{{ p.id }}"{% endif %}>{{ p.title }}</button></h2>
+          <p class="paper-authors" title="{{ p.authors_text }}">{{ p.authors_text }}</p>
+          <p class="paper-meta"><span>引用 {{ p.citations }}</span><span>{{ p.year }}{% if p.venue %} · {{ p.venue }}{% endif %}</span></p>
+          <div class="paper-tags">
+            {% for tag in p.tags[:3] %}<span>{{ tag.name }}</span>{% endfor %}
+          </div>
+          <div class="paper-actions">
+            <a href="{{ p.original_url }}" target="_blank" rel="noopener noreferrer">论文原文 ↗</a>
+            {% if p.method %}<button data-open="{{ p.method }}" data-jump="intro">方法详情</button>{% else %}<button data-paper="{{ p.id }}">论文详情</button>{% endif %}
+            <a href="{{ p.map_url }}">论文脉络</a>
+            <button class="copy" data-copy="{{ p.id }}-identifier">复制 {{ p.identifier_label }}</button>
+          </div>
+          <span class="identifier" id="{{ p.id }}-identifier">{{ p.identifier }}</span>
+        </div>
+      </article>
+      {% endfor %}
+      </div>
       {% for m in methods %}
-      <article class="card" data-topic="{{ m.topic }}" data-year="{{ m.year }}" data-key="{{ m.id }}" data-labels="{{ m.labels|join(' ') }}">
-        <div class="meta">
-          <span class="tag"><i aria-hidden="true"></i>{{ m.topic }}</span>
-          <span>{{ m.venue }} · {{ m.year }}</span>
-        </div>
-        <button class="preview" data-open="{{ m.id }}" aria-label="查看{{ m.name }}详情">
-          {% if m.figure and m.figure.image %}
-          <img src="{{ m.figure.image }}" alt="{{ m.figure.caption }}" loading="lazy" referrerpolicy="no-referrer">
-          <span class="figure-tag">原文{{ m.figure.label }}</span>
-          {% else %}
-          <span class="math-preview">{{ m.preview|safe }}</span>
-          <span class="figure-tag">数学基础</span>
-          {% endif %}
-        </button>
-        <h2><button data-open="{{ m.id }}">{{ m.name }}</button></h2>
-        <div class="byline">{{ m.authors }} · {{ m.title }}</div>
-        <p>{{ m.summary }}</p>
-        <div class="actions">
-          <a href="{{ m.url }}" title="{{ m.title }}" aria-label="论文原文，{{ m.title }}">
-            <span class="page-icon" aria-hidden="true"></span>论文
-          </a>
-          <button data-open="{{ m.id }}" data-jump="code"><span aria-hidden="true" class="brackets">&lt;/&gt;</span>代码与测试</button>
-          <button class="copy" data-copy="code-{{ m.id }}">复制代码</button>
-        </div>
         <dialog id="example-{{ m.id }}" aria-labelledby="title-{{ m.id }}">
           <div class="jump-bar">
             <button data-jump="intro">论文与原理</button>
@@ -232,7 +231,6 @@
             <div role="status" class="notice"></div>
           </div>
         </dialog>
-      </article>
       {% endfor %}
     </section>
 
@@ -318,25 +316,17 @@
     </template>
     {% endfor %}
     <section class="map" aria-label="论文脉络图" hidden>
-      <div class="focus-paper" hidden></div>
-      <div class="lineage"></div>
-      <div class="map-references"></div>
-      <div class="chronology" hidden>
-        {% for year, group in labels.items()|groupby("1.classic.year") %}
-        <div class="era">
-          <time>{{ year }}</time>
-          <div>
-            {% for key, label in group %}
-            <article>
-              <a href="#map/label/{{ key }}">{{ label.name }} →</a>
-              <a href="{{ label.classic.url }}" target="_blank" rel="noopener noreferrer">{{ label.classic.title }}&nbsp;↗</a>
-            </article>
-            {% endfor %}
-          </div>
-        </div>
-        {% endfor %}
-      </div>
+      <div id="knowledge-graph"></div>
     </section>
+    <template id="wall-data">{{ wall_data }}</template>
+    <template id="graph-index">{{ graph_index }}</template>
+    <dialog id="paper-dialog" class="paper-dialog" aria-labelledby="paper-dialog-title">
+      <div class="jump-bar">
+        <span>论文详情</span>
+        <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+      </div>
+      <div class="panel paper-detail"></div>
+    </dialog>
     <template id="tag-index">{{ catalog|tojson|forceescape }}</template>
     <template id="paper-index">{{ paper_index }}</template>
     <section class="papers" aria-label="累计论文库" hidden>
