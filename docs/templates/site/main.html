@@ -62,3 +62,160 @@
     {% endif %}
   {% endif %}
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    /* 仓库统计的兜底加载：Material 默认直连 GitHub API，公共出口限流时不显示。 */
+    (function () {
+      "use strict";
+      var CACHE_KEY = "dstz-repo-stats";
+      var STAT_KEYS = ["version", "stars", "forks"];
+      var pending = new Map();
+
+      function readCache(slug) {
+        try {
+          var raw = window.sessionStorage.getItem(CACHE_KEY + ":" + slug);
+          var data = raw ? JSON.parse(raw) : null;
+          return data && typeof data === "object" ? data : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function writeCache(slug, facts) {
+        try {
+          window.sessionStorage.setItem(CACHE_KEY + ":" + slug, JSON.stringify(facts));
+        } catch (error) {
+          /* 隐私模式或存储已满时只影响页面间复用，不影响当前页显示。 */
+        }
+      }
+
+      async function fetchJson(url) {
+        var response = await window.fetch(url, { headers: { Accept: "application/json" } });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        return response.json();
+      }
+
+      async function queryShields(slug) {
+        var endpoints = {
+          version: "https://img.shields.io/github/v/release/" + slug + ".json",
+          stars: "https://img.shields.io/github/stars/" + slug + ".json",
+          forks: "https://img.shields.io/github/forks/" + slug + ".json"
+        };
+        var facts = {};
+        await Promise.all(Object.keys(endpoints).map(async function (key) {
+          try {
+            var payload = await fetchJson(endpoints[key]);
+            var value = typeof payload.message === "string" ? payload.message.trim() : "";
+            if (!value || /^(no |invalid|repo not found)/i.test(value)) {
+              return;
+            }
+            if (key !== "version" && !/^\d/.test(value)) {
+              return;
+            }
+            facts[key] = value;
+          } catch (error) {
+            /* 单个指标失败不影响其余指标。 */
+          }
+        }));
+        return facts;
+      }
+
+      function loadFacts(slug) {
+        var cached = readCache(slug);
+        if (cached) {
+          return Promise.resolve(cached);
+        }
+        if (!pending.has(slug)) {
+          pending.set(slug, queryShields(slug).then(function (facts) {
+            if (Object.keys(facts).length > 0) {
+              writeCache(slug, facts);
+            }
+            return facts;
+          }));
+        }
+        return pending.get(slug);
+      }
+
+      function render(repository, facts) {
+        if (repository.querySelector(".md-source__facts")) {
+          return;
+        }
+        var factsList = document.createElement("ul");
+        factsList.className = "md-source__facts";
+        STAT_KEYS.forEach(function (key) {
+          if (facts[key] === undefined || facts[key] === null) {
+            return;
+          }
+          var item = document.createElement("li");
+          item.className = "md-source__fact md-source__fact--" + key;
+          item.textContent = String(facts[key]);
+          factsList.appendChild(item);
+        });
+        if (!factsList.children.length) {
+          return;
+        }
+        repository.appendChild(factsList);
+        repository.classList.add("md-source__repository--active");
+      }
+
+      function initSource(source) {
+        if (source.dataset.repoStatsBound) {
+          return;
+        }
+        source.dataset.repoStatsBound = "1";
+        var repository = source.querySelector(".md-source__repository");
+        if (!repository) {
+          return;
+        }
+        var observer = new MutationObserver(function () {
+          var lists = repository.querySelectorAll(".md-source__facts");
+          for (var index = 1; index < lists.length; index += 1) {
+            lists[index].remove();
+          }
+        });
+        observer.observe(repository, { childList: true });
+        if (repository.querySelector(".md-source__facts")) {
+          return;
+        }
+        var match = source.href.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
+        if (!match) {
+          return;
+        }
+        var slug = match[1] + "/" + match[2];
+        var cached = readCache(slug);
+        if (cached) {
+          render(repository, cached);
+          return;
+        }
+        window.setTimeout(function () {
+          if (repository.querySelector(".md-source__facts")) {
+            return;
+          }
+          loadFacts(slug).then(function (facts) {
+            if (!repository.querySelector(".md-source__facts")) {
+              render(repository, facts);
+            }
+          }).catch(function () {
+            /* 网络不可用时保留仓库链接本身。 */
+          });
+        }, 800);
+      }
+
+      function init() {
+        document.querySelectorAll(".md-source").forEach(initSource);
+      }
+
+      if (typeof window.document$ !== "undefined" && typeof window.document$.subscribe === "function") {
+        window.document$.subscribe(init);
+      } else if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+{% endblock %}

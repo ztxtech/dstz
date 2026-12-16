@@ -466,6 +466,8 @@ def _generate(src_path: Path, config: dict, output_path: Path) -> None:
         mkdocs_config["plugins"][-1]["mkdocstrings"]["custom_templates"] = "docs/templates"
         mkdocs_config["plugins"].insert(1, "autorefs")
     text = yaml.safe_dump(mkdocs_config, sort_keys=False, allow_unicode=True)
+    # MkDocs 用 !!python/name: 引用回调；JSON 不能直接表示标签，输出时去掉引号。
+    text = re.sub(r"(['\"])(!!python/name:[^'\"]+)\1", r"\2", text)
     if config.get("site_url"):
         # 由 MkDocs 在部署时解析当前版本的网址，保持本地生成结果可复现。
         default_url = json.dumps(config["site_url"])

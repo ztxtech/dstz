@@ -14,3 +14,14 @@
   --doc-symbol-function-fg-color: #7846d6;
   --doc-symbol-method-fg-color: #7846d6;
 }
+
+.md-source__repository--active .md-source__facts {
+  height: auto;
+  animation: none;
+}
+
+.md-source__repository--active .md-source__fact {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
