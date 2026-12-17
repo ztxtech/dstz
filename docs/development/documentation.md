@@ -72,9 +72,11 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 
 在 `assets/gallery/figures/index.yml` 中记录核实过的图表编号、版本、页码、出处与解读。可以展示原图时填写 `image`，只有图题或页码时保留原文入口。缺少图源的方法卡片展示公式。
 
+第一面（论文墙）收录当前检索题录的引用量 Top 200 篇，MkDocs 文档、`data/paper_methods.yml` 和 `example/gallery.yml` 实际引用过的论文，以及规则论文，三类取并集并按引用量排序。规则论文由研究标签 `combination`、`conflict`、`pcr`、`cautious`、`rule-base`、`brb-learning`，标签 `rule-extraction`、`conflict-handling`，或题名中独立的 `rule`/`rules` 判定，页面“规则论文”筛选与图谱使用同一集合。卡片视觉依次取方法库原图、论文图、论文公式，三者都没有时在构建时生成可复现的 SVG 封面；原图加载失败时，卡片在浏览器中退回公式，没有公式时退回封面。论文公式写在 `data/paper_visuals.yml`，键为主记录的 `citation`（DOI 或 arXiv 编号），每条记录填写 `formula`（完整 LaTeX）、可选的 `preview_formula`（卡片用紧凑公式）、原文位置 `note` 和核对出处 `source`；有可再分发原图时再填 `image`、`label`、`caption`、`source_url`、`credit`。构建会校验键、LaTeX 到 MathML 的转换、HTTPS 链接和本地图片路径。
+
 ### 维护研究标签与论文脉络
 
-[论文脉络](https://ztxtech.github.io/dstz/#map/edl)围绕一个标签展开。以证据深度学习为例，前序有 Dirichlet 证据建模和原型证据网络，后续有证据回归和可信多视图学习。点击任一方向，能查看经典论文、库内最新论文和同标签文章。通过[标签年表](https://ztxtech.github.io/dstz/#map/all)按年份浏览全部方向。
+[论文脉络](https://ztxtech.github.io/dstz/#map)默认展示整张研究知识图谱：全部研究标签（当前 27 个）和第一面的论文节点同时出现，尚未归入方向的论文集中在“未归类论文”分组中。标签之间以前序、后续和相似关系相连，论文节点连到它所属的方向。页面无需先选论文或方向，可直接拖拽、缩放、搜索、按论文来源筛选、切换连线类型和布局；点选标签可查看经典论文、库内最新论文和其他同方向论文，点选论文可查看视觉预览、研究方向和相关论文，并打开方法详情或论文详情。通过标签年表视图可按年份浏览全部方向。图谱的标签数据来自 `data/labels.yml`，论文节点来自第一面论文墙，引用说明来自 `data/relations.yml`；实现位于 `assets/gallery/graph.js`，构建时以 `#graph-index` 嵌入数据。
 
 修改 `data/labels.yml` 即可更新图谱。每项的英文标识用于链接，`name` 是显示名称。
 

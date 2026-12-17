@@ -44,9 +44,9 @@ class _PublicHTTPS(http.client.HTTPSConnection):
             except OSError:
                 continue
             with connection as raw:
-                self.sock = ssl.create_default_context().wrap_socket(
-                    raw, server_hostname=self.host
-                )
+                context = ssl.create_default_context()
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+                self.sock = context.wrap_socket(raw, server_hostname=self.host)
             return
         raise ValueError(_ERROR)
 

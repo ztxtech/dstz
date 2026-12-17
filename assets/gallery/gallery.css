@@ -173,6 +173,76 @@ h2 button { text-align: left; }
 }
 .copy:hover { background: #dce7ff; }
 
+.methods { display: block; }
+.paper-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.paper-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 3px 6px #19397403;
+  overflow: hidden;
+  min-width: 0;
+  transition: border-color .2s, box-shadow .2s;
+  cursor: pointer;
+}
+.paper-card:hover { border-color: #b9c9e4; box-shadow: 0 8px 24px #1939740c; }
+.paper-visual {
+  width: 100%;
+  height: 172px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background-color: #f4f7fc;
+  background-image: radial-gradient(#d4dff2 .75px, transparent .75px);
+  background-size: 14px 14px;
+}
+.paper-visual > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.paper-visual:has(math) { padding: 15px 17px; background-color: #f7faff; }
+.paper-visual math { max-width: 100%; min-width: 0; margin: 0; font-size: 15px; }
+.paper-visual .figure-tag { max-width: calc(100% - 14px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paper-card-body { padding: 15px 16px 14px; display: flex; flex-direction: column; min-height: 218px; }
+.paper-badges { display: flex; gap: 5px; flex-wrap: wrap; min-height: 20px; margin-bottom: 8px; }
+.paper-badge { padding: 2px 7px; border-radius: 5px; color: #405477; background: #eef2f8; font-size: 11px; font-weight: 650; }
+.badge-rank { color: #87520f; background: #fff2d8; }
+.badge-docs { color: #0b6d64; background: #e1f5f0; }
+.badge-rule { color: #653aa2; background: #f0e8fb; }
+.badge-method { color: #2e55ae; background: #e7eeff; }
+.paper-card h2 { min-height: 44px; margin: 0 0 7px; font-size: 17px; line-height: 1.3; }
+.paper-card h2 button { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.paper-authors { color: #566a88; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paper-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; color: #435674; font-size: 12px; }
+.paper-meta span:last-child { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paper-tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0 12px; }
+.paper-tags span { padding: 2px 6px; color: #526580; border: 1px solid #e1e7f1; border-radius: 5px; font-size: 11px; }
+.paper-actions { display: flex; gap: 5px 10px; flex-wrap: wrap; margin-top: auto; padding-top: 11px; border-top: 1px solid #edf0f5; }
+.paper-actions > * { font-size: 12px; font-weight: 600; color: #40557c; white-space: nowrap; }
+.paper-actions button:hover, .paper-actions a:hover { color: var(--blue); }
+.paper-card .copy { margin: 0; padding: 0; background: transparent; color: var(--blue); }
+.paper-card .copy::before { display: none; }
+.paper-dialog { width: min(900px, 94vw); }
+.paper-dialog .jump-bar > span { font-weight: 650; }
+.paper-detail-head { padding-right: 70px; }
+.paper-detail-head h2 { margin: 6px 0 10px; }
+.paper-detail-byline { color: #4a5f80; }
+.paper-detail-visual { margin-top: 20px; }
+.paper-detail-preview { min-height: 190px; max-height: 390px; display: grid; place-items: center; padding: 14px; overflow: hidden; border: 1px solid #e3e9f3; border-radius: 12px; background: #f6f9fe; }
+.paper-detail-preview img { display: block; width: 100%; max-height: 360px; object-fit: contain; }
+.paper-detail-preview math { font-size: 20px; }
+.paper-detail-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; }
+.paper-detail-stats div { padding: 11px 13px; border: 1px solid #e5eaf2; border-radius: 9px; }
+.paper-detail-stats dt { color: #6a7890; font-size: 12px; }
+.paper-detail-stats dd { margin: 2px 0 0; color: #2d4268; overflow-wrap: anywhere; }
+.paper-detail-section { margin-top: 22px; }
+.paper-detail-section h3 { margin: 0 0 9px; font-size: 17px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-tags a { padding: 5px 9px; border-radius: 6px; background: #edf3ff; color: #2853b9; font-size: 13px; }
+.paper-keywords { color: #536784; font-size: 14px; }
+.paper-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.paper-detail-actions .identifier { width: 100%; font: 13px/1.6 "IBM Plex Mono", Menlo, Consolas, monospace; color: #536784; }
+.paper-detail-actions .copy { margin-left: 0; }
+
 .paper { justify-content: space-between; gap: 32px; padding: 23px 28px; }
 .paper + .paper { border-top: 1px solid var(--line); }
 .paper h2 { margin: 5px 0; font-size: 19px; overflow-wrap: anywhere; }
@@ -279,7 +349,7 @@ summary { cursor: pointer; font-size: 14px; }
 .era article a + a { color: #435576; font-size: 14px; }
 .era article a:hover { text-decoration: underline; }
 .panel .label-list { margin-bottom: 14px; }
-.map { border: 1px solid var(--line); border-radius: 16px; background: white; padding: 24px 30px; }
+.map { padding: 0; background: transparent; border: 0; }
 .map .references { padding-top: 16px; margin-top: 18px; }
 .map-references:empty { display: none; }
 .focus-paper { margin-bottom: 20px; }
@@ -410,7 +480,7 @@ summary { cursor: pointer; font-size: 14px; }
 .connections p { font-size: 14px; margin: 4px 0; }
 
 @media (max-width: 1120px) {
-  .methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topics button { padding: 8px 12px; }
   .intro { width: 56%; }
   .density { width: 47%; }
@@ -443,7 +513,7 @@ summary { cursor: pointer; font-size: 14px; }
   .panel h2 { font-size: 21px; }
   .jump-bar { padding: 10px 14px; gap: 15px; }
   .jump-bar > button { font-size: 13px; }
-  .map { padding: 18px; }
+  .map { padding: 0; }
   .map-hero { padding: 24px 0 18px; gap: 14px; }
   .map-hero h1 { font-size: 30px; }
   .map-hero .intro p { font-size: 14px; }
@@ -484,13 +554,15 @@ summary { cursor: pointer; font-size: 14px; }
   .reading-head { gap: 8px 14px; }
   .reading-head strong { width: 100%; font-size: 17px; }
   .reading-head a:last-child { margin-left: 0; }
-  .map { padding: 14px; }
+  .map { padding: 0; }
   .label-list > :is(a,button) { padding: 4px 9px; }
 }
 @media (max-width: 540px) {
   .repo { display: none; }
   nav { gap: 12px; }
   .actions { justify-content: space-between; }
+  .paper-wall { grid-template-columns: 1fr; }
+  .paper-detail-stats { grid-template-columns: 1fr; }
 }
 @media (max-width: 440px) {
   nav { gap: 13px; font-size: 13px; }

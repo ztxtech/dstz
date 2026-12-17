@@ -1,0 +1,514 @@
+# 第一面论文卡片使用的公式与原图。键为 papers.jsonl 的主记录 citation（DOI 或 10.48550/arXiv.编号）。
+# 字段：formula（完整 LaTeX）、preview_formula（卡片用紧凑 LaTeX，可选）、note（原文位置说明）、
+# source（核对出处链接或 local: 路径）、image/label/caption/credit（可选，有再分发许可的原图）。
+10.1002/int.10074:
+  formula: Bel(T)=\sum_{i=1}^{n}w_i\,Bel(T_i),\qquad \sum_{i=1}^{n}w_i=1
+  note: §V 的加权平均汇总，第 15–16 页；原文在等权算例中给出该规则。
+  preview_formula: Bel(T)=\sum_{i=1}^{n}w_i\,Bel(T_i)
+  source: https://doi.org/10.1002/int.10074
+10.1007/978-3-030-63153-6_7:
+  formula: \mathcal B_\Theta=\left\{\mathbf b:\ b(A)=\sum_{B\subseteq A}m(B),\quad m\in\Delta(2^\Theta)\right\}
+  note: 正文为信念函数建立几何表示时采用的 zeta 变换：质量向量经线性映射成为 belief 向量，其像给出信念多胞形。
+  preview_formula: \mathcal B_\Theta=\{Z\mathbf m:\mathbf m\in\Delta(2^\Theta)\},\quad (Z\mathbf m)_A=\sum_{B\subseteq A}m_B
+  source: https://doi.org/10.1007/978-3-030-63153-6_7
+10.1007/978-3-031-17801-6_6:
+  formula: \mu(x)=\frac{\sum_{j=1}^{J}a_j(x)h_j\mu_j(x)}{\sum_{k=1}^{J}a_k(x)h_k},\quad \sigma^2(x)=\frac{\sum_{j=1}^{J}a_j^2(x)h_j^2\sigma_j^2}{\left(\sum_{k=1}^{J}a_k(x)h_k\right)^2}
+  note: §3.1，将各原型诱导的 GRFN 结合后得到输出 GRFN 的均值与方差公式，第 5–6 页。
+  preview_formula: \mu(x)=\frac{\sum_{j=1}^{J}a_j(x)h_j\mu_j(x)}{\sum_{k=1}^{J}a_k(x)h_k}
+  source: https://doi.org/10.1007/978-3-031-17801-6_6
+10.1007/978-3-032-41960-6_3:
+  formula: \widehat{\operatorname{Pl}}_{\tilde X}(A)=\frac{1}{N}\sum_{k=1}^{N}\Pi_{\tilde F_k}(A)
+  note: HAL 公开全文 §3 式 (3)，Algorithm 1 之后：从条件化乘积测度抽取 N 个解释并求模糊焦元可能性函数的样本均值；同一式还给出信念函数的对偶估计。
+  preview_formula: \widehat{\operatorname{Pl}}_{\tilde X}(A)=\frac{1}{N}\sum_{k=1}^{N}\Pi_{\tilde F_k}(A)
+  source: https://hal.science/hal-05853615v1/document
+10.1007/978-3-319-42337-1:
+  formula: \omega_x=(b,d,u,a),\quad b+d+u=1,\quad P(x)=b+au
+  note: 第 2 章的二项意见表示。书全文受限；本式据作者维护的 Subjective Logic Operators Demonstration 对第 2 章定义的可靠重述。
+  preview_formula: \omega_x=(b,d,u,a),\quad b+d+u=1,\quad P(x)=b+au
+  source: https://folk.universitetetioslo.no/josang/sl/Op.html
+10.1007/978-3-540-44792-4_11:
+  formula: E_m=-\sum_{A\subseteq X}m(A)\ln Pl(A)
+  note: §4 定理 5，第 299 页；Pl 是基本概率分配 m 对应的似然函数。
+  preview_formula: E_m=-\sum_{A\subseteq X}m(A)\ln Pl(A)
+  source: https://doi.org/10.1007/978-3-540-44792-4_11
+10.1007/978-3-540-44792-4_14:
+  formula: (m_1\cap m_2)(A)=\sum_{B\cap C=A}m_1(B)m_2(C),\quad  m(A)=\frac{(m_1\cap m_2)(A)}{1-(m_1\cap m_2)(\varnothing)}.
+  note: §2.1 式 (22)–(23)，第 379 页；先取随机集的交，再归一化空集质量。
+  preview_formula: (m_1\cap m_2)(A)=\sum_{B\cap C=A}m_1(B)m_2(C)
+  source: https://doi.org/10.1007/978-3-540-44792-4_14
+10.1007/978-3-540-44792-4_16:
+  formula: \operatorname{Bel}(A)=\sum_{B\subseteq A}m(B),\qquad \operatorname{Pl}(A)=1-\operatorname{Bel}(\bar A)
+  note: 核对同一论文的 AAAI-86 原版 §2.2“证据区间”段落；书香版记录对应其后续重印，该段没有公式编号。
+  preview_formula: \operatorname{Bel}(A)=\sum_{B\subseteq A}m(B),\quad \operatorname{Pl}(A)=1-\operatorname{Bel}(\bar A)
+  source: https://cdn.aaai.org/AAAI/1986/AAAI86-149.pdf
+10.1007/978-3-540-44792-4_17:
+  formula: m(p)=\kappa\sum_{p_1\wedge p_2=p}P\left(e_1(p_1)\cap e_2(p_2)\right)
+  note: §IV 的 additive combination formula，第 930 页；κ 使总质量归一。
+  preview_formula: m(p)=\kappa\sum_{p_1\wedge p_2=p}P\left(e_1(p_1)\cap e_2(p_2)\right)
+  source: https://doi.org/10.1007/978-3-540-44792-4_17
+10.1007/978-3-540-44792-4_2:
+  formula: \overline{P}(\Sigma)=\nu^n(\overline{R}_n(\Sigma)),\qquad \underline{P}(\Sigma)=\nu^n(\underline{R}_n(\Sigma))
+  note: §3 式 (6)，第 44 页；两个一致集分别收集与 Σ 中某个 θ 相容、以及与 Σ 外任何 θ 都不相容的样本。
+  preview_formula: \overline{P}(\Sigma)=\nu^n(\overline{R}_n(\Sigma)),\quad \underline{P}(\Sigma)=\nu^n(\underline{R}_n(\Sigma))
+  source: https://doi.org/10.1007/978-3-540-44792-4_2
+10.1007/978-3-540-44792-4_20:
+  formula: G\oplus H(c)=\sum_{\substack{a,b\\a^{\uparrow g\cup h}\cap b^{\uparrow g\cup h}=c}}G(a)H(b)
+  note: 原文 §5，式 (5.2)，把送往同一投影交集的局部质量相乘并求和。
+  preview_formula: G\oplus H(c)=\sum_{a^{\uparrow g\cup h}\cap b^{\uparrow g\cup h}=c}G(a)H(b)
+  source: https://doi.org/10.1007/978-3-540-44792-4_20
+10.1007/978-3-540-44792-4_21:
+  formula: Bel(B)=\sum_{A}m(A)\sum_i(\alpha_i-\alpha_{i-1})\inf_{x\in A_{\alpha_i}}\mu_B(x),\quad  Pls(B)=\sum_{A}m(A)\sum_i(\alpha_i-\alpha_{i-1})\sup_{x\in
+    A_{\alpha_i}}\mu_B(x).
+  note: §4.4 式 (10)，第 5 页；alpha 截集分解见同节定义 2。
+  preview_formula: Bel(B)=\sum_A m(A)\sum_i(\alpha_i-\alpha_{i-1})\inf_{x\in A_{\alpha_i}}\mu_B(x)
+  source: https://doi.org/10.1007/978-3-540-44792-4_21
+10.1007/978-3-540-44792-4_26:
+  formula: \operatorname{Sup}(H)=\sum_{\omega:\,\Gamma(\omega)\subseteq H}P(\{\omega\}),\qquad \operatorname{Pl}(H)=\sum_{\omega:\,\Gamma(\omega)\cap
+    H\ne\varnothing}P(\{\omega\})
+  note: 正文 hints 模型：证据假设空间上的子集值映射 Γ 给出每个假设所致的可能答案集，support 和 plausibility 分别是像集完整落入 H 或与 H 相交的概率。
+  preview_formula: \operatorname{Sup}(H)=P\{\Gamma\subseteq H\},\quad \operatorname{Pl}(H)=P\{\Gamma\cap H\ne\varnothing\}
+  source: https://doi.org/10.1007/978-3-540-44792-4_26
+10.1007/978-3-540-44792-4_27:
+  formula: e_k(\bar y_n)=\frac{d_{nk}\prod_{i\ne k}(1-d_{ni})}{1-d_{nk}\left[1-\prod_{i\ne k}(1-d_{ni})\right]},\qquad e_k(\bar
+    x)=C\prod_{n=1}^{N}e_k(\bar y_n)
+  note: §5 式 (6)–(8) 及紧随其后的组合式，第 687–688 页。
+  preview_formula: e_k(\bar x)=C\prod_{n=1}^{N}e_k(\bar y_n)
+  source: https://doi.org/10.1007/978-3-540-44792-4_27
+10.1007/978-3-540-44792-4_6:
+  formula: P(T)=1-\prod_{i=1}^{n}(1-p_i)
+  note: §4.4 式 (1)，第 142 页；论文将其概括为 Bernoulli 对若干纯论据的组合规则。
+  preview_formula: P(T)=1-\prod_{i=1}^{n}(1-p_i)
+  source: https://doi.org/10.1007/978-3-540-44792-4_6
+10.1007/978-3-540-44792-4_7:
+  formula: f=\mu\circ\rho,\qquad \rho(A\cap B)=\rho(A)\wedge\rho(B)
+  note: §3 的定义与定理 2，第 187–188 页；给出由概率代数上的交同态和测度表示信念函数。
+  preview_formula: f=\mu\circ\rho,\qquad \rho(A\cap B)=\rho(A)\wedge\rho(B)
+  source: https://doi.org/10.1007/978-3-540-44792-4_7
+10.1007/978-3-540-44792-4_8:
+  formula: m(A)=\frac{1}{1-K}\sum_{B\cap C=A}m_1(B)m_2(C),\quad K=\sum_{B\cap C=\varnothing}m_1(B)m_2(C)
+  note: §2.4“The Combination of Evidence”，正交和的定义；该文早期实现讨论重印了原始 IJCAI 论文。
+  preview_formula: m(A)=\frac{1}{1-K}\sum_{B\cap C=A}m_1(B)m_2(C)
+  source: https://www.ijcai.org/proceedings/1981/166
+10.1007/s10489-015-0661-2:
+  formula: m(A)=\frac{(1-m(\varnothing))\sum_{B\cap C=A}m_1(B)m_2(C)}{1-K},\quad K=\sum_{B\cap C=\varnothing}m_1(B)m_2(C),\quad
+    m(\varnothing)=m_1(\varnothing)m_2(\varnothing)
+  note: §3.2 式(20)–(23)。广义组合规则把空集保留为开放世界中的命题，并单独乘出组合后的空集质量。
+  preview_formula: m(A)=\frac{(1-m(\varnothing))\sum_{B\cap C=A}m_1(B)m_2(C)}{1-K}
+  source: https://doi.org/10.1007/s10489-015-0661-2
+10.1007/s10489-019-01617-y:
+  formula: M(C)=\frac{1}{1-K}\sum_{A\cap B=C}M_1(A)M_2(B),\quad K=\sum_{A\cap B=\varnothing}M_1(A)M_2(B)
+  note: 原文式 (30)–(31)，第 3–4 页；质量与冲突系数均为复数。
+  preview_formula: M(C)=\frac{1}{1-K}\sum_{A\cap B=C}M_1(A)M_2(B)
+  source: https://doi.org/10.1007/s10489-019-01617-y
+10.1007/s12665-015-4950-1:
+  formula: W_{C_{ij}}(D)=\frac{N(C_{ij}\cap D)/N(C_{ij})}{\left[N(D)-N(C_{ij}\cap D)\right]/\left[N(T)-N(C_{ij})\right]}
+  note: 原文第 2 节式 (2)，第 6 页；该权重用于计算式 (1) 的信念度。
+  preview_formula: W_{C_{ij}}(D)=\frac{N(C_{ij}\cap D)/N(C_{ij})}{[N(D)-N(C_{ij}\cap D)]/[N(T)-N(C_{ij})]}
+  source: https://ris.utwente.nl/ws/files/276906752/Pourghasemi_Kerle2016_Article_RandomForestsAndEvidentialBeli.pdf
+10.1016/0004-3702(87)90012-9:
+  formula: P(x\mid w_{\setminus x})=\alpha P(x\mid u_x) \prod_{j=1}^{m}P(y_j\mid f_j(x))
+  note: §3，定理 3.1，式 (2)，第 252 页；这是证据驱动随机模拟中对单个变量重采样的条件分布。
+  preview_formula: P(x\mid w_{\setminus x})=\alpha P(x\mid u_x) \prod_j P(y_j\mid f_j(x))
+  source: https://ftp.cs.ucla.edu/pub/stat_ser/R68.pdf
+10.1016/0004-3702(94)90026-4:
+  formula: \operatorname{BetP}(A)=\sum_{B\subseteq\Omega} \frac{|A\cap B|}{|B|}\frac{m(B)}{1-m(\varnothing)}
+  note: 二手核对：Smets 关于可传递信念模型决策规则的作者论文 §3 给出该 pignistic 变换；未取得 1994 年原文 PDF，因此不标原式号。
+  preview_formula: \operatorname{BetP}(A)=\sum_{B\subseteq\Omega} \frac{|A\cap B|}{|B|}\frac{m(B)}{1-m(\varnothing)}
+  source: https://iridia.ulb.ac.be/~psmets/nec_pigt.pdf
+10.1016/0022-247x(78)90161-0:
+  formula: \operatorname{Bel}(A)=\Pr\{X\subseteq A\},\qquad \operatorname{Pl}(A)=\Pr\{X\cap A\ne\varnothing\}
+  note: 原文用随机集 X 表示不精确信息的基本定义：事件 A 的信念是随机集完整落入 A 的概率，似然是与 A 相交的概率。
+  preview_formula: \operatorname{Bel}(A)=\Pr\{X\subseteq A\},\quad \operatorname{Pl}(A)=\Pr\{X\cap A\ne\varnothing\}
+  source: https://doi.org/10.1016/0022-247x(78)90161-0
+10.1016/0165-0114(78)90029-5:
+  formula: \pi_X(u)=\mu_F(u)
+  note: 核对作者所在伯克利分校存档的 1977 年技术报告前稿 §2 式 (2.10)：命题“X 是 F”所诱导的可能性分布等于 F 的隶属函数；当前记录是期刊正式发表版本。
+  preview_formula: \pi_X(u)=\mu_F(u)
+  source: https://www2.eecs.berkeley.edu/Pubs/TechRpts/1977/Archive/ERL-m-77-12.pdf
+10.1016/0167-6377(89)90010-2:
+  formula: V(f)=\sum_{B\in\mathcal{F}}\phi(B)V(m_{B},M_{B})
+  note: 原文未访问；据 Jaffray 1991 讨论稿式 (13) 对信念函数线性效用表示的回顾；第 229 页。
+  preview_formula: V(f)=\sum_{B\in\mathcal{F}}\phi(B)V(m_{B},M_{B})
+  source: https://personal.eur.nl/wakker/refs/pdf/jaffray1991.pdf
+10.1016/0888-613x(90)90015-t:
+  formula: \operatorname{Bel}_{\mathrm{out}}(A)\le\operatorname{Bel}(A)\le\operatorname{Bel}_{\mathrm{in}}(A),\qquad \operatorname{Pl}_{\mathrm{out}}(A)\ge\operatorname{Pl}(A)\ge\operatorname{Pl}_{\mathrm{in}}(A)
+  note: 摘要定义的一致近似上下界关系；正文进一步用嵌套焦元或模糊集构造最小外近似和最大内近似。
+  preview_formula: \mathrm{Bel}_{out}\leq\mathrm{Bel}\leq\mathrm{Bel}_{in},\quad \mathrm{Pl}_{in}\leq\mathrm{Pl}\leq\mathrm{Pl}_{out}
+  source: https://doi.org/10.1016/0888-613x(90)90015-t
+10.1016/j.artint.2006.05.002:
+  formula: m_1,m_2\ \mathrm{are\ in\ conflict}\iff m_{1\oplus2}(\varnothing)>\varepsilon\ \land\ \operatorname{difBetP}(m_1,m_2)>\varepsilon
+  note: §3.3，定义 10：只有组合冲突质量和最大投注承诺差都超过容忍阈值时，才定义为一对冲突信念函数。
+  preview_formula: m_1,m_2\ \mathrm{are\ in\ conflict}\iff m_{1\oplus2}(\varnothing)>\varepsilon\ \land\ \operatorname{difBetP}(m_1,m_2)>\varepsilon
+  source: https://pureadmin.qub.ac.uk/ws/files/383633/AIJ-paper.pdf
+10.1016/j.artint.2013.09.003:
+  formula: p_{\theta,e(2)}=\frac{\hat{m}_{\theta,e(2)}}{\sum_{D\subseteq\Theta}\hat{m}_{D,e(2)}},\quad \hat{m}_{\theta,e(2)}=(1-w_{2})m_{\theta,1}+(1-w_{1})m_{\theta,2}+\sum_{B\cap
+    C=\theta}m_{B,1}m_{C,2}
+  note: 原文 Theorem 2，式 (29)–(30)，用证据权重修正后归一化得到融合信念。
+  preview_formula: p_{\theta,e(2)}=\frac{\hat{m}_{\theta,e(2)}}{\sum_{D\subseteq\Theta}\hat{m}_{D,e(2)}}
+  source: https://doi.org/10.1016/j.artint.2013.09.003
+10.1016/j.cma.2006.10.049:
+  formula: C_{\mathrm{Pl},Y}=\left\{[y_i,1-\operatorname{Pl}_X(\{x_j:Y_j>y_i\})]:i=1,\ldots,n_s\right\}
+  note: 原文式 (2.39)，PDF 第 14 页；由样本映射估算累积似然函数。
+  preview_formula: C_{\mathrm{Pl},Y}=\left\{[y_i,1-\operatorname{Pl}_X(\{x_j:Y_j>y_i\})]\right\}_{i=1}^{n_s}
+  source: https://doi.org/10.1016/j.cma.2006.10.049
+10.1016/j.dss.2004.04.015:
+  formula: S_i=\sum_{j\ne i}\left(1-d_{\mathrm{J}}(m_i,m_j)\right),\quad w_i=\frac{S_i}{\sum_{k=1}^{n}S_k},\quad \bar m(A)=\sum_{i=1}^{n}w_i
+    m_i(A)
+  note: 可靠二手资料：PMC 开放论文《Conflicting evidence combination based on uncertainty measure and distance of evidence》清楚说明 Deng 等方法按证据距离计算支持度、归一化权重并加权平均后再用
+    Dempster 规则；原刊全文受访问控制，此处按该方法展开标准权重式。
+  preview_formula: S_i=\sum_{j\ne i}(1-d_{\mathrm{J}}(m_i,m_j)),\quad w_i=\frac{S_i}{\sum_k S_k}
+  source: https://pmc.ncbi.nlm.nih.gov/articles/PMC4967071/
+10.1016/j.ejor.2005.03.034:
+  formula: u^-(y)=\min_{\beta\in\mathcal F}\sum_{k=1}^{K}y_k\beta_k,\qquad u^+(y)=\max_{\beta\in\mathcal F}\sum_{k=1}^{K}y_k\beta_k
+  note: 原文为区间信念度构造两组非线性规划；可行信念分布集合 F 由区间约束和归一化约束给出，目标分别求期望效用的下界和上界。
+  preview_formula: u^-(y)=\min_{\beta\in\mathcal F}\sum_k y_k\beta_k,\qquad u^+(y)=\max_{\beta\in\mathcal F}\sum_k y_k\beta_k
+  source: https://doi.org/10.1016/j.ejor.2005.03.034
+10.1016/j.ejor.2010.03.032:
+  formula: R_{i,k}:(A_{k1},\ldots,A_{kM})\Rightarrow\{(D_{i,1},b_{i1,k}),\ldots,(D_{i,N},b_{iN,k})\}
+  note: §2，式 (6)：第 i 个信念规则库中的规则把环境条件映射为各隐藏状态转移动作的信念分布。
+  preview_formula: R_{i,k}:(A_{k1},\ldots,A_{kM})\Rightarrow\{(D_{i,1},b_{i1,k}),\ldots,(D_{i,N},b_{iN,k})\}
+  source: https://doi.org/10.1016/j.ejor.2010.03.032
+10.1016/j.ejor.2011.10.044:
+  formula: \omega_{k}=\frac{\theta_{k}\prod_{i=1}^{T_{k}}(\alpha_{i}^{k})^{\bar{\delta}_{ki}}}{\sum_{l=1}^{L}\theta_{l}\prod_{i=1}^{T_{l}}(\alpha_{i}^{l})^{\bar{\delta}_{li}}}
+  note: 原文 §3.2，式 (5)，第 566 页；以规则权重和归一化属性权重计算规则激活强度。
+  preview_formula: \omega_{k}=\frac{\theta_{k}\alpha_{k}}{\sum_{l=1}^{L}\theta_{l}\alpha_{l}}
+  source: https://doi.org/10.1016/j.ejor.2011.10.044
+10.1016/j.ejor.2015.05.042:
+  formula: R_j(e_i(a_l))=\frac{\sum_{k=1,\,k\ne j}^{T}S_{(0)(1)}^{jk}(e_i(a_l))\,R_k^{(0)}(e_i(a_l))}{T-1}
+  note: §3.1，定义 4 之后的式 (6)：讨论后，以其他成员的初始可靠度为权重聚合其相似度。
+  preview_formula: R_j(e_i(a_l))=\frac{\sum_{k=1,\,k\ne j}^{T}S_{(0)(1)}^{jk}(e_i(a_l))\,R_k^{(0)}(e_i(a_l))}{T-1}
+  source: https://web.archive.org/web/20200709032125id_/https://personalpages.manchester.ac.uk/staff/jian-bo.yang/JB%20Yang%20Journal_Papers/FuYangYang-EJOR-Expert_ER_Reliability_Final.pdf
+10.1016/j.engappai.2009.06.005:
+  formula: m_{1\ldots n}(A)=\sum_{B_1\cap\cdots\cap B_n=A}\prod_{i=1}^{n}m_i(B_i)
+  note: 原文式 (4)，第 8 页；这是用于池化各局部分类器信度的未归一化合取规则。
+  preview_formula: m_{1\ldots n}(A)=\sum_{B_1\cap\cdots\cap B_n=A}\prod_{i=1}^{n}m_i(B_i)
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/eaai09.pdf
+10.1016/j.engfailanal.2011.06.014:
+  formula: \operatorname{MVRPN}_n=E(\operatorname{RPN}_n) =\sum_q\operatorname{RPN}_{qn}P(\operatorname{RPN}_{qn})
+  note: §3.3，式 (21)，第 2089 页；把经证据组合得到的风险评分分布取期望，用期望风险优先数排序失效模式。
+  preview_formula: \operatorname{MVRPN}_n= \sum_q\operatorname{RPN}_{qn}P(\operatorname{RPN}_{qn})
+  source: https://www.relialab.org/Upload/files/01_03_FMEA%20D-S%20Theory_EFA_2011.pdf
+10.1016/j.fss.2020.12.004:
+  formula: \mathrm{Bel}_{\widetilde m}(A)=\sum_{i=1}^{f}m_i\min_{\theta\notin A}\left[1-\widetilde F_i(\theta)\right]
+  note: 原文 §3.1 式 (41)，第 17 页。
+  preview_formula: \mathrm{Bel}_{\widetilde m}(A)=\sum_{i=1}^{f}m_i\min_{\theta\notin A}[1-\widetilde F_i(\theta)]
+  source: https://doi.org/10.1016/j.fss.2020.12.004
+10.1016/j.ijar.2005.04.001:
+  formula: \operatorname{bel}^{I}([a,b])=\int_{a}^{b}\int_{x}^{b}f^{T}(x,y)\,dy\,dx
+  note: §3.2，定义 3.1，式 (1)：用区间焦元上的二元基本信念密度计算连续信念函数。
+  preview_formula: \operatorname{bel}^{I}([a,b])=\int_{a}^{b}\int_{x}^{b}f^{T}(x,y)\,dy\,dx
+  source: https://web.archive.org/web/20041208230839id_/http://iridia.ulb.ac.be:80/~psmets/Continuous.pdf
+10.1016/j.ijar.2005.06.008:
+  formula: p(x)=\frac{\operatorname{Pl}(\{x\})}{\sum_{y}\operatorname{Pl}(\{y\})}
+  note: 核对堪萨斯大学机构库保存的作者工作论文版 §3 式 (3.3)：从单点似然值构造规范化概率分布。
+  preview_formula: p(x)=\frac{\operatorname{Pl}(\{x\})}{\sum_{y}\operatorname{Pl}(\{y\})}
+  source: https://kuscholarworks.ku.edu/server/api/core/bitstreams/18ea7510-10c2-4522-bd41-6b8924e6f603/content
+10.1016/j.ijar.2007.01.005:
+  formula: \pi_{i}=\sum_{j=1}^{n}\min(p_{i},p_{j}),\qquad i=1,\ldots,n
+  note: 原文 §3，式 (4)，给出与 pignistic 概率相容且最不具体的可能分布。
+  preview_formula: \pi_{i}=\sum_{j=1}^{n}\min(p_{i},p_{j})
+  source: https://doi.org/10.1016/j.ijar.2007.01.005
+10.1016/j.ijar.2007.03.004:
+  formula: m_{1\oplus 2}(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)},\quad A\ne\varnothing
+  note: §2.6，Dempster–Shafer 组合：先对交集为 A 的质量对求和，再除去冲突质量并归一化。
+  preview_formula: m_{1\oplus 2}(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)},\quad A\ne\varnothing
+  source: https://www.stat.purdue.edu/~chuanhai/projects/DS/docs/07IJARfinal.pdf
+10.1016/j.ijar.2011.07.006:
+  formula: d_{\mathrm{BPA}}(m_1,m_2)=\sqrt{\frac12(\mathbf m_1-\mathbf m_2)^{\top}D(\mathbf m_1-\mathbf m_2)},\qquad D_{ij}=\frac{|A_i\cap
+    A_j|}{|A_i\cup A_j|}
+  note: 综述对 Jousselme–Grenier–Bossé 基本概率指派距离的定义；交集矩阵 D 使相交焦元比不相交焦元更接近。
+  preview_formula: d_{\mathrm{BPA}}(m_1,m_2)=\sqrt{\frac12(\mathbf m_1-\mathbf m_2)^{\top}D(\mathbf m_1-\mathbf m_2)}
+  source: https://doi.org/10.1016/j.ijar.2011.07.006
+10.1016/j.ijar.2011.10.002:
+  formula: \operatorname{Pl}_C(X)=\sum_{A\in\mathrm{Cov}(C)}\frac{|(A)_1|}{\sum_{Y\in\mathrm{Cov}(C)}|(Y)_1|}\sup_{y\in U}(A(y)\wedge
+    X(y))
+  note: 机构库全文 §3.1 定理 3.1 的模糊覆盖诱导似然度公式；分子是核 A 的支撑基数，分母对覆盖中的所有核求和。
+  preview_formula: \operatorname{Pl}_C(X)=\sum_{A\in\mathrm{Cov}(C)}\frac{|(A)_1|}{\sum_Y |(Y)_1|}\sup_{y\in U}(A(y)\wedge
+    X(y))
+  source: https://miat.inrae.fr/GMDPtoolbox/pub/Forsell_IJAR12.pdf
+10.1016/j.ijar.2017.10.010:
+  formula: H(m)=-\sum_{x\in X}\mathrm{Pl}_m^P(x)\log\mathrm{Pl}_m^P(x)+\sum_{a\in 2^X}m(a)\log|a|
+  note: 作者接受稿第 5 节式 (41)。
+  preview_formula: H(m)=-\sum_x\mathrm{Pl}_m^P(x)\log\mathrm{Pl}_m^P(x)+\sum_a m(a)\log|a|
+  source: https://library.utia.cas.cz/separaty/2017/MTR/jirousek-0481470.pdf
+10.1016/j.ijar.2018.09.001:
+  formula: r_{BPA}(m_1,m_2)=\frac{\sum_{A,B}m_1(A)m_2(B)\frac{|A\cap B|}{|A\cup B|}}{\sqrt{\left[\sum_{A,C}m_1(A)m_1(C)\frac{|A\cap
+    C|}{|A\cup C|}\right]\left[\sum_{B,D}m_2(B)m_2(D)\frac{|B\cap D|}{|B\cup D|}\right]}}
+  note: 原文定义 3.2 式 (12)–(13)，其中 c 按式 (13) 定义；本地文本第 7–8 页。
+  preview_formula: r_{BPA}(m_1,m_2)=\frac{c(m_1,m_2)}{\sqrt{c(m_1,m_1)c(m_2,m_2)}}
+  source: https://doi.org/10.1016/j.ijar.2018.09.001
+10.1016/j.ijar.2019.03.009:
+  formula: U(\mu)=\sum_{\varnothing\neq A\subseteq C}\mu(A)u(\underline{c}_A,\overline{c}_A)
+  note: 原文式 (40)，第 22 页；综述将支配公理下的该简化判据归于 Jaffray。
+  preview_formula: U(\mu)=\sum_{\varnothing\neq A\subseteq C}\mu(A)u(\underline{c}_A,\overline{c}_A)
+  source: https://doi.org/10.1016/j.ijar.2019.03.009
+10.1016/j.inffus.2006.04.003:
+  formula: f_{12}(X)=\sum_{A\cap B=X}m_1(A)m_2(B)
+  note: 引言，式 (1)：各种组合规则共有的未分配冲突前的合取质量。
+  preview_formula: f_{12}(X)=\sum_{A\cap B=X}m_1(A)m_2(B)
+  source: https://web.archive.org/web/20060516043155id_/http://iridia.ulb.ac.be:80/~psmets/Combi_Confl.pdf
+10.1016/j.inffus.2006.08.001:
+  formula: '{}^{\alpha}m_Y^{\Omega}(A)=\sum_{B\subseteq A}{}^{\alpha}G(A,B)\,m_S^{\Omega}(B)'
+  note: §3.2，命题 1，式 (20)；式 (21) 给出上下文折扣的系数 ^{\alpha}G(A,B)。
+  preview_formula: '{}^{\alpha}m_Y^{\Omega}(A)=\sum_{B\subseteq A}{}^{\alpha}G(A,B)\,m_S^{\Omega}(B)'
+  source: https://davidmercier.fr/articles/2007_contextualDiscounting_IF.pdf
+10.1016/j.inffus.2018.04.003:
+  formula: \mathrm{GBJS}_{\omega}(m_{1},\ldots,m_{k})=H\!\left(\sum_{j=1}^{k}\omega_{j}m_{j}\right)-\sum_{j=1}^{k}\omega_{j}H(m_{j})
+  note: 原文 Definition 3.1，式 (13)，给出多证据的广义信念 Jensen–Shannon 散度。
+  preview_formula: \mathrm{GBJS}_{\omega}=H\!\left(\sum_{j=1}^{k}\omega_{j}m_{j}\right)-\sum_{j=1}^{k}\omega_{j}H(m_{j})
+  source: https://doi.org/10.1016/j.inffus.2018.04.003
+10.1016/j.ins.2019.11.022:
+  formula: RB(m_1,m_2)=\frac{\sqrt{B(m_1,m_1)+B(m_2,m_2)-2B(m_1,m_2)}}{2}
+  note: 作者预印本 §3.3 定义 3.3 式 (14)；其中 B 是式 (12) 的信念散度。正式版全文未公开访问，本式据作者预印本核对。
+  preview_formula: RB(m_1,m_2)=\frac{\sqrt{B(m_1,m_1)+B(m_2,m_2)-2B(m_1,m_2)}}{2}
+  source: https://vixra.org/pdf/1901.0361v1.pdf
+10.1016/j.ins.2021.05.011:
+  formula: L(\theta)=\frac{2}{n(n-1)}\sum_{i<j}\left(\kappa_{ij}(\theta)-\varphi(\delta_{ij})\right)^2
+  note: 原文 §3.1 式 (9)；目标由相同对象对的质量冲突拟合转换后的相异度。
+  preview_formula: L(\theta)=\frac{2}{n(n-1)}\sum_{i<j}[\kappa_{ij}(\theta)-\varphi(\delta_{ij})]^2
+  source: https://doi.org/10.1016/j.ins.2021.05.011
+10.1016/j.knosys.2019.03.030:
+  formula: m=\mathop{\bigoplus}_{k=1}^{K} \left((w_k^{+}\{\theta_k\})\oplus(w_k^{-}\{\theta_k\})\right)
+  note: §3.2.3，命题 1，式 (31)，第 12 页；分类器输出质量函数等价于支持与反对各类别的初等质量函数的正交和。
+  preview_formula: m=\mathop{\bigoplus}_{k=1}^{K} \left((w_k^{+}\{\theta_k\})\oplus(w_k^{-}\{\theta_k\})\right)
+  source: https://doi.org/10.1016/j.knosys.2019.03.030
+10.1016/j.neucom.2021.03.066:
+  formula: L_{\nu}(x)=-\sum_{k=1}^{M}\left[y_{k}\log E_{\nu}(f_{\omega_{k}})+(1-y_{k})\log\left(1-E_{\nu}(f_{\omega_{k}})\right)\right]
+  note: 原文 §3.3，式 (15a)；y_k=1 当且仅当 ω_k 是真实类别，用期望信念计算二分类交叉熵。
+  preview_formula: L_{\nu}(x)=-\sum_{k=1}^{M}\left[y_{k}\log E_{\nu}(f_{\omega_{k}})+(1-y_{k})\log(1-E_{\nu}(f_{\omega_{k}}))\right]
+  source: https://doi.org/10.1016/j.neucom.2021.03.066
+10.1016/j.patcog.2021.108498:
+  formula: \mathbb{E}[\mu]=\gamma,\quad \mathbb{E}[\sigma^2]=\frac{\beta}{\alpha-1},\quad \operatorname{Var}[\mu]=\frac{\beta}{v(\alpha-1)}
+  note: 接受稿式 (5)，第 13 页；三项依次给出视差预测、偶然不确定度和认知不确定度。
+  preview_formula: \mathbb{E}[\mu]=\gamma,\quad \mathbb{E}[\sigma^2]=\frac{\beta}{\alpha-1},\quad \operatorname{Var}[\mu]=\frac{\beta}{v(\alpha-1)}
+  source: https://eprints.whiterose.ac.uk/id/eprint/181424/7/PR_D_21_00894_R2_WRR.pdf
+10.1016/j.ress.2004.03.017:
+  formula: \operatorname{Bel}_Y(E)=\sum_{A:\,g(A)\subseteq E}m(A),\qquad \operatorname{Pl}_Y(E)=\sum_{A:\,g(A)\cap E\ne\varnothing}m(A)
+  note: 正文的证据传播定义：输入焦元 A 经确定性设计模型 g 映为 g(A)，再按像集与输出事件 E 的包含或相交关系累计输出信念与似然。
+  preview_formula: \operatorname{Bel}_Y(E)=\sum_{g(A)\subseteq E}m(A),\quad \operatorname{Pl}_Y(E)=\sum_{g(A)\cap E\ne\varnothing}m(A)
+  source: https://doi.org/10.1016/j.ress.2004.03.017
+10.1016/j.ress.2014.12.011:
+  formula: \operatorname{Bel}(G)\le P_r\le\operatorname{Pl}(G)
+  note: §2，式 (10)，第 42 页；在给定焦元上的极限状态函数取值后，用信度与似真度夹逼结构可靠度。
+  preview_formula: \operatorname{Bel}(G)\le P_r\le\operatorname{Pl}(G)
+  source: https://www.sfu.ca/~gwa5/pdf/2015_12.pdf
+10.1016/s0020-7373(89)80032-x:
+  formula: m^{\mathrm{RelPl}}(x_{i})=\frac{Pl(x_{i})}{\sum_{x_{j}\in\Omega}Pl(x_{j})}
+  note: Burger 2010（HAL hal-00458697）§II 对 Voorbraak (1989) 相对似然近似的回顾。
+  preview_formula: m^{\mathrm{RelPl}}(x_{i})=\frac{Pl(x_{i})}{\sum_{x_{j}\in\Omega}Pl(x_{j})}
+  source: https://hal.science/hal-00458697
+10.1016/s0167-9236(99)00084-6:
+  formula: \bar m(A)=\frac{1}{n}\sum_{i=1}^{n}m_i(A)
+  note: 二手核对：后续综述 Universality and Unicity of the DSmT Fusion Rules 的 §7 明确转述 Murphy 的统计平均规则；这里只取平均质量这一步，未核对 Murphy 原文。
+  preview_formula: \bar m(A)=\frac{1}{n}\sum_{i=1}^{n}m_i(A)
+  source: https://arxiv.org/pdf/cs/0410033
+10.1016/s0377-2217(99)00441-5:
+  formula: u_{\min}(a_{l})=\sum_{n=2}^{N}\beta_{n}(a_{l})u(H_{n})+(\beta_{1}(a_{l})+\beta_{H}(a_{l}))u(H_{1}),\quad u_{\max}(a_{l})=\sum_{n=1}^{N-1}\beta_{n}(a_{l})u(H_{n})+(\beta_{N}(a_{l})+\beta_{H}(a_{l}))u(H_{N})
+  note: 原文 §2.2，式 (18)–(21)，把未分配信念分别置于最差和最差以上等级，得到不完整评价的效用区间。
+  preview_formula: u_{\min}(a_{l})=\sum_{n=2}^{N}\beta_{n}u(H_{n})+(\beta_{1}+\beta_{H})u(H_{1})
+  source: https://doi.org/10.1016/s0377-2217(99)00441-5
+10.1016/s1566-2535(02)00053-2:
+  formula: m(A)=m_{c}(A)+w(A,m)m(\varnothing),\qquad \sum_{A}w(A,m)=1
+  note: 原文 §3.1，式 (16)–(18)，把冲突质量按权重回投到各焦元。
+  preview_formula: m(A)=m_{c}(A)+w(A,m)m(\varnothing)
+  source: https://doi.org/10.1016/s1566-2535(02)00053-2
+10.1021/acscentsci.1c00546:
+  formula: \mathcal L(x)=\mathcal L_{\mathrm{NLL}}(x)+\lambda\mathcal L_{\mathrm{REG}}(x)
+  note: 原文印刷页 1359 右栏“Evidential learning methods”段的无编号总损失式，PDF 第 4 页；通过 NLM 的 PMC 开放全文数据集核对。
+  preview_formula: \mathcal L(x)=\mathcal L_{\mathrm{NLL}}(x)+\lambda\mathcal L_{\mathrm{REG}}(x)
+  source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8393200/
+10.1080/01621459.2012.747960:
+  formula: pl_x(A)=1-bel_x(A^c)=P_S\{\Theta_x(S)\not\subseteq A^c\mid\Theta_x(S)\neq\varnothing\}
+  note: 原文式 (2.11)，第 7 页。
+  preview_formula: pl_x(A)=1-bel_x(A^c)=P_S\{\Theta_x(S)\not\subseteq A^c\mid\Theta_x(S)\neq\varnothing\}
+  source: https://doi.org/10.1080/01621459.2012.747960
+10.1080/03081079208945033:
+  formula: F(x_1,\ldots,x_s)=\sum_{i=1}^{s}w_i x_{(i)},\qquad \sum_{i=1}^{s}w_i=1
+  note: '可靠二手资料：综述《Decision-Making with Belief Functions: a Review》第 5–6 页式 (6)–(8) 整理了 Yager 的 OWA 决策判据；原刊全文受访问控制。'
+  preview_formula: F(x_1,\ldots,x_s)=\sum_{i=1}^{s}w_i x_{(i)},\qquad \sum_i w_i=1
+  source: https://doi.org/10.1016/j.ijar.2019.03.009
+10.1080/03610926.2023.2173975:
+  formula: H_{\mathrm{RPS}}(\mathcal{M})=-\sum_{i=1}^{N}\sum_{j=1}^{P(N,i)}\mathcal{M}(A_{ij})\log\frac{\mathcal{M}(A_{ij})}{F(i)-1},\quad
+    F(i)=\sum_{k=0}^{i}\frac{i!}{(i-k)!}
+  note: 正式版全文受限；RPS 熵的定义据同一作者的开放预印本 arXiv:2203.11941 §2.4 定义 2.6 式 (8) 核对，该预印本明确将其归于本文所介绍的 RPS 熵。
+  preview_formula: H_{\mathrm{RPS}}(\mathcal{M})=-\sum_{i,j}\mathcal{M}(A_{ij})\log\frac{\mathcal{M}(A_{ij})}{F(i)-1}
+  source: https://arxiv.org/html/2203.11941v1
+10.1080/13658816.2011.577745:
+  formula: m(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)}
+  note: 原文多源决策融合步骤；各土地覆盖分类图的基本概率值按 Dempster 规则逐层合成。
+  preview_formula: m(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)}
+  source: https://doi.org/10.1080/13658816.2011.577745
+10.1109/21.259681:
+  formula: m_{n}^{I}(r+1)=K^{I}(r+1)\left[m_{n}^{I}(r)m_{n,r+1}^{I}+m_{\Theta}^{I}(r)m_{n,r+1}^{I}+m_{n}^{I}(r)m_{\Theta,r+1}^{I}\right],\quad
+    K^{I}(r+1)=\left[1-\sum_{t=1}^{N}\sum_{\substack{j=1\\j\ne t}}^{N}m_{t}^{I}(r)m_{j,r+1}^{I}\right]^{-1}
+  note: 原文 §III.C，式 (28a)–(28d)，给出部分组合的递归证据推理规则。
+  preview_formula: m_{n}^{I}(r+1)=K^{I}(r+1)\left[m_{n}^{I}(r)m_{n,r+1}^{I}+m_{\Theta}^{I}(r)m_{n,r+1}^{I}+m_{n}^{I}(r)m_{\Theta,r+1}^{I}\right]
+  source: https://doi.org/10.1109/21.259681
+10.1109/21.376493:
+  formula: m_q^s(\{C_q\})=1-\prod_{x_i\in\Phi_q^s} \left(1-\alpha_0\varphi_q(d_{s,i})\right)
+  note: §3，式 (29)，第 2088 页；把近邻距离转换为支持其类别的证据后，按类别组合近邻 BBA。
+  preview_formula: m_q^s(\{C_q\})=1-\prod_{x_i\in\Phi_q^s} \left(1-\alpha_0\varphi_q(d_{s,i})\right)
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/smc95.pdf
+10.1109/34.55104:
+  formula: m_{12}(A)=\sum_{B\cap C=A}m_1(B)m_2(C)
+  note: 原文证据组合公理部分；TBM 的合取组合不把冲突质量归一化，空集上的质量可继续保留。
+  preview_formula: m_{12}(A)=\sum_{B\cap C=A}m_1(B)m_2(C)
+  source: https://doi.org/10.1109/34.55104
+10.1109/iccv48922.2021.01310:
+  formula: \mathcal L=\mathcal L_{\mathrm{EDL}}+w_1\mathcal L_{\mathrm{EUC}}+w_2\mathcal L_{\mathrm{CED}}
+  note: arXiv:2107.10161v2 附录式 (14)，汇总证据深度学习、均匀性校准和证据置信度去偏三项。
+  preview_formula: \mathcal L=\mathcal L_{\mathrm{EDL}}+w_1\mathcal L_{\mathrm{EUC}}+w_2\mathcal L_{\mathrm{CED}}
+  source: https://arxiv.org/pdf/2107.10161
+10.1109/icif.2007.4408007:
+  formula: m_{\mathrm{Mix}}(X)=\sum_{A\cup B=X}\delta_1m_1(A)m_2(B)+\sum_{A\cap B=X}\delta_2m_1(A)m_2(B)
+  note: 原文式 (17)，第 3 页。
+  preview_formula: m_{\mathrm{Mix}}(X)=\sum_{A\cup B=X}\delta_1m_1(A)m_2(B)+\sum_{A\cap B=X}\delta_2m_1(A)m_2(B)
+  source: https://doi.org/10.1109/icif.2007.4408007
+10.1109/ific.2000.862713:
+  formula: m_{12}(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)}
+  note: 摘要及 §1 将 Dempster 组合规则作为可转移信度模型的数据融合核心；此处为标准二证据形式。
+  preview_formula: m_{12}(A)=\frac{\sum_{B\cap C=A}m_1(B)m_2(C)}{1-\sum_{B\cap C=\varnothing}m_1(B)m_2(C)}
+  source: https://iridia.ulb.ac.be/~psmets/Data-Fusion.pdf
+10.1109/mex.1986.4306979:
+  formula: \operatorname{Bel}_{i\to y}=\left(\bigoplus_{x\in N(i)\setminus\{y\}}\operatorname{Bel}_{x\to i}\oplus\operatorname{Bel}_{i}\right)_{\Phi_y}
+  note: 原文第 49 页局部传播算法的消息更新式（图 9 上方正文，无公式编号）：节点组合除目标邻居外的所有消息与本地信念函数，再投影到目标节点的划分。
+  preview_formula: \operatorname{Bel}_{i\to y}=\left(\bigoplus_{x\ne y}\operatorname{Bel}_{x\to i}\oplus\operatorname{Bel}_{i}\right)_{\Phi_y}
+  source: https://pshenoy.ku.edu/sites/pshenoy/files/documents/fullyaccessible/IEEEExpert86.pdf
+10.1109/tbme.2022.3187703:
+  formula: \hat y_t=\gamma,\quad u_t^a=\sqrt{\frac{\beta}{\alpha-1}},\quad u_t^e=\sqrt{\frac{\beta}{\lambda(\alpha-1)}}
+  note: 接受稿式 (14)，第 5 页；三项依次给出血糖预测、偶然不确定度和认知不确定度。
+  preview_formula: \hat y_t=\gamma,\quad u_t^a=\sqrt{\frac{\beta}{\alpha-1}},\quad u_t^e=\sqrt{\frac{\beta}{\lambda(\alpha-1)}}
+  source: https://discovery.ucl.ac.uk/id/eprint/10152256/1/Personalized_Blood_Glucose_Prediction_for_Type_1_Diabetes_Using_Evidential_Deep_Learning_and_Meta-Learning.pdf
+10.1109/tfuzz.2017.2718483:
+  formula: \widehat{\lambda}=\arg\min_{\lambda\in[0,1]^n} \sum_{k=1}^{K}d_J\left(\mathop{\bigoplus}_{l=1}^{n} \lambda_l m_l^k,T^k\right)
+  note: §III-A，式 (6)，第 4 页；以组合证据与训练真值的 Jousselme 距离之和最小来学习各分类器权重。
+  preview_formula: \widehat{\lambda}=\arg\min_{\lambda\in[0,1]^n} \sum_k d_J\left(\mathop{\bigoplus}_{l=1}^{n}\lambda_l m_l^k,T^k\right)
+  source: https://hal.science/hal-01588701v1/file/FinalVersion.pdf
+10.1109/tkde.2011.201:
+  formula: Q(\theta,\theta^{(q)})=\sum_{x\in\Omega_X}\frac{\log L(\theta;x)\,p_X(x;\theta^{(q)})\,\mathrm{pl}(x)}{L(\theta^{(q)};\mathrm{pl})}
+  note: HAL 接受稿 §4.2 式 (28)，第 6 页。
+  preview_formula: Q(\theta,\theta^{(q)})=\sum_x\frac{\log L(\theta;x)\,p_X(x;\theta^{(q)})\,\mathrm{pl}(x)}{L(\theta^{(q)};\mathrm{pl})}
+  source: https://hal.science/hal-00804343/document
+10.1109/tpami.2022.3171983:
+  formula: b_k=\frac{b_k^{(1)}b_k^{(2)}+b_k^{(1)}u^{(2)}+b_k^{(2)}u^{(1)}}{1-C},\qquad u=\frac{u^{(1)}u^{(2)}}{1-C},\qquad
+    C=\sum_{i\ne j}b_i^{(1)}b_j^{(2)}
+  note: §3 定义 3.1，式 (4)；联合不确定质量见同式。
+  preview_formula: b_k=\frac{b_k^{(1)}b_k^{(2)}+b_k^{(1)}u^{(2)}+b_k^{(2)}u^{(1)}}{1-C},\quad C=\sum_{i\ne j}b_i^{(1)}b_j^{(2)}
+  source: https://doi.org/10.1109/tpami.2022.3171983
+10.1109/tsmca.2002.802746:
+  formula: m_{n,I(i+1)}=K_{I(i+1)}\left[m_{n,I(i)}m_{n,i+1}+m_{H,I(i)}m_{n,i+1}+m_{n,I(i)}m_{H,i+1}\right],\quad K_{I(i+1)}=\left[1-\sum_{t=1}^{N}\sum_{\substack{j=1\\j\ne
+    t}}^{N}m_{t,I(i)}m_{j,i+1}\right]^{-1}
+  note: 原文 §III.G，式 (24a) 与 (24e)，是递归更新各评价等级质量并处理未分配质量的 ER 核心式。
+  preview_formula: m_{n,I(i+1)}=K_{I(i+1)}\left[m_{n,I(i)}m_{n,i+1}+m_{H,I(i)}m_{n,i+1}+m_{n,I(i)}m_{H,i+1}\right]
+  source: https://doi.org/10.1109/tsmca.2002.802746
+10.1109/tsmca.2005.853483:
+  formula: \operatorname{AM}(m)=-\sum_{x\in X}\operatorname{BetP}_m(x)\log_2\operatorname{BetP}_m(x)
+  note: 二手核对：后续论文 Zhou 与 Tang（Entropy 2018, 20, 864）的 §2.3 定义 4、式 (4) 给出该模糊度定义，并引用 Jousselme 等；BetP_m 为信念函数的 pignistic 概率变换，未核对
+    Jousselme 原文。
+  preview_formula: \operatorname{AM}(m)=-\sum_{x\in X}\operatorname{BetP}_m(x)\log_2\operatorname{BetP}_m(x)
+  source: https://pdfs.semanticscholar.org/cde4/ab115c9e13bbacc8b22ed479fa91846d1917.pdf
+10.1109/tsmcb.2002.806496:
+  formula: J(M,a,b)=\frac{1}{C}\sum_{i<j}\frac{(aK_{ij}+b-d_{ij})^2}{d_{ij}}+\lambda\sum_{i=1}^{n}H_i,\quad C=\sum_{i<j}d_{ij}
+  note: 作者主页开放全文 Appendix A“Calculation of the stress function”式 (39)，其中 C 由紧随的式 (42) 定义；这是 EVCLUS 用于学习可信度矩阵的应力目标。
+  preview_formula: J=\frac{1}{C}\sum_{i<j}\frac{(aK_{ij}+b-d_{ij})^2}{d_{ij}}+\lambda\sum_i H_i
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/evclus.pdf
+10.1109/tsmcb.2003.817056:
+  formula: m_i^\alpha(A)=\alpha m_i(A)\ (A\ne\Theta),\qquad m_i^\alpha(\Theta)=1-\alpha+\alpha m_i(\Theta)
+  note: 原文用 TBM 折扣衡量传感器可靠性：α 是保留的信道可靠性，被折扣掉的质量转入全集 Θ；后续以打折后 pignistic 概率与观测频率的差距选择 α。
+  preview_formula: m_i^\alpha(A)=\alpha m_i(A),\quad m_i^\alpha(\Theta)=1-\alpha+\alpha m_i(\Theta)
+  source: https://doi.org/10.1109/tsmcb.2003.817056
+10.1109/tsmcb.2006.877795:
+  formula: m^{\Omega}\{c\}[L]=\bigcap_{i=1}^{I}m^{\Omega}\{c\}[e_i]
+  note: 作者稿 §5.2 接续式 (33) 的合取式（无编号），第 22 页；各案例信念质量 $m^{\Omega}\{c\}[e_i]$ 由 §5.1 的广义贝叶斯定理给出。
+  preview_formula: m^{\Omega}\{c\}[L]=\bigcap_{i=1}^{I}m^{\Omega}\{c\}[e_i]
+  source: https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/revues/denoeux_smets_gbt.pdf
+10.1111/j.2517-6161.1968.tb00722.x:
+  formula: T^{*}=\{x:\Gamma x\cap T\ne\varnothing\},\quad T_{*}=\{x:\varnothing\ne\Gamma x\subseteq T\},\quad P^{*}(T)=\frac{\mu(T^{*})}{\mu(S^{*})},\quad
+    P_{*}(T)=\frac{\mu(T_{*})}{\mu(S^{*})}
+  note: §1，式 (1)–(2)，第 208–209 页；多值映射及上下概率的基本模型，定义见同段。
+  preview_formula: P^{*}(T)=\frac{\mu(T^{*})}{\mu(S^{*})},\qquad P_{*}(T)=\frac{\mu(T_{*})}{\mu(S^{*})}
+  source: https://www.stat.purdue.edu/~chuanhai/projects/DS/docs/68RSS.pdf
+10.1142/9789814261302_0033:
+  formula: N(Q)=\sum_{s:\,A_s\subseteq Q}p_s,\qquad \Pi(Q)=\sum_{s:\,A_s\cap Q\ne\varnothing}p_s
+  note: 原刊第87页式(3)。证据表示为颗粒分布 {(A_s,p_s)}，Q 的下界 N 是完整落入 Q 的质量，上界 Π 是与 Q 相交的质量。
+  preview_formula: N(Q)=\sum_{A_s\subseteq Q}p_s,\qquad \Pi(Q)=\sum_{A_s\cap Q\ne\varnothing}p_s
+  source: https://doi.org/10.1609/aimag.v7i2.542
+10.1145/3503161.3547922:
+  formula: b_{ij}=\frac{e_{ij}}{L_i},\quad u_i=\frac{K}{L_i},\quad L_i=\sum_{k=1}^{K}(e_{ik}+1)
+  note: 原文 §3.2 式 (4)，第 4 页。
+  preview_formula: b_{ij}=\frac{e_{ij}}{L_i},\quad u_i=\frac{K}{L_i}
+  source: https://xlearning-lab.com/assets/2022-ACMMM-Deep-Evidential-Learning-with-Noisy-Correspondence-for-Cross-modal-Retrieval.pdf
+10.1515/9780691214696:
+  formula: \operatorname{Bel}(A)=\sum_{B\subseteq A}m(B)
+  note: 第2章“Belief Functions”对信念测度的基本定义：事件 A 的信念等于其所有子集焦元的质量之和。
+  preview_formula: \operatorname{Bel}(A)=\sum_{B\subseteq A}m(B)
+  source: https://doi.org/10.1515/9780691214696
+10.15837/ijccc.2022.1.4542:
+  formula: M_R(A)=\frac{\sum_{\operatorname{RI}(B,C)=A}M_1(B)M_2(C)}{\sum_{\operatorname{RI}(B,C)\ne\varnothing}M_1(B)M_2(C)},\quad
+    A\ne\varnothing
+  note: 原文式 (15)–(16)，第 6 页；RI 表示置换事件的右交，分母是同一归一化系数的展开。
+  preview_formula: M_R(A)=\frac{\sum_{\operatorname{RI}(B,C)=A}M_1(B)M_2(C)}{\sum_{\operatorname{RI}(B,C)\ne\varnothing}M_1(B)M_2(C)}
+  source: https://univagora.ro/jour/index.php/ijccc/article/download/4542/1760
+10.1613/jair.1026:
+  formula: m_n(\{\theta_k\})=\frac{\exp(-\|w_{kn}-y_n\|^2)} {\sum_{j=1}^{K}\exp(-\|w_{jn}-y_n\|^2)+g_n},\qquad m_n(\Theta)=\frac{g_n}{\sum_{j=1}^{K}\exp(-\|w_{jn}-y_n\|^2)+g_n}
+  note: §4，式 (6)–(8)，第 339 页；由优化后的参考向量与类别无关的不确定质量生成各分类器的 BBA。
+  preview_formula: m_n(\{\theta_k\})=\frac{\exp(-\|w_{kn}-y_n\|^2)} {\sum_j\exp(-\|w_{jn}-y_n\|^2)+g_n}
+  source: https://doi.org/10.1613/jair.1026
+10.2308/tar-9605305885:
+  formula: AR_{tF}=IR_F APR_F\left[1-\prod_A(1-AR_A)\right],\qquad AR_A=IR_A APR_A\left[1-\prod_O(1-AR_{AO})\right]
+  note: 第20页式(19)–(20)。AR 为重大错报的似然，IR、APR 分别为固有风险和分析程序风险；账户风险 AR_A 再按审计目标组合，体现树状证据结构。
+  preview_formula: AR_{tF}=IR_F APR_F\left[1-\prod_A(1-AR_A)\right]
+  source: https://www.glennshafer.com/assets/downloads/articles/article47.pdf
+10.2753/mis0742-1222220405:
+  formula: \mathrm{Risk}_{\mathrm{ISS}}=\operatorname{Pl}(\neg S)=1-\operatorname{Bel}(S)
+  note: 作者接受稿第 11 页“Definition of Information Systems Security Risk”：风险定义为信息不安全的似然，并结合附录 A 的 Pl(A)=1-Bel(~A) 得到该式。
+  preview_formula: \mathrm{Risk}_{\mathrm{ISS}}=\operatorname{Pl}(\neg S)=1-\operatorname{Bel}(S)
+  source: https://doi.org/10.2753/mis0742-1222220405
+10.3390/math8010142:
+  formula: D_{\mathrm{JS}}(m_1,m_2)=\frac{1}{2}\left[D_{\mathrm{SD}}\left(m_1,\frac{m_1+m_2}{2}\right)+D_{\mathrm{SD}}\left(m_2,\frac{m_1+m_2}{2}\right)\right]
+  note: 原文式 (18)，第 7 页；把改进的基概率指派散度代入勾股模糊集。
+  preview_formula: D_{\mathrm{JS}}(m_1,m_2)=\frac{1}{2}\left[D_{\mathrm{SD}}\left(m_1,\frac{m_1+m_2}{2}\right)+D_{\mathrm{SD}}\left(m_2,\frac{m_1+m_2}{2}\right)\right]
+  source: https://doi.org/10.3390/math8010142
+10.3390/rs11131589:
+  formula: \lambda(T_p)_{E_{ij}}=\frac{N(L\cap E_{ij})/N(L)}{\left[N(E_{ij})-N(L\cap E_{ij})\right]/\left[N(A)-N(L)\right]}
+  note: §3.2.1，式 (4)：从洪灾点与各因子类别的像素计数计算证据比，再由式 (5) 归一化得到信度。
+  preview_formula: \lambda(T_p)_{E_{ij}}=\frac{N(L\cap E_{ij})/N(L)}{\left[N(E_{ij})-N(L\cap E_{ij})\right]/\left[N(A)-N(L)\right]}
+  source: https://doi.org/10.3390/rs11131589
+10.3390/s110201345:
+  formula: m_{i,j}(A)=m^{D}_{i,j}(A)\oplus\frac{1}{l}\sum_{n=1}^{l}\Delta m^{k_{n}}_{i,j}(A)
+  note: 原文 §4.2.2，式 (21)，把直接信任与经相似度修正的间接信任融合。
+  preview_formula: m_{i,j}(A)=m^{D}_{i,j}(A)\oplus\frac{1}{l}\sum_{n=1}^{l}\Delta m^{k_{n}}_{i,j}(A)
+  source: https://doi.org/10.3390/s110201345
+10.48550/arXiv.0903.0279:
+  formula: m_{\mathrm{PCR5}}(X)=m_{12}(X)+\sum_{\substack{Y\ne X\\X\cap Y=\varnothing}}\left[\frac{m_1(X)^2m_2(Y)}{m_1(X)+m_2(Y)}+\frac{m_2(X)^2m_1(Y)}{m_2(X)+m_1(Y)}\right]
+  note: 原文 §3.1 式 (15)。
+  preview_formula: m_{\mathrm{PCR5}}(X)=m_{12}(X)+\sum_{Y\ne X,\,X\cap Y=\varnothing}\left[\frac{m_1(X)^2m_2(Y)}{m_1(X)+m_2(Y)}+\frac{m_2(X)^2m_1(Y)}{m_2(X)+m_1(Y)}\right]
+  source: https://arxiv.org/abs/0903.0279
+10.48550/arXiv.1301.6741:
+  formula: BetP(x)=\sum_{A\subseteq\Omega,\ x\in A}\frac{1}{1-m(\varnothing)}\frac{m(A)}{|A|}
+  note: §2.3，转移信度模型中的 pignistic 变换定义（PDF 第 3 页）。
+  preview_formula: BetP(x)=\sum_{A\ni x}\frac{m(A)}{(1-m(\varnothing))|A|}
+  source: https://arxiv.org/abs/1301.6741
+10.48550/arXiv.1304.1119:
+  formula: \mathrm{Bel}(A\mid B)=\frac{\mathrm{Bel}(A\cap B)}{\mathrm{Bel}(A\cap B)+\mathrm{Pl}(A\cap B)}
+  note: Theorem 2.2，第 319 页。
+  preview_formula: \mathrm{Bel}(A\mid B)=\frac{\mathrm{Bel}(A\cap B)}{\mathrm{Bel}(A\cap B)+\mathrm{Pl}(A\cap B)}
+  source: https://arxiv.org/abs/1304.1119
+10.48550/arXiv.1304.1122:
+  formula: f_G(t)=\sum_{s:(s,t)\in E(G)}f(s)
+  note: 原文 §1 Definition 1；图 G 所确定的 Möbius 变换。
+  preview_formula: f_G(t)=\sum_{s:(s,t)\in E(G)}f(s)
+  source: https://arxiv.org/abs/1304.1122
+10.48550/arXiv.1405.3175:
+  formula: D(A)=\frac{\sum_{B\cap C=A}D_1^\varepsilon(B)D_2^\varepsilon(C)}{1-k},\quad D_i^\varepsilon(A)=(1-\varepsilon)D_i(A)\
+    (A\ne\Theta),\quad D_i^\varepsilon(\Theta)=(1-\varepsilon)D_i(\Theta)+\varepsilon
+  note: §3.2 式(21)–(23)。先用非互斥系数 ε 折扣 D 数，再按交集合成；k 是所有交集为空的质量。
+  preview_formula: D(A)=\frac{\sum_{B\cap C=A}D_1^\varepsilon(B)D_2^\varepsilon(C)}{1-k}
+  source: https://arxiv.org/abs/1405.3175
+10.52202/079017-3424:
+  formula: p^{\star}(\pi\mid x)=\frac{p(\pi)\exp\left(\nu\,\mathbb{E}_{p(y\mid x)}[\log p(y\mid\pi)]\right)}{\int p(\pi')\exp\left(\nu\,\mathbb{E}_{p(y\mid
+    x)}[\log p(y\mid\pi')]\right)\,d\pi'}
+  note: Theorem 5.1 式 (7)，第 5 页。
+  preview_formula: p^{\star}(\pi\mid x)=\frac{p(\pi)\exp(\nu\,\mathbb{E}_{p(y\mid x)}[\log p(y\mid\pi)])}{\int p(\pi')\exp(\nu\,\mathbb{E}_{p(y\mid
+    x)}[\log p(y\mid\pi')])\,d\pi'}
+  source: https://doi.org/10.52202/079017-3424

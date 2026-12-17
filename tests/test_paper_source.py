@@ -174,6 +174,24 @@ def test_unreachable_address() -> None:
         assert context.return_value.wrap_socket.call_args.kwargs["server_hostname"] == "arxiv.org"
 
 
+def test_tls_minimum_version() -> None:
+    """验证 TLS 握手至少要求 TLS 1.2，包括仍运行 Python 3.9 的环境。
+
+    Returns:
+        None: 检查传给包装套接字的 SSLContext 最低版本。
+
+    Examples:
+        >>> test_tls_minimum_version()
+    """
+    addresses = [(0, 0, 0, "", ("1.1.1.1", 443))]
+    client = source._PublicHTTPS("arxiv.org", timeout=12)
+    with patch.object(source.socket, "getaddrinfo", return_value=addresses), patch.object(
+        source.socket, "create_connection", return_value=MagicMock()
+    ), patch.object(source.ssl, "create_default_context") as context:
+        client.connect()
+        assert context.return_value.minimum_version == source.ssl.TLSVersion.TLSv1_2
+
+
 def test_arxiv_redirect_and_limit() -> None:
     """旧编号保留版本，接受刚好达到上限的 PDF。
 
