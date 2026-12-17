@@ -13,24 +13,24 @@
 
 [查看用法 · 追查并列位置产生的多条结果][usage-dstz.element.permutation.order_code_intersection.swap_key_value]
 
-**Args**
+**参数**
 
 - input_dict (dict): 公共元素到非负整数位置码的映射，可为空。
 
-**Returns**
+**返回值**
 
 dict: 新字典，键是原字典的值，值是由原字典的键组成的列表。
 
-**Raises**
+**异常**
 
 - TypeError: 位置码不可哈希。
 
-**References**
+**参考资料**
 
 `dstz/element/permutation.py @ v0.0.8` 中 `order_code_intersection` 的分组步骤。
 通过外层函数观察两个元素同属位置码 1 时的候选顺序。
 
-**Examples**
+**示例**
 
 ```pycon
 >>> from dstz.element.permutation import order_code_intersection

@@ -1,5 +1,7 @@
 "use strict";
 
+const T = window.DSTZGalleryText || ((source) => source);
+const numberLocale = window.DSTZGalleryLocale || "zh-CN";
 const {safeExternalUrl, safeVisualNodes, setHref} = window.DSTZUrl;
 const search = document.querySelector("input[type=search]");
 const year = document.querySelector("#year");
@@ -38,6 +40,12 @@ const methodSubtitle = subtitle.textContent;
 const methodHint = search.placeholder;
 let library;
 let matches = [];
+let syncingLocation = false;
+
+function replaceLocation(hash) {
+  history.replaceState(null, "", hash);
+  window.DSTZSyncLanguageLinks?.();
+}
 
 function normalize(text) {
   return text.toLowerCase().normalize("NFKD")
@@ -85,10 +93,10 @@ function addElement(parent, tag, text, className) {
 
 function addPaperLabels(parent, paper) {
   if (!Object.keys(paper.tags).length) {
-    addElement(parent, "small", "待归类", "venue");
+    addElement(parent, "small", T("待归类"), "venue");
     return;
   }
-  for (const [kind, title] of [["technique", "技术"], ["problem", "问题"]]) {
+  for (const [kind, title] of [["technique", T("技术")], ["problem", T("问题")]]) {
     const keys = Object.keys(paper.tags).filter(key => catalog[key].kind === kind);
     if (!keys.length) continue;
     const group = addElement(parent, "div", "", `label-list ${kind}`);
@@ -97,7 +105,7 @@ function addPaperLabels(parent, paper) {
       const link = addElement(group, "a", catalog[key].name);
       if (labelNames.has(key)) {
         setHref(link, `#map/paper/${key}/${encodeURIComponent(paper.citation)}`);
-        link.title = "查看论文脉络";
+        link.title = T("查看论文脉络");
       } else {
         const technique = papers.hidden ? "" : paperLabel.value;
         const problem = papers.hidden ? "" : paperProblem.value;
@@ -105,7 +113,7 @@ function addPaperLabels(parent, paper) {
           ? `#papers/${encodeURIComponent(technique)}/${encodeURIComponent(key)}`
           : `#papers/${encodeURIComponent(key)}/${encodeURIComponent(problem)}`;
         setHref(link, path);
-        link.title = `筛选${title}`;
+        link.title = T("筛选{kind}", {kind: title});
       }
     }
   }
@@ -114,7 +122,8 @@ function addPaperLabels(parent, paper) {
 function paperTitle(paper) {
   const published = methodsById.get(paper.module)?.year;
   if (paper.source === "arXiv" && published && published !== paper.year) {
-    return `${paper.title}（${paper.year} 预印本，${published} 发表）`;
+    return T("{title}（{year} 预印本，{published} 发表）",
+      {title: paper.title, year: paper.year, published});
   }
   return paper.title;
 }
@@ -128,16 +137,19 @@ function showMore() {
     addElement(citation, "span", ` · ${paper.venue || paper.publisher || paper.source}`, "venue");
     if (paper.cited_by != null) {
       const count = addElement(citation, "span",
-        ` · 引用 ${paper.cited_by.toLocaleString("zh-CN")}`, "quoted");
-      count.title = `${paper.citation_source || "引用统计"}，统计于 ${paper.cited_at || "未知日期"}`;
+        T(" · 引用 {count}", {count: paper.cited_by.toLocaleString(numberLocale)}), "quoted");
+      const source = paper.citation_source || T("引用统计");
+      const date = paper.cited_at || T("未知日期");
+      count.title = T("{source}，统计于 {date}", {source, date});
     }
     if (paper.ccf) {
       const badge = addElement(citation, "span", `CCF ${paper.ccf}`, `ccf ccf-${paper.ccf.toLowerCase()}`);
-      badge.title = `中国计算机学会推荐目录 ${paper.ccf_type || "会议或期刊"} ${paper.ccf} 类`;
+      badge.title = T("中国计算机学会推荐目录 {type} {rank} 类",
+        {type: T(paper.ccf_type || "会议或期刊"), rank: paper.ccf});
     }
     if (paper.versions?.length) {
       const versions = addElement(citation, "span",
-        ` · 另有 ${paper.versions.length} 个版本`, "versions");
+        T(" · 另有 {count} 个版本", {count: paper.versions.length}), "versions");
       versions.title = paper.versions
         .map(version => version.doi ? `DOI:${version.doi}` : `arXiv:${version.arxiv}`).join("\n");
     }
@@ -145,16 +157,19 @@ function showMore() {
     addElement(citation, "p", paper.authors.join(" · "));
     addPaperLabels(citation, paper);
     const links = addElement(row, "div", "", "links");
-    if (paper.module) addElement(links, "button", "方法详情").dataset.open = paper.module;
-    if (paper.repository) setHref(addElement(links, "a", "代码仓库 ↗"), paper.repository);
+    if (paper.module) addElement(links, "button", T("方法详情")).dataset.open = paper.module;
+    if (paper.repository) setHref(addElement(links, "a", T("代码仓库 ↗")), paper.repository);
     if (paper.arxiv) {
-      setHref(addElement(links, "a", "PDF ↗"), paper.url.replace("/abs/", "/pdf/"));
+      setHref(addElement(links, "a", T("PDF ↗")), paper.url.replace("/abs/", "/pdf/"));
     } else {
-      setHref(addElement(links, "a", "原文 ↗"), paper.url);
+      setHref(addElement(links, "a", T("原文 ↗")), paper.url);
     }
     const id = `doi-${paperList.childElementCount}`;
     if (paper.doi || paper.arxiv) {
-      addElement(links, "button", "复制 DOI", "copy").dataset.copy = id;
+      const label = "DOI";
+      const copyButton = addElement(links, "button", T("复制 {label}", {label}), "copy");
+      copyButton.dataset.copy = id;
+      copyButton.dataset.copyLabel = label;
     }
     addElement(links, "span", paper.citation, "identifier").id = id;
   }
@@ -196,7 +211,7 @@ function filter() {
       : Number(right.dataset.citations) - Number(left.dataset.citations));
     wallGrid.append(...sorted);
   }
-  document.querySelector("#count").textContent = `${count} 篇论文`;
+  document.querySelector("#count").textContent = T("{count} 篇论文", {count});
   empty.hidden = count !== 0;
 }
 
@@ -237,7 +252,7 @@ function showSimilar(parent, tag, paper) {
   const shared = item => Object.keys(item.tags).filter(value => Object.hasOwn(paper.tags, value)).length;
   related.sort((a, b) => shared(b) - shared(a));
   const list = addElement(parent, "div", "", "similar-papers");
-  addElement(list, "strong", "同标签论文");
+  addElement(list, "strong", T("同标签论文"));
   for (const item of related.slice(0, 3)) {
     const row = addElement(list, "div");
     addElement(row, "time", item.year);
@@ -273,10 +288,13 @@ function inspectLabel(container, tag) {
 }
 
 function showTrail(container, tag, paper) {
+  const template = document.getElementById(`trail-${tag}`);
+  if (!template) return false;
   container.dataset.center = tag;
   container.dataset.citation = paper?.citation || "";
-  container.replaceChildren(document.getElementById(`trail-${tag}`).content.cloneNode(true));
+  container.replaceChildren(template.content.cloneNode(true));
   inspectLabel(container, tag);
+  return true;
 }
 
 function focusMap(key, tag, citation) {
@@ -286,20 +304,27 @@ function focusMap(key, tag, citation) {
 function showMethodTrail(key, tag) {
   loadIndex();
   const {dialog, tags} = methodsById.get(key);
-  const active = tag || tags[0];
+  const active = tags.includes(tag) ? tag : tags[0];
+  if (!active) return "";
+  dialog.dataset.activeTag = active;
   for (const button of dialog.querySelectorAll("[data-label]")) {
     button.setAttribute("aria-pressed", String(button.dataset.label === active));
   }
   setHref(dialog.querySelector(".map-link"), `#map/label/${encodeURIComponent(active)}`);
   showTrail(dialog.querySelector(".lineage"), active, library.find(item => item.module === key));
+  return active;
 }
 
-function openMethod(key, part, tag) {
+function openMethod(key, part, tag, updateLocation = true) {
   const dialog = methodsById.get(key)?.dialog;
-  if (!dialog) return;
+  if (!dialog) {
+    window.DSTZGalleryDialogState?.clear("method", key);
+    return;
+  }
   const previous = document.querySelector("dialog[data-key][open]");
   if (previous && previous !== dialog) previous.close();
-  if (!dialog.open || tag) showMethodTrail(key, tag);
+  let activeTag = dialog.dataset.activeTag;
+  if (!dialog.open || tag) activeTag = showMethodTrail(key, tag);
   if (!dialog.open) dialog.showModal();
   const frame = dialog.querySelector("iframe");
   if (frame && !frame.hasAttribute("src")) {
@@ -308,11 +333,18 @@ function openMethod(key, part, tag) {
   }
   const section = [...dialog.querySelectorAll("[data-part]")].find(el => el.dataset.part === part);
   dialog.scrollTop = section ? section.offsetTop - dialog.querySelector(".jump-bar").offsetHeight - 15 : 0;
+  if (updateLocation) {
+    window.DSTZGalleryDialogState?.write({method: key, part, tag: activeTag});
+  }
 }
 
-function openPaper(id) {
+function openPaper(id, updateLocation = true) {
   const paper = wallData.get(id) || wallByCitation.get(id);
-  if (!paper) return;
+  if (!paper) {
+    window.DSTZGalleryDialogState?.clear("paper", id);
+    return;
+  }
+  const paperKey = wallData.has(id) ? id : paper.id;
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   const panel = paperDialog.querySelector(".paper-detail");
   panel.replaceChildren();
@@ -324,7 +356,8 @@ function openPaper(id) {
   addElement(header, "p", `${paper.authors_text} · ${paper.year}${paper.venue ? ` · ${paper.venue}` : ""}`, "paper-detail-byline");
   if (paper.ccf) {
     addElement(header, "span", `CCF ${paper.ccf}`,
-      `ccf ccf-${paper.ccf.toLowerCase()}`).title = `中国计算机学会推荐目录 ${paper.ccf_type || "会议或期刊"} ${paper.ccf} 类`;
+      `ccf ccf-${paper.ccf.toLowerCase()}`).title = T("中国计算机学会推荐目录 {type} {rank} 类",
+      {type: T(paper.ccf_type || "会议或期刊"), rank: paper.ccf});
   }
   const figure = addElement(panel, "figure", "", "paper-detail-visual");
   const preview = addElement(figure, "div", "", `paper-detail-preview visual-${paper.visual.kind}`);
@@ -332,45 +365,54 @@ function openPaper(id) {
   attachVisualFallback(preview, paper.visual, false);
   const caption = addElement(figure, "figcaption");
   if (paper.visual.source) {
-    setHref(addElement(caption, "a", `${paper.visual.label || "图片出处"} ↗`), paper.visual.source);
+    const label = paper.visual.label || T("图片出处");
+    setHref(addElement(caption, "a", T("{label} ↗", {label})), paper.visual.source);
     addElement(caption, "span", paper.visual.caption || "");
   } else {
-    addElement(caption, "span", paper.visual.label || "自动封面");
-    if (paper.visual.caption) addElement(caption, "span", ` · ${paper.visual.caption}`);
+    addElement(caption, "span", paper.visual.label || T("自动封面"));
+    if (paper.visual.caption) addElement(caption, "span", T(" · {caption}", {caption: paper.visual.caption}));
   }
   const stats = addElement(panel, "dl", "", "paper-detail-stats");
-  addElement(addElement(stats, "div"), "dt", "引用量");
-  const citation = addElement(stats.lastElementChild, "dd", paper.stats.count == null ? "待统计" : paper.stats.count.toLocaleString("zh-CN"));
+  addElement(addElement(stats, "div"), "dt", T("引用量"));
+  const citation = addElement(stats.lastElementChild, "dd",
+    paper.stats.count == null ? T("待统计") : paper.stats.count.toLocaleString(numberLocale));
   if (paper.stats.source || paper.stats.date) {
-    citation.append(` · ${paper.stats.source || "引用统计"}${paper.stats.date ? `，${paper.stats.date}` : ""}`);
+    const source = paper.stats.source || T("引用统计");
+    citation.append(paper.stats.date
+      ? T(" · {source}，{date}", {source, date: paper.stats.date})
+      : T(" · {source}", {source}));
   }
-  addElement(addElement(stats, "div"), "dt", "论文标识");
+  addElement(addElement(stats, "div"), "dt", T("论文标识"));
   addElement(stats.lastElementChild, "dd", paper.identifier);
   if (paper.tags.length) {
     const section = addElement(panel, "section", "", "paper-detail-section");
-    addElement(section, "h3", "研究与技术标签");
+    addElement(section, "h3", T("研究与技术标签"));
     const tags = addElement(section, "div", "", "detail-tags");
     for (const tag of paper.tags) setHref(addElement(tags, "a", tag.name), tag.link);
   }
   if (paper.keywords.length) {
     const section = addElement(panel, "section", "", "paper-detail-section");
-    addElement(section, "h3", "关键词");
+    addElement(section, "h3", T("关键词"));
     addElement(section, "p", paper.keywords.join(" · "), "paper-keywords");
   }
   const links = addElement(panel, "div", "", "paper-detail-actions");
-  setHref(addElement(links, "a", "论文原文 ↗"), paper.original_url);
-  if (paper.pdf_url) setHref(addElement(links, "a", "PDF ↗"), paper.pdf_url);
-  if (paper.repository) setHref(addElement(links, "a", "代码仓库 ↗"), paper.repository);
-  if (paper.method) addElement(links, "button", "方法详情").dataset.open = paper.method;
-  setHref(addElement(links, "a", "论文脉络 ↗"), paper.map_url);
-  const libraryLink = addElement(links, "a", "在论文库中查看 ↗");
+  setHref(addElement(links, "a", T("论文原文 ↗")), paper.original_url);
+  if (paper.pdf_url) setHref(addElement(links, "a", T("PDF ↗")), paper.pdf_url);
+  if (paper.repository) setHref(addElement(links, "a", T("代码仓库 ↗")), paper.repository);
+  if (paper.method) addElement(links, "button", T("方法详情")).dataset.open = paper.method;
+  setHref(addElement(links, "a", T("论文脉络 ↗")), paper.map_url);
+  const libraryLink = addElement(links, "a", T("在论文库中查看 ↗"));
   setHref(libraryLink, `#papers/search/${encodeURIComponent(paper.citation)}`);
   const identifier = addElement(links, "span", paper.identifier, "identifier");
   identifier.id = "paper-dialog-identifier";
-  const copyButton = addElement(links, "button", `复制 ${paper.identifier_label}`, "copy");
+  const copyButton = addElement(links, "button",
+    T("复制 {label}", {label: paper.identifier_label}), "copy");
   copyButton.dataset.copy = identifier.id;
+  copyButton.dataset.copyLabel = paper.identifier_label;
   addElement(panel, "div", "", "notice");
+  paperDialog.dataset.key = paperKey;
   paperDialog.showModal();
+  if (updateLocation) window.DSTZGalleryDialogState?.write({paper: paperKey});
 }
 
 function showSection() {
@@ -396,16 +438,18 @@ function showSection() {
   document.querySelector(".updated").hidden = !recent;
   empty.hidden = true;
   if (map) {
-    document.querySelector("h1").textContent = "论文脉络";
-    subtitle.textContent = "整张知识图谱：拖动、缩放、搜索，或点选标签与论文查看相关工作和公式。";
+    document.querySelector("h1").textContent = T("论文脉络");
+    subtitle.textContent = T("整张知识图谱：拖动、缩放、搜索，或点选标签与论文查看相关工作和公式。");
     mountGraph();
     focusMap(key, tag, citation);
     return;
   }
   if (recent) loadIndex();
-  document.querySelector("h1").textContent = recent ? "论文库" : "证据理论论文墙";
-  subtitle.textContent = recent ? "每日检索 arXiv、Crossref、OpenAlex 与 Semantic Scholar，默认按引用次数排序。" : methodSubtitle;
-  search.placeholder = recent ? "搜索技术、问题、论文、作者、刊物或编号" : methodHint;
+  document.querySelector("h1").textContent = recent ? T("论文库") : T("证据理论论文墙");
+  subtitle.textContent = recent
+    ? T("每日检索 arXiv、Crossref、OpenAlex 与 Semantic Scholar，默认按引用次数排序。")
+    : methodSubtitle;
+  search.placeholder = recent ? T("搜索技术、问题、论文、作者、刊物或编号") : methodHint;
   const availableYears = recent
     ? [...new Set(library.map(row => row.year))].map(value => new Option(value))
     : [...new Set(wallCards.map(card => card.dataset.year).filter(Boolean))].sort().reverse().map(value => new Option(value));
@@ -417,7 +461,11 @@ function showSection() {
   } else {
     resetWall();
   }
-  if (section === "#method") openMethod(key);
+  if (section === "#method") {
+    const state = window.DSTZGalleryDialogState?.read();
+    if (state?.method === key) openMethod(key, state.part, state.tag);
+    else openMethod(key);
+  }
 }
 let noticeTimer;
 function notify(message) {
@@ -428,11 +476,24 @@ function notify(message) {
   noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2400);
 }
 
+function copyLabel(button) {
+  if (button.dataset.copyLabel) return button.dataset.copyLabel;
+  const target = button.dataset.copy || "";
+  if (target.startsWith("code-")) return T("代码");
+  if (target.startsWith("implementation-")) return T("实现");
+  if (target.startsWith("install-")) return T("命令");
+  if (target.endsWith("-identifier")) {
+    return wallData.get(target.slice(0, -"-identifier".length))?.identifier_label || "";
+  }
+  return "";
+}
+
 async function copy(button) {
   const source = document.getElementById(button.dataset.copy);
   try {
     await navigator.clipboard.writeText(source.textContent);
-    notify(`${button.textContent.slice(2)}已复制`);
+    const label = copyLabel(button);
+    notify(label ? T("{label}已复制", {label}) : T("已复制"));
   } catch {
     // 拒绝剪贴板权限时保留选区，让用户仍能手动复制。
     const dialog = source.closest("dialog");
@@ -440,7 +501,7 @@ async function copy(button) {
     source.classList.add("selectable");
     const selection = window.getSelection();
     selection.selectAllChildren(source);
-    notify("已选中内容，请手动复制");
+    notify(T("已选中内容，请手动复制"));
   }
 }
 
@@ -450,14 +511,14 @@ paperSort.addEventListener("change", filter);
 for (const select of [paperLabel, paperProblem]) {
   select.addEventListener("change", () => {
     const hash = `#papers/${paperLabel.value}/${paperProblem.value}`.replace(/\/+$/, "");
-    history.replaceState(null, "", hash);
+    replaceLocation(hash);
     filter();
   });
 }
 more.addEventListener("click", showMore);
 empty.querySelector("button").addEventListener("click", () => {
   if (!papers.hidden) {
-    history.replaceState(null, "", "#papers");
+    replaceLocation("#papers");
     resetFilters();
   } else {
     resetWall();
@@ -510,12 +571,12 @@ function imageFallback(image) {
   const zoom = image.closest(".zoom");
   if (zoom) {
     const link = zoom.closest("figure").querySelector("figcaption a").cloneNode(true);
-    link.textContent = "在原文中查看图片 ↗";
+    link.textContent = T("在原文中查看图片 ↗");
     zoom.replaceWith(link);
     return;
   }
   const preview = image.closest(".preview");
-  if (preview) preview.textContent = "查看原文图号与解读 ↗";
+  if (preview) preview.textContent = T("查看原文图号与解读 ↗");
 }
 function attachVisualFallback(holder, visual, includeTag) {
   const image = holder.querySelector("img");
@@ -540,12 +601,42 @@ for (const card of wallCards) {
 }
 for (const dialog of document.querySelectorAll("dialog[data-key]")) {
   dialog.addEventListener("close", () => {
-    if (location.hash === `#method/${dialog.dataset.key}`) {
-      history.replaceState(null, "", "#methods");
+    if (!dialog.open && !syncingLocation) {
+      if (location.hash === `#method/${dialog.dataset.key}`) {
+        replaceLocation("#methods");
+      }
+      window.DSTZGalleryDialogState?.clear("method", dialog.dataset.key);
     }
   });
 }
-window.addEventListener("hashchange", showSection);
+paperDialog.addEventListener("close", () => {
+  if (!paperDialog.open && !syncingLocation) {
+    window.DSTZGalleryDialogState?.clear("paper", paperDialog.dataset.key);
+  }
+});
+function restoreDialogState() {
+  const state = window.DSTZGalleryDialogState?.read();
+  if (state?.paper && !paperDialog.open) openPaper(state.paper, false);
+  else if (state?.method && !methodsById.get(state.method)?.dialog.open) {
+    openMethod(state.method, state.part, state.tag, false);
+  }
+}
+
+function syncFromLocation() {
+  syncingLocation = true;
+  try {
+    showSection();
+    restoreDialogState();
+  } finally {
+    syncingLocation = false;
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  window.DSTZSyncLanguageLinks?.();
+  syncFromLocation();
+});
+window.addEventListener("popstate", syncFromLocation);
 let graphController = null;
 function mountGraph() {
   if (graphController || !window.DSTZGraph) return;
@@ -557,4 +648,5 @@ function mountGraph() {
     openLibrary: hash => { location.hash = hash; },
   });
 }
-showSection();
+window.DSTZSyncLanguageLinks?.();
+syncFromLocation();

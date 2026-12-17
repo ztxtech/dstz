@@ -1,12 +1,15 @@
 {% extends "_base/module.html.jinja" %}
 
 {% block summary scoped %}
+  {% set strings = config.extra.dstz_strings %}
   {% if config.extra.submodules %}
     {{ config.extra.submodules|convert_markdown(heading_level, html_id) }}
   {% endif %}
   {% set members = [] %}
-  {% for kind, group in (("属性", module.attributes), ("类型别名", module.type_aliases),
-                         ("类", module.classes), ("函数", module.functions)) %}
+  {% for kind, group in ((strings.attributes, module.attributes),
+                         (strings.type_aliases, module.type_aliases),
+                         (strings.classes, module.classes),
+                         (strings.functions, module.functions)) %}
     {% for member in group|filter_objects(
         filters=config.filters, members_list=config.members, keep_no_docstrings=config.show_if_no_docstring
       )|order_members(config.members_order, config.members) %}
@@ -16,12 +19,13 @@
     {% endfor %}
   {% endfor %}
   {% if members %}
+    {% set member_count = members|length %}
     {% if config.extra.submodules %}
       <details>
-        <summary>可从 <code>{{ module.path }}</code> 直接导入的成员（{{ members|length }}）</summary>
+        <summary>{{ strings.direct_imports.replace("{module}", module.path).replace("{count}", member_count|string) }}</summary>
     {% endif %}
-    <table aria-label="成员概览">
-      <thead><tr><th>成员</th><th>类型</th><th>用途</th></tr></thead>
+    <table aria-label="{{ strings.member_overview }}">
+      <thead><tr><th>{{ strings.members }}</th><th>{{ strings.kind }}</th><th>{{ strings.purpose }}</th></tr></thead>
       <tbody>
         {% for kind, member in members %}
           <tr>

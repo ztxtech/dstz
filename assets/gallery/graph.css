@@ -86,9 +86,10 @@
 .dg-legend { position: absolute; bottom: 12px; left: 12px; z-index: 3; display: grid; grid-template-columns: repeat(2, auto); gap: 5px 14px; max-width: calc(100% - 100px); padding: 9px 11px; color: #53627a; background: rgb(255 255 255 / 94%); border: 1px solid #d7e0ec; border-radius: 10px; box-shadow: 0 4px 13px rgb(28 51 91 / 7%); font-size: 11px; }
 .dg-legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .dg-dot, .dg-line-sample { display: inline-block; flex: none; width: 9px; height: 9px; background: var(--dg-blue); border-radius: 50%; }
-.dg-dot.is-docs { background: var(--dg-teal); }
-.dg-dot.is-method { background: var(--dg-amber); }
-.dg-dot.is-rule { background: var(--dg-violet); }
+.dg-dot.is-top-10 { background: #1f49a8; }
+.dg-dot.is-top-20 { background: #315fc0; }
+.dg-dot.is-top-50 { background: #5379c7; }
+.dg-dot.is-top-200 { background: #7896c4; }
 .dg-dot.is-other { width: 7px; height: 7px; background: #8190a7; }
 .dg-line-sample { width: 22px; height: 0; background: none; border-top: 2px solid #7185ad; border-radius: 0; }
 .dg-line-sample.is-similar { border-top-style: dashed; border-color: var(--dg-violet); }

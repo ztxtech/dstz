@@ -47,6 +47,35 @@ nav a[aria-current="page"]::after {
 }
 .docs { margin-left: auto; }
 .repo, .docs { font-size: 14px; }
+.language-menu { position: relative; margin-left: -14px; font-size: 14px; }
+.language-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 72px;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+.language-menu summary::-webkit-details-marker { display: none; }
+.language-menu summary::after { content: "⌄"; color: #71819a; }
+.language-menu[open] summary { color: var(--blue); }
+.language-menu-list {
+  position: absolute;
+  z-index: 40;
+  top: 58px;
+  right: 0;
+  display: grid;
+  min-width: 152px;
+  padding: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: 0 12px 32px #14284d1a;
+}
+.language-menu-list a { padding: 8px 10px; border-radius: 7px; line-height: 1.35; }
+.language-menu-list a[aria-current="page"] { color: var(--blue); background: #eef3ff; }
+.language-menu-list a[aria-current="page"]::after { content: none; }
 
 .hero { position: relative; padding: 54px 0 48px; }
 .intro { width: 53%; position: relative; z-index: 1; }
@@ -206,9 +235,6 @@ h2 button { text-align: left; }
 .paper-badges { display: flex; gap: 5px; flex-wrap: wrap; min-height: 20px; margin-bottom: 8px; }
 .paper-badge { padding: 2px 7px; border-radius: 5px; color: #405477; background: #eef2f8; font-size: 11px; font-weight: 650; }
 .badge-rank { color: #87520f; background: #fff2d8; }
-.badge-docs { color: #0b6d64; background: #e1f5f0; }
-.badge-rule { color: #653aa2; background: #f0e8fb; }
-.badge-method { color: #2e55ae; background: #e7eeff; }
 .paper-card h2 { min-height: 44px; margin: 0 0 7px; font-size: 17px; line-height: 1.3; }
 .paper-card h2 button { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .paper-authors { color: #566a88; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -489,6 +515,9 @@ summary { cursor: pointer; font-size: 14px; }
   .wrap { width: 92%; }
   nav { gap: 18px; height: 62px; font-size: 14px; }
   nav a { line-height: 62px; }
+  .language-menu { margin-left: -8px; }
+  .language-menu summary { height: 62px; }
+  .language-menu-list { top: 50px; }
   .brand { font-size: 21px; margin: 0; gap: 8px; }
   .mark { width: 32px; height: 32px; }
   .repo span, .docs span, kbd { display: none; }

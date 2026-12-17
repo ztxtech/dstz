@@ -1,5 +1,6 @@
 """检查项目站可复制示例、题录更新和公开页面的内容。"""
 
+import ast
 import html
 import json
 import re
@@ -20,6 +21,7 @@ pytest.importorskip("jinja2")
 pytest.importorskip("pygments")
 
 from scripts import build_gallery as gallery
+from scripts import gallery_i18n as site_i18n
 
 
 def test_examples(tmp_path: Path) -> None:
@@ -60,19 +62,27 @@ def test_examples(tmp_path: Path) -> None:
     sitemap = ET.parse(tmp_path / "sitemap.xml")
     urls = [item.text for item in sitemap.findall(".//{*}loc")]
     api_urls = {homepage + method["api_path"].split("#")[0] for method in methods}
-    assert sorted(urls) == sorted(api_urls | {homepage})
+    homepages = {homepage + config["path"] for config in site_i18n.LOCALES.values()}
+    assert sorted(urls) == sorted(api_urls | homepages)
     assert "&lt;b&gt;Graph&lt;/b&gt;" in page and "A &amp; B" in page
     assert "https://arxiv.org/abs/2402.13058v2" in page
     assert "10.48550/arXiv.2402.13058" in page
     assert page.count('class="equation"') == len(methods)
     assert page.count('class="paper-card"') == 1
     assert 'id="paper-dialog"' in page and 'id="wall-data"' in page
-    assert 'data-wall="rule">规则论文</button>' in page
+    for tier in ("10", "20", "50", "200"):
+        assert f'data-wall="top-{tier}">Top {tier}</button>' in page
+    assert 'data-wall="rule">规则论文</button>' not in page
+    assert 'data-wall="docs">MK Docs</button>' not in page
+    assert 'data-wall="method">方法示例</button>' not in page
     assert 'id="example-edl"' in page and 'id="example-rgs"' in page
     assert '<link rel="stylesheet" href="graph.css' in page
     assert '<script src="safe-url.js' in page and page.index('safe-url.js') < page.index('graph.js')
+    assert page.index('safe-url.js') < page.index('i18n.js') < page.index('graph.js')
     assert '<script src="graph.js' in page and '<div id="knowledge-graph"></div>' in page
-    assert '<option value="rule">规则论文</option>' in (tmp_path / "graph.js").read_text(encoding="utf-8")
+    graph_script = (tmp_path / "graph.js").read_text(encoding="utf-8")
+    assert '<option value="top-10">Top 10</option>' in graph_script
+    assert '<option value="rule">规则论文</option>' not in graph_script
     assert (tmp_path / "safe-url.js").read_text(encoding="utf-8") == (gallery.ASSETS / "safe-url.js").read_text(encoding="utf-8")
     graph_embedded = html.unescape(page.split('<template id="graph-index">')[1].split("</template>")[0])
     graph_data = json.loads(graph_embedded)
@@ -110,6 +120,215 @@ def test_examples(tmp_path: Path) -> None:
             assert result.stdout.strip() == method[output].strip(), key
 
 
+def test_gallery_localization(tmp_path: Path) -> None:
+    """核对四种语言首页的元数据、链接、正文、数据导出与脚本资源。
+
+    Args:
+        tmp_path: pytest 提供的独立站点目录，含文档 API 锚点替身。
+
+    Returns:
+        None: 任一语言的路径、语言菜单、译文数据或本地导出不一致时断言失败。
+
+    Examples:
+        ```python
+        test_gallery_localization(tmp_path)
+        ```
+    """
+    methods = gallery.load_methods()
+    for method in methods:
+        page, anchor = method["api_path"].split("#")
+        path = tmp_path / page / "index.html"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(f'<h2 id="{anchor}"></h2>')
+    papers = gallery.parse_feed(b"""
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><id>http://arxiv.org/abs/2402.13058v2</id>
+            <title>Graph evidence</title><author><name>A &amp; B</name></author>
+            <published>2024-02-20T16:00:00Z</published></entry>
+        </feed>""")
+    gallery.build(tmp_path, papers, "main")
+
+    homepage = gallery.SITE_URL
+    source_labels = gallery.load_labels(methods)
+    first_method = methods[0]
+
+    def embedded(page: str, identifier: str):
+        """读取页面中一个模板节点的 JSON 数据。
+
+        Args:
+            page: 完整 HTML 页面。
+            identifier: 模板节点的 ``id``。
+
+        Returns:
+            Any: 解码后的 JSON 数据。
+
+        Raises:
+            AssertionError: 页面中没有该模板节点。
+            json.JSONDecodeError: 节点内容不是合法 JSON。
+
+        Examples:
+            >>> embedded('<template id="x">{"a": 1}</template>', "x")["a"]
+            1
+        """
+        match = re.search(
+            rf'<template id="{re.escape(identifier)}">(.*?)</template>', page, re.DOTALL,
+        )
+        assert match, identifier
+        return json.loads(html.unescape(match.group(1)))
+
+    for locale, config in site_i18n.LOCALES.items():
+        resources = site_i18n.load_gallery_resources(locale)
+        page_dir = tmp_path / config["path"]
+        page = (page_dir / "index.html").read_text(encoding="utf-8")
+        head, body = page.split("</head>", 1)
+        prefix = "../" if config["path"] else ""
+        docs_url = prefix + "docs/" + config["docs"]
+        canonical = homepage + config["path"]
+        assert f'<html lang="{config["hreflang"]}">' in page
+        assert f'<link rel="canonical" href="{canonical}">' in head
+        alternates = dict(re.findall(
+            r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', head,
+        ))
+        expected_alternates = {
+            item["hreflang"]: homepage + item["path"]
+            for item in site_i18n.LOCALES.values()
+        }
+        expected_alternates["x-default"] = homepage
+        assert alternates == expected_alternates
+        assert f'<meta property="og:locale" content="{config["og_locale"]}">' in head
+        assert f'<meta property="og:url" content="{canonical}">' in head
+
+        for fragment in (
+            f'href="{prefix}docs/assets/favicon.png?v=main"',
+            f'href="{prefix}gallery.css?v=main"',
+            f'href="{prefix}graph.css?v=main"',
+            f'src="{prefix}docs/assets/logo.png?v=main"',
+            f'src="{prefix}density.png"',
+            f'<script src="{prefix}safe-url.js?v=main" defer></script>',
+            f'<script src="{prefix}i18n.js?v=main" defer></script>',
+            f'<script src="{prefix}graph.js?v=main" defer></script>',
+            f'<script src="{prefix}gallery.js?v=main" defer></script>',
+        ):
+            assert fragment in page, (locale, fragment)
+        assert head.index('safe-url.js') < head.index('i18n.js') < head.index('graph.js')
+        assert head.index('graph.js') < head.index('gallery.js')
+
+        menu = body.split('<details class="language-menu">', 1)[1].split("</details>", 1)[0]
+        language_label = resources["template"].get("语言", "语言")
+        assert (
+            f'<summary aria-label="{language_label}: {config["name"]}">'
+            f'{config["name"]}</summary>'
+        ) in menu
+        expected_links = [
+            (
+                "./" if other_locale == locale else prefix + other["path"],
+                other_locale,
+                ' aria-current="page"' if other_locale == locale else "",
+                other["name"],
+            )
+            for other_locale, other in site_i18n.LOCALES.items()
+        ]
+        assert re.findall(
+            r'<a href="([^"]+)" lang="([^"]+)"( aria-current="page")?>([^<]+)</a>', menu,
+        ) == expected_links
+        assert f'<a class="docs" href="{docs_url}">' in body
+        for destination in (
+            "guides/tutorial/", "guides/tutorial/classics/", "guides/paper/", "api/",
+        ):
+            assert f'href="{docs_url}{destination}"' in body
+        api_path = first_method["api_path"].removeprefix("docs/")
+        assert f'href="{docs_url}{api_path}"' in body
+
+        messages = {} if locale == site_i18n.DEFAULT_LOCALE else site_i18n.merge_ui_catalogs(
+            [resources["gallery"], resources["graph"]], locale,
+        )
+        assert embedded(page, "gallery-i18n") == messages
+        expected_label = (
+            source_labels["edl"]["name"] if locale == site_i18n.DEFAULT_LOCALE
+            else resources["labels"]["edl"]
+        )
+        graph_index = embedded(page, "graph-index")
+        assert graph_index["labels"]["edl"]["name"] == expected_label
+        assert embedded(page, "tag-index")["edl"]["name"] == expected_label
+        graph_catalog = graph_index["catalog"]
+        if locale == site_i18n.DEFAULT_LOCALE:
+            assert "displayAliases" not in graph_catalog["belief-entropy"]
+        else:
+            aliases = graph_catalog["belief-entropy"]
+            assert "信念熵" in aliases["aliases"]
+            assert aliases["displayAliases"] == ["belief entropy", "Deng entropy"]
+        method_name = (
+            first_method["name"] if locale == site_i18n.DEFAULT_LOCALE
+            else resources["methods"][first_method["id"]]["name"]
+        )
+        assert f'<h2 id="title-{first_method["id"]}">{html.escape(method_name)}</h2>' in page
+
+        snapshot = json.loads((page_dir / "papers.json").read_text(encoding="utf-8"))
+        assert snapshot["tags"]["edl"]["name"] == expected_label
+        with sqlite3.connect(page_dir / "papers.sqlite") as database:
+            assert database.execute(
+                "SELECT name FROM tags WHERE tag_id = 'edl'",
+            ).fetchone() == (expected_label,)
+
+
+def test_gallery_script_translations_match_resources() -> None:
+    """验证画廊和图谱脚本调用的每条界面文案均有三种目标语言译文。
+
+    Args:
+        无。
+
+    Returns:
+        None: 脚本新增未翻译文案或译文缺失时断言失败。
+
+    Examples:
+        >>> callable(test_gallery_script_translations_match_resources)
+        True
+    """
+    required = {"会议", "期刊"}
+    for name in ("gallery.js", "graph.js"):
+        source = (gallery.ASSETS / name).read_text(encoding="utf-8")
+        for match in re.finditer(
+            r"\bT\(\s*(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')", source,
+        ):
+            required.add(ast.literal_eval(match.group(1)))
+        for match in re.finditer(
+            r'\bT\([^()\n]*\|\|\s*("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')', source,
+        ):
+            required.add(ast.literal_eval(match.group(1)))
+    for locale in ("en", "ja", "ko"):
+        messages = site_i18n.merge_ui_catalogs(
+            [
+                site_i18n.load_ui_catalog(locale, "gallery"),
+                site_i18n.load_ui_catalog(locale, "graph"),
+            ],
+            locale,
+        )
+        assert set(messages) == required
+
+
+def test_gallery_translator_allows_source_placeholder() -> None:
+    """确认模板占位符可以与翻译函数的位置参数同名。
+
+    Args:
+        无。
+
+    Returns:
+        None: ``source`` 占位符按传入值替换，而不与翻译函数参数冲突。
+
+    Examples:
+        >>> callable(test_gallery_translator_allows_source_placeholder)
+        True
+    """
+    translate = site_i18n.make_translator(
+        {"{source} 检索于 {stamp}": "{source}, searched on {stamp}"},
+        "en",
+    )
+    assert translate(
+        "{source} 检索于 {stamp}", source="Semantic Scholar", stamp="2026-12-18",
+    ) == "Semantic Scholar, searched on 2026-12-18"
+
+
 def test_frontend_url_safety() -> None:
     """验证前端只把 HTTP(S) 与站内锚点写入链接，拒绝脚本协议和 HTML 元字符。
 
@@ -142,6 +361,81 @@ assert.equal(link.href, "https://example.org/paper");
 """
     result = subprocess.run(
         [node, "-e", script, str(gallery.ASSETS / "safe-url.js")],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_frontend_translation_fallback_and_language_location() -> None:
+    """确认非中文缺译会报错，且切换语言时保留查询参数和站内位置。
+
+    Args:
+        无。
+
+    Returns:
+        None: 前端翻译与语言链接状态检查通过。
+
+    Examples:
+        >>> callable(test_frontend_translation_fallback_and_language_location)
+        True
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("需要 Node.js 运行前端翻译检查")
+    script = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const code = fs.readFileSync(process.argv[1], "utf8");
+function load(locale, messages) {
+  const link = {
+    value: "./",
+    getAttribute() { return this.value; },
+    setAttribute(_name, value) { this.value = value; },
+  };
+  const listeners = {};
+  const location = new URL("https://example.test/en/?view=full#papers/edl");
+  const history = {
+    replaceState(_state, _title, url) {
+      location.href = new URL(url, location.href).href;
+    },
+  };
+  const window = {
+    location,
+    history,
+    addEventListener(name, listener) { listeners[name] = listener; },
+  };
+  const document = {
+    documentElement: {lang: locale},
+    getElementById() { return {content: {textContent: JSON.stringify(messages)}}; },
+    querySelectorAll() { return [link]; },
+  };
+  vm.runInNewContext(code, {window, document, URL, URLSearchParams, console});
+  return {window, link, listeners};
+}
+const zh = load("zh-CN", {});
+assert.equal(zh.window.DSTZGalleryText("甲"), "甲");
+const en = load("en", {"甲": "A"});
+assert.equal(en.window.DSTZGalleryText("甲"), "A");
+assert.throws(() => en.window.DSTZGalleryText("乙"), /Missing en gallery translation/);
+assert.equal(en.link.value, "./?view=full#papers/edl");
+en.window.location.hash = "#map";
+en.listeners.hashchange();
+assert.equal(en.link.value, "./?view=full#map");
+en.window.DSTZGalleryDialogState.write({method: "edl", part: "code", tag: "topic-a"});
+assert.deepEqual(
+  {...en.window.DSTZGalleryDialogState.read()},
+  {method: "edl", part: "code", tag: "topic-a", paper: ""}
+);
+assert.equal(en.link.value, "./?view=full&method=edl&part=code&tag=topic-a#map");
+en.window.DSTZGalleryDialogState.clear("method", "edl");
+assert.equal(en.link.value, "./?view=full#map");
+en.window.location.href = "https://example.test/en/?view=full&paper=10.1000%2Fdemo#papers";
+en.window.DSTZGalleryDialogState.clear("paper", "wall-paper-7");
+assert.equal(en.link.value, "./?view=full#papers");
+"""
+    result = subprocess.run(
+        [node, "-e", script, str(gallery.ASSETS / "i18n.js")],
         capture_output=True, text=True, check=False,
     )
     assert result.returncode == 0, result.stderr
@@ -788,6 +1082,45 @@ def test_home_wall_selection_normalizes_references(tmp_path: Path) -> None:
     assert unrelated["citation"] not in {paper["citation"] for paper in selected}
 
 
+def test_home_wall_top_tiers_are_cumulative(tmp_path: Path) -> None:
+    """验证 Top 10、Top 20、Top 50 和 Top 200 逐级包含。
+
+    Args:
+        tmp_path: pytest 提供的临时站点目录，用于生成自动封面。
+
+    Returns:
+        None: 等级标签或筛选分组未逐级包含时断言失败。
+
+    Examples:
+        ```python
+        test_home_wall_top_tiers_are_cumulative(tmp_path)
+        ```
+    """
+    ranks = {4: 4, 11: 11, 50: 50, 200: 200}
+    papers = [
+        {
+            "citation": f"10.1000/rank-{rank}", "doi": f"10.1000/rank-{rank}",
+            "title": f"Rank {rank}", "authors": ["A"], "published": "2024",
+            "venue": "Journal", "cited_by": 300 - rank,
+            "url": f"https://doi.org/10.1000/rank-{rank}",
+        }
+        for rank in ranks
+    ]
+    top_rank = {paper["citation"]: rank for paper, rank in zip(papers, ranks)}
+    wall = gallery.prepare_home_papers(papers, top_rank, set(), [], {}, {}, set(), tmp_path)
+
+    expected = {
+        4: ["Top 10", "Top 20", "Top 50", "Top 200"],
+        11: ["Top 20", "Top 50", "Top 200"],
+        50: ["Top 50", "Top 200"],
+        200: ["Top 200"],
+    }
+    for rank, item in zip(ranks, wall):
+        assert [badge["label"] for badge in item["badges"]] == expected[rank]
+        assert all(badge["kind"] == "rank" for badge in item["badges"])
+        assert all(f"top-{label.split()[1]}" in item["groups"] for label in expected[rank])
+
+
 def test_home_wall_includes_all_rule_papers(tmp_path: Path) -> None:
     """验证规则标签、规则技术与题名规则均进入首页并带有筛选标记。
 
@@ -855,7 +1188,7 @@ def test_home_wall_includes_all_rule_papers(tmp_path: Path) -> None:
     rule_items = [item for item in wall if item["is_rule"]]
     assert [item["citation"] for item in rule_items] == selected_keys[1:]
     assert all("rule" in item["groups"] for item in rule_items)
-    assert all({"kind": "rule", "label": "规则论文"} in item["badges"] for item in rule_items)
+    assert all(item["badges"] == [] for item in rule_items)
 
 
 def test_paper_visuals_validation_and_formula_conversion(tmp_path: Path) -> None:
@@ -976,6 +1309,7 @@ def test_graph_index_builds_labels_and_papers() -> None:
         "published": "2000", "venue": "V", "original_url": "https://doi.org/10.1/x",
         "stats": {"count": 12}, "method": None, "labels": ["a"],
         "tag_evidence": {"a": "title:经典"}, "is_top": True, "top_rank": 1,
+        "top_tiers": ["top-10", "top-20", "top-50", "top-200"],
         "is_docs": False, "is_rule": True, "is_method": False, "summary": "",
         "visual": {"kind": "cover", "cover": "covers/a.svg"}, "keywords": ["entropy"],
         "repository": "", "ccf": "A", "ccf_type": "期刊",
@@ -988,5 +1322,97 @@ def test_graph_index_builds_labels_and_papers() -> None:
     paper = graph["papers"][0]
     assert paper["citation"] == "10.1/x" and paper["cited_by"] == 12
     assert paper["is_top"] and paper["top_rank"] == 1 and paper["labels"] == ["a"]
+    assert paper["top_tiers"] == ["top-10", "top-20", "top-50", "top-200"]
     assert paper["is_rule"] is True
     assert paper["visual"]["kind"] == "cover" and graph["relations"] == relations
+
+
+def test_gallery_translation_resources_match_sources() -> None:
+    """验证英日韩资源覆盖稳定源键，且没有越界翻译代码、公式或匹配数据。
+
+    Args:
+        无。
+
+    Returns:
+        None: 任一语言的键、字段、数量、占位符或引用结构不一致时断言失败。
+
+    Examples:
+        ```python
+        test_gallery_translation_resources_match_sources()
+        ```
+    """
+    source_methods = gallery.yaml.safe_load(
+        (gallery.ROOT / "example/gallery.yml").read_text(encoding="utf-8")
+    )
+    source_paper_methods = {
+        item["id"]: item for item in gallery.load_paper_methods()
+    }
+    source_labels = gallery.yaml.safe_load(gallery.LABELS.read_text(encoding="utf-8"))
+    source_tags = gallery.yaml.safe_load(gallery.TAGS.read_text(encoding="utf-8"))
+    source_relations = gallery.yaml.safe_load(
+        (gallery.ROOT / "data/relations.yml").read_text(encoding="utf-8")
+    )
+    source_visuals = gallery.yaml.safe_load(
+        (gallery.ROOT / "data/paper_visuals.yml").read_text(encoding="utf-8")
+    )
+    source_figures = gallery.yaml.safe_load(
+        (gallery.ASSETS / "figures/index.yml").read_text(encoding="utf-8")
+    )
+    placeholder = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+    for locale in ("en", "ja", "ko"):
+        resources = site_i18n.load_gallery_resources(locale)
+
+        assert set(resources["methods"]) == {item["id"] for item in source_methods}
+        for item in source_methods:
+            translated = resources["methods"][item["id"]]
+            assert set(translated) == {
+                "topic", "name", "summary", "authors",
+                "intuition", "derivation", "test_case",
+            }
+            assert all(isinstance(value, str) and value.strip() for value in translated.values())
+            assert all(isinstance(value, str) and value.isprintable() for value in translated.values())
+
+        assert set(resources["paper_methods"]) == set(source_paper_methods)
+        for key, source in source_paper_methods.items():
+            translated = resources["paper_methods"][key]
+            assert set(translated) == {"name", "sources"}
+            assert len(translated["sources"]) == len(source["sources"])
+            assert all(isinstance(source_text, str) and source_text.strip()
+                       for source_text in translated["sources"])
+
+        assert set(resources["labels"]) == set(source_labels)
+        assert set(resources["tags"]) == {row[0] for row in source_tags}
+        assert all(isinstance(value, str) and "\ufffd" not in value
+                   for value in [*resources["labels"].values(), *resources["tags"].values()])
+
+        assert [
+            (edge["from"], edge["to"]) for edge in resources["relations"]
+        ] == [(edge["from"], edge["to"]) for edge in source_relations]
+        for source, translated in zip(source_relations, resources["relations"]):
+            assert set(translated) == {
+                "from", "to", *(["note"] if "note" in source else []),
+                *(["reference"] if "reference" in source else []),
+            }
+            assert all(isinstance(translated[field], str) and translated[field].strip()
+                       for field in set(translated) - {"from", "to"})
+
+        assert set(resources["visuals"]) == set(source_visuals)
+        for key in source_visuals:
+            translated = resources["visuals"][key]
+            assert set(translated) == {"note"}
+            assert isinstance(translated["note"], str) and translated["note"].strip()
+
+        assert set(resources["figures"]) == set(source_figures)
+        for key in source_figures:
+            translated = resources["figures"][key]
+            assert set(translated) == {"label", "caption", "credit"}
+            assert all(isinstance(value, str) and value.strip() for value in translated.values())
+
+        ui_messages = site_i18n.merge_ui_catalogs(
+            [resources["template"], resources["gallery"], resources["graph"]], locale,
+        )
+        assert ui_messages
+        for source, translated in ui_messages.items():
+            assert source.strip() and translated.strip() and "\ufffd" not in translated
+            assert set(placeholder.findall(source)) == set(placeholder.findall(translated))

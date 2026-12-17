@@ -2,44 +2,63 @@
 
 {% block content %}
   {{ super() }}
+  {% set locale = i18n_page_locale if i18n_page_locale is defined else config.theme.language %}
+  {% set page_strings = config.extra.site_strings[locale].page %}
   {% if page and config.repo_url %}
     {% set topic = (page.meta.title or page.title) | striptags %}
-    {% set title = "[文档] " ~ topic %}
-    {% set body = "<!-- dstz-page-report -->\n页面：" ~ (page.canonical_url or page.url)
-        ~ "\n\n源文件：`docs/" ~ page.file.src_uri ~ "`"
-        ~ "\n\n### 问题位置\n请注明小节标题、公式或代码行。"
-        ~ "\n\n### 问题描述\n请说明哪里有误或难以理解。如果是代码问题，请附上实际输出和预期结果。" %}
+    {% set title = page_strings.issue_title_prefix ~ topic %}
+    {% set body = "<!-- dstz-page-report -->\n" ~ page_strings.issue_page ~ (page.canonical_url or page.url)
+        ~ "\n\n" ~ page_strings.issue_source ~ "`docs/" ~ page.file.src_uri ~ "`"
+        ~ "\n\n" ~ page_strings.issue_location ~ "\n" ~ page_strings.issue_location_hint
+        ~ "\n\n" ~ page_strings.issue_description ~ "\n" ~ page_strings.issue_description_hint %}
     <p>
       <a class="md-button" href="{{ config.repo_url }}/issues/new?title={{ title | urlencode }}&amp;body={{ body | urlencode }}"
-         target="_blank" rel="noopener noreferrer" aria-label="报告此页问题（在新标签页打开 GitHub Issue）">报告此页问题</a>
+         target="_blank" rel="noopener noreferrer" aria-label="{{ page_strings.aria_report }}">{{ page_strings.report_issue }}</a>
     </p>
   {% endif %}
 {% endblock %}
 
-{# API 和用法共用模块路径，借用中文任务名区分同名模块。 #}
+{# API 和用法共用模块路径，用当前语言的首个任务名区分同名模块。 #}
 {% if page and not page.is_homepage %}
   {% set path = page.file.src_uri %}
+  {% set file_locale = i18n_file_locale if i18n_file_locale is defined else "zh" %}
+  {% set prefix = file_locale ~ "/" %}
+  {% if file_locale != "zh" and path.startswith(prefix) %}
+    {% set path = path[prefix | length:] %}
+  {% endif %}
+  {% set locale = i18n_page_locale if i18n_page_locale is defined else config.theme.language %}
+  {% set page_strings = config.extra.site_strings[locale].page %}
   {% if path.startswith("api/") %}
     {% set module = path.removeprefix("api/").removesuffix(".md").removesuffix("/index").replace("/", ".") %}
-    {% set guide = pages | selectattr("src_uri", "equalto", path.replace("api/", "guides/functions/", 1)) | first %}
+    {% set guide_path = path.replace("api/", "guides/functions/", 1) %}
+    {% set localized_guide_path = (file_locale ~ "/" ~ guide_path) if file_locale != "zh" else guide_path %}
+    {% set guide_namespace = namespace(page=None) %}
+    {% for candidate in pages %}
+      {% if guide_namespace.page is none and (candidate.src_uri == localized_guide_path or candidate.src_uri == guide_path) %}
+        {% set guide_namespace.page = candidate %}
+      {% endif %}
+    {% endfor %}
+    {% set guide = guide_namespace.page %}
     {% if path == "api/index.md" %}
-      {% set description = "按模块查找 DSTZ 的 Python API，查看证据表示、融合、推理与证据深度学习的函数签名、参数和示例。" %}
+      {% set description = page_strings.api_index_description %}
     {% elif guide and guide.page.toc.items %}
       {% set task = guide.page.toc.items[0].title | striptags %}
-      {% set _ = page.meta.setdefault("title", "dstz." ~ module ~ " API · " ~ task) %}
-      {% set description = task ~ "。查阅 dstz." ~ module ~ " 的 Python 接口、参数、返回值与调用示例。" %}
+      {% set title = page_strings.api_title.replace("{module}", "dstz." ~ module).replace("{task}", task) %}
+      {% set _ = page.meta.setdefault("title", title) %}
+      {% set description = page_strings.api_description.replace("{task}", task).replace("{module}", module) %}
     {% endif %}
   {% elif page.toc.items %}
     {% set heading = page.toc.items[0] %}
-    {% set sections = heading.children[:3] | map(attribute="title") | map("striptags") | join("、") %}
+    {% set separator = "、" if locale in ["zh", "ja"] else ", " %}
+    {% set sections = heading.children[:3] | map(attribute="title") | map("striptags") | join(separator) %}
     {% set topic = page.meta.title or (page.title | striptags) %}
     {% if path.startswith("guides/functions/") %}
       {% set topic = heading.title | striptags %}
-      {% set _ = page.meta.setdefault("title", topic ~ " · Python 用法") %}
-      {% set description = topic ~ "。按任务查找 DSTZ 函数、Python 示例和预期输出。" %}
+      {% set _ = page.meta.setdefault("title", page_strings.guide_title.replace("{topic}", topic)) %}
+      {% set description = page_strings.guide_description.replace("{topic}", topic) %}
     {% endif %}
     {% if sections %}
-      {% set description = topic ~ "。内容包括" ~ sections ~ "。" %}
+      {% set description = page_strings.description_contents.replace("{topic}", topic).replace("{sections}", sections) %}
     {% endif %}
   {% endif %}
   {% set _ = page.meta.setdefault("description", description or page.title) %}
@@ -64,6 +83,50 @@
 {% endblock %}
 
 {% block scripts %}
+  <script>
+    /* 让搜索器按当前页面语言读取拆分后的索引。 */
+    (function () {
+      "use strict";
+      var localized = {{ config.extra.site_strings.keys() | reject("equalto", "zh") | list | tojson }};
+      var locale = (document.documentElement.lang || "zh").split("-")[0];
+      if (localized.indexOf(locale) === -1) return;
+      var siteBase = new URL(
+        {{ (config.site_url or "/") | tojson }},
+        window.location.origin
+      ).pathname;
+      if (!siteBase.endsWith("/")) siteBase += "/";
+      var rootSearch = siteBase + "search/search_index.json";
+      var localizedSearch = siteBase + locale + "/search/search_index.json";
+      function localizeSearchUrl(raw) {
+        if (raw == null) return raw;
+        var requestUrl = typeof raw === "string"
+          ? raw
+          : raw instanceof URL ? raw.href : raw.url;
+        var target = new URL(
+          requestUrl,
+          window.location.href
+        );
+        if (target.origin !== window.location.origin || target.pathname !== rootSearch) {
+          return raw;
+        }
+        target.pathname = localizedSearch;
+        if (typeof Request !== "undefined" && raw instanceof Request) {
+          return new Request(target.href, raw);
+        }
+        return target;
+      }
+      var nativeFetch = window.fetch;
+      window.fetch = function (input, init) {
+        return nativeFetch.call(window, localizeSearchUrl(input), init);
+      };
+      var nativeOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, input) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = localizeSearchUrl(input);
+        return nativeOpen.apply(this, args);
+      };
+    })();
+  </script>
   {{ super() }}
   <script>
     /* 仓库统计的兜底加载：Material 默认直连 GitHub API，公共出口限流时不显示。 */

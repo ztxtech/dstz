@@ -182,11 +182,736 @@ extra_css:
 - stylesheets/illustrations.css
 extra_javascript:
 - https://unpkg.com/mathjax@3.2.2/es5/tex-svg.js
+extra:
+  site_strings:
+    zh:
+      nav:
+        home: 首页
+        tutorial: 教程
+        guides: 使用文档
+        functions: 函数使用指南
+        api: API
+        development: 开发文档
+        overview: 概览
+      docs:
+        api_index: API 索引
+        package: '{name} 包'
+        subpackage: 子包
+        module: 模块
+        module_nav: 模块
+        purpose: 用途
+        direct_members: 直属成员
+        kind: 类型
+        members: 成员
+        attributes: 属性
+        type_aliases: 类型别名
+        classes: 类
+        functions: 函数
+        member_overview: 成员概览
+        direct_imports: 可从 {module} 直接导入的成员（{count}）
+        local_functions: 局部函数
+        local_functions_note: 这些函数仅在外层函数内可用。示例通过外层函数调用。
+        internal: 内部实现
+        internal_note: 这些辅助函数供阅读源码和调试时参考。
+        api_more: 查看原理和参数
+        usage_link: 查看用法
+        api_reference: 的 API
+        task_table: 想做的事
+        task_api: API
+        usage_home: 按任务查用法
+        usage_intro_1: 在表格左列找到想做的事，点进去看数据怎么准备、选项怎么选、结果怎么读。如果已有函数名，查右列可直接打开它的 API。
+        usage_intro_2: 每个示例都可以单独运行。`>>>` 和 `...` 是 Python 的输入提示符，不带提示符的行是预期输出。要在脚本中运行，只复制提示符后面的代码，保留续行缩进。
+        usage_intro_3: 在 API 中，先看函数签名和参数表 `Parameters`。`required` 表示必须传入，其余参数可以省略，省略时使用
+          `Default` 列的值。`Returns` 解释返回的各项，`Raises` 列出出错条件，`References` 指向原文或源码。点击“查看用法”可以回到示例。
+        section_args: 参数
+        section_returns: 返回值
+        section_yields: 生成的值
+        section_raises: 异常
+        section_references: 参考资料
+        section_examples: 示例
+        section_usage: 用法
+      page:
+        report_issue: 报告此页问题
+        aria_report: 报告此页问题（在新标签页打开 GitHub Issue）
+        issue_title_prefix: '[文档] '
+        issue_page: 页面：
+        issue_source: 源文件：
+        issue_location: '### 问题位置'
+        issue_location_hint: 请注明小节标题、公式或代码行。
+        issue_description: '### 问题描述'
+        issue_description_hint: 请说明哪里有误或难以理解。如果是代码问题，请附上实际输出和预期结果。
+        api_index_description: 按模块查找 DSTZ 的 Python API，查看证据表示、融合、推理与证据深度学习的函数签名、参数和示例。
+        api_title: '{module} API · {task}'
+        api_description: '{task}。查阅 dstz.{module} 的 Python 接口、参数、返回值与调用示例。'
+        guide_title: '{topic} · Python 用法'
+        guide_description: '{topic}。按任务查找 DSTZ 函数、Python 示例和预期输出。'
+        description_contents: '{topic}。内容包括{sections}。'
+    en:
+      nav:
+        home: Home
+        tutorial: Tutorial
+        guides: User Guide
+        functions: Function Guides
+        api: API
+        development: Development
+        overview: Overview
+      docs:
+        api_index: API index
+        package: '{name} package'
+        subpackage: Subpackage
+        module: Module
+        module_nav: module
+        purpose: Purpose
+        direct_members: Direct member
+        kind: Type
+        members: Member
+        attributes: Attributes
+        type_aliases: Type aliases
+        classes: Classes
+        functions: Functions
+        member_overview: Member overview
+        direct_imports: Members available directly from {module} ({count})
+        local_functions: Local functions
+        local_functions_note: These functions are available only inside the enclosing
+          function. The examples call them through that function.
+        internal: Internal implementation
+        internal_note: These helper functions are provided for reading the source
+          and debugging.
+        api_more: View principle and parameters
+        usage_link: View usage
+        api_reference: API
+        task_table: Task
+        task_api: API
+        usage_home: Find functions by task
+        usage_intro_1: Find the task you want in the left column, then open it to
+          see how to prepare the data, choose options, and read the result. If you
+          already know a function name, follow the API link in the right column.
+        usage_intro_2: Each example runs on its own. `>>>` and `...` are Python input
+          prompts, and lines without a prompt are expected output. To run an example
+          in a script, copy only the code after the prompts and preserve indentation
+          on continuation lines.
+        usage_intro_3: In the API, start with the signature and the `Parameters` table.
+          `required` marks arguments you must pass; the others can be omitted and
+          then use the value in the `Default` column. `Returns` describes each returned
+          item, `Raises` lists error conditions, and `References` points to the paper
+          or source. Use “View usage” to return to the example.
+        section_args: Arguments
+        section_returns: Returns
+        section_yields: Yields
+        section_raises: Raises
+        section_references: References
+        section_examples: Examples
+        section_usage: Usage
+      page:
+        report_issue: Report an issue on this page
+        aria_report: Report an issue on this page (opens a GitHub issue in a new tab)
+        issue_title_prefix: '[Docs] '
+        issue_page: 'Page: '
+        issue_source: 'Source file: '
+        issue_location: '### Where is the problem?'
+        issue_location_hint: Name the section, formula, or code line.
+        issue_description: '### What is wrong?'
+        issue_description_hint: Explain what is incorrect or hard to understand. For
+          code problems, include the actual output and expected result.
+        api_index_description: Find the DSTZ Python API by module. Check signatures,
+          parameters, and runnable examples for evidence representation, combination,
+          inference, and evidential deep learning.
+        api_title: '{module} API · {task}'
+        api_description: '{task}. Python signatures, parameters, return values, and
+          runnable examples for dstz.{module}.'
+        guide_title: '{topic} · Python usage'
+        guide_description: '{topic}. Find DSTZ functions, Python examples, and expected
+          output by task.'
+        description_contents: '{topic}. Topics include {sections}.'
+    ja:
+      nav:
+        home: ホーム
+        tutorial: チュートリアル
+        guides: 利用ガイド
+        functions: 関数ガイド
+        api: API
+        development: 開発ガイド
+        overview: 概要
+      docs:
+        api_index: API 索引
+        package: '{name} パッケージ'
+        subpackage: サブパッケージ
+        module: モジュール
+        module_nav: モジュール
+        purpose: 用途
+        direct_members: 直属メンバー
+        kind: 種類
+        members: メンバー
+        attributes: 属性
+        type_aliases: 型エイリアス
+        classes: クラス
+        functions: 関数
+        member_overview: メンバー概要
+        direct_imports: '{module} から直接インポートできるメンバー（{count}）'
+        local_functions: ローカル関数
+        local_functions_note: これらの関数は外側の関数内でのみ利用できます。例では、その外側の関数を通して呼び出します。
+        internal: 内部実装
+        internal_note: この補助関数は、ソースコードを読むときやデバッグに使います。
+        api_more: 仕組みと引数を見る
+        usage_link: 使い方を見る
+        api_reference: の API
+        task_table: やりたいこと
+        task_api: API
+        usage_home: 目的別に関数を探す
+        usage_intro_1: 左の列から行いたい作業を見つけて開くと、データの準備方法、選択肢、結果の読み方が分かります。関数名が分かっている場合は、右の列から
+          API を直接開けます。
+        usage_intro_2: 各例は単独で実行できます。`>>>` と `...` は Python の入力プロンプトで、プロンプトのない行は期待される出力です。スクリプトではプロンプトの後ろにあるコードだけをコピーし、続きの行のインデントを保ちます。
+        usage_intro_3: API では、最初に関数のシグネチャと引数表 `Parameters` を確認します。`required` は必ず渡す引数で、残りは省略でき、省略時には
+          `Default` 列の値を使います。`Returns` は返り値の各項目、`Raises` はエラーになる条件、`References` は元の論文やソースを示します。「使い方を見る」から例へ戻れます。
+        section_args: 引数
+        section_returns: 返り値
+        section_yields: 生成値
+        section_raises: 例外
+        section_references: 参考文献
+        section_examples: 例
+        section_usage: 使い方
+      page:
+        report_issue: このページの問題を報告
+        aria_report: このページの問題を報告（新しいタブで GitHub Issue を開く）
+        issue_title_prefix: '[ドキュメント] '
+        issue_page: ページ：
+        issue_source: ソースファイル：
+        issue_location: '### 問題のある箇所'
+        issue_location_hint: 節の見出し、数式、またはコード行を示してください。
+        issue_description: '### 問題の内容'
+        issue_description_hint: 誤りや分かりにくい点を説明してください。コードの問題では、実際の出力と期待する結果を添えてください。
+        api_index_description: モジュール別に DSTZ の Python API を探し、証拠の表現、統合、推論、証拠深層学習の関数シグネチャ、引数、例を確認できます。
+        api_title: '{module} API · {task}'
+        api_description: '{task}。dstz.{module} の Python インターフェース、引数、返り値、実行例を確認できます。'
+        guide_title: '{topic} · Python での使い方'
+        guide_description: '{topic}。目的別に DSTZ の関数、Python の例、期待される出力を探せます。'
+        description_contents: '{topic}。{sections} を扱います。'
+    ko:
+      nav:
+        home: 홈
+        tutorial: 튜토리얼
+        guides: 사용 안내
+        functions: 함수 안내
+        api: API
+        development: 개발 안내
+        overview: 개요
+      docs:
+        api_index: API 색인
+        package: '{name} 패키지'
+        subpackage: 하위 패키지
+        module: 모듈
+        module_nav: 모듈
+        purpose: 용도
+        direct_members: 직접 멤버
+        kind: 종류
+        members: 멤버
+        attributes: 속성
+        type_aliases: 타입 별칭
+        classes: 클래스
+        functions: 함수
+        member_overview: 멤버 개요
+        direct_imports: '{module}에서 직접 가져올 수 있는 멤버({count})'
+        local_functions: 로컬 함수
+        local_functions_note: 이 함수들은 바깥 함수 안에서만 사용할 수 있습니다. 예제에서는 바깥 함수를 통해 호출합니다.
+        internal: 내부 구현
+        internal_note: 이 보조 함수들은 소스를 읽거나 디버깅할 때 참고합니다.
+        api_more: 원리와 인자 보기
+        usage_link: 사용법 보기
+        api_reference: API
+        task_table: 하고 싶은 일
+        task_api: API
+        usage_home: 작업별 함수 찾기
+        usage_intro_1: 왼쪽 열에서 하려는 작업을 찾아 열면 데이터 준비, 옵션 선택, 결과 해석 방법을 볼 수 있습니다. 함수
+          이름을 이미 알고 있다면 오른쪽 열에서 해당 API로 바로 이동하세요.
+        usage_intro_2: 각 예제는 따로 실행할 수 있습니다. `>>>`와 `...`은 Python 입력 프롬프트이며, 프롬프트가
+          없는 줄은 예상 출력입니다. 스크립트에 넣을 때는 프롬프트 뒤의 코드만 복사하고 이어지는 줄의 들여쓰기를 유지하세요.
+        usage_intro_3: API에서는 먼저 함수 서명과 매개변수 표 `Parameters`를 봅니다. `required`는 반드시
+          넘겨야 하는 인수이고 나머지는 생략할 수 있으며, 생략하면 `Default` 열의 값을 사용합니다. `Returns`는 반환값의
+          각 항목, `Raises`는 오류 조건, `References`는 원 논문이나 소스를 설명합니다. ‘사용법 보기’를 누르면 예제로
+          돌아갈 수 있습니다.
+        section_args: 인수
+        section_returns: 반환값
+        section_yields: 생성값
+        section_raises: 예외
+        section_references: 참고 문헌
+        section_examples: 예제
+        section_usage: 사용법
+      page:
+        report_issue: 이 페이지의 문제 보고
+        aria_report: 이 페이지의 문제 보고(새 탭에서 GitHub 이슈 열기)
+        issue_title_prefix: '[문서] '
+        issue_page: '페이지: '
+        issue_source: '원본 파일: '
+        issue_location: '### 문제가 있는 위치'
+        issue_location_hint: 절 제목, 수식 또는 코드 줄을 적어 주세요.
+        issue_description: '### 문제 설명'
+        issue_description_hint: 어디가 잘못되었거나 이해하기 어려운지 설명해 주세요. 코드 문제라면 실제 출력과 기대한 결과를
+          함께 적어 주세요.
+        api_index_description: 모듈별로 DSTZ Python API를 찾고 증거 표현, 결합, 추론, 증거 심층 학습의 함수
+          서명, 인수, 실행 예제를 확인하세요.
+        api_title: '{module} API · {task}'
+        api_description: '{task}. dstz.{module}의 Python 인터페이스, 인수, 반환값, 실행 예제를 확인하세요.'
+        guide_title: '{topic} · Python 사용법'
+        guide_description: '{topic}. 작업별로 DSTZ 함수, Python 예제, 예상 출력을 찾아보세요.'
+        description_contents: '{topic}. 다루는 내용은 {sections}입니다.'
 validation:
   nav:
     omitted_files: warn
 plugins:
 - search
+- i18n:
+    docs_structure: folder
+    fallback_to_default: false
+    reconfigure_material: true
+    reconfigure_search: true
+    languages:
+    - locale: zh
+      name: 简体中文
+      default: true
+      site_name: DSTZ 证据理论
+      site_description: DSTZ 是开源的证据理论 Python 库。跟随教程学习 Dempster–Shafer 证据融合、随机排列集、随机图集和证据深度学习，查阅
+        API 与可运行的示例。
+    - locale: en
+      name: English
+      default: false
+      site_name: DSTZ · Evidence Theory in Python
+      site_description: Open-source Python library for evidence theory. Learn Dempster–Shafer
+        combination, random permutation sets, random graph sets, and evidential deep
+        learning through runnable tutorials and a complete API reference.
+      nav:
+      - Home: index.md
+      - Tutorial:
+        - Hands-On Evidence Theory:
+          - Hands-On Evidence Theory: guides/tutorial/index.md
+          - Research lineages　What readings does the same evidence allow?: guides/tutorial/traditions.md
+          - 1　From Multivalued Mappings to Upper and Lower Probabilities: guides/tutorial/bounds.md
+          - 2　Mass, Commonality, and Inversion: guides/tutorial/transforms.md
+          - 3　After Learning That an Event Occurred: guides/tutorial/conditioning.md
+          - 4　How to Combine Two Messages: guides/tutorial/combination.md
+          - 5　Conflict, Reliability, and Repeated Sources: guides/tutorial/conflict.md
+          - 6　From Belief to Action: guides/tutorial/decisions.md
+          - 7 Possibility, likelihood, and counting: guides/tutorial/possibility.md
+          - 8　Multi-Attribute Evaluation and Belief Rule Bases (BRB): guides/tutorial/reasoning.md
+          - 9　Multivariate Propagation and State Prediction: guides/tutorial/networks.md
+          - 10  Nearest Neighbors, Prototypes, and Clustering: guides/tutorial/learning.md
+          - 11　Evidential Deep Learning: guides/tutorial/deep.md
+          - 12 Uncertainty and information: guides/tutorial/information.md
+          - 13　From Sets to Permutations and Graph Sets: guides/tutorial/graphset.md
+          - 14 Canonical decomposition, internal conflict, and retracting evidence: guides/tutorial/decomposition.md
+          - 15 Inferring parameters from samples: guides/tutorial/inference.md
+          - 16　Hint Models, Epistemic Logic, and Audit: guides/tutorial/hints.md
+          - "17\tHierarchical hypotheses and sparse combination": guides/tutorial/hierarchy.md
+          - 18　Approximate Computation and Sampling under High Conflict: guides/tutorial/sampling.md
+          - 19 Continuous evidence and interval overlap: guides/tutorial/continuous.md
+          - 20　Two Spectra of a Mass Vector: guides/tutorial/spectral.md
+          - 21　Permutation Encoding and Ranking Decisions: guides/tutorial/ranking.md
+          - 22　Graph Features and Pattern Reasoning: guides/tutorial/patterns.md
+          - 'Comprehensive Experiment: A Forwarded Forecast': guides/tutorial/lab.md
+          - Chapter-by-Chapter Guide to the Classic Collection: guides/tutorial/classics.md
+          - Choosing Papers by Question: guides/tutorial/papers.md
+      - User Guide:
+        - Installation and quick start: guides/index.md
+        - Function Guides:
+          - Find functions by task: guides/functions/index.md
+          - Evidential clustering: guides/functions/clustering.md
+          - Represent evidence:
+            - Overview: guides/functions/core/index.md
+            - Define and compare focal elements: guides/functions/core/atom.md
+            - Build and update mass functions: guides/functions/core/distribution.md
+          - Train classification and regression models: guides/functions/edl.md
+          - Construct focal elements:
+            - Overview: guides/functions/element/index.md
+            - Encode and recover permutations with adjacency matrices: guides/functions/element/adjacency.md
+            - Generate sets and subsets: guides/functions/element/combination.md
+            - Build and merge directed graphs: guides/functions/element/graph.md
+            - Preserve candidate order: guides/functions/element/permutation.md
+          - Compute masses from prototype distances: guides/functions/enn.md
+          - Combine evidence and perform inference:
+            - Overview: guides/functions/evpiece/index.md
+            - Infer grade distributions with a belief rule base: guides/functions/evpiece/brb.md
+            - Represent and combine continuous evidence with intervals: guides/functions/evpiece/continuous.md
+            - Make decisions from evidence: guides/functions/evpiece/decision.md
+            - Handle duplicate sources: guides/functions/evpiece/decomposition.md
+            - Combine set, permutation, and graph evidence: guides/functions/evpiece/dual.md
+            - Use pattern operators to fuse evidence and infer rankings: guides/functions/evpiece/eprm.md
+            - Convert between frames: guides/functions/evpiece/frame.md
+            - Compare and handle conflict: guides/functions/evpiece/fusion.md
+            - Predict the next time step: guides/functions/evpiece/markov.md
+            - Infer marginal distributions from multivariate relationships: guides/functions/evpiece/network.md
+            - Compute support and rankings for permutation evidence: guides/functions/evpiece/rps.md
+            - Generate or sample evidence from observations: guides/functions/evpiece/sampling.md
+            - Discounting and probability conversion: guides/functions/evpiece/single.md
+          - Numerical computation:
+            - Overview: guides/functions/math/index.md
+            - Switch array backends: guides/functions/math/backend.md
+            - Compute belief and plausibility bounds: guides/functions/math/func.md
+            - Matrix and batch transformations:
+              - Overview: guides/functions/math/matrix/index.md
+              - Construct transformation matrices: guides/functions/math/matrix/const.md
+              - Combine and retract evidence with matrices: guides/functions/math/matrix/dual.md
+              - Find atoms by index: guides/functions/math/matrix/func.md
+              - Compute and invert Fourier and Walsh–Hadamard spectra: guides/functions/math/matrix/spectral.md
+              - Process mass vectors in batches: guides/functions/math/matrix/transforms.md
+            - Measure uncertainty:
+              - Overview: guides/functions/math/stat/index.md
+              - Construct maximum-entropy distributions: guides/functions/math/stat/distribution.md
+              - Compute entropy, information content, and moments: guides/functions/math/stat/moment.md
+          - Save and load evidence: guides/functions/serialization.md
+          - Plot evidence distributions: guides/functions/visualization.md
+        - Reading evidence from one forecast: guides/evidence.md
+        - Smets's Matrix Method and Fast Combination: guides/matrix.md
+        - Sets, permutations, graphs, and numerical backends: guides/structure.md
+        - Multivariate Inference and State Prediction: guides/network.md
+        - Training evidential classification and regression models: guides/learning.md
+        - Saving and Restoring Evidence with JSON: guides/serialization.md
+        - Migrating from Other Evidence Libraries: guides/coverage.md
+        - Request Reproduction of a Paper Algorithm: guides/paper.md
+      - API:
+        - API index: api/index.md
+        - clustering: api/clustering.md
+        - core:
+          - core module: api/core/index.md
+          - atom: api/core/atom.md
+          - distribution: api/core/distribution.md
+        - EDL: api/edl.md
+        - element:
+          - element module: api/element/index.md
+          - adjacency: api/element/adjacency.md
+          - combination: api/element/combination.md
+          - graph: api/element/graph.md
+          - permutation: api/element/permutation.md
+        - ENN: api/enn.md
+        - evpiece:
+          - evpiece module: api/evpiece/index.md
+          - brb: api/evpiece/brb.md
+          - continuous: api/evpiece/continuous.md
+          - decision: api/evpiece/decision.md
+          - decomposition: api/evpiece/decomposition.md
+          - dual: api/evpiece/dual.md
+          - eprm: api/evpiece/eprm.md
+          - frame: api/evpiece/frame.md
+          - fusion: api/evpiece/fusion.md
+          - markov: api/evpiece/markov.md
+          - network: api/evpiece/network.md
+          - rps: api/evpiece/rps.md
+          - sampling: api/evpiece/sampling.md
+          - single: api/evpiece/single.md
+        - math:
+          - math module: api/math/index.md
+          - backend: api/math/backend.md
+          - func: api/math/func.md
+          - matrix:
+            - matrix module: api/math/matrix/index.md
+            - const: api/math/matrix/const.md
+            - dual: api/math/matrix/dual.md
+            - func: api/math/matrix/func.md
+            - spectral: api/math/matrix/spectral.md
+            - transforms: api/math/matrix/transforms.md
+          - stat:
+            - stat module: api/math/stat/index.md
+            - distribution: api/math/stat/distribution.md
+            - moment: api/math/stat/moment.md
+        - serialization: api/serialization.md
+        - visualization: api/visualization.md
+      - Development:
+        - Development Environment and Workflow: development/index.md
+        - Reviewing patches generated from papers: development/paper.md
+        - Architecture and Extension: development/architecture.md
+        - Algorithm Validation and Reproduction: development/validation.md
+        - Maintaining documentation and publishing: development/documentation.md
+    - locale: ja
+      name: 日本語
+      default: false
+      site_name: DSTZ・Python による証拠理論
+      site_description: 証拠理論のためのオープンソース Python ライブラリです。実行可能なチュートリアルと API リファレンスで、デンプスター–シェーファー統合、ランダム順列集合、ランダムグラフ集合、証拠深層学習を学べます。
+      nav:
+      - ホーム: index.md
+      - チュートリアル:
+        - 手を動かして学ぶ証拠理論:
+          - 手を動かして学ぶ証拠理論: guides/tutorial/index.md
+          - 研究の系譜　同じ証拠をどう読むか: guides/tutorial/traditions.md
+          - 1　多値写像から上下確率へ: guides/tutorial/bounds.md
+          - 2　質量、共通度と反転: guides/tutorial/transforms.md
+          - 3　ある事象を知った後: guides/tutorial/conditioning.md
+          - 4　2 つのメッセージをどう統合するか: guides/tutorial/combination.md
+          - 5　衝突、信頼性、重複した情報源: guides/tutorial/conflict.md
+          - 6　信念から行動へ: guides/tutorial/decisions.md
+          - 7 可能性、妥当性、尤度と計数: guides/tutorial/possibility.md
+          - 8　多属性評価と信念ルールベース（BRB）: guides/tutorial/reasoning.md
+          - 9　多変数伝播と状態予測: guides/tutorial/networks.md
+          - 10　近傍、プロトタイプ、クラスタリング: guides/tutorial/learning.md
+          - 11　証拠深層学習: guides/tutorial/deep.md
+          - 12 不確実性と情報量: guides/tutorial/information.md
+          - 13　集合から順列・グラフ集合へ: guides/tutorial/graphset.md
+          - 14 正準分解、内部の衝突、証拠の撤回: guides/tutorial/decomposition.md
+          - 15　サンプルからパラメータを推論する: guides/tutorial/inference.md
+          - 16　ヒントモデル、認識論理、監査: guides/tutorial/hints.md
+          - 17　階層仮説とスパースな組み合わせ: guides/tutorial/hierarchy.md
+          - 18　近似計算と高衝突サンプリング: guides/tutorial/sampling.md
+          - 19 連続証拠と区間の重なり: guides/tutorial/continuous.md
+          - 20　質量ベクトルの二つのスペクトル: guides/tutorial/spectral.md
+          - 21　順列符号化と順位付け意思決定: guides/tutorial/ranking.md
+          - 22　グラフ特徴とパターン推論: guides/tutorial/patterns.md
+          - 総合実験　転送された予報: guides/tutorial/lab.md
+          - 古典選集の章別ガイド: guides/tutorial/classics.md
+          - 問いから論文を選ぶ: guides/tutorial/papers.md
+      - 利用ガイド:
+        - インストールとクイックスタート: guides/index.md
+        - 関数ガイド:
+          - 目的別に関数を探す: guides/functions/index.md
+          - 証拠によるクラスタリング: guides/functions/clustering.md
+          - 証拠を表現する:
+            - 概要: guides/functions/core/index.md
+            - 焦点要素を定義して比較する: guides/functions/core/atom.md
+            - 質量関数を作成・更新する: guides/functions/core/distribution.md
+          - 分類モデルと回帰モデルを学習する: guides/functions/edl.md
+          - 焦点要素を構築する:
+            - 概要: guides/functions/element/index.md
+            - 隣接行列で順列を符号化・復元する: guides/functions/element/adjacency.md
+            - 集合と部分集合を生成する: guides/functions/element/combination.md
+            - 有向グラフを構築・統合する: guides/functions/element/graph.md
+            - 候補の順序を保つ: guides/functions/element/permutation.md
+          - プロトタイプとの距離から質量を計算する: guides/functions/enn.md
+          - 証拠を統合して推論する:
+            - 概要: guides/functions/evpiece/index.md
+            - 信念ルールベースで等級分布を推定する: guides/functions/evpiece/brb.md
+            - 区間で連続証拠を表現・融合する: guides/functions/evpiece/continuous.md
+            - 証拠から意思決定する: guides/functions/evpiece/decision.md
+            - 重複する情報源を扱う: guides/functions/evpiece/decomposition.md
+            - 集合・順列・グラフの証拠を統合する: guides/functions/evpiece/dual.md
+            - パターン演算子で証拠を融合し、順位を推定する: guides/functions/evpiece/eprm.md
+            - 枠組み間で変換する: guides/functions/evpiece/frame.md
+            - 衝突の比較と処理: guides/functions/evpiece/fusion.md
+            - 次の時刻を予測する: guides/functions/evpiece/markov.md
+            - 多変数間の関係から周辺分布を推定する: guides/functions/evpiece/network.md
+            - 順列証拠の支持度と順位を計算する: guides/functions/evpiece/rps.md
+            - 観測から証拠を生成・サンプリングする: guides/functions/evpiece/sampling.md
+            - 割引と確率変換: guides/functions/evpiece/single.md
+          - 数値計算:
+            - 概要: guides/functions/math/index.md
+            - 配列バックエンドを切り替える: guides/functions/math/backend.md
+            - 信念関数 Bel と妥当性関数 Pl を計算する: guides/functions/math/func.md
+            - 行列変換とバッチ変換:
+              - 概要: guides/functions/math/matrix/index.md
+              - 変換行列を構築する: guides/functions/math/matrix/const.md
+              - 行列で証拠を統合・撤回する: guides/functions/math/matrix/dual.md
+              - 添字から原子を探す: guides/functions/math/matrix/func.md
+              - フーリエスペクトルと Walsh–Hadamard スペクトルを計算・反転する: guides/functions/math/matrix/spectral.md
+              - 質量ベクトルをバッチ処理する: guides/functions/math/matrix/transforms.md
+            - 不確実性を測る:
+              - 概要: guides/functions/math/stat/index.md
+              - 最大エントロピー分布を構成する: guides/functions/math/stat/distribution.md
+              - エントロピー、情報量、モーメントを計算する: guides/functions/math/stat/moment.md
+          - 証拠を保存して読み込む: guides/functions/serialization.md
+          - 証拠分布を描画する: guides/functions/visualization.md
+        - 1 つの予報から証拠を読み解く: guides/evidence.md
+        - Smets の行列法と高速結合: guides/matrix.md
+        - 集合、順列、グラフ、数値バックエンド: guides/structure.md
+        - 多変数推論と状態予測: guides/network.md
+        - 証拠に基づく分類・回帰モデルの訓練: guides/learning.md
+        - JSON で証拠を保存し復元する: guides/serialization.md
+        - 他の証拠ライブラリからの移行: guides/coverage.md
+        - 論文アルゴリズムの再現を申請する: guides/paper.md
+      - API:
+        - API 索引: api/index.md
+        - clustering: api/clustering.md
+        - core:
+          - core モジュール: api/core/index.md
+          - atom: api/core/atom.md
+          - distribution: api/core/distribution.md
+        - EDL: api/edl.md
+        - element:
+          - element モジュール: api/element/index.md
+          - adjacency: api/element/adjacency.md
+          - combination: api/element/combination.md
+          - graph: api/element/graph.md
+          - permutation: api/element/permutation.md
+        - ENN: api/enn.md
+        - evpiece:
+          - evpiece モジュール: api/evpiece/index.md
+          - brb: api/evpiece/brb.md
+          - continuous: api/evpiece/continuous.md
+          - decision: api/evpiece/decision.md
+          - decomposition: api/evpiece/decomposition.md
+          - dual: api/evpiece/dual.md
+          - eprm: api/evpiece/eprm.md
+          - frame: api/evpiece/frame.md
+          - fusion: api/evpiece/fusion.md
+          - markov: api/evpiece/markov.md
+          - network: api/evpiece/network.md
+          - rps: api/evpiece/rps.md
+          - sampling: api/evpiece/sampling.md
+          - single: api/evpiece/single.md
+        - math:
+          - math モジュール: api/math/index.md
+          - backend: api/math/backend.md
+          - func: api/math/func.md
+          - matrix:
+            - matrix モジュール: api/math/matrix/index.md
+            - const: api/math/matrix/const.md
+            - dual: api/math/matrix/dual.md
+            - func: api/math/matrix/func.md
+            - spectral: api/math/matrix/spectral.md
+            - transforms: api/math/matrix/transforms.md
+          - stat:
+            - stat モジュール: api/math/stat/index.md
+            - distribution: api/math/stat/distribution.md
+            - moment: api/math/stat/moment.md
+        - serialization: api/serialization.md
+        - visualization: api/visualization.md
+      - 開発ガイド:
+        - 開発環境とワークフロー: development/index.md
+        - 論文から生成されたパッチを確認する: development/paper.md
+        - アーキテクチャと拡張: development/architecture.md
+        - アルゴリズムの検証と再現: development/validation.md
+        - ドキュメントの保守と公開: development/documentation.md
+    - locale: ko
+      name: 한국어
+      default: false
+      site_name: DSTZ · 파이썬 증거 이론
+      site_description: 증거 이론을 위한 오픈소스 Python 라이브러리입니다. 실행할 수 있는 튜토리얼과 API 참조에서 뎀스터–섀퍼
+        결합, 무작위 순열 집합, 무작위 그래프 집합, 증거 심층 학습을 배우세요.
+      nav:
+      - 홈: index.md
+      - 튜토리얼:
+        - 손으로 배우는 증거 이론:
+          - 손으로 배우는 증거 이론: guides/tutorial/index.md
+          - 연구의 계보　같은 증거를 어떻게 읽을까: guides/tutorial/traditions.md
+          - 1　다가 사상에서 상하 확률로: guides/tutorial/bounds.md
+          - 2　질량, 공통도와 반전: guides/tutorial/transforms.md
+          - 3　어떤 사건을 알게 된 뒤: guides/tutorial/conditioning.md
+          - 4　두 메시지를 어떻게 합칠 것인가: guides/tutorial/combination.md
+          - 5　충돌, 신뢰성 및 중복 정보원: guides/tutorial/conflict.md
+          - 6　믿음에서 행동으로: guides/tutorial/decisions.md
+          - 7 가능성, 개연성, 우도와 계수: guides/tutorial/possibility.md
+          - 8　다속성 평가와 믿음 규칙 기반(BRB): guides/tutorial/reasoning.md
+          - 9　다변수 전파와 상태 예측: guides/tutorial/networks.md
+          - 10　최근접 이웃, 프로토타입, 클러스터링: guides/tutorial/learning.md
+          - 11　증거 심층 학습: guides/tutorial/deep.md
+          - 12 불확실성과 정보량: guides/tutorial/information.md
+          - 13　집합에서 순열과 그래프 집합으로: guides/tutorial/graphset.md
+          - 14 정규 분해, 내부 충돌, 증거 철회: guides/tutorial/decomposition.md
+          - "15\t표본에서 매개변수 추론하기": guides/tutorial/inference.md
+          - 16　힌트 모델, 인식 논리 및 감사: guides/tutorial/hints.md
+          - "17\t계층 가설과 희소 결합": guides/tutorial/hierarchy.md
+          - 18　근사 계산과 고충돌 샘플링: guides/tutorial/sampling.md
+          - 19 연속 증거와 구간 겹침: guides/tutorial/continuous.md
+          - 20　질량 벡터의 두 스펙트럼: guides/tutorial/spectral.md
+          - 21　순열 부호화와 순위 결정: guides/tutorial/ranking.md
+          - 22　그래프 특징과 패턴 추론: guides/tutorial/patterns.md
+          - 종합 실험　전달된 예보: guides/tutorial/lab.md
+          - 고전 선집 장별 안내: guides/tutorial/classics.md
+          - 질문으로 논문 고르기: guides/tutorial/papers.md
+      - 사용 안내:
+        - 설치와 빠른 시작: guides/index.md
+        - 함수 안내:
+          - 작업별 함수 찾기: guides/functions/index.md
+          - 증거 클러스터링: guides/functions/clustering.md
+          - 증거 표현:
+            - 개요: guides/functions/core/index.md
+            - 초점 요소 정의 및 비교: guides/functions/core/atom.md
+            - 질량 함수 생성 및 갱신: guides/functions/core/distribution.md
+          - 분류 및 회귀 모델 학습: guides/functions/edl.md
+          - 초점 요소 구성:
+            - 개요: guides/functions/element/index.md
+            - 인접 행렬로 순열 인코딩 및 복원: guides/functions/element/adjacency.md
+            - 집합과 부분 집합 생성: guides/functions/element/combination.md
+            - 방향 그래프 생성 및 병합: guides/functions/element/graph.md
+            - 후보 순서 유지: guides/functions/element/permutation.md
+          - 프로토타입 거리로 질량 계산: guides/functions/enn.md
+          - 증거 결합 및 추론:
+            - 개요: guides/functions/evpiece/index.md
+            - 믿음 규칙 기반으로 등급 분포 추론: guides/functions/evpiece/brb.md
+            - 구간으로 연속 증거 표현 및 융합: guides/functions/evpiece/continuous.md
+            - 증거로 의사 결정: guides/functions/evpiece/decision.md
+            - 중복 정보원 처리: guides/functions/evpiece/decomposition.md
+            - 집합·순열·그래프 증거 결합: guides/functions/evpiece/dual.md
+            - 패턴 연산자로 증거 융합 및 순위 추론: guides/functions/evpiece/eprm.md
+            - 틀 간 변환: guides/functions/evpiece/frame.md
+            - 충돌 비교 및 처리: guides/functions/evpiece/fusion.md
+            - 다음 시점 예측: guides/functions/evpiece/markov.md
+            - 다변수 간 관계로 주변 분포 추론: guides/functions/evpiece/network.md
+            - 순열 증거의 지지도와 순위 계산: guides/functions/evpiece/rps.md
+            - 관측으로 증거 생성 또는 샘플링: guides/functions/evpiece/sampling.md
+            - 할인과 확률 변환: guides/functions/evpiece/single.md
+          - 수치 계산:
+            - 개요: guides/functions/math/index.md
+            - 배열 백엔드 전환: guides/functions/math/backend.md
+            - 믿음과 개연성의 상한과 하한 계산: guides/functions/math/func.md
+            - 행렬 및 배치 변환:
+              - 개요: guides/functions/math/matrix/index.md
+              - 변환 행렬 구성: guides/functions/math/matrix/const.md
+              - 행렬로 증거 결합 및 철회: guides/functions/math/matrix/dual.md
+              - 인덱스로 원자 찾기: guides/functions/math/matrix/func.md
+              - 푸리에 및 Walsh–Hadamard 스펙트럼 계산 및 역변환: guides/functions/math/matrix/spectral.md
+              - 질량 벡터 배치 처리: guides/functions/math/matrix/transforms.md
+            - 불확실성 측정:
+              - 개요: guides/functions/math/stat/index.md
+              - 최대 엔트로피 분포 구성: guides/functions/math/stat/distribution.md
+              - 엔트로피, 정보량, 모멘트 계산: guides/functions/math/stat/moment.md
+          - 증거 저장 및 불러오기: guides/functions/serialization.md
+          - 증거 분포 그리기: guides/functions/visualization.md
+        - 예보 하나로 증거 읽기: guides/evidence.md
+        - Smets의 행렬법과 빠른 결합: guides/matrix.md
+        - 집합, 순열, 그래프, 수치 백엔드: guides/structure.md
+        - 다변수 추론과 상태 예측: guides/network.md
+        - 증거 기반 분류·회귀 모델 학습하기: guides/learning.md
+        - JSON으로 증거 저장하고 복원하기: guides/serialization.md
+        - 다른 증거 라이브러리에서 마이그레이션: guides/coverage.md
+        - 논문 알고리즘 재현 신청: guides/paper.md
+      - API:
+        - API 색인: api/index.md
+        - clustering: api/clustering.md
+        - core:
+          - core 모듈: api/core/index.md
+          - atom: api/core/atom.md
+          - distribution: api/core/distribution.md
+        - EDL: api/edl.md
+        - element:
+          - element 모듈: api/element/index.md
+          - adjacency: api/element/adjacency.md
+          - combination: api/element/combination.md
+          - graph: api/element/graph.md
+          - permutation: api/element/permutation.md
+        - ENN: api/enn.md
+        - evpiece:
+          - evpiece 모듈: api/evpiece/index.md
+          - brb: api/evpiece/brb.md
+          - continuous: api/evpiece/continuous.md
+          - decision: api/evpiece/decision.md
+          - decomposition: api/evpiece/decomposition.md
+          - dual: api/evpiece/dual.md
+          - eprm: api/evpiece/eprm.md
+          - frame: api/evpiece/frame.md
+          - fusion: api/evpiece/fusion.md
+          - markov: api/evpiece/markov.md
+          - network: api/evpiece/network.md
+          - rps: api/evpiece/rps.md
+          - sampling: api/evpiece/sampling.md
+          - single: api/evpiece/single.md
+        - math:
+          - math 모듈: api/math/index.md
+          - backend: api/math/backend.md
+          - func: api/math/func.md
+          - matrix:
+            - matrix 모듈: api/math/matrix/index.md
+            - const: api/math/matrix/const.md
+            - dual: api/math/matrix/dual.md
+            - func: api/math/matrix/func.md
+            - spectral: api/math/matrix/spectral.md
+            - transforms: api/math/matrix/transforms.md
+          - stat:
+            - stat 모듈: api/math/stat/index.md
+            - distribution: api/math/stat/distribution.md
+            - moment: api/math/stat/moment.md
+        - serialization: api/serialization.md
+        - visualization: api/visualization.md
+      - 개발 안내:
+        - 개발 환경과 워크플로: development/index.md
+        - 논문에서 생성한 패치 검토하기: development/paper.md
+        - 아키텍처와 확장: development/architecture.md
+        - 알고리즘 검증과 재현: development/validation.md
+        - 문서 유지 관리와 배포: development/documentation.md
 - autorefs
 - mkdocstrings:
     handlers:
@@ -201,6 +926,53 @@ plugins:
           docstring_options:
             returns_named_value: false
             returns_multiple_items: false
+          extra:
+            dstz_strings:
+              api_index: API 索引
+              package: '{name} 包'
+              subpackage: 子包
+              module: 模块
+              module_nav: 模块
+              purpose: 用途
+              direct_members: 直属成员
+              kind: 类型
+              members: 成员
+              attributes: 属性
+              type_aliases: 类型别名
+              classes: 类
+              functions: 函数
+              member_overview: 成员概览
+              direct_imports: 可从 {module} 直接导入的成员（{count}）
+              local_functions: 局部函数
+              local_functions_note: 这些函数仅在外层函数内可用。示例通过外层函数调用。
+              internal: 内部实现
+              internal_note: 这些辅助函数供阅读源码和调试时参考。
+              api_more: 查看原理和参数
+              usage_link: 查看用法
+              api_reference: 的 API
+              task_table: 想做的事
+              task_api: API
+              usage_home: 按任务查用法
+              usage_intro_1: 在表格左列找到想做的事，点进去看数据怎么准备、选项怎么选、结果怎么读。如果已有函数名，查右列可直接打开它的
+                API。
+              usage_intro_2: 每个示例都可以单独运行。`>>>` 和 `...` 是 Python 的输入提示符，不带提示符的行是预期输出。要在脚本中运行，只复制提示符后面的代码，保留续行缩进。
+              usage_intro_3: 在 API 中，先看函数签名和参数表 `Parameters`。`required` 表示必须传入，其余参数可以省略，省略时使用
+                `Default` 列的值。`Returns` 解释返回的各项，`Raises` 列出出错条件，`References` 指向原文或源码。点击“查看用法”可以回到示例。
+              section_args: 参数
+              section_returns: 返回值
+              section_yields: 生成的值
+              section_raises: 异常
+              section_references: 参考资料
+              section_examples: 示例
+              section_usage: 用法
+          extensions:
+          - docs/i18n_runtime.py:DstzLocaleExtension
     custom_templates: docs/templates
-exclude_docs: templates/
+hooks:
+- docs/i18n_runtime.py
+exclude_docs: 'templates/
+
+  i18n/
+
+  i18n_runtime.py'
 site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://ztxtech.github.io/dstz/docs/"]

@@ -14,24 +14,24 @@ $$
 
 [查看用法 · 核对粗焦元展开后包含哪些子类][usage-dstz.evpiece.frame.refinement.expand]
 
-**Args**
+**参数**
 
 - atoms (set): 粗原子集合，可为空。各原子必须是外层 `mapping` 的键。
 
-**Returns**
+**返回值**
 
 set: 细原子集合。
 
-**Raises**
+**异常**
 
 - ValueError: 映射未覆盖粗焦元。
 
-**References**
+**参考资料**
 
 Shafer（1976），DOI 10.1515/9780691214696-008。
 本包 `dstz/evpiece/frame.py @ v0.0.8` 的 `refinement` 将 `expand` 传给 `_transform`。
 
-**Examples**
+**示例**
 
 ```pycon
 >>> from dstz.core.atom import Element
@@ -52,24 +52,24 @@ $$
 
 [查看用法 · 判断多行投影后是否正确去重][usage-dstz.evpiece.frame.marginalization.project]
 
-**Args**
+**参数**
 
 - atoms (set): 积框架的二元组集合，允许空集。
 
-**Returns**
+**返回值**
 
 set: 去重后的坐标值集合。
 
-**Raises**
+**异常**
 
 - TypeError: 存在非二元组原子。
 
-**References**
+**参考资料**
 
 本包 `dstz/evpiece/frame.py @ v0.0.8` 的 `marginalization` 用 `project`
 检查行宽，再由 `_transform` 累加投影质量。
 
-**Examples**
+**示例**
 
 ```pycon
 >>> from dstz.core.atom import Element

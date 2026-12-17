@@ -16,25 +16,25 @@ $$
 
 [查看用法 · 找出同名列没有匹配行的原因][usage-dstz.evpiece.network._join.connect]
 
-**Args**
+**参数**
 
 - rows (set): 左焦元的元组集合，每行按左表列序排列。
 - candidates (set): 右焦元的元组集合，每行按右表列序排列。
 
-**Returns**
+**返回值**
 
 set: 合并后的行集合，无匹配时为空集。
 
-**Raises**
+**异常**
 
 - IndexError: 行缺少共享列或应追加的列。
 
-**References**
+**参考资料**
 
 本包 `dstz/evpiece/network.py @ v0.0.8` 的 `_join` 传入两侧列位置，
 `connect` 只追加右侧独有列，避免复制同名列。
 
-**Examples**
+**示例**
 
 ```pycon
 >>> from dstz.core.atom import Element

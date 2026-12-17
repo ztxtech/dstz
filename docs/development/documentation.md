@@ -36,6 +36,25 @@ Usage:
 
 站点用 Arithmatex 解析数学标记，MathJax 从 `unpkg.com` 加载并将公式排成 SVG。离线查看且没有脚本缓存时，页面保留 TeX 源文。`tests/test_documentation.py` 检查参数与签名、返回值、引用、示例及导出页面。示例的计算结果另由 doctest 验证。
 
+## 多语言文档
+
+站点提供简体中文、English、日本語和한국어。简体中文是默认语言，源页面直接位于 `docs/`；其余语言保留相同相对路径，放在 `docs/en/`、`docs/ja/` 和 `docs/ko/`。语言名称、站点信息和界面文字统一写在 `mkgenerate/mkinfo.json` 的 `localization` 中。
+
+手工正文的三种译文随源文一起维护。翻译标题、说明和表格文字时，保留代码块、公式、链接目标、图片路径、显式锚点、模板指令和文献标识。Python 文档字符串的译文按模块放在 `docs/i18n/<locale>/docstrings/<module>.json`，键是模块、类、方法和函数的完整对象路径。Google 风格的小节名保持英文，`Examples` 必须与源码逐字一致，因为测试会执行其中的示例。
+
+非默认语言关闭整页回退。缺少页面、模块目录、对象译文或界面资源时，严格构建和测试会直接失败，不发布夹有中文的译文页面。构建会为各语言页面补上共享图片和媒体的校验别名，使译文保留原相对路径时仍能通过严格链接检查。构建结束时还会把 Material 搜索索引按语言拆分：默认语言使用 `search/search_index.json`，`en`、`ja`、`ko` 使用各自的 `<locale>/search/search_index.json`，页面的 XHR 和 fetch 请求都只查询当前语言的索引。每种语言还会生成自己的 404 页面；根 404 保留中文内容，并根据失效网址的语言前缀跳转到对应页面。
+
+API 页面和函数使用指南由生成器按语言写入 `docs/{en,ja,ko}/api/` 和 `docs/{en,ja,ko}/guides/functions/`，不要手工修改。增删有文档字符串的对象后，同步更新三种语言的目录和对应模块页面，再运行：
+
+```bash
+python mkgenerate/generate_docs.py dstz --sync
+python mkgenerate/generate_docs.py dstz --check
+python -m pytest tests/test_documentation.py
+python -m mkdocs build --strict
+```
+
+论文墙、论文库和知识图谱在站点根目录生成简体中文页，并在 `en/`、`ja/`、`ko/` 下生成对应语言页。界面文字以及论文、标签、关系和图注的显示译文放在 `data/i18n/gallery/<locale>/`；稳定标识、匹配别名、公式、代码和检索用语仍保留在中文源文件。每个语言页都带有规范链接、语言互链和本语言文档入口，切换语言时会保留查询参数和当前站内位置。方法详情和论文详情打开时也会记录在查询参数中，切换语言后重新打开同一内容。新增显示文字时，同时补齐三种译文并运行 `python -m pytest tests/test_gallery.py`。
+
 ## 同步与检查
 
 在仓库根目录执行。变更模块、`Usage:`、`Examples:` 或局部函数说明后，同步并检查两个栏目。
@@ -48,7 +67,7 @@ python -m pytest tests/test_documentation.py
 python -m mkdocs build --strict
 ```
 
-`--sync` 保留手写页面。若某个对象缺少用法或预期输出，或生成页面失去对应模块，生成器会指出位置并停止写入。`--check` 只读检查仓库中的生成文件。严格构建还会检查漏挂导航的 Markdown 页面、页面链接和 Python 对象解析。
+`--sync` 保留手写页面。若某个对象缺少用法或预期输出，或生成页面失去对应模块，生成器会指出位置并停止写入。`--check` 只读检查生成文件，并核对每种语言的手写页面与默认语言保持同路径、同数量，缺页或多页都会失败。严格构建还会检查漏挂导航的 Markdown 页面、页面链接和 Python 对象解析。
 
 改动函数行为时，一并更新用到它的教程和示例。按[完整验证](index.md)运行 API 与 Markdown 示例，避免文档能构建却跑不通。
 
@@ -72,7 +91,7 @@ python -m mkdocs build --strict -f "$preview/mkdocs.yml"
 
 在 `assets/gallery/figures/index.yml` 中记录核实过的图表编号、版本、页码、出处与解读。可以展示原图时填写 `image`，只有图题或页码时保留原文入口。缺少图源的方法卡片展示公式。
 
-第一面（论文墙）收录当前检索题录的引用量 Top 200 篇，MkDocs 文档、`data/paper_methods.yml` 和 `example/gallery.yml` 实际引用过的论文，以及规则论文，三类取并集并按引用量排序。规则论文由研究标签 `combination`、`conflict`、`pcr`、`cautious`、`rule-base`、`brb-learning`，标签 `rule-extraction`、`conflict-handling`，或题名中独立的 `rule`/`rules` 判定，页面“规则论文”筛选与图谱使用同一集合。卡片视觉依次取方法库原图、论文图、论文公式，三者都没有时在构建时生成可复现的 SVG 封面；原图加载失败时，卡片在浏览器中退回公式，没有公式时退回封面。论文公式写在 `data/paper_visuals.yml`，键为主记录的 `citation`（DOI 或 arXiv 编号），每条记录填写 `formula`（完整 LaTeX）、可选的 `preview_formula`（卡片用紧凑公式）、原文位置 `note` 和核对出处 `source`；有可再分发原图时再填 `image`、`label`、`caption`、`source_url`、`credit`。构建会校验键、LaTeX 到 MathML 的转换、HTTPS 链接和本地图片路径。
+第一面（论文墙）收录当前检索题录的引用量 Top 200 篇，MkDocs 文档、`data/paper_methods.yml` 和 `example/gallery.yml` 实际引用过的论文，以及规则论文，三类取并集并按引用量排序。卡片和筛选器只标示引用量等级：Top 10、Top 20、Top 50、Top 200；等级逐级包含，因此 Top 10 论文同时属于 Top 20、Top 50 和 Top 200。卡片视觉依次取方法库原图、论文图、论文公式，三者都没有时在构建时生成可复现的 SVG 封面；原图加载失败时，卡片在浏览器中退回公式，没有公式时退回封面。论文公式写在 `data/paper_visuals.yml`，键为主记录的 `citation`（DOI 或 arXiv 编号），每条记录填写 `formula`（完整 LaTeX）、可选的 `preview_formula`（卡片用紧凑公式）、原文位置 `note` 和核对出处 `source`；有可再分发原图时再填 `image`、`label`、`caption`、`source_url`、`credit`。构建会校验键、LaTeX 到 MathML 的转换、HTTPS 链接和本地图片路径。
 
 ### 维护研究标签与论文脉络
 

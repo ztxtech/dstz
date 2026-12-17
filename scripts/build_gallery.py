@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import copy
 import hashlib
 import html as html_lib
 import json
@@ -25,6 +26,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
 from scripts import paper_library as library
+from scripts import gallery_i18n as site_i18n
 from scripts.paper_curate import DAILY_CONFERENCES, conference_papers
 from scripts.paper_source import _fetch
 from scripts.paper_venues import load_venues, venue_index, venue_rank
@@ -40,6 +42,12 @@ RULE_PAPER_KEYS = frozenset({
     "rule-extraction", "conflict-handling",
 })
 RULE_TITLE = re.compile(r"(?<![A-Za-z])rules?(?![A-Za-z])", re.IGNORECASE)
+TOP_TIERS = (
+    (10, "top-10"),
+    (20, "top-20"),
+    (50, "top-50"),
+    (200, "top-200"),
+)
 
 
 def paper_identifier(value: str) -> str | None:
@@ -464,12 +472,13 @@ def _wrap_cover_text(text: str, width: int, maximum: int) -> list[str]:
     return lines or [""]
 
 
-def write_cover(paper: dict, output: Path) -> str:
+def write_cover(paper: dict, output: Path, translate=None) -> str:
     """为没有图片和公式的论文生成可复现的 SVG 封面。
 
     Args:
         paper: 完整的合并题录，需含标题、作者、日期、刊物和引用统计。
         output: 静态站点根目录。
+        translate: 界面翻译函数。默认 ``None`` 表示使用中文源文。
 
     Returns:
         str: 相对站点根目录的 SVG 路径。
@@ -484,7 +493,8 @@ def write_cover(paper: dict, output: Path) -> str:
                ("#224f55", "#72b9a6", "#f0bd73"), ("#493665", "#a58bca", "#e6bb74"))
     primary, accent, warm = palette[int(digest[:2], 16) % len(palette)]
     title_lines = _wrap_cover_text(paper["title"], 39, 3)
-    authors = ", ".join(paper.get("authors") or ["作者信息待补"])
+    missing_authors = translate("作者信息待补") if translate else "作者信息待补"
+    authors = ", ".join(paper.get("authors") or [missing_authors])
     author_lines = _wrap_cover_text(authors, 58, 2)
     title = "".join(
         f'<text x="62" y="{122 + index * 55}" class="title">{html_lib.escape(line)}</text>'
@@ -496,7 +506,11 @@ def write_cover(paper: dict, output: Path) -> str:
     )
     meta = " · ".join(filter(None, [paper.get("published", "")[:4], paper.get("venue", "")]))
     cited = paper.get("cited_by")
-    citations = f"引用 {cited:,}" if isinstance(cited, int) else "引用数待统计"
+    if isinstance(cited, int):
+        citations = (translate("引用 {count}", count=f"{cited:,}")
+                     if translate else f"引用 {cited:,}")
+    else:
+        citations = translate("引用数待统计") if translate else "引用数待统计"
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{html_lib.escape(paper['title'], quote=True)}">
   <defs><linearGradient id="paper-ground-{digest}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{primary}"/><stop offset="1" stop-color="#0c203d"/></linearGradient></defs>
   <rect width="800" height="450" rx="24" fill="url(#paper-ground-{digest})"/>
@@ -516,7 +530,9 @@ def write_cover(paper: dict, output: Path) -> str:
     return filename
 
 
-def paper_visual(paper: dict, method: dict | None, visual: dict | None, output: Path) -> tuple[dict, bool, bool]:
+def paper_visual(
+    paper: dict, method: dict | None, visual: dict | None, output: Path, translate=None,
+) -> tuple[dict, bool, bool]:
     """按原文图、论文图、公式、封面的顺序选定卡片视觉。
 
     Args:
@@ -524,6 +540,7 @@ def paper_visual(paper: dict, method: dict | None, visual: dict | None, output: 
         method: 同一论文对应的方法卡；没有时为 ``None``。
         visual: 经校验的论文视觉记录；没有时为 ``None``。
         output: 静态站点根目录。
+        translate: 界面翻译函数。默认 ``None`` 表示使用中文源文。
 
     Returns:
         tuple[dict, bool, bool]: 视觉描述及是否具有图片、是否具有公式，后两项
@@ -535,12 +552,13 @@ def paper_visual(paper: dict, method: dict | None, visual: dict | None, output: 
     """
     figure = method.get("figure") if method else None
     image = figure.get("image") if figure else None
-    label = f"原文{figure['label']}" if image else ""
+    label = ((translate("原文{label}", label=figure["label"]) if translate
+              else f"原文{figure['label']}") if image else "")
     caption = figure.get("caption", "") if image else ""
     source = figure.get("source", "") if image else ""
     if not image and visual and visual.get("image"):
         image = visual["image"]
-        label = visual.get("label", "原文图")
+        label = visual.get("label") or (translate("原文图") if translate else "原文图")
         caption = visual.get("caption", "")
         source = visual["source_url"]
         if not image.startswith(("http://", "https://")):
@@ -557,46 +575,53 @@ def paper_visual(paper: dict, method: dict | None, visual: dict | None, output: 
         )
         if method:
             fallback = method["preview"]
-            fallback_label = "核心公式"
+            fallback_label = translate("核心公式") if translate else "核心公式"
         elif visual and visual.get("formula"):
             fallback = visual["preview_math"]
-            fallback_label = "核心公式"
+            fallback_label = translate("核心公式") if translate else "核心公式"
         else:
-            cover = write_cover(paper, output)
+            cover = write_cover(paper, output, translate)
+            alt = (translate("{title}的论文封面", title=paper["title"]) if translate
+                   else f"{paper['title']}的论文封面")
             fallback = (
-                f'<img src="{cover}" alt="{html_lib.escape(paper["title"], quote=True)}的论文封面" '
+                f'<img src="{cover}" alt="{html_lib.escape(alt, quote=True)}" '
                 'loading="lazy" decoding="async">'
             )
-            fallback_label = "自动封面"
+            fallback_label = translate("自动封面") if translate else "自动封面"
         return {
             **core, "kind": "image", "image": image, "html": preview,
             "fallback_html": fallback, "fallback_label": fallback_label,
         }, True, has_formula
     if method:
-        note = "核心公式"
+        note = translate("核心公式") if translate else "核心公式"
         return {
             **core, "kind": "formula", "html": method["preview"],
             "math": method.get("math", method["preview"]),
             "note": note, "caption": note, "label": note,
         }, False, True
     if visual and visual.get("formula"):
-        note = visual.get("note") or "原文公式"
+        note = visual.get("note") or (translate("原文公式") if translate else "原文公式")
         return {
             **core, "kind": "formula", "html": visual["preview_math"],
             "math": visual.get("math", visual["preview_math"]),
-            "note": note, "caption": note, "label": "核心公式",
+            "note": note, "caption": note,
+            "label": translate("核心公式") if translate else "核心公式",
         }, False, True
-    cover = write_cover(paper, output)
+    cover = write_cover(paper, output, translate)
+    alt = (translate("{title}的论文封面", title=paper["title"]) if translate
+           else f"{paper['title']}的论文封面")
     preview = (
-        f'<img src="{cover}" alt="{html_lib.escape(paper["title"], quote=True)}的论文封面" '
+        f'<img src="{cover}" alt="{html_lib.escape(alt, quote=True)}" '
         'loading="lazy" decoding="async">'
     )
-    return {**core, "kind": "cover", "cover": cover, "html": preview, "label": "自动封面"}, False, False
+    label = translate("自动封面") if translate else "自动封面"
+    return {**core, "kind": "cover", "cover": cover, "html": preview, "label": label}, False, False
 
 
 def prepare_home_papers(
     papers: list[dict], top_rank: dict[str, int], used: set[str], methods: list[dict],
     visuals: dict[str, dict], catalog: dict[str, dict], image_hosts: set[str], output: Path,
+    translate=None,
 ) -> list[dict]:
     """准备论文墙卡片、详情数据和视觉效果所需的服务端内容。
 
@@ -609,6 +634,7 @@ def prepare_home_papers(
         catalog: 研究和技术标签词表。
         image_hosts: 将外链图片主机加入现有 CSP 的集合。
         output: 静态站点根目录。
+        translate: 界面翻译函数。默认 ``None`` 表示使用中文源文。
 
     Returns:
         list[dict]: 模板和嵌入详情数据共用的论文墙记录。
@@ -621,7 +647,9 @@ def prepare_home_papers(
     result = []
     for index, paper in enumerate(papers):
         method = by_method.get(paper.get("module"))
-        visual, has_image, has_formula = paper_visual(paper, method, visuals.get(paper["citation"]), output)
+        visual, has_image, has_formula = paper_visual(
+            paper, method, visuals.get(paper["citation"]), output, translate,
+        )
         if visual["kind"] == "image" and visual["html"].find('src="https://') >= 0:
             source = re.search(r'src="(https://[^"/]+)', visual["html"])
             if source:
@@ -640,9 +668,10 @@ def prepare_home_papers(
         map_url = f"#map/{module}" if module else (
             f"#map/paper/{label}/{quote(paper['citation'], safe='')}" if label else "#map")
         identifiers = paper_identifiers(paper)
+        rank = top_rank.get(paper["citation"])
+        top_tiers = [key for limit, key in TOP_TIERS if rank is not None and rank <= limit]
         groups = ["all"]
-        if paper["citation"] in top_rank:
-            groups.append("top")
+        groups.extend(top_tiers)
         if identifiers & used:
             groups.append("docs")
         if is_rule_paper(paper):
@@ -653,15 +682,10 @@ def prepare_home_papers(
             groups.append("image")
         if has_formula:
             groups.append("formula")
-        badges = []
-        if paper["citation"] in top_rank:
-            badges.append({"kind": "rank", "label": f"Top 200 · #{top_rank[paper['citation']]}"})
-        if "docs" in groups:
-            badges.append({"kind": "docs", "label": "MK Docs"})
-        if "rule" in groups:
-            badges.append({"kind": "rule", "label": "规则论文"})
-        if module:
-            badges.append({"kind": "method", "label": "方法示例"})
+        badges = [
+            {"kind": "rank", "label": f"Top {limit}"}
+            for limit, key in TOP_TIERS if key in top_tiers
+        ]
         identifier = paper.get("doi") or paper.get("citation", "")
         authors = paper.get("authors", [])
         keyword_text = " ".join(paper.get("keywords", []))
@@ -675,7 +699,10 @@ def prepare_home_papers(
             "authors": authors, "authors_text": " · ".join(authors), "year": paper.get("published", "")[:4],
             "published": paper.get("published", ""), "venue": paper.get("venue", ""),
             "citations": paper.get("cited_by") or 0, "citation": paper.get("citation", ""),
-            "doi": paper.get("doi", ""), "identifier": identifier, "identifier_label": "DOI" if paper.get("doi") else "引用键",
+            "doi": paper.get("doi", ""), "identifier": identifier,
+            "identifier_label": "DOI" if paper.get("doi") else (
+                translate("引用键") if translate else "引用键"
+            ),
             "original_url": paper.get("url", ""), "pdf_url": pdf, "repository": paper.get("repository", ""),
             "method": module, "map_url": map_url, "visual": visual, "groups": groups,
             "badges": badges, "tags": tags, "keywords": paper.get("keywords", []), "search": search,
@@ -683,6 +710,7 @@ def prepare_home_papers(
             "labels": paper.get("labels", []), "tag_evidence": paper.get("tags", {}),
             "method_name": method["name"] if method else "",
             "top_rank": top_rank.get(paper["citation"]),
+            "top_tiers": top_tiers,
             "is_top": paper["citation"] in top_rank, "is_docs": bool(identifiers & used),
             "is_rule": is_rule_paper(paper), "is_method": bool(module),
             "summary": method["summary"] if method else "",
@@ -748,12 +776,176 @@ def prepare_graph_index(
             "year": paper["year"], "published": paper["published"], "venue": paper["venue"],
             "url": paper["original_url"], "cited_by": paper["stats"]["count"] or 0,
             "module": paper["method"], "labels": paper["labels"], "tags": paper["tag_evidence"],
-            "is_top": paper["is_top"], "top_rank": paper["top_rank"], "is_docs": paper["is_docs"],
+            "top_tiers": paper["top_tiers"], "is_top": paper["is_top"],
+            "top_rank": paper["top_rank"], "is_docs": paper["is_docs"],
             "is_rule": paper["is_rule"], "is_method": paper["is_method"], "summary": paper["summary"],
             "visual": paper["visual"], "keywords": paper["keywords"],
             "repository": paper["repository"], "ccf": paper["ccf"], "ccf_type": paper["ccf_type"],
         })
     return {"labels": label_nodes, "papers": papers, "catalog": catalog, "relations": relations}
+
+
+def _localized_gallery_data(
+    locale: str, methods: list[dict], relations: list[dict], labels: dict[str, dict],
+    catalog: dict[str, dict], visuals: dict[str, dict], resources: dict,
+) -> dict:
+    """为一页论文墙建立只改显示字段的本地化数据副本。
+
+    稳定的方法、标签、引用键与图关系始终沿用中文源数据。目标语言只覆盖
+    页面可见的标题、说明和题注；任何缺失的译文都会使构建失败。
+
+    Args:
+        locale: 当前语言代码。
+        methods: 已关联图源、公式和阅读关系的方法记录。
+        relations: 方法之间的引用与对照关系。
+        labels: 已定位经典论文的研究方向。
+        catalog: 研究方向、技术与论文方法共用的显示目录。
+        visuals: 已经校验过的论文公式与原图记录。
+        resources: ``load_gallery_resources`` 返回的当前语言资源。
+
+    Returns:
+        dict: 含 ``methods``、``relations``、``labels``、``catalog`` 和
+        ``visuals`` 五个本地化副本的映射。
+
+    Raises:
+        KeyError: 目标语言缺少某个源记录或显示字段。
+        ValueError: 译文为空、关系重复，或资源结构与源数据不一致。
+
+    Examples:
+        >>> data = _localized_gallery_data("zh-CN", [], [], {}, {}, {}, {})
+        >>> sorted(data) == ["catalog", "labels", "methods", "relations", "visuals"]
+        True
+    """
+    data = {
+        "methods": copy.deepcopy(methods),
+        "relations": copy.deepcopy(relations),
+        "labels": copy.deepcopy(labels),
+        "catalog": copy.deepcopy(catalog),
+        "visuals": copy.deepcopy(visuals),
+    }
+    if locale == site_i18n.DEFAULT_LOCALE:
+        return data
+
+    method_overlays = resources["methods"]
+    method_ids = {method["id"] for method in data["methods"]}
+    if set(method_overlays) != method_ids:
+        raise ValueError(f"{locale} 的方法译文与源方法标识不一致")
+    method_fields = (
+        "topic", "name", "summary", "authors", "intuition", "derivation", "test_case",
+    )
+    for method in data["methods"]:
+        overlay = method_overlays[method["id"]]
+        if not isinstance(overlay, dict):
+            raise ValueError(f"{locale} 的方法译文格式无效：{method['id']}")
+        for field in method_fields:
+            translated = overlay.get(field)
+            if not isinstance(translated, str) or not translated.strip():
+                raise KeyError(f"{locale} 缺少方法字段 {method['id']}.{field}")
+            method[field] = translated
+
+    display_by_id = {method["id"]: method for method in data["methods"]}
+    figure_overlays = resources["figures"]
+    for method in data["methods"]:
+        figure = method.get("figure")
+        if not figure:
+            continue
+        overlay = figure_overlays.get(method["id"])
+        if not isinstance(overlay, dict):
+            raise KeyError(f"{locale} 缺少原图译文：{method['id']}")
+        for field in ("label", "caption", "credit"):
+            translated = overlay.get(field)
+            if not isinstance(translated, str) or not translated.strip():
+                raise KeyError(f"{locale} 缺少原图字段 {method['id']}.{field}")
+            figure[field] = translated
+
+    source_relations = {(edge["from"], edge["to"]): edge for edge in relations}
+    relation_overlays = {}
+    for edge in resources["relations"]:
+        if not isinstance(edge, dict) or not edge.get("from") or not edge.get("to"):
+            raise ValueError(f"{locale} 的关系译文格式无效")
+        pair = (edge["from"], edge["to"])
+        if pair in relation_overlays:
+            raise ValueError(f"{locale} 的关系译文重复：{pair}")
+        relation_overlays[pair] = edge
+    if set(relation_overlays) != set(source_relations):
+        raise ValueError(f"{locale} 的关系译文与源关系不一致")
+    for relation in data["relations"]:
+        pair = (relation["from"], relation["to"])
+        overlay = relation_overlays[pair]
+        if "note" in relation:
+            note = overlay.get("note")
+            if not isinstance(note, str) or not note.strip():
+                raise KeyError(f"{locale} 缺少关系说明：{pair}")
+            relation["note"] = note
+        if "reference" in relation:
+            reference = overlay.get("reference")
+            if not isinstance(reference, str) or not reference.strip():
+                raise KeyError(f"{locale} 缺少引用说明：{pair}")
+            relation["reference"] = reference
+        else:
+            relation.pop("reference", None)
+    for method in data["methods"]:
+        for edge in method["related"]:
+            pair = (edge["from"], edge["to"])
+            overlay = relation_overlays[pair]
+            source = source_relations[pair]
+            if "note" in source:
+                edge["note"] = overlay["note"]
+            else:
+                edge.pop("note", None)
+            if "reference" in source:
+                edge["reference"] = overlay["reference"]
+            else:
+                edge.pop("reference", None)
+            edge["name"] = display_by_id[edge["key"]]["name"]
+
+    label_overlays = resources["labels"]
+    if set(label_overlays) != set(data["labels"]):
+        raise ValueError(f"{locale} 的研究方向译文与源方向不一致")
+    for key, label in data["labels"].items():
+        name = label_overlays[key]
+        if not isinstance(name, str) or not name.strip():
+            raise KeyError(f"{locale} 缺少研究方向名称：{key}")
+        label["name"] = name
+        module = label["classic"].get("module")
+        if module in display_by_id:
+            label["classic"]["authors"] = display_by_id[module]["authors"]
+
+    for key, entry in data["catalog"].items():
+        names = []
+        if key in resources["labels"]:
+            names.append(resources["labels"][key])
+        if key in resources["tags"]:
+            names.append(resources["tags"][key])
+        if key in resources["paper_methods"]:
+            method = resources["paper_methods"][key]
+            if isinstance(method, dict):
+                names.append(method.get("name"))
+        names = [name for name in names if isinstance(name, str) and name.strip()]
+        if not names:
+            raise KeyError(f"{locale} 缺少显示目录名称：{key}")
+        if len(set(names)) != 1:
+            raise ValueError(f"{locale} 的显示目录名称互相冲突：{key} {names}")
+        entry["name"] = names[0]
+        aliases = entry.get("aliases")
+        if isinstance(aliases, list):
+            entry["displayAliases"] = [
+                alias for alias in aliases
+                if isinstance(alias, str)
+                and not re.search(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]", alias)
+            ]
+
+    for citation, visual in data["visuals"].items():
+        if "note" not in visual:
+            continue
+        overlay = resources["visuals"].get(citation)
+        if not isinstance(overlay, dict) or set(overlay) != {"note"}:
+            raise ValueError(f"{locale} 的论文视觉译文格式无效：{citation}")
+        note = overlay.get("note")
+        if not isinstance(note, str) or not note.strip():
+            raise KeyError(f"{locale} 缺少论文视觉说明：{citation}")
+        visual["note"] = note
+    return data
 
 
 def load_methods() -> list[dict]:
@@ -1409,7 +1601,7 @@ def index_papers(methods: list[dict], papers: list[dict], annotations: list[dict
 
 
 def build(output: Path, papers: list[dict], revision: str, updated: dict | None = None) -> None:
-    """生成静态首页与样式脚本，核对指向同一版本 MkDocs 的函数链接。
+    """生成四种语言的静态首页与样式脚本，并核对 MkDocs 函数链接。
 
     缺少文档或静态资源时，文件读取会抛出 `FileNotFoundError`。
 
@@ -1420,10 +1612,11 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         updated: 各检索来源最后成功日期。默认 `None` 表示离线预览。
 
     Returns:
-        None: 写入首页、静态资源和包含文档页的站点地图。
+        None: 写入简体中文首页、英日韩语言首页、共享静态资源及站点地图。
 
     Raises:
-        ValueError: 版本号无效或方法对应的 API 锚点缺失。
+        ValueError: 版本号无效、API 锚点缺失，或目标语言内容与源数据不一致。
+        KeyError: 页面实际调用的某个界面或数据源文缺少目标语言译文。
 
     Examples:
         ```python
@@ -1434,8 +1627,6 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         raise ValueError("请使用完整 Git 提交号或 main")
     methods = load_methods()
     relations = attach_materials(methods)
-    by_id = {method["id"]: method for method in methods}
-    image_hosts = set()
     frame_hosts = {"https://arxiv.org", "https://people.math.harvard.edu"}
     formatter = HtmlFormatter(nowrap=True)
     lexer = PythonLexer()
@@ -1450,47 +1641,110 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
             method["figure"]["embed"] = source_host in frame_hosts
         for field in ("code", "test", "implementation"):
             method[field + "_html"] = highlight(method[field].strip(), lexer, formatter).rstrip()
-        if method["figure"] and method["figure"]["image"]:
-            image = method["figure"]["image"]
-            if image.startswith("https:"):
-                image_hosts.add("https://" + urlsplit(image).netloc)
-            else:
-                (output / "figures").mkdir(exist_ok=True)
-                shutil.copyfile(ASSETS / image, output / image)
 
     paper_index, labels, catalog = index_papers(methods, papers, load_paper_methods())
     used = used_paper_identifiers()
     used_titles = used_paper_titles()
     wall_papers, top_rank = select_home_papers(paper_index, used, used_titles=used_titles)
     visuals = load_paper_visuals(paper_index)
-    wall = prepare_home_papers(wall_papers, top_rank, used, methods, visuals, catalog, image_hosts, output)
-    graph_index = prepare_graph_index(labels, wall, catalog, relations)
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
     )
-    html = environment.get_template("index.html.jinja").render(
-        site_url=SITE_URL, methods=methods, topics=TOPICS, revision=revision,
-        image_hosts=sorted(image_hosts),
-        frame_hosts=sorted(frame_hosts),
-        paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
-        paper_wall=wall,
-        wall_data=json.dumps(wall, ensure_ascii=False, separators=(",", ":")),
-        graph_index=json.dumps(graph_index, ensure_ascii=False, separators=(",", ":")),
-        labels=labels, by_id=by_id, catalog=catalog,
-        years=sorted({item["year"] for item in wall if item["year"]}, reverse=True),
-        updated=updated or {},
-    )
-    for asset in ("gallery.css", "gallery.js", "graph.css", "graph.js", "safe-url.js", "density.png"):
+    pages = []
+    wall_count = len(wall_papers)
+    for locale, config in site_i18n.LOCALES.items():
+        resources = site_i18n.load_gallery_resources(locale)
+        localized = _localized_gallery_data(
+            locale, methods, relations, labels, catalog, visuals, resources,
+        )
+        translate = site_i18n.make_translator(resources["template"], locale)
+        page_dir = output / config["path"]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        image_hosts = set()
+        for method in localized["methods"]:
+            figure = method.get("figure")
+            image = figure.get("image") if figure else ""
+            if not image:
+                continue
+            if image.startswith("https:"):
+                image_hosts.add("https://" + urlsplit(image).netloc)
+            else:
+                destination = page_dir / image
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ASSETS / image, destination)
+        wall = prepare_home_papers(
+            wall_papers, top_rank, used, localized["methods"], localized["visuals"],
+            localized["catalog"], image_hosts, page_dir, translate,
+        )
+        graph_index = prepare_graph_index(
+            localized["labels"], wall, localized["catalog"], localized["relations"],
+        )
+        prefix = "../" if config["path"] else ""
+        docs_url = prefix + "docs/" + config["docs"]
+        for method in localized["methods"]:
+            method["api_path"] = docs_url + method["api_path"].removeprefix("docs/")
+        language_links = []
+        for other_locale, other in site_i18n.LOCALES.items():
+            href = "./" if other_locale == locale else prefix + other["path"]
+            language_links.append({
+                "locale": other_locale,
+                "name": other["name"],
+                "href": href,
+                "current": other_locale == locale,
+            })
+        alternate_urls = [
+            {"hreflang": item["hreflang"], "href": SITE_URL + item["path"]}
+            for item in site_i18n.LOCALES.values()
+        ]
+        alternate_urls.append({
+            "hreflang": "x-default",
+            "href": SITE_URL + site_i18n.LOCALES[site_i18n.DEFAULT_LOCALE]["path"],
+        })
+        script_messages = site_i18n.merge_ui_catalogs(
+            [resources["gallery"], resources["graph"]], locale,
+        )
+        html = environment.get_template("index.html.jinja").render(
+            site_url=SITE_URL,
+            canonical_url=SITE_URL + config["path"],
+            asset_prefix=prefix,
+            docs_url=docs_url,
+            locale=locale,
+            html_lang=config["hreflang"],
+            og_locale=config["og_locale"],
+            language_name=config["name"],
+            language_links=language_links,
+            alternate_urls=alternate_urls,
+            t=translate,
+            ui_messages=script_messages,
+            methods=localized["methods"], topics=TOPICS, revision=revision,
+            image_hosts=sorted(image_hosts),
+            frame_hosts=sorted(frame_hosts),
+            paper_index=json.dumps(paper_index, ensure_ascii=False, separators=(",", ":")),
+            paper_wall=wall,
+            wall_data=json.dumps(wall, ensure_ascii=False, separators=(",", ":")),
+            graph_index=json.dumps(graph_index, ensure_ascii=False, separators=(",", ":")),
+            labels=localized["labels"],
+            by_id={method["id"]: method for method in localized["methods"]},
+            catalog=localized["catalog"],
+            years=sorted({item["year"] for item in wall if item["year"]}, reverse=True),
+            updated=updated or {},
+        )
+        page_path = page_dir / "index.html"
+        page_path.write_text(html, encoding="utf-8")
+        library.export(page_dir, paper_index, updated or {}, localized["catalog"])
+        pages.append(page_path)
+    for asset in (
+        "gallery.css", "gallery.js", "graph.css", "graph.js",
+        "safe-url.js", "i18n.js", "density.png",
+    ):
         shutil.copyfile(ASSETS / asset, output / asset)
-    library.export(output, paper_index, updated or {}, catalog)
-    (output / "index.html").write_text(html, encoding="utf-8")
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for page in [output / "index.html", *sorted((output / "docs").rglob("index.html"))]:
+    for page in [*sorted(pages), *sorted((output / "docs").rglob("index.html"))]:
         path = page.relative_to(output).as_posix().removesuffix("index.html")
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = SITE_URL + quote(path)
     ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    print(f"{len(methods)} 个方法，{len(wall)} 篇首页论文，{len(papers)} 条题录")
+    print(f"{len(methods)} 个方法，{wall_count} 篇首页论文，{len(papers)} 条题录")
 
 
 if __name__ == "__main__":

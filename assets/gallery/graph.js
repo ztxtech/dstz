@@ -1,10 +1,13 @@
 (function (global) {
   'use strict';
 
+  const T = global.DSTZGalleryText || ((source) => source);
+  const LOCALE = global.DSTZGalleryLocale || 'zh-CN';
   const TAU = Math.PI * 2;
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
   const UNCLASSIFIED_ID = 'group:unclassified';
   const UNCLASSIFIED_HASH = '#map/unclassified';
+  const TOP_TIER_KEYS = ['top-10', 'top-20', 'top-50', 'top-200'];
   const reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function element(tag, properties, ...children) {
@@ -50,8 +53,15 @@
   }
 
   function names(value) {
-    if (Array.isArray(value)) return value.filter(Boolean).join('、');
-    return value || '作者未注明';
+    if (Array.isArray(value)) return value.filter(Boolean).join(T('、'));
+    return value || T('作者未注明');
+  }
+
+  function displayedAliases(catalog) {
+    const source = catalog && Object.prototype.hasOwnProperty.call(catalog, 'displayAliases')
+      ? catalog.displayAliases
+      : catalog && catalog.aliases;
+    return list(source);
   }
 
   function hashNumber(value) {
@@ -162,18 +172,21 @@
     const labelMap = new Map(labels.map((label) => [label.tag, label]));
     const papers = list(data.papers).map((raw, index) => {
       const paperLabels = list(raw.labels).filter((tag) => labelMap.has(tag));
+      const topTiers = list(raw.top_tiers).filter((tier) => TOP_TIER_KEYS.includes(tier));
+      if (!topTiers.length && raw.is_top) topTiers.push('top-200');
       return {
         ...raw,
         index,
         id: `paper:${index}`,
         citation: raw.citation || raw.url || raw.title || `paper-${index + 1}`,
-        title: raw.title || '未命名论文',
+        title: raw.title || T('未命名论文'),
         authors: raw.authors || [],
         year: raw.year || (raw.published ? String(raw.published).slice(0, 4) : ''),
         venue: raw.venue || '',
         cited_by: count(raw.cited_by, 0),
         labels: paperLabels,
         tags: raw.tags && typeof raw.tags === 'object' ? raw.tags : {},
+        top_tiers: topTiers,
         is_top: Boolean(raw.is_top),
         is_docs: Boolean(raw.is_docs),
         is_rule: Boolean(raw.is_rule),
@@ -186,7 +199,7 @@
     const paperNodes = papers.map((paper) => ({ ...paper, type: 'paper' }));
     const unclassifiedPapers = paperNodes.filter((paper) => !paper.labels.length);
     const unclassifiedNode = unclassifiedPapers.length ? {
-      id: UNCLASSIFIED_ID, type: 'unclassified', tag: 'unclassified', name: '未归类论文', count: unclassifiedPapers.length,
+      id: UNCLASSIFIED_ID, type: 'unclassified', tag: 'unclassified', name: T('未归类论文'), count: unclassifiedPapers.length,
       paperIds: unclassifiedPapers.map((paper) => paper.id)
     } : null;
     const paperMap = new Map(paperNodes.map((paper) => [paper.citation, paper]));
@@ -240,65 +253,65 @@
   }
 
   function mount(root, data, handlers) {
-    if (!(root instanceof Element)) throw new TypeError('DSTZGraph.mount 需要一个有效的容器元素。');
+    if (!(root instanceof Element)) throw new TypeError(T('DSTZGraph.mount 需要一个有效的容器元素。'));
     const model = buildModel(data);
     const actions = handlers && typeof handlers === 'object' ? handlers : {};
     root.classList.add('dstz-graph');
     root.innerHTML = `
       <div class="dg-head">
         <div class="dg-heading">
-          <div><h3>研究知识图谱</h3><p>从方向、论文和连线出发，查看整个研究脉络。</p></div>
-          <div class="dg-view-switch" role="tablist" aria-label="图谱视图">
-            <button type="button" role="tab" data-view="graph" aria-selected="true">全图</button>
-            <button type="button" role="tab" data-view="all" aria-selected="false">标签年表</button>
+          <div><h3>${T('研究知识图谱')}</h3><p>${T('从方向、论文和连线出发，查看整个研究脉络。')}</p></div>
+          <div class="dg-view-switch" role="tablist" aria-label="${T('图谱视图')}">
+            <button type="button" role="tab" data-view="graph" aria-selected="true">${T('全图')}</button>
+            <button type="button" role="tab" data-view="all" aria-selected="false">${T('标签年表')}</button>
           </div>
         </div>
         <div class="dg-search-row">
           <div class="dg-search">
-            <input type="search" role="combobox" aria-label="搜索标签或论文" aria-autocomplete="list" aria-expanded="false" aria-controls="dg-search-results" autocomplete="off" placeholder="搜索标签、题名、作者或关键词">
+            <input type="search" role="combobox" aria-label="${T('搜索标签或论文')}" aria-autocomplete="list" aria-expanded="false" aria-controls="dg-search-results" autocomplete="off" placeholder="${T('搜索标签、题名、作者或关键词')}">
             <span class="dg-search-count" aria-hidden="true"></span>
-            <button type="button" class="dg-search-clear" aria-label="清空搜索" hidden>清除</button>
+            <button type="button" class="dg-search-clear" aria-label="${T('清空搜索')}" hidden>${T('清除')}</button>
           </div>
-          <button type="button" class="dg-head-action" data-open-browser>节点列表</button>
+          <button type="button" class="dg-head-action" data-open-browser>${T('节点列表')}</button>
           <div class="dg-search-results" id="dg-search-results" role="listbox" hidden></div>
         </div>
-        <div class="dg-controls" aria-label="图谱筛选与布局">
-          <label class="dg-control"><span>布局</span><select data-layout aria-label="图谱布局"><option value="force">关系聚类</option><option value="time">年代排列</option></select></label>
-          <label class="dg-check"><input type="checkbox" data-show-papers checked>显示论文</label>
-          <label class="dg-control"><span>论文类型</span><select data-paper-type aria-label="论文类型"><option value="all">全部论文</option><option value="top">Top 200</option><option value="rule">规则论文</option><option value="docs">MkDocs 收录</option><option value="method">方法示例</option></select></label>
-          <div class="dg-checks" role="group" aria-label="显示哪些连线">
-            <label class="dg-check"><input type="checkbox" data-edge="previous" checked>前序</label>
-            <label class="dg-check"><input type="checkbox" data-edge="next" checked>后续</label>
-            <label class="dg-check"><input type="checkbox" data-edge="similar" checked>相似</label>
-            <label class="dg-check"><input type="checkbox" data-edge="membership" checked>论文归属</label>
+        <div class="dg-controls" aria-label="${T('图谱筛选与布局')}">
+          <label class="dg-control"><span>${T('布局')}</span><select data-layout aria-label="${T('图谱布局')}"><option value="force">${T('关系聚类')}</option><option value="time">${T('年代排列')}</option></select></label>
+          <label class="dg-check"><input type="checkbox" data-show-papers checked>${T('显示论文')}</label>
+          <label class="dg-control"><span>${T('引用排名')}</span><select data-paper-type aria-label="${T('引用排名')}"><option value="all">${T('全部论文')}</option><option value="top-10">Top 10</option><option value="top-20">Top 20</option><option value="top-50">Top 50</option><option value="top-200">Top 200</option></select></label>
+          <div class="dg-checks" role="group" aria-label="${T('显示哪些连线')}">
+            <label class="dg-check"><input type="checkbox" data-edge="previous" checked>${T('前序')}</label>
+            <label class="dg-check"><input type="checkbox" data-edge="next" checked>${T('后续')}</label>
+            <label class="dg-check"><input type="checkbox" data-edge="similar" checked>${T('相似')}</label>
+            <label class="dg-check"><input type="checkbox" data-edge="membership" checked>${T('论文归属')}</label>
           </div>
-          <button type="button" class="dg-button" data-neighborhood hidden>只看相邻节点</button>
+          <button type="button" class="dg-button" data-neighborhood hidden>${T('只看相邻节点')}</button>
         </div>
       </div>
       <div class="dg-main">
         <div class="dg-stage">
-          <canvas tabindex="0" role="application" aria-label="研究知识图谱。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。"></canvas>
+          <canvas tabindex="0" role="application" aria-label="${T('研究知识图谱。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。')}"></canvas>
           <div class="dg-empty" hidden></div>
-          <div class="dg-stage-tools" aria-label="视图工具">
-            <div class="dg-zoom-row"><button type="button" data-zoom="in" aria-label="放大" title="放大">+</button><button type="button" data-zoom="out" aria-label="缩小" title="缩小">−</button><button type="button" data-fit aria-label="适配全图" title="适配全图">⌂</button><button type="button" data-reset aria-label="重置节点位置与视图" title="重置节点位置与视图">↺</button></div>
+          <div class="dg-stage-tools" aria-label="${T('视图工具')}">
+            <div class="dg-zoom-row"><button type="button" data-zoom="in" aria-label="${T('放大')}" title="${T('放大')}">+</button><button type="button" data-zoom="out" aria-label="${T('缩小')}" title="${T('缩小')}">−</button><button type="button" data-fit aria-label="${T('适配全图')}" title="${T('适配全图')}">⌂</button><button type="button" data-reset aria-label="${T('重置节点位置与视图')}" title="${T('重置节点位置与视图')}">↺</button></div>
           </div>
-          <div class="dg-legend" aria-label="图例">
-            <span><i class="dg-dot"></i>Top 200</span><span><i class="dg-dot is-docs"></i>MkDocs 收录</span>
-            <span><i class="dg-dot is-rule"></i>规则论文</span><span><i class="dg-dot is-method"></i>方法示例</span>
-            <span><i class="dg-dot is-other"></i>其他论文</span>
-            <span><i class="dg-line-sample"></i>前后继</span><span><i class="dg-line-sample is-similar"></i>相似方向</span>
-            <span><i class="dg-line-sample is-paper"></i>论文归属</span>
+          <div class="dg-legend" aria-label="${T('图例')}">
+            <span><i class="dg-dot is-top-10"></i>Top 10</span><span><i class="dg-dot is-top-20"></i>Top 20</span>
+            <span><i class="dg-dot is-top-50"></i>Top 50</span><span><i class="dg-dot is-top-200"></i>Top 200</span>
+            <span><i class="dg-dot is-other"></i>${T('其他论文')}</span>
+            <span><i class="dg-line-sample"></i>${T('前后继')}</span><span><i class="dg-line-sample is-similar"></i>${T('相似方向')}</span>
+            <span><i class="dg-line-sample is-paper"></i>${T('论文归属')}</span>
           </div>
-          <div class="dg-help">滚轮缩放 · 拖动平移或移动节点</div>
+          <div class="dg-help">${T('滚轮缩放 · 拖动平移或移动节点')}</div>
           <div class="dg-tooltip" hidden></div>
         </div>
-        <aside class="dg-inspector" aria-label="节点详情"></aside>
-        <section class="dg-chronology" aria-label="研究标签年表" hidden></section>
+        <aside class="dg-inspector" aria-label="${T('节点详情')}"></aside>
+        <section class="dg-chronology" aria-label="${T('研究标签年表')}" hidden></section>
       </div>
       <div class="dg-browser-layer" hidden>
         <section class="dg-browser" role="dialog" aria-modal="true" aria-labelledby="dg-browser-title">
-          <div class="dg-browser-head"><h4 id="dg-browser-title">浏览全部节点</h4><button type="button" data-close-browser aria-label="关闭节点列表">×</button></div>
-          <div class="dg-browser-tools"><input type="search" aria-label="在节点列表中筛选" placeholder="筛选当前图谱中的节点"></div>
+          <div class="dg-browser-head"><h4 id="dg-browser-title">${T('浏览全部节点')}</h4><button type="button" data-close-browser aria-label="${T('关闭节点列表')}">×</button></div>
+          <div class="dg-browser-tools"><input type="search" aria-label="${T('在节点列表中筛选')}" placeholder="${T('筛选当前图谱中的节点')}"></div>
           <div class="dg-browser-list"></div>
         </section>
       </div>
@@ -353,10 +366,7 @@
     function paperMatches(paper) {
       if (!state.showPapers) return false;
       if (state.tagFilter && !paper.labels.includes(state.tagFilter)) return false;
-      if (state.paperType === 'top' && !paper.is_top) return false;
-      if (state.paperType === 'docs' && !paper.is_docs) return false;
-      if (state.paperType === 'rule' && !paper.is_rule) return false;
-      if (state.paperType === 'method' && !paper.is_method) return false;
+      if (state.paperType !== 'all' && !paper.top_tiers.includes(state.paperType)) return false;
       return true;
     }
     function matchingUnclassifiedCount() {
@@ -518,9 +528,9 @@
           startX = Math.cos(index * GOLDEN) * radius;
           startY = Math.sin(index * GOLDEN) * radius;
         }
-        const paperRadius = paper.is_method ? 6 : paper.is_top || paper.is_docs || paper.is_rule ? 5.5 : 4.5;
+        const nodeRadius = paper.top_tiers.length ? 5.5 : 4.5;
         return {
-          id: paper.id, paper, anchorX, anchorY, x: startX, y: startY, vx: 0, vy: 0, radius: paperRadius
+          id: paper.id, paper, anchorX, anchorY, x: startX, y: startY, vx: 0, vy: 0, radius: nodeRadius
         };
       });
       for (let pass = 0; pass < 85; pass += 1) {
@@ -603,15 +613,18 @@
     }
 
     function paperColor(paper) {
-      if (paper.is_method) return '#c86b1d';
-      if (paper.is_docs) return '#16827c';
-      if (paper.is_top) return '#255bd6';
-      if (paper.is_rule) return '#7655c8';
+      const tier = TOP_TIER_KEYS.find((key) => paper.top_tiers.includes(key));
+      if (tier === 'top-10') return '#1f49a8';
+      if (tier === 'top-20') return '#315fc0';
+      if (tier === 'top-50') return '#5379c7';
+      if (tier === 'top-200') return '#7896c4';
       return '#8190a7';
     }
 
     function paperRadius(paper) {
-      return 4.2 + Math.min(1.8, Math.log1p(paper.cited_by) / 7) + (paper.is_top ? 0.8 : 0) + (paper.is_docs ? 0.7 : 0) + (paper.is_rule ? 0.5 : 0) + (paper.is_method ? 1.4 : 0);
+      const tierIndex = TOP_TIER_KEYS.findIndex((key) => paper.top_tiers.includes(key));
+      const tierBoost = tierIndex < 0 ? 0 : (TOP_TIER_KEYS.length - tierIndex) * 0.2;
+      return 4.2 + Math.min(1.8, Math.log1p(paper.cited_by) / 7) + tierBoost;
     }
 
     function anchorPoint(node, toward, padding) {
@@ -693,11 +706,6 @@
       contextToDraw.beginPath();
       contextToDraw.arc(point.x, point.y, radius, 0, TAU);
       contextToDraw.fill();
-      if (paper.is_method) {
-        contextToDraw.strokeStyle = '#fff3df';
-        contextToDraw.lineWidth = Math.max(1.2, 0.8 / state.viewport.k);
-        contextToDraw.stroke();
-      }
       if (selected || hovered) {
         contextToDraw.strokeStyle = selected ? '#13213d' : '#255bd6';
         contextToDraw.lineWidth = (selected ? 2.4 : 1.6) / state.viewport.k;
@@ -731,7 +739,7 @@
       contextToDraw.fillStyle = '#718099';
       contextToDraw.font = '500 10px Inter, "PingFang SC", sans-serif';
       contextToDraw.textAlign = 'right';
-      contextToDraw.fillText(`${label.count || label.catalog.count || 0} 篇`, left + size.width - 13, top + 16);
+      contextToDraw.fillText(T('{count} 篇', { count: label.count || label.catalog.count || 0 }), left + size.width - 13, top + 16);
       contextToDraw.textAlign = 'left';
       contextToDraw.fillStyle = '#142440';
       contextToDraw.font = '700 14px Inter, "PingFang SC", sans-serif';
@@ -760,10 +768,10 @@
       contextToDraw.fillStyle = '#8a7358';
       contextToDraw.font = '700 10px Inter, "PingFang SC", sans-serif';
       contextToDraw.textBaseline = 'middle';
-      contextToDraw.fillText('尚未归入研究方向', left + 14, top + 16);
+      contextToDraw.fillText(T('尚未归入研究方向'), left + 14, top + 16);
       contextToDraw.fillStyle = '#4a3b2d';
       contextToDraw.font = '700 13px Inter, "PingFang SC", sans-serif';
-      contextToDraw.fillText(fitCanvasText(`未归类 · ${matchingUnclassifiedCount()} 篇`, size.width - 28), left + 14, top + 40);
+      contextToDraw.fillText(fitCanvasText(T('未归类 · {count} 篇', { count: matchingUnclassifiedCount() }), size.width - 28), left + 14, top + 40);
       contextToDraw.restore();
     }
 
@@ -777,10 +785,22 @@
         tooltipNodeId = node.id;
         clear(refs.tooltip);
         refs.tooltip.append(element('strong', { text: node.type === 'paper' ? node.title : node.name }));
-        const detail = node.type === 'label'
-          ? `${node.year && `${node.year} · `}${node.count || node.catalog.count || 0} 篇 · ${node.catalog.aliases && node.catalog.aliases.length ? node.catalog.aliases.join(' / ') : '研究方向'}`
-          : node.type === 'unclassified' ? `${node.count} 篇论文未归入现有研究方向`
-            : `${names(node.authors)}${node.year ? ` · ${node.year}` : ''} · ${node.cited_by.toLocaleString('zh-CN')} 次引用`;
+        let detail;
+        if (node.type === 'label') {
+          const labelAliases = displayedAliases(node.catalog);
+          const topics = labelAliases.length ? labelAliases.join(' / ') : T('研究方向');
+          const values = { count: node.count || node.catalog.count || 0, topics };
+          detail = node.year
+            ? T('{year} · {count} 篇 · {topics}', { ...values, year: node.year })
+            : T('{count} 篇 · {topics}', values);
+        } else if (node.type === 'unclassified') {
+          detail = T('{count} 篇论文未归入现有研究方向', { count: node.count });
+        } else {
+          const values = { authors: names(node.authors), citations: node.cited_by.toLocaleString(LOCALE) };
+          detail = node.year
+            ? T('{authors} · {year} · {citations} 次引用', { ...values, year: node.year })
+            : T('{authors} · {citations} 次引用', values);
+        }
         refs.tooltip.append(element('small', { text: detail }));
       }
       refs.tooltip.hidden = false;
@@ -849,10 +869,15 @@
       }
       refs.empty.hidden = graph.nodes.length > 0;
       if (!graph.nodes.length) {
-        clear(refs.empty).append(element('strong', { text: '当前筛选没有节点' }), '调整论文类型或清空筛选，即可重新显示图谱。');
+        clear(refs.empty).append(element('strong', { text: T('当前筛选没有节点') }), T('调整论文类型或清空筛选，即可重新显示图谱。'));
       }
       const groupCount = graph.nodes.filter((node) => node.type === 'unclassified').length;
-      refs.canvas.setAttribute('aria-label', `研究知识图谱，显示 ${graph.nodes.filter((node) => node.type === 'label').length} 个标签和 ${graph.nodes.filter((node) => node.type === 'paper').length} 篇论文${groupCount ? '，其中无研究方向论文集中到一个未归类分组' : ''}。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。`);
+      const labelCount = graph.nodes.filter((node) => node.type === 'label').length;
+      const paperCount = graph.nodes.filter((node) => node.type === 'paper').length;
+      const ariaLabel = groupCount
+        ? T('研究知识图谱，显示 {labels} 个标签和 {papers} 篇论文，其中无研究方向论文集中到一个未归类分组。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。', { labels: labelCount, papers: paperCount })
+        : T('研究知识图谱，显示 {labels} 个标签和 {papers} 篇论文。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。', { labels: labelCount, papers: paperCount });
+      refs.canvas.setAttribute('aria-label', ariaLabel);
     }
 
     function requestDraw() {
@@ -941,6 +966,7 @@
         try { global.history[push === false ? 'replaceState' : 'pushState'](null, '', hash); }
         catch (error) { global.location.hash = hash; }
       }
+      global.DSTZSyncLanguageLinks?.();
       applyHash(hash, false);
     }
 
@@ -962,7 +988,7 @@
     function ensurePaperVisible(paper) {
       state.showPapers = true;
       refs.showPapers.checked = true;
-      if (state.paperType !== 'all' && !((state.paperType === 'top' && paper.is_top) || (state.paperType === 'docs' && paper.is_docs) || (state.paperType === 'rule' && paper.is_rule) || (state.paperType === 'method' && paper.is_method))) {
+      if (state.paperType !== 'all' && !paper.top_tiers.includes(state.paperType)) {
         state.paperType = 'all';
         refs.paperType.value = 'all';
       }
@@ -1002,7 +1028,11 @@
       renderInspector();
       requestDraw();
       refs.inspector.scrollTop = 0;
-      say(type === 'label' ? `已选择研究方向：${node.name}` : type === 'unclassified' ? `已选择未归类论文，共 ${node.count} 篇` : `已选择论文：${node.title}`);
+      say(type === 'label'
+        ? T('已选择研究方向：{name}', { name: node.name })
+        : type === 'unclassified'
+          ? T('已选择未归类论文，共 {count} 篇', { count: node.count })
+          : T('已选择论文：{title}', { title: node.title }));
       if (settings.center) focusNode(node.id, type === 'paper' ? 1.55 : 1.15);
       return true;
     }
@@ -1017,7 +1047,7 @@
       refs.neighborhood.setAttribute('aria-pressed', 'false');
       renderInspector();
       requestDraw();
-      if (!(options && options.silent)) say('已清除选择，显示完整图谱。');
+      if (!(options && options.silent)) say(T('已清除选择，显示完整图谱。'));
     }
 
     function resolveMethodLabel(method) {
@@ -1034,7 +1064,7 @@
         state.view = 'all';
         renderView();
         renderChronology();
-        say(`标签年表，共 ${model.labels.length} 个研究方向。`);
+        say(T('标签年表，共 {count} 个研究方向。', { count: model.labels.length }));
         return true;
       }
       state.view = 'graph';
@@ -1044,7 +1074,7 @@
         state.fitted = false;
         resizeCanvas();
         fitView(!initial);
-        say('已显示完整研究图谱。');
+        say(T('已显示完整研究图谱。'));
         return true;
       }
       let node = null;
@@ -1064,7 +1094,7 @@
       }
       if (!node) {
         clearSelection({ silent: true });
-        say('链接中的节点不在当前图谱数据中。');
+        say(T('链接中的节点不在当前图谱数据中。'));
         return false;
       }
       selectNode(type, type === 'label' ? node.tag : node.id, { tag: parsed.tag, keepFilter: type === 'paper' && Boolean(state.tagFilter), center: false });
@@ -1082,37 +1112,37 @@
       const included = model.papers.length;
       const relationCount = model.labelEdges.length + model.membershipEdges.length;
       appendContent(refs.inspector,
-        element('p', { className: 'dg-kicker', text: '全站知识图谱' }),
-        element('h4', { text: '不用先选论文' }),
-        element('p', { className: 'dg-intro', text: '每个研究方向是一张卡片，论文以圆点连接到一个或多个方向。点击节点查看方法、经典工作和库内论文；搜索可以直接定位任意节点。' }),
+        element('p', { className: 'dg-kicker', text: T('全站知识图谱') }),
+        element('h4', { text: T('不用先选论文') }),
+        element('p', { className: 'dg-intro', text: T('每个研究方向是一张卡片，论文以圆点连接到一个或多个方向。点击节点查看方法、经典工作和库内论文；搜索可以直接定位任意节点。') }),
         element('div', { className: 'dg-stat-grid' },
-          element('div', { className: 'dg-stat' }, element('strong', { text: String(model.labels.length) }), element('span', { text: '研究方向' })),
-          element('div', { className: 'dg-stat' }, element('strong', { text: String(included) }), element('span', { text: '第一面论文' })),
-          element('div', { className: 'dg-stat' }, element('strong', { text: String(relationCount) }), element('span', { text: '可见关系' }))
+          element('div', { className: 'dg-stat' }, element('strong', { text: String(model.labels.length) }), element('span', { text: T('研究方向') })),
+          element('div', { className: 'dg-stat' }, element('strong', { text: String(included) }), element('span', { text: T('第一面论文') })),
+          element('div', { className: 'dg-stat' }, element('strong', { text: String(relationCount) }), element('span', { text: T('可见关系') }))
         ),
         model.unclassifiedNode ? element('div', { className: 'dg-group-note' },
           element('div', {},
-            element('strong', { text: `${model.unclassifiedNode.count} 篇论文尚未归入研究方向` }),
-            element('p', { text: '它们在图中集中为一个虚线卡片，不计入研究方向统计；打开分组可以逐篇查看。' })
+            element('strong', { text: T('{count} 篇论文尚未归入研究方向', { count: model.unclassifiedNode.count }) }),
+            element('p', { text: T('它们在图中集中为一个虚线卡片，不计入研究方向统计；打开分组可以逐篇查看。') })
           ),
-          actionButton('查看未归类论文', () => navigateGraph(UNCLASSIFIED_HASH, true))
+          actionButton(T('查看未归类论文'), () => navigateGraph(UNCLASSIFIED_HASH, true))
         ) : null,
         element('div', { className: 'dg-actions' },
-          element('button', { type: 'button', className: 'dg-action is-primary', text: '适配全图', onClick: () => fitView(true) }),
-          element('button', { type: 'button', className: 'dg-action', text: '浏览节点', onClick: () => openBrowser() })
+          element('button', { type: 'button', className: 'dg-action is-primary', text: T('适配全图'), onClick: () => fitView(true) }),
+          element('button', { type: 'button', className: 'dg-action', text: T('浏览节点'), onClick: () => openBrowser() })
         )
       );
       if (!model.labels.length) {
-        refs.inspector.append(element('p', { className: 'dg-muted', text: '图谱数据中还没有研究方向。' }));
+        refs.inspector.append(element('p', { className: 'dg-muted', text: T('图谱数据中还没有研究方向。') }));
         return;
       }
-      const listNode = element('div', { className: 'dg-paper-list', 'aria-label': '研究方向列表' });
+      const listNode = element('div', { className: 'dg-paper-list', 'aria-label': T('研究方向列表') });
       for (const label of [...model.labelNodes].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name, 'zh-CN'))) {
         listNode.append(element('button', {
           type: 'button', className: 'dg-overview-label', onClick: () => navigateGraph(labelHash(label.tag), true)
-        }, element('time', { text: String(label.year || '—') }), element('strong', { text: label.name }), element('span', { text: `${label.count || label.catalog.count || 0} 篇` })));
+        }, element('time', { text: String(label.year || '—') }), element('strong', { text: label.name }), element('span', { text: T('{count} 篇', { count: label.count || label.catalog.count || 0 }) })));
       }
-      refs.inspector.append(element('div', { className: 'dg-section-head' }, element('h5', { text: '按创立年份浏览' }), element('span', { text: `${model.labels.length} 个方向` })), listNode);
+      refs.inspector.append(element('div', { className: 'dg-section-head' }, element('h5', { text: T('按创立年份浏览') }), element('span', { text: T('{count} 个方向', { count: model.labels.length }) })), listNode);
     }
 
     function renderView() {
@@ -1127,14 +1157,14 @@
 
     function renderChronology() {
       clear(refs.chronology);
-      refs.chronology.append(element('p', { className: 'dg-chrono-intro', text: '按经典论文出现的年份排列研究方向。选择一个方向即可返回图谱，查看其论文、前序工作和后续发展。' }));
+      refs.chronology.append(element('p', { className: 'dg-chrono-intro', text: T('按经典论文出现的年份排列研究方向。选择一个方向即可返回图谱，查看其论文、前序工作和后续发展。') }));
       if (!model.labels.length) {
-        refs.chronology.append(element('p', { className: 'dg-muted', text: '数据中还没有研究方向。' }));
+        refs.chronology.append(element('p', { className: 'dg-muted', text: T('数据中还没有研究方向。') }));
         return;
       }
       const groups = new Map();
       for (const label of [...model.labelNodes].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name, 'zh-CN'))) {
-        const year = label.year || '年份未注明';
+        const year = label.year || T('年份未注明');
         if (!groups.has(year)) groups.set(year, []);
         groups.get(year).push(label);
       }
@@ -1142,11 +1172,14 @@
         const cards = element('div', { className: 'dg-chrono-list' });
         for (const label of labels) {
           const classic = label.classic;
-          const classicCopy = classic ? `${classic.title || '经典论文'}${classic.authors ? ` · ${names(classic.authors)}` : ''}` : '尚未标注经典论文';
+          const classicTitle = classic ? classic.title || T('经典论文') : '';
+          const classicCopy = classic
+            ? classic.authors ? T('{title} · {authors}', { title: classicTitle, authors: names(classic.authors) }) : classicTitle
+            : T('尚未标注经典论文');
           cards.append(element('article', { className: 'dg-chrono-card' },
             element('div', { className: 'dg-chrono-card-head' },
               element('button', { type: 'button', text: label.name, onClick: () => navigateGraph(labelHash(label.tag), true) }),
-              element('span', { text: `${label.count || label.catalog.count || 0} 篇` })
+              element('span', { text: T('{count} 篇', { count: label.count || label.catalog.count || 0 }) })
             ),
             element('p', { text: classicCopy })
           ));
@@ -1170,13 +1203,13 @@
     }
 
     function workLink(work) {
-      if (!work || !work.title) return element('span', { className: 'dg-muted', text: '尚未标注' });
+      if (!work || !work.title) return element('span', { className: 'dg-muted', text: T('尚未标注') });
       const url = safeExternalUrl(work.url);
       const detail = [names(work.authors), work.year || (work.published ? String(work.published).slice(0, 4) : ''), work.venue || ''].filter(Boolean).join(' · ');
       return element('div', { className: 'dg-work-card' },
         url ? element('a', { className: 'dg-inline-link', href: url, target: '_blank', rel: 'noopener noreferrer', text: `${work.title} ↗` }) : element('strong', { text: work.title }),
-        element('small', { text: detail || '出处未注明' }),
-        work.module ? actionButton('打开方法与实现', () => openMethod(work.module)) : null
+        element('small', { text: detail || T('出处未注明') }),
+        work.module ? actionButton(T('打开方法与实现'), () => openMethod(work.module)) : null
       );
     }
 
@@ -1184,25 +1217,35 @@
       clearInspector();
       const includedPapers = model.paperNodes.filter((paper) => paper.labels.includes(label.tag)).sort((a, b) => b.cited_by - a.cited_by || a.title.localeCompare(b.title));
       const totalPapers = label.count || label.catalog.count || includedPapers.length;
-      const aliases = list(label.catalog.aliases);
-      const kindNames = { technique: '计算方法', rule: '组合规则', theory: '基础理论', measure: '度量方法', application: '应用方向', model: '模型' };
+      const aliases = displayedAliases(label.catalog);
+      const kindNames = {
+        technique: T('计算方法'),
+        rule: T('组合规则'),
+        theory: T('基础理论'),
+        measure: T('度量方法'),
+        application: T('应用方向'),
+        model: T('模型')
+      };
+      const intro = label.year
+        ? T('这个方向从 {year} 年的经典工作出发，在论文库中收录了 {count} 篇论文。点击相邻方向可以继续比较，或只保留与它相连的节点。', { year: label.year, count: totalPapers })
+        : T('这个方向从 未注明 年的经典工作出发，在论文库中收录了 {count} 篇论文。点击相邻方向可以继续比较，或只保留与它相连的节点。', { count: totalPapers });
       appendContent(refs.inspector,
-        element('p', { className: 'dg-kicker', text: kindNames[label.catalog.kind] || '研究方向' }),
+        element('p', { className: 'dg-kicker', text: kindNames[label.catalog.kind] || T('研究方向') }),
         element('h4', { text: label.name }),
-        element('p', { className: 'dg-intro', text: `这个方向从 ${label.year || '未注明'} 年的经典工作出发，在论文库中收录了 ${totalPapers} 篇论文。点击相邻方向可以继续比较，或只保留与它相连的节点。` }),
+        element('p', { className: 'dg-intro', text: intro }),
         aliases.length ? element('div', { className: 'dg-chip-list' }, aliases.map((alias) => element('span', { className: 'dg-chip', text: alias }))) : null,
         state.tagFilter === label.tag ? element('div', { className: 'dg-actions' },
-          element('span', { className: 'dg-chip', text: `正在只看“${label.name}”的论文` }),
-          actionButton('清除图谱筛选', () => { state.tagFilter = null; syncControls(); renderInspector(); fitView(true); requestDraw(); })
+          element('span', { className: 'dg-chip', text: T('正在只看“{name}”的论文', { name: label.name }) }),
+          actionButton(T('清除图谱筛选'), () => { state.tagFilter = null; syncControls(); renderInspector(); fitView(true); requestDraw(); })
         ) : null,
-        element('p', { className: 'dg-kicker', text: '研究方法' }),
-        label.methods.length ? element('div', { className: 'dg-actions' }, label.methods.map((method) => actionButton(`方法：${(label.methodNames || {})[method] || method}`, () => openMethod(method), true))) : element('p', { className: 'dg-muted', text: '这个方向暂无单独的方法入口。' }),
-        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: '前序方向' }), directionChips(label.previous, '没有标注更早的方向。')),
-        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: '后续方向' }), directionChips(label.next, '没有标注后续方向。')),
-        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: '相似方向' }), directionChips(label.similar, '没有标注相似方向。')),
-        element('div', { className: 'dg-section-head' }, element('h5', { text: '经典论文' }), element('span', { text: String(label.year || '') })),
+        element('p', { className: 'dg-kicker', text: T('研究方法') }),
+        label.methods.length ? element('div', { className: 'dg-actions' }, label.methods.map((method) => actionButton(T('方法：{name}', { name: (label.methodNames || {})[method] || method }), () => openMethod(method), true))) : element('p', { className: 'dg-muted', text: T('这个方向暂无单独的方法入口。') }),
+        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: T('前序方向') }), directionChips(label.previous, T('没有标注更早的方向。'))),
+        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: T('后续方向') }), directionChips(label.next, T('没有标注后续方向。'))),
+        element('div', { className: 'dg-direction-row' }, element('span', { className: 'dg-direction-label', text: T('相似方向') }), directionChips(label.similar, T('没有标注相似方向。'))),
+        element('div', { className: 'dg-section-head' }, element('h5', { text: T('经典论文') }), element('span', { text: String(label.year || '') })),
         workLink(label.classic),
-        element('div', { className: 'dg-section-head' }, element('h5', { text: '库内最新' }), element('span', { text: String(label.latest && (label.latest.published || label.latest.year) || '') })),
+        element('div', { className: 'dg-section-head' }, element('h5', { text: T('库内最新') }), element('span', { text: String(label.latest && (label.latest.published || label.latest.year) || '') })),
         workLink(label.latest)
       );
       const classicCitation = label.classic && label.classic.citation;
@@ -1212,19 +1255,19 @@
       const listHolder = element('div', { className: 'dg-paper-list' });
       for (const paper of visiblePapers) {
         listHolder.append(element('div', { className: 'dg-paper-item' }, element('button', { type: 'button', onClick: () => navigateGraph(paperHash(paper, label.tag), true) },
-          element('strong', { text: paper.title }), element('small', { text: `${names(paper.authors)} · ${paper.year || '年份未注明'} · ${paper.cited_by.toLocaleString('zh-CN')} 次引用` })
+          element('strong', { text: paper.title }), element('small', { text: T('{authors} · {year} · {citations} 次引用', { authors: names(paper.authors), year: paper.year || T('年份未注明'), citations: paper.cited_by.toLocaleString(LOCALE) }) })
         )));
       }
       appendContent(refs.inspector,
-        element('div', { className: 'dg-section-head' }, element('h5', { text: '库内其他论文' }), element('span', { text: `${others.length} 篇，按引用量排列` })),
-        others.length ? listHolder : element('p', { className: 'dg-muted', text: '除经典与最新论文外，当前第一面数据没有其他同方向论文。' }),
-        others.length > 6 ? actionButton(state.expandedLabel === label.tag ? '收起论文列表' : `展开其余 ${others.length - 6} 篇`, () => { state.expandedLabel = state.expandedLabel === label.tag ? null : label.tag; renderInspector(); }) : null,
+        element('div', { className: 'dg-section-head' }, element('h5', { text: T('库内其他论文') }), element('span', { text: T('{count} 篇，按引用量排列', { count: others.length }) })),
+        others.length ? listHolder : element('p', { className: 'dg-muted', text: T('除经典与最新论文外，当前第一面数据没有其他同方向论文。') }),
+        others.length > 6 ? actionButton(state.expandedLabel === label.tag ? T('收起论文列表') : T('展开其余 {count} 篇', { count: others.length - 6 }), () => { state.expandedLabel = state.expandedLabel === label.tag ? null : label.tag; renderInspector(); }) : null,
         element('div', { className: 'dg-actions' },
-          label.methods.length ? actionButton('打开方法详情', () => openMethod(label.methods[0]), true) : null,
-          actionButton(`在论文库查看全部 ${totalPapers} 篇`, () => openLibrary(`#papers/${encodePart(label.tag)}`)),
-          actionButton('聚焦这个方向', () => focusNode(label.id, 1.2)),
-          actionButton(state.tagFilter === label.tag ? '返回该方向全图' : '只显示这个方向的论文', () => { state.tagFilter = state.tagFilter === label.tag ? null : label.tag; state.neighborhood = false; state.showPapers = true; syncControls(); renderInspector(); fitView(true); requestDraw(); }),
-          actionButton('只看相邻节点', () => { state.neighborhood = !state.neighborhood; syncControls(); renderInspector(); fitView(true); requestDraw(); })
+          label.methods.length ? actionButton(T('打开方法详情'), () => openMethod(label.methods[0]), true) : null,
+          actionButton(T('在论文库查看全部 {count} 篇', { count: totalPapers }), () => openLibrary(`#papers/${encodePart(label.tag)}`)),
+          actionButton(T('聚焦这个方向'), () => focusNode(label.id, 1.2)),
+          actionButton(state.tagFilter === label.tag ? T('返回该方向全图') : T('只显示这个方向的论文'), () => { state.tagFilter = state.tagFilter === label.tag ? null : label.tag; state.neighborhood = false; state.showPapers = true; syncControls(); renderInspector(); fitView(true); requestDraw(); }),
+          actionButton(T('只看相邻节点'), () => { state.neighborhood = !state.neighborhood; syncControls(); renderInspector(); fitView(true); requestDraw(); })
         )
       );
     }
@@ -1237,44 +1280,44 @@
       const listHolder = element('div', { className: 'dg-paper-list' });
       for (const paper of visiblePapers) {
         listHolder.append(element('div', { className: 'dg-paper-item' }, element('button', { type: 'button', onClick: () => navigateGraph(paperHash(paper, 'unclassified'), true) },
-          element('strong', { text: paper.title }), element('small', { text: `${names(paper.authors)} · ${paper.year || '年份未注明'} · ${paper.cited_by.toLocaleString('zh-CN')} 次引用` })
+          element('strong', { text: paper.title }), element('small', { text: T('{authors} · {year} · {citations} 次引用', { authors: names(paper.authors), year: paper.year || T('年份未注明'), citations: paper.cited_by.toLocaleString(LOCALE) }) })
         )));
       }
       appendContent(refs.inspector,
-        element('p', { className: 'dg-kicker', text: '图内分组，不计入研究方向' }),
-        element('h4', { text: '未归类论文' }),
-        element('p', { className: 'dg-intro', text: `这里集中了 ${papers.length} 篇尚未归入现有研究方向的论文。它们保留在总论文数中，但不增加“${model.labels.length} 个研究方向”的统计；点击论文即可继续查看它的图示、摘要和原文。` }),
-        element('div', { className: 'dg-section-head' }, element('h5', { text: '未归类论文' }), element('span', { text: `${papers.length} 篇，按引用量排列` })),
-        papers.length ? listHolder : element('p', { className: 'dg-muted', text: '当前数据没有未归类论文。' }),
-        papers.length > 10 ? actionButton(expanded ? '收起论文列表' : `展开其余 ${papers.length - 10} 篇`, () => { state.expandedLabel = expanded ? null : 'unclassified'; renderInspector(); }) : null,
+        element('p', { className: 'dg-kicker', text: T('图内分组，不计入研究方向') }),
+        element('h4', { text: T('未归类论文') }),
+        element('p', { className: 'dg-intro', text: T('这里集中了 {papers} 篇尚未归入现有研究方向的论文。它们保留在总论文数中，但不增加“{labels} 个研究方向”的统计；点击论文即可继续查看它的图示、摘要和原文。', { papers: papers.length, labels: model.labels.length }) }),
+        element('div', { className: 'dg-section-head' }, element('h5', { text: T('未归类论文') }), element('span', { text: T('{count} 篇，按引用量排列', { count: papers.length }) })),
+        papers.length ? listHolder : element('p', { className: 'dg-muted', text: T('当前数据没有未归类论文。') }),
+        papers.length > 10 ? actionButton(expanded ? T('收起论文列表') : T('展开其余 {count} 篇', { count: papers.length - 10 }), () => { state.expandedLabel = expanded ? null : 'unclassified'; renderInspector(); }) : null,
         element('div', { className: 'dg-actions' },
-          actionButton('聚焦这个分组', () => focusNode(group.id, 1.25), true),
-          actionButton(state.neighborhood ? '返回全图' : '只看相邻节点', () => { state.neighborhood = !state.neighborhood; renderInspector(); refreshFilter(true); say(state.neighborhood ? '只显示未归类分组和其中的论文。' : '已恢复全图。'); })
+          actionButton(T('聚焦这个分组'), () => focusNode(group.id, 1.25), true),
+          actionButton(state.neighborhood ? T('返回全图') : T('只看相邻节点'), () => { state.neighborhood = !state.neighborhood; renderInspector(); refreshFilter(true); say(state.neighborhood ? T('只显示未归类分组和其中的论文。') : T('已恢复全图。')); })
         )
       );
     }
 
     function renderVisual(visual) {
-      if (!visual) return element('div', { className: 'dg-visual' }, element('div', { className: 'dg-visual-placeholder', text: '这篇论文暂无可预览的图或公式。' }));
+      if (!visual) return element('div', { className: 'dg-visual' }, element('div', { className: 'dg-visual-placeholder', text: T('这篇论文暂无可预览的图或公式。') }));
       const holder = element('div', { className: 'dg-visual' });
       if (visual.kind === 'formula' && visual.math) {
         const math = sanitizedMath(visual.math);
         if (math) holder.append(math);
-        else holder.append(element('div', { className: 'dg-visual-placeholder', text: '公式无法显示，请查看论文原文。' }));
+        else holder.append(element('div', { className: 'dg-visual-placeholder', text: T('公式无法显示，请查看论文原文。') }));
       } else {
         const imageUrl = safeImageUrl(visual.image || visual.cover);
         if (imageUrl) {
-          const image = element('img', { src: imageUrl, alt: visual.label || visual.caption || '论文图示', loading: 'lazy', decoding: 'async' });
-          image.addEventListener('error', () => { image.replaceWith(element('div', { className: 'dg-visual-placeholder', text: '图片无法加载，请查看论文原文。' })); }, { once: true });
+          const image = element('img', { src: imageUrl, alt: visual.label || visual.caption || T('论文图示'), loading: 'lazy', decoding: 'async' });
+          image.addEventListener('error', () => { image.replaceWith(element('div', { className: 'dg-visual-placeholder', text: T('图片无法加载，请查看论文原文。') })); }, { once: true });
           holder.append(image);
         } else {
-          holder.append(element('div', { className: 'dg-visual-placeholder', text: visual.kind === 'cover' ? '这篇论文暂无封面图。' : '这篇论文暂无图示。' }));
+          holder.append(element('div', { className: 'dg-visual-placeholder', text: visual.kind === 'cover' ? T('这篇论文暂无封面图。') : T('这篇论文暂无图示。') }));
         }
       }
       const details = element('div');
       if (visual.caption || visual.label) details.append(element('p', { className: 'dg-caption', text: visual.caption || visual.label }));
       const credit = [visual.credit, visual.source].filter(Boolean).join(' · ');
-      if (credit) details.append(element('p', { className: 'dg-credit', text: `来源：${credit}` }));
+      if (credit) details.append(element('p', { className: 'dg-credit', text: T('来源：{credit}', { credit }) }));
       if (visual.note) details.append(element('p', { className: 'dg-visual-note', text: visual.note }));
       return element('div', {}, holder, details);
     }
@@ -1303,7 +1346,7 @@
         catch (error) { copied = false; }
         input.remove();
       }
-      say(copied ? `已复制：${value}` : '浏览器没有允许复制，请手动选择引用键。');
+      say(copied ? T('已复制：{value}', { value }) : T('浏览器没有允许复制，请手动选择引用键。'));
     }
 
     function renderPaperInspector(paper) {
@@ -1314,31 +1357,31 @@
       const sourceUrl = safeExternalUrl(paper.url);
       const keywords = list(paper.keywords);
       appendContent(refs.inspector,
-        element('p', { className: 'dg-kicker', text: '论文节点' }),
+        element('p', { className: 'dg-kicker', text: T('论文节点') }),
         element('h4', { text: paper.title }),
         element('p', { className: 'dg-intro', text: `${names(paper.authors)}${paper.year ? ` · ${paper.year}` : ''}${paper.venue ? ` · ${paper.venue}` : ''}` }),
         renderVisual(paper.visual),
         element('div', { className: 'dg-stat-grid' },
-          element('div', { className: 'dg-stat' }, element('strong', { text: paper.cited_by.toLocaleString('zh-CN') }), element('span', { text: '引用量' })),
-          element('div', { className: 'dg-stat' }, element('strong', { text: String(paper.labels.length) }), element('span', { text: '研究方向' })),
-          element('div', { className: 'dg-stat' }, element('strong', { text: paper.is_top ? `#${paper.top_rank || '—'}` : paper.is_docs ? 'MkDocs' : paper.is_method ? '示例' : paper.is_rule ? '规则' : '—' }), element('span', { text: '收录类型' }))
+          element('div', { className: 'dg-stat' }, element('strong', { text: paper.cited_by.toLocaleString(LOCALE) }), element('span', { text: T('引用量') })),
+          element('div', { className: 'dg-stat' }, element('strong', { text: String(paper.labels.length) }), element('span', { text: T('研究方向') })),
+          element('div', { className: 'dg-stat' }, element('strong', { text: paper.top_tiers.length ? `Top ${paper.top_tiers[0].slice(4)}` : '—' }), element('span', { text: T('引用排名') }))
         ),
-        element('h5', { text: '研究方向' }),
-        directionChips(paper.labels, '这篇论文尚未归入研究方向。'),
-        paper.summary ? element('div', {}, element('h5', { text: '论文说明' }), element('p', { className: 'dg-summary', text: paper.summary })) : null,
-        keywords.length ? element('div', {}, element('h5', { text: '关键词' }), element('div', { className: 'dg-chip-list' }, keywords.slice(0, 8).map((keyword) => element('span', { className: 'dg-chip', text: keyword })))) : null,
-        element('div', { className: 'dg-section-head' }, element('h5', { text: '相关论文' }), element('span', { text: related.length ? '共享方向越多，排得越前' : '' })),
+        element('h5', { text: T('研究方向') }),
+        directionChips(paper.labels, T('这篇论文尚未归入研究方向。')),
+        paper.summary ? element('div', {}, element('h5', { text: T('论文说明') }), element('p', { className: 'dg-summary', text: paper.summary })) : null,
+        keywords.length ? element('div', {}, element('h5', { text: T('关键词') }), element('div', { className: 'dg-chip-list' }, keywords.slice(0, 8).map((keyword) => element('span', { className: 'dg-chip', text: keyword })))) : null,
+        element('div', { className: 'dg-section-head' }, element('h5', { text: T('相关论文') }), element('span', { text: related.length ? T('共享方向越多，排得越前') : '' })),
         related.length ? element('div', {}, related.slice(0, 6).map((item) => element('button', { type: 'button', className: 'dg-related', onClick: () => navigateGraph(paperHash(item.paper, contextTag || item.paper.labels[0]), true) },
           element('span', {}, element('strong', { text: item.paper.title }), element('small', { text: `${names(item.paper.authors)}${item.paper.year ? ` · ${item.paper.year}` : ''}` })),
-          element('span', { text: `${item.shared} 个共同方向` })
-        ))) : element('p', { className: 'dg-muted', text: '没有找到共享研究方向的论文。' }),
+          element('span', { text: T('{count} 个共同方向', { count: item.shared }) })
+        ))) : element('p', { className: 'dg-muted', text: T('没有找到共享研究方向的论文。') }),
         element('div', { className: 'dg-actions' },
-          actionButton('查看论文详情', () => openPaper(paper, contextTag), true),
-          paper.module ? actionButton('打开方法详情', () => openMethod(paper.module)) : null,
-          sourceUrl ? element('a', { className: 'dg-action', href: sourceUrl, target: '_blank', rel: 'noopener noreferrer', text: '查看原文 ↗' }) : null,
-          actionButton(citationIsDoi ? `复制 DOI：${paper.citation}` : `复制引用键：${paper.citation}`, () => copyText(paper.citation)),
-          paper.labels.length ? actionButton(`在论文库筛选“${labelNode(paper.labels[0]).name}”`, () => openLibrary(`#papers/${encodePart(paper.labels[0])}`)) : null,
-          paper.labels.length ? actionButton('聚焦所属方向', () => navigateGraph(labelHash(paper.labels[0]), true)) : actionButton('查看未归类论文', () => navigateGraph(UNCLASSIFIED_HASH, true))
+          actionButton(T('查看论文详情'), () => openPaper(paper, contextTag), true),
+          paper.module ? actionButton(T('打开方法详情'), () => openMethod(paper.module)) : null,
+          sourceUrl ? element('a', { className: 'dg-action', href: sourceUrl, target: '_blank', rel: 'noopener noreferrer', text: T('查看原文 ↗') }) : null,
+          actionButton(citationIsDoi ? T('复制 DOI：{citation}', { citation: paper.citation }) : T('复制引用键：{citation}', { citation: paper.citation }), () => copyText(paper.citation)),
+          paper.labels.length ? actionButton(T('在论文库筛选“{name}”', { name: labelNode(paper.labels[0]).name }), () => openLibrary(`#papers/${encodePart(paper.labels[0])}`)) : null,
+          paper.labels.length ? actionButton(T('聚焦所属方向'), () => navigateGraph(labelHash(paper.labels[0]), true)) : actionButton(T('查看未归类论文'), () => navigateGraph(UNCLASSIFIED_HASH, true))
         )
       );
     }
@@ -1365,7 +1408,7 @@
     }
 
     function nodeDisplayMark(node) {
-      return node.type === 'label' ? '方' : node.type === 'unclassified' ? '组' : '文';
+      return node.type === 'label' ? T('方') : node.type === 'unclassified' ? T('组') : T('文');
     }
 
     function nodeTypeRank(node) {
@@ -1415,8 +1458,8 @@
     }
 
     function renderSearchMeta() {
-      if (state.query.trim()) refs.searchCount.textContent = `${state.searchResults.length} 个匹配`;
-      else refs.searchCount.textContent = `${model.labels.length} 个标签 · ${model.papers.length} 篇论文`;
+      if (state.query.trim()) refs.searchCount.textContent = T('{count} 个匹配', { count: state.searchResults.length });
+      else refs.searchCount.textContent = T('{labels} 个标签 · {papers} 篇论文', { labels: model.labels.length, papers: model.papers.length });
       refs.searchClear.hidden = !refs.search.value;
     }
 
@@ -1438,13 +1481,15 @@
           onClick: () => chooseSearchNode(node)
         }, element('span', { className: 'dg-result-mark', 'aria-hidden': 'true', text: nodeDisplayMark(node) }),
           element('span', { className: 'dg-result-copy' }, element('strong', { text: nodeDisplayTitle(node) }),
-            element('small', { text: node.type === 'label' ? `${node.year || '年份未注明'} · ${node.count || node.catalog.count || 0} 篇`
-              : node.type === 'unclassified' ? `${node.count} 篇未归入现有研究方向`
-                : `${names(node.authors)} · ${node.year || '年份未注明'} · ${node.cited_by.toLocaleString('zh-CN')} 次引用` })));
+            element('small', { text: node.type === 'label'
+              ? T('{year} · {count} 篇', { year: node.year || T('年份未注明'), count: node.count || node.catalog.count || 0 })
+              : node.type === 'unclassified'
+                ? T('{count} 篇未归入现有研究方向', { count: node.count })
+                : T('{authors} · {year} · {citations} 次引用', { authors: names(node.authors), year: node.year || T('年份未注明'), citations: node.cited_by.toLocaleString(LOCALE) }) })));
         refs.searchResults.append(button);
       }
-      if (!state.searchResults.length) refs.searchResults.append(element('p', { className: 'dg-muted', text: '没有找到匹配的标签或论文。' }));
-      if (state.searchResults.length > 7) refs.searchResults.append(element('button', { type: 'button', className: 'dg-result-more', text: `在节点列表中查看全部 ${state.searchResults.length} 项`, onClick: () => openBrowser(query) }));
+      if (!state.searchResults.length) refs.searchResults.append(element('p', { className: 'dg-muted', text: T('没有找到匹配的标签或论文。') }));
+      if (state.searchResults.length > 7) refs.searchResults.append(element('button', { type: 'button', className: 'dg-result-more', text: T('在节点列表中查看全部 {count} 项', { count: state.searchResults.length }), onClick: () => openBrowser(query) }));
       const show = open !== false;
       refs.searchResults.hidden = !show;
       refs.search.setAttribute('aria-expanded', String(show));
@@ -1469,7 +1514,7 @@
           onClick: () => { closeBrowser(); chooseSearchNode(node); }
         }, element('span', { className: 'dg-node-mark', 'aria-hidden': 'true', text: nodeDisplayMark(node) }), element('span', { text: nodeDisplayTitle(node) })));
       }
-      if (!nodes.length) refs.browserList.append(element('p', { className: 'dg-muted', text: '当前图谱里没有符合条件的节点。' }));
+      if (!nodes.length) refs.browserList.append(element('p', { className: 'dg-muted', text: T('当前图谱里没有符合条件的节点。') }));
     }
 
     function openBrowser(initialQuery) {
@@ -1496,7 +1541,7 @@
       refs.edgeInputs.forEach((input) => { input.checked = Boolean(state.edgeKinds[input.dataset.edge]); });
       refs.neighborhood.hidden = !state.selected;
       refs.neighborhood.setAttribute('aria-pressed', String(state.neighborhood));
-      refs.neighborhood.textContent = state.neighborhood ? '返回全图' : '只看相邻节点';
+      refs.neighborhood.textContent = state.neighborhood ? T('返回全图') : T('只看相邻节点');
     }
 
     function refreshFilter(refit) {
@@ -1727,7 +1772,7 @@
         state.fitted = false;
         state.userAdjusted = false;
         fitView(true);
-        say(state.layout === 'time' ? '已按创立年份排列研究方向。' : '已按关联关系排列研究方向。');
+        say(state.layout === 'time' ? T('已按创立年份排列研究方向。') : T('已按关联关系排列研究方向。'));
       });
       refs.showPapers.addEventListener('change', () => {
         state.showPapers = refs.showPapers.checked;
@@ -1743,7 +1788,7 @@
         if (!state.selected) return;
         state.neighborhood = !state.neighborhood;
         refreshFilter(true);
-        say(state.neighborhood ? '只显示选中节点和直接相邻节点。' : '已恢复全图。');
+        say(state.neighborhood ? T('只显示选中节点和直接相邻节点。') : T('已恢复全图。'));
       });
       root.querySelector('[data-zoom="in"]').addEventListener('click', () => zoomAt({ x: state.canvasWidth / 2, y: state.canvasHeight / 2 }, 1.25));
       root.querySelector('[data-zoom="out"]').addEventListener('click', () => zoomAt({ x: state.canvasWidth / 2, y: state.canvasHeight / 2 }, 0.8));
@@ -1754,7 +1799,7 @@
         state.fitted = false;
         state.userAdjusted = false;
         fitView(true);
-        say('已重置移动过的节点和视图。');
+        say(T('已重置移动过的节点和视图。'));
       });
       refs.browserButton.addEventListener('click', () => openBrowser());
       root.querySelector('[data-close-browser]').addEventListener('click', closeBrowser);

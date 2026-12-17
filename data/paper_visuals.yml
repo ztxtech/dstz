@@ -430,7 +430,7 @@
   source: https://www.stat.purdue.edu/~chuanhai/projects/DS/docs/68RSS.pdf
 10.1142/9789814261302_0033:
   formula: N(Q)=\sum_{s:\,A_s\subseteq Q}p_s,\qquad \Pi(Q)=\sum_{s:\,A_s\cap Q\ne\varnothing}p_s
-  note: 原刊第87页式(3)。证据表示为颗粒分布 {(A_s,p_s)}，Q 的下界 N 是完整落入 Q 的质量，上界 Π 是与 Q 相交的质量。
+  note: 原刊第87页式(3)。证据表示为颗粒分布 {(A_s,p_s)}，Q 的下界 N 是与 Q 中包含的焦元对应的质量之和，上界 Π 是与 Q 相交的焦元对应的质量之和。
   preview_formula: N(Q)=\sum_{A_s\subseteq Q}p_s,\qquad \Pi(Q)=\sum_{A_s\cap Q\ne\varnothing}p_s
   source: https://doi.org/10.1609/aimag.v7i2.542
 10.1145/3503161.3547922:

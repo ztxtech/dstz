@@ -1,5 +1,6 @@
 {% if section.value.kind == "usage" %}
-  {% set link = "[查看用法 · " ~ section.value.contents.splitlines()[0] ~ "][usage-" ~ obj.canonical_path ~ "]" %}
+  {% set strings = config.extra.dstz_strings %}
+  {% set link = "[" ~ strings.usage_link ~ " · " ~ section.value.contents.splitlines()[0] ~ "][usage-" ~ obj.canonical_path ~ "]" %}
   {{ link|convert_markdown(heading_level, html_id) }}
 {% else %}
   {% include "_base/docstring/admonition.html.jinja" with context %}
