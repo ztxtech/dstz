@@ -1,5 +1,6 @@
 "use strict";
 
+const {safeExternalUrl, setHref} = window.DSTZUrl;
 const search = document.querySelector("input[type=search]");
 const year = document.querySelector("#year");
 const paperSort = document.querySelector("#paper-sort");
@@ -95,12 +96,15 @@ function addPaperLabels(parent, paper) {
     for (const key of keys) {
       const link = addElement(group, "a", catalog[key].name);
       if (labelNames.has(key)) {
-        link.href = `#map/paper/${key}/${encodeURIComponent(paper.citation)}`;
+        setHref(link, `#map/paper/${key}/${encodeURIComponent(paper.citation)}`);
         link.title = "查看论文脉络";
       } else {
         const technique = papers.hidden ? "" : paperLabel.value;
         const problem = papers.hidden ? "" : paperProblem.value;
-        link.href = kind === "problem" ? `#papers/${technique}/${key}` : `#papers/${key}/${problem}`;
+        const path = kind === "problem"
+          ? `#papers/${encodeURIComponent(technique)}/${encodeURIComponent(key)}`
+          : `#papers/${encodeURIComponent(key)}/${encodeURIComponent(problem)}`;
+        setHref(link, path);
         link.title = `筛选${title}`;
       }
     }
@@ -137,16 +141,16 @@ function showMore() {
       versions.title = paper.versions
         .map(version => version.doi ? `DOI:${version.doi}` : `arXiv:${version.arxiv}`).join("\n");
     }
-    addElement(addElement(citation, "h2"), "a", paperTitle(paper)).href = paper.url;
+    setHref(addElement(addElement(citation, "h2"), "a", paperTitle(paper)), paper.url);
     addElement(citation, "p", paper.authors.join(" · "));
     addPaperLabels(citation, paper);
     const links = addElement(row, "div", "", "links");
     if (paper.module) addElement(links, "button", "方法详情").dataset.open = paper.module;
-    if (paper.repository) addElement(links, "a", "代码仓库 ↗").href = paper.repository;
+    if (paper.repository) setHref(addElement(links, "a", "代码仓库 ↗"), paper.repository);
     if (paper.arxiv) {
-      addElement(links, "a", "PDF ↗").href = paper.url.replace("/abs/", "/pdf/");
+      setHref(addElement(links, "a", "PDF ↗"), paper.url.replace("/abs/", "/pdf/"));
     } else {
-      addElement(links, "a", "原文 ↗").href = paper.url;
+      setHref(addElement(links, "a", "原文 ↗"), paper.url);
     }
     const id = `doi-${paperList.childElementCount}`;
     if (paper.doi || paper.arxiv) {
@@ -237,7 +241,8 @@ function showSimilar(parent, tag, paper) {
   for (const item of related.slice(0, 3)) {
     const row = addElement(list, "div");
     addElement(row, "time", item.year);
-    addElement(row, "a", paperTitle(item)).href = `#map/paper/${tag}/${encodeURIComponent(item.citation)}`;
+    setHref(addElement(row, "a", paperTitle(item)),
+      `#map/paper/${encodeURIComponent(tag)}/${encodeURIComponent(item.citation)}`);
   }
 }
 
@@ -285,7 +290,7 @@ function showMethodTrail(key, tag) {
   for (const button of dialog.querySelectorAll("[data-label]")) {
     button.setAttribute("aria-pressed", String(button.dataset.label === active));
   }
-  dialog.querySelector(".map-link").href = `#map/label/${active}`;
+  setHref(dialog.querySelector(".map-link"), `#map/label/${encodeURIComponent(active)}`);
   showTrail(dialog.querySelector(".lineage"), active, library.find(item => item.module === key));
 }
 
@@ -297,7 +302,10 @@ function openMethod(key, part, tag) {
   if (!dialog.open || tag) showMethodTrail(key, tag);
   if (!dialog.open) dialog.showModal();
   const frame = dialog.querySelector("iframe");
-  if (frame && !frame.hasAttribute("src")) frame.src = frame.dataset.url;
+  if (frame && !frame.hasAttribute("src")) {
+    const source = safeExternalUrl(frame.dataset.url);
+    if (source) frame.src = source;
+  }
   const section = [...dialog.querySelectorAll("[data-part]")].find(el => el.dataset.part === part);
   dialog.scrollTop = section ? section.offsetTop - dialog.querySelector(".jump-bar").offsetHeight - 15 : 0;
 }
@@ -324,7 +332,7 @@ function openPaper(id) {
   attachVisualFallback(preview, paper.visual, false);
   const caption = addElement(figure, "figcaption");
   if (paper.visual.source) {
-    addElement(caption, "a", `${paper.visual.label || "图片出处"} ↗`).href = paper.visual.source;
+    setHref(addElement(caption, "a", `${paper.visual.label || "图片出处"} ↗`), paper.visual.source);
     addElement(caption, "span", paper.visual.caption || "");
   } else {
     addElement(caption, "span", paper.visual.label || "自动封面");
@@ -342,7 +350,7 @@ function openPaper(id) {
     const section = addElement(panel, "section", "", "paper-detail-section");
     addElement(section, "h3", "研究与技术标签");
     const tags = addElement(section, "div", "", "detail-tags");
-    for (const tag of paper.tags) addElement(tags, "a", tag.name).href = tag.link;
+    for (const tag of paper.tags) setHref(addElement(tags, "a", tag.name), tag.link);
   }
   if (paper.keywords.length) {
     const section = addElement(panel, "section", "", "paper-detail-section");
@@ -350,13 +358,13 @@ function openPaper(id) {
     addElement(section, "p", paper.keywords.join(" · "), "paper-keywords");
   }
   const links = addElement(panel, "div", "", "paper-detail-actions");
-  addElement(links, "a", "论文原文 ↗").href = paper.original_url;
-  if (paper.pdf_url) addElement(links, "a", "PDF ↗").href = paper.pdf_url;
-  if (paper.repository) addElement(links, "a", "代码仓库 ↗").href = paper.repository;
+  setHref(addElement(links, "a", "论文原文 ↗"), paper.original_url);
+  if (paper.pdf_url) setHref(addElement(links, "a", "PDF ↗"), paper.pdf_url);
+  if (paper.repository) setHref(addElement(links, "a", "代码仓库 ↗"), paper.repository);
   if (paper.method) addElement(links, "button", "方法详情").dataset.open = paper.method;
-  addElement(links, "a", "论文脉络 ↗").href = paper.map_url;
+  setHref(addElement(links, "a", "论文脉络 ↗"), paper.map_url);
   const libraryLink = addElement(links, "a", "在论文库中查看 ↗");
-  libraryLink.href = `#papers/search/${encodeURIComponent(paper.citation)}`;
+  setHref(libraryLink, `#papers/search/${encodeURIComponent(paper.citation)}`);
   const identifier = addElement(links, "span", paper.identifier, "identifier");
   identifier.id = "paper-dialog-identifier";
   const copyButton = addElement(links, "button", `复制 ${paper.identifier_label}`, "copy");

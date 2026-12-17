@@ -3,6 +3,7 @@
 import html
 import json
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -68,7 +69,9 @@ def test_examples(tmp_path: Path) -> None:
     assert 'id="paper-dialog"' in page and 'id="wall-data"' in page
     assert 'id="example-edl"' in page and 'id="example-rgs"' in page
     assert '<link rel="stylesheet" href="graph.css' in page
+    assert '<script src="safe-url.js' in page and page.index('safe-url.js') < page.index('graph.js')
     assert '<script src="graph.js' in page and '<div id="knowledge-graph"></div>' in page
+    assert (tmp_path / "safe-url.js").read_text(encoding="utf-8") == (gallery.ASSETS / "safe-url.js").read_text(encoding="utf-8")
     graph_embedded = html.unescape(page.split('<template id="graph-index">')[1].split("</template>")[0])
     graph_data = json.loads(graph_embedded)
     assert set(graph_data["labels"]) == set(gallery.load_labels(methods))
@@ -103,6 +106,42 @@ def test_examples(tmp_path: Path) -> None:
             )
             assert result.returncode == 0, (key, result.stderr)
             assert result.stdout.strip() == method[output].strip(), key
+
+
+def test_frontend_url_safety() -> None:
+    """验证前端只把 HTTP(S) 与站内锚点写入链接，拒绝脚本协议和 HTML 元字符。
+
+    Args:
+        无。
+
+    Returns:
+        None: 非法协议被过滤，合法原文链接和站内锚点保持可读。
+
+    Examples:
+        >>> test_frontend_url_safety()
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("需要 Node.js 运行前端链接过滤检查")
+    script = """
+const assert = require("node:assert/strict");
+const {safeHref, safeExternalUrl, setHref} = require(process.argv[1]);
+assert.equal(safeExternalUrl("javascript:alert(1)"), "");
+assert.equal(safeExternalUrl("data:text/html,<script>"), "");
+assert.equal(safeHref("https://arxiv.org/abs/2402.13058"), "https://arxiv.org/abs/2402.13058");
+assert.equal(safeHref("#papers/edl/10.1000%2Fdemo"), "#papers/edl/10.1000%2Fdemo");
+assert.equal(safeHref('#papers/"><script>'), '#papers/%22%3E%3Cscript%3E');
+const link = {};
+assert.equal(setHref(link, "javascript:alert(1)"), link);
+assert.equal(link.href, undefined);
+setHref(link, "https://example.org/paper");
+assert.equal(link.href, "https://example.org/paper");
+"""
+    result = subprocess.run(
+        [node, "-e", script, str(gallery.ASSETS / "safe-url.js")],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_research_labels(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

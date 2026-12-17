@@ -1446,7 +1446,7 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
         years=sorted({item["year"] for item in wall if item["year"]}, reverse=True),
         updated=updated or {},
     )
-    for asset in ("gallery.css", "gallery.js", "graph.css", "graph.js", "density.png"):
+    for asset in ("gallery.css", "gallery.js", "graph.css", "graph.js", "safe-url.js", "density.png"):
         shutil.copyfile(ASSETS / asset, output / asset)
     library.export(output, paper_index, updated or {}, catalog)
     (output / "index.html").write_text(html, encoding="utf-8")
