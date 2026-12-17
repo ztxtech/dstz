@@ -105,7 +105,8 @@
   const MATH_TAGS = new Set([
     'math', 'mrow', 'mi', 'mo', 'mn', 'mtext', 'mspace', 'mfrac', 'msqrt', 'mroot', 'mstyle',
     'merror', 'mpadded', 'mphantom', 'mfenced', 'menclose', 'msub', 'msup', 'msubsup', 'munder',
-    'mover', 'munderover', 'mmultiscripts', 'mprescripts', 'none', 'semantics', 'annotation'
+    'mover', 'munderover', 'mmultiscripts', 'mprescripts', 'none', 'semantics', 'annotation',
+    'mtable', 'mtr', 'mtd'
   ]);
   const MATH_ATTRIBUTES = new Set([
     'xmlns', 'display', 'displaystyle', 'mathvariant', 'stretchy', 'fence', 'separator', 'lspace',
@@ -113,7 +114,7 @@
     'notation', 'width', 'height', 'depth', 'voffset', 'movablelimits', 'accent', 'accentunder',
     'linethickness', 'numalign', 'denomalign', 'bevelled', 'open', 'close', 'separators', 'largeop',
     'symmetric', 'mathsize', 'scriptsizemultiplier', 'scriptminsize', 'subscriptshift',
-    'superscriptshift', 'encoding', 'columnalign', 'columnlines', 'rowlines'
+    'superscriptshift', 'encoding', 'form', 'scriptlevel', 'columnalign', 'columnlines', 'rowlines'
   ]);
 
   function copyMathNode(source, targetDocument) {
@@ -175,6 +176,7 @@
         tags: raw.tags && typeof raw.tags === 'object' ? raw.tags : {},
         is_top: Boolean(raw.is_top),
         is_docs: Boolean(raw.is_docs),
+        is_rule: Boolean(raw.is_rule),
         is_method: Boolean(raw.is_method),
         visual: raw.visual && typeof raw.visual === 'object' ? raw.visual : null
       };
@@ -263,7 +265,7 @@
         <div class="dg-controls" aria-label="图谱筛选与布局">
           <label class="dg-control"><span>布局</span><select data-layout aria-label="图谱布局"><option value="force">关系聚类</option><option value="time">年代排列</option></select></label>
           <label class="dg-check"><input type="checkbox" data-show-papers checked>显示论文</label>
-          <label class="dg-control"><span>论文类型</span><select data-paper-type aria-label="论文类型"><option value="all">全部论文</option><option value="top">Top 200</option><option value="docs">MkDocs 收录</option><option value="method">方法示例</option></select></label>
+          <label class="dg-control"><span>论文类型</span><select data-paper-type aria-label="论文类型"><option value="all">全部论文</option><option value="top">Top 200</option><option value="rule">规则论文</option><option value="docs">MkDocs 收录</option><option value="method">方法示例</option></select></label>
           <div class="dg-checks" role="group" aria-label="显示哪些连线">
             <label class="dg-check"><input type="checkbox" data-edge="previous" checked>前序</label>
             <label class="dg-check"><input type="checkbox" data-edge="next" checked>后续</label>
@@ -282,7 +284,8 @@
           </div>
           <div class="dg-legend" aria-label="图例">
             <span><i class="dg-dot"></i>Top 200</span><span><i class="dg-dot is-docs"></i>MkDocs 收录</span>
-            <span><i class="dg-dot is-method"></i>方法示例</span><span><i class="dg-dot is-other"></i>其他论文</span>
+            <span><i class="dg-dot is-rule"></i>规则论文</span><span><i class="dg-dot is-method"></i>方法示例</span>
+            <span><i class="dg-dot is-other"></i>其他论文</span>
             <span><i class="dg-line-sample"></i>前后继</span><span><i class="dg-line-sample is-similar"></i>相似方向</span>
             <span><i class="dg-line-sample is-paper"></i>论文归属</span>
           </div>
@@ -352,6 +355,7 @@
       if (state.tagFilter && !paper.labels.includes(state.tagFilter)) return false;
       if (state.paperType === 'top' && !paper.is_top) return false;
       if (state.paperType === 'docs' && !paper.is_docs) return false;
+      if (state.paperType === 'rule' && !paper.is_rule) return false;
       if (state.paperType === 'method' && !paper.is_method) return false;
       return true;
     }
@@ -514,7 +518,7 @@
           startX = Math.cos(index * GOLDEN) * radius;
           startY = Math.sin(index * GOLDEN) * radius;
         }
-        const paperRadius = paper.is_method ? 6 : paper.is_top || paper.is_docs ? 5.5 : 4.5;
+        const paperRadius = paper.is_method ? 6 : paper.is_top || paper.is_docs || paper.is_rule ? 5.5 : 4.5;
         return {
           id: paper.id, paper, anchorX, anchorY, x: startX, y: startY, vx: 0, vy: 0, radius: paperRadius
         };
@@ -535,22 +539,33 @@
             else paper.vy += (dy >= 0 ? 1 : -1) * overlapY * 0.18;
           }
         }
-        for (let first = 0; first < paperPositions.length; first += 1) {
-          for (let second = first + 1; second < paperPositions.length; second += 1) {
-            const a = paperPositions[first];
-            const b = paperPositions[second];
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const distance = Math.hypot(dx, dy) || 0.01;
-            const overlap = a.radius + b.radius + 7 - distance;
-            if (overlap <= 0) continue;
-            const nx = dx / distance;
-            const ny = dy / distance;
-            a.vx -= nx * overlap * 0.34;
-            a.vy -= ny * overlap * 0.34;
-            b.vx += nx * overlap * 0.34;
-            b.vy += ny * overlap * 0.34;
+        const grid = new Map();
+        const cellSize = 28;
+        for (const current of paperPositions) {
+          const cellX = Math.floor(current.x / cellSize);
+          const cellY = Math.floor(current.y / cellSize);
+          for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+            for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+              const bucket = grid.get(`${cellX + offsetX}:${cellY + offsetY}`);
+              if (!bucket) continue;
+              for (const other of bucket) {
+                const dx = current.x - other.x;
+                const dy = current.y - other.y;
+                const distance = Math.hypot(dx, dy) || 0.01;
+                const overlap = current.radius + other.radius + 7 - distance;
+                if (overlap <= 0) continue;
+                const nx = dx / distance;
+                const ny = dy / distance;
+                other.vx -= nx * overlap * 0.34;
+                other.vy -= ny * overlap * 0.34;
+                current.vx += nx * overlap * 0.34;
+                current.vy += ny * overlap * 0.34;
+              }
+            }
           }
+          const key = `${cellX}:${cellY}`;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(current);
         }
         for (const paper of paperPositions) {
           paper.vx *= 0.72;
@@ -591,11 +606,12 @@
       if (paper.is_method) return '#c86b1d';
       if (paper.is_docs) return '#16827c';
       if (paper.is_top) return '#255bd6';
+      if (paper.is_rule) return '#7655c8';
       return '#8190a7';
     }
 
     function paperRadius(paper) {
-      return 4.2 + Math.min(1.8, Math.log1p(paper.cited_by) / 7) + (paper.is_top ? 0.8 : 0) + (paper.is_docs ? 0.7 : 0) + (paper.is_method ? 1.4 : 0);
+      return 4.2 + Math.min(1.8, Math.log1p(paper.cited_by) / 7) + (paper.is_top ? 0.8 : 0) + (paper.is_docs ? 0.7 : 0) + (paper.is_rule ? 0.5 : 0) + (paper.is_method ? 1.4 : 0);
     }
 
     function anchorPoint(node, toward, padding) {
@@ -946,7 +962,7 @@
     function ensurePaperVisible(paper) {
       state.showPapers = true;
       refs.showPapers.checked = true;
-      if (state.paperType !== 'all' && !((state.paperType === 'top' && paper.is_top) || (state.paperType === 'docs' && paper.is_docs) || (state.paperType === 'method' && paper.is_method))) {
+      if (state.paperType !== 'all' && !((state.paperType === 'top' && paper.is_top) || (state.paperType === 'docs' && paper.is_docs) || (state.paperType === 'rule' && paper.is_rule) || (state.paperType === 'method' && paper.is_method))) {
         state.paperType = 'all';
         refs.paperType.value = 'all';
       }
@@ -1305,7 +1321,7 @@
         element('div', { className: 'dg-stat-grid' },
           element('div', { className: 'dg-stat' }, element('strong', { text: paper.cited_by.toLocaleString('zh-CN') }), element('span', { text: '引用量' })),
           element('div', { className: 'dg-stat' }, element('strong', { text: String(paper.labels.length) }), element('span', { text: '研究方向' })),
-          element('div', { className: 'dg-stat' }, element('strong', { text: paper.is_top ? `#${paper.top_rank || '—'}` : paper.is_docs ? 'MkDocs' : paper.is_method ? '示例' : '—' }), element('span', { text: '收录类型' }))
+          element('div', { className: 'dg-stat' }, element('strong', { text: paper.is_top ? `#${paper.top_rank || '—'}` : paper.is_docs ? 'MkDocs' : paper.is_method ? '示例' : paper.is_rule ? '规则' : '—' }), element('span', { text: '收录类型' }))
         ),
         element('h5', { text: '研究方向' }),
         directionChips(paper.labels, '这篇论文尚未归入研究方向。'),

@@ -35,6 +35,11 @@ SITE_URL = "https://ztxtech.github.io/dstz/"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
 LABELS = ROOT / "data/labels.yml"
 TAGS = ROOT / "data/tags.yml"
+RULE_PAPER_KEYS = frozenset({
+    "combination", "conflict", "pcr", "cautious", "rule-base", "brb-learning",
+    "rule-extraction", "conflict-handling",
+})
+RULE_TITLE = re.compile(r"(?<![A-Za-z])rules?(?![A-Za-z])", re.IGNORECASE)
 
 
 def paper_identifier(value: str) -> str | None:
@@ -192,10 +197,34 @@ def used_paper_titles(root: Path = ROOT) -> set[str]:
     return titles
 
 
+def is_rule_paper(paper: dict) -> bool:
+    """判断论文是否属于首页的“规则论文”集合。
+
+    研究标签、技术标签和题名分别覆盖已归类工作与尚未被词表完整命中的
+    规则论文。题名只匹配独立的 ``rule`` 或 ``rules``，不把 ``ruled`` 等
+    普通单词算入。
+
+    Args:
+        paper: 已归并的题录，可含 ``labels``、``tags`` 与 ``title``。
+
+    Returns:
+        bool: 命中规则研究标签、规则相关标签，或题名含独立 rule/rules 时为
+        ``True``；其余论文为 ``False``。
+
+    Examples:
+        >>> is_rule_paper({"title": "A new combination rule", "tags": {}})
+        True
+        >>> is_rule_paper({"title": "A ruled surface", "tags": {}})
+        False
+    """
+    keys = set(paper.get("labels", [])) | set(paper.get("tags", {}))
+    return bool(keys & RULE_PAPER_KEYS or RULE_TITLE.search(paper.get("title", "")))
+
+
 def select_home_papers(
     papers: list[dict], used: set[str], limit: int = 200, used_titles: set[str] | None = None,
 ) -> tuple[list[dict], dict[str, int]]:
-    """选择首页的 Top 200 与已用论文并集，保持全库引用排序的稳定顺序。
+    """选择首页的 Top 200、已用论文与规则论文并集，保持全库引用排序。
 
     Args:
         papers: 已合并的当前题录，每项含标题、日期、引用量和规范 citation。
@@ -205,7 +234,7 @@ def select_home_papers(
 
     Returns:
         tuple[list[dict], dict[str, int]]: 选中的题录，以及它们在完整题录中的
-        Top 排名；两种来源重合的论文只返回一次。
+        Top 排名；三类来源重合的论文只返回一次。
 
     Examples:
         >>> select_home_papers([], set())[0]
@@ -227,7 +256,8 @@ def select_home_papers(
     result = [
         paper for paper in ranked
         if (paper["citation"] in selected or paper_identifiers(paper) & used
-            or library.normalized(paper.get("title", "")) in used_titles)
+            or library.normalized(paper.get("title", "")) in used_titles
+            or is_rule_paper(paper))
     ]
     return result, top_rank
 
@@ -615,6 +645,8 @@ def prepare_home_papers(
             groups.append("top")
         if identifiers & used:
             groups.append("docs")
+        if is_rule_paper(paper):
+            groups.append("rule")
         if module:
             groups.append("method")
         if has_image:
@@ -626,6 +658,8 @@ def prepare_home_papers(
             badges.append({"kind": "rank", "label": f"Top 200 · #{top_rank[paper['citation']]}"})
         if "docs" in groups:
             badges.append({"kind": "docs", "label": "MK Docs"})
+        if "rule" in groups:
+            badges.append({"kind": "rule", "label": "规则论文"})
         if module:
             badges.append({"kind": "method", "label": "方法示例"})
         identifier = paper.get("doi") or paper.get("citation", "")
@@ -650,7 +684,8 @@ def prepare_home_papers(
             "method_name": method["name"] if method else "",
             "top_rank": top_rank.get(paper["citation"]),
             "is_top": paper["citation"] in top_rank, "is_docs": bool(identifiers & used),
-            "is_method": bool(module), "summary": method["summary"] if method else "",
+            "is_rule": is_rule_paper(paper), "is_method": bool(module),
+            "summary": method["summary"] if method else "",
             "stats": {"source": paper.get("citation_source", ""), "date": paper.get("cited_at", ""),
                       "count": paper.get("cited_by")},
         }
@@ -665,7 +700,7 @@ def prepare_graph_index(
 
     Args:
         labels: 已计算经典论文、最新论文和前后继关系的研究标签。
-        wall: 首页论文墙记录，每项含 citation、labels、visual 和来源分组。
+        wall: 首页论文墙记录，每项含 citation、labels、visual、规则标记和来源分组。
         catalog: 技术与问题词表。
         relations: 方法之间的引用与对照关系。
 
@@ -714,7 +749,7 @@ def prepare_graph_index(
             "url": paper["original_url"], "cited_by": paper["stats"]["count"] or 0,
             "module": paper["method"], "labels": paper["labels"], "tags": paper["tag_evidence"],
             "is_top": paper["is_top"], "top_rank": paper["top_rank"], "is_docs": paper["is_docs"],
-            "is_method": paper["is_method"], "summary": paper["summary"],
+            "is_rule": paper["is_rule"], "is_method": paper["is_method"], "summary": paper["summary"],
             "visual": paper["visual"], "keywords": paper["keywords"],
             "repository": paper["repository"], "ccf": paper["ccf"], "ccf_type": paper["ccf_type"],
         })

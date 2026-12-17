@@ -67,10 +67,12 @@ def test_examples(tmp_path: Path) -> None:
     assert page.count('class="equation"') == len(methods)
     assert page.count('class="paper-card"') == 1
     assert 'id="paper-dialog"' in page and 'id="wall-data"' in page
+    assert 'data-wall="rule">规则论文</button>' in page
     assert 'id="example-edl"' in page and 'id="example-rgs"' in page
     assert '<link rel="stylesheet" href="graph.css' in page
     assert '<script src="safe-url.js' in page and page.index('safe-url.js') < page.index('graph.js')
     assert '<script src="graph.js' in page and '<div id="knowledge-graph"></div>' in page
+    assert '<option value="rule">规则论文</option>' in (tmp_path / "graph.js").read_text(encoding="utf-8")
     assert (tmp_path / "safe-url.js").read_text(encoding="utf-8") == (gallery.ASSETS / "safe-url.js").read_text(encoding="utf-8")
     graph_embedded = html.unescape(page.split('<template id="graph-index">')[1].split("</template>")[0])
     graph_data = json.loads(graph_embedded)
@@ -125,12 +127,13 @@ def test_frontend_url_safety() -> None:
         pytest.skip("需要 Node.js 运行前端链接过滤检查")
     script = """
 const assert = require("node:assert/strict");
-const {safeHref, safeExternalUrl, setHref} = require(process.argv[1]);
+const {safeHref, safeExternalUrl, safeVisualNodes, setHref} = require(process.argv[1]);
 assert.equal(safeExternalUrl("javascript:alert(1)"), "");
 assert.equal(safeExternalUrl("data:text/html,<script>"), "");
 assert.equal(safeHref("https://arxiv.org/abs/2402.13058"), "https://arxiv.org/abs/2402.13058");
 assert.equal(safeHref("#papers/edl/10.1000%2Fdemo"), "#papers/edl/10.1000%2Fdemo");
 assert.equal(safeHref('#papers/"><script>'), '#papers/%22%3E%3Cscript%3E');
+assert.equal(typeof safeVisualNodes, "function");
 const link = {};
 assert.equal(setHref(link, "javascript:alert(1)"), link);
 assert.equal(link.href, undefined);
@@ -785,6 +788,76 @@ def test_home_wall_selection_normalizes_references(tmp_path: Path) -> None:
     assert unrelated["citation"] not in {paper["citation"] for paper in selected}
 
 
+def test_home_wall_includes_all_rule_papers(tmp_path: Path) -> None:
+    """验证规则标签、规则技术与题名规则均进入首页并带有筛选标记。
+
+    Args:
+        tmp_path: pytest 提供的临时站点目录，用于生成没有原图时的自动封面。
+
+    Returns:
+        None: 任一规则来源遗漏、普通论文误入或筛选标记缺失时断言失败。
+
+    Examples:
+        ```python
+        test_home_wall_includes_all_rule_papers(tmp_path)
+        ```
+    """
+    def paper(key: str, title: str, citations: int, **extra: object) -> dict:
+        """创建规则论文选择测试所需的最小题录。
+
+        Args:
+            key: DOI 与规范 citation。
+            title: 论文题名。
+            citations: 用于排序的引用量。
+            extra: 追加的研究标签、技术标签等题录字段。
+
+        Returns:
+            dict: 可直接交给首页选择与卡片准备函数的题录。
+
+        Examples:
+            >>> paper("10.1000/a", "A Rule", 1)["title"]
+            'A Rule'
+        """
+        return {
+            "citation": key, "doi": key, "title": title, "authors": ["A"],
+            "published": "2024", "venue": "Journal", "cited_by": citations,
+            "url": f"https://doi.org/{key}", **extra,
+        }
+
+    top = paper("10.1000/top", "Unrelated Top Paper", 100)
+    rule_base = paper(
+        "10.1000/rule-base", "Belief Rule Base", 50, labels=["rule-base"], tags={},
+    )
+    rule_extraction = paper(
+        "10.1000/extraction", "Learning from Data", 40, labels=[], tags={"rule-extraction": "title:data"},
+    )
+    combination_rule = paper("10.1000/combination", "A New Combination Rule", 30)
+    ruled = paper("10.1000/ruled", "A Ruled Surface", 20)
+    unrelated = paper("10.1000/unrelated", "Evidence Updates", 10)
+
+    selected, ranks = gallery.select_home_papers(
+        [top, ruled, unrelated, combination_rule, rule_extraction, rule_base], set(), limit=1,
+    )
+    selected_keys = [item["citation"] for item in selected]
+    assert selected_keys == [
+        "10.1000/top", "10.1000/rule-base", "10.1000/extraction", "10.1000/combination",
+    ]
+    assert gallery.is_rule_paper(top) is False
+    assert gallery.is_rule_paper(ruled) is False
+    assert gallery.is_rule_paper(unrelated) is False
+    assert all(gallery.is_rule_paper({"title": "", "labels": [key], "tags": {}})
+               for key in gallery.RULE_PAPER_KEYS)
+    assert all(gallery.is_rule_paper({"title": "", "labels": [], "tags": {key: "test"}})
+               for key in gallery.RULE_PAPER_KEYS)
+    assert set(ranks) == {"10.1000/top"}
+
+    wall = gallery.prepare_home_papers(selected, ranks, set(), [], {}, {}, set(), tmp_path)
+    rule_items = [item for item in wall if item["is_rule"]]
+    assert [item["citation"] for item in rule_items] == selected_keys[1:]
+    assert all("rule" in item["groups"] for item in rule_items)
+    assert all({"kind": "rule", "label": "规则论文"} in item["badges"] for item in rule_items)
+
+
 def test_paper_visuals_validation_and_formula_conversion(tmp_path: Path) -> None:
     """验证论文视觉键、LaTeX、HTTPS 与本地图片路径的严格检查。
 
@@ -903,7 +976,7 @@ def test_graph_index_builds_labels_and_papers() -> None:
         "published": "2000", "venue": "V", "original_url": "https://doi.org/10.1/x",
         "stats": {"count": 12}, "method": None, "labels": ["a"],
         "tag_evidence": {"a": "title:经典"}, "is_top": True, "top_rank": 1,
-        "is_docs": False, "is_method": False, "summary": "",
+        "is_docs": False, "is_rule": True, "is_method": False, "summary": "",
         "visual": {"kind": "cover", "cover": "covers/a.svg"}, "keywords": ["entropy"],
         "repository": "", "ccf": "A", "ccf_type": "期刊",
     }]
@@ -915,4 +988,5 @@ def test_graph_index_builds_labels_and_papers() -> None:
     paper = graph["papers"][0]
     assert paper["citation"] == "10.1/x" and paper["cited_by"] == 12
     assert paper["is_top"] and paper["top_rank"] == 1 and paper["labels"] == ["a"]
+    assert paper["is_rule"] is True
     assert paper["visual"]["kind"] == "cover" and graph["relations"] == relations

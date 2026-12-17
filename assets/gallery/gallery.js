@@ -1,6 +1,6 @@
 "use strict";
 
-const {safeExternalUrl, setHref} = window.DSTZUrl;
+const {safeExternalUrl, safeVisualNodes, setHref} = window.DSTZUrl;
 const search = document.querySelector("input[type=search]");
 const year = document.querySelector("#year");
 const paperSort = document.querySelector("#paper-sort");
@@ -328,7 +328,7 @@ function openPaper(id) {
   }
   const figure = addElement(panel, "figure", "", "paper-detail-visual");
   const preview = addElement(figure, "div", "", `paper-detail-preview visual-${paper.visual.kind}`);
-  preview.innerHTML = paper.visual.html;
+  preview.replaceChildren(...safeVisualNodes(paper.visual.html));
   attachVisualFallback(preview, paper.visual, false);
   const caption = addElement(figure, "figcaption");
   if (paper.visual.source) {
@@ -521,7 +521,7 @@ function attachVisualFallback(holder, visual, includeTag) {
   const image = holder.querySelector("img");
   if (!image || !visual || !visual.fallback_html) return;
   const replace = () => {
-    holder.innerHTML = visual.fallback_html;
+    holder.replaceChildren(...safeVisualNodes(visual.fallback_html));
     if (includeTag && visual.fallback_label) {
       addElement(holder, "span", visual.fallback_label, "figure-tag");
     }

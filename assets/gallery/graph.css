@@ -88,6 +88,7 @@
 .dg-dot, .dg-line-sample { display: inline-block; flex: none; width: 9px; height: 9px; background: var(--dg-blue); border-radius: 50%; }
 .dg-dot.is-docs { background: var(--dg-teal); }
 .dg-dot.is-method { background: var(--dg-amber); }
+.dg-dot.is-rule { background: var(--dg-violet); }
 .dg-dot.is-other { width: 7px; height: 7px; background: #8190a7; }
 .dg-line-sample { width: 22px; height: 0; background: none; border-top: 2px solid #7185ad; border-radius: 0; }
 .dg-line-sample.is-similar { border-top-style: dashed; border-color: var(--dg-violet); }
