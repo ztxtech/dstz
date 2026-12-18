@@ -1,0 +1,131 @@
+brb-activation:
+  name: BRB conjunctive rule activation
+  sources:
+    - Rule activation for the conjunctive case in Eqs. (6)–(7)
+    - Matching strength calculated from relative attribute weights using Eq. (5)
+    - Normalizing the activation strength of each rule for a single sample using Eq. (5)
+brb-aggregation:
+  name: BRB consequent aggregation with complete inputs
+  sources:
+    - ER recursion after Eq. (10), retaining the unassigned belief
+    - Analytical combination of the grades and the undecided part using Eqs. (8)–(9)
+brb-numerical-training:
+  name: BRB numerical-output constrained training
+  sources:
+    - §III-B, Eqs. (11)–(12f), minimizing the mean squared error of utility predictions
+brb-distribution-training:
+  name: BRB multi-objective training for distribution outputs
+  sources:
+    - §III-C, Eqs. (13)–(18), computing errors by grade and performing multi-objective optimization
+brb-hybrid-training:
+  name: BRB hybrid-output training
+  sources:
+    - §III-D, Eqs. (19)–(22), jointly using numerical and distributional observations
+brb-hierarchical-training:
+  name: Joint training of hierarchical BRBs
+  sources:
+    - §IV, Eqs. (30)–(34), passing lower-level distributions to upper levels and jointly training on upper-level observations
+brb-sequential-learning:
+  name: BRB online sequential learning
+  sources:
+    - §3, Eq. (9), and §4.4, adjusting rules by statistical utility and recursively updating parameters
+edl-opinion:
+  name: Mapping classification evidence to Dirichlet opinions
+  sources:
+    - Eqs. (1)–(2), obtaining belief, uncertainty mass, and predictive mean from evidence
+    - Eqs. (1)–(2), generating an opinion for each view
+edl-mse:
+  name: Dirichlet expected squared error
+  sources:
+    - Eq. (5), Bayesian risk of squared error with kind=mse
+tmc-fusion:
+  name: TMC multiview opinion fusion
+  sources:
+    - Eqs. (3)–(6), successively combining the views and recovering the evidence
+tmc-loss:
+  name: Joint loss for individual and fused views in TMC
+  sources:
+    - Eqs. (8)–(11), jointly optimizing the individual-view and fused opinions
+der-prediction:
+  name: Normal-inverse-gamma prediction and variance decomposition
+  sources:
+    - Eqs. (5) and (7), the two variance terms and the Student t prediction
+der-loss:
+  name: Regularized deep evidential regression loss
+  sources:
+    - Eqs. (8)–(10), negative log-likelihood plus evidence regularization
+canonical-conjunctive-weights:
+  name: Inferring conjunctive weights from a commonality function
+  sources:
+    - Author manuscript, Eqs. (25)–(27), canonical conjunctive decomposition of non-dogmatic masses
+cautious-minimum:
+  name: Taking the smaller conjunctive weight for each focal element
+  sources:
+    - Author manuscript, §3, Definition 1, and Eq. (48), reconstructing via conjunctive combination using the minimum weights
+pcr5-pair:
+  name: PCR5 local conflict allocation between two sources
+  sources:
+    - §11.2, Eq. (32), allocating according to the two masses that produce the conflict
+    - §3.1, Eq. (15), the power-set case of two-source PCR5
+pcr6-joint:
+  name: PCR6 joint conflict allocation across multiple sources
+  sources:
+    - Eq. (18), enumerating conflict combinations from all sources at once and allocating them source by source
+    - §3.1, Eq. (16), the power-set case of multi-source PCR6
+rps-entropy-weight:
+  name: Permutation entropy from the number of nonempty subpermutations
+  sources:
+    - §2.4, Definition 2.6, and Eq. (8), using F(i)−1 when the permutation length is i
+rps-entropy-optimizer:
+  name: Permutation mass distribution corresponding to maximum permutation entropy
+  sources:
+    - Eq. (18), assigning mass to each permutation according to its number of nonempty subpermutations
+rgs-fusion:
+  name: Merging and normalizing products of graph focal-element masses
+  sources:
+    - §4, Eqs. (21)–(22), and Algorithm 1; the library uses 1−K as the denominator to satisfy the paper's requirement that the nonempty masses sum to 1
+enn-prototype-mass:
+  name: Mapping prototype distances to singleton-class and full-set masses
+  sources:
+    - Eqs. (25)–(26), the network's second layer allocates support according to prototype class membership
+ecm-mass-update:
+  name: ECM mass update with fixed centers
+  sources:
+    - Author manuscript, Eqs. (29)–(30), updating the masses of nonempty cluster sets and the empty set when the distance is positive
+ecm-center-update:
+  name: Simultaneous update of ECM prototype centers
+  sources:
+    - Author manuscript, Eq. (38), updating the centers by solving the linear system HV=B
+rps-entropy-maximum:
+  name: Closed form for maximum permutation entropy
+  sources:
+    - Theorem 4 and Eq. (23), summing state counts by permutation length and then taking the logarithm
+conditional-envelope:
+  name: Conditional lower envelope of a compatible probability family
+  sources:
+    - Theorem 2.2, computing conditional belief and plausibility when the belief in the conditioning event is positive
+commonality-transform:
+  name: Fast commonality transform by accumulating over supersets
+  sources:
+    - §5.2, accumulating superset masses along each dimension of the Boolean lattice
+commonality-product:
+  name: Inverting conjunctive masses after multiplying commonality functions
+  sources:
+    - §5.3, multiplying term by term after the transform and then inverting to obtain the unnormalized conjunctive combination
+open-world-mass:
+  name: Mass outside the frame in generalized basic probability assignments
+  sources:
+    - §3.1, Definition 1, allowing mass to be assigned to candidates outside the frame
+d-number-integral:
+  name: Integral representation of D numbers under incomplete assignments
+  sources:
+    - §3.1, Definition 9, and Eq. (17) of Property 2, taking a weighted sum over the original support amounts at numerical singletons
+edl-log-risk:
+  name: Negative log loss of the Dirichlet predictive mean
+  sources:
+    - Eq. (3), computing the negative log-likelihood of the predictive mean with kind=log
+edl-expected-cross-entropy:
+  name: Expected cross-entropy under a Dirichlet distribution
+  sources:
+    - Eq. (4), computing the Bayesian risk of cross-entropy with kind=digamma
+    - §3.3, Eq. (8), expected cross-entropy used for each view and for the combined opinion

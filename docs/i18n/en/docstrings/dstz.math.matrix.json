@@ -1,0 +1,3 @@
+{
+  "dstz.math.matrix": "Write mass assignments as vectors in subset order and compute evidence transformations, combinations, discounting, and spectra in batch."
+}

@@ -1,0 +1,3 @@
+{
+  "dstz.math": "Query support for events, transform mass vectors in batches, compute entropy and information, and select the numerical backend."
+}

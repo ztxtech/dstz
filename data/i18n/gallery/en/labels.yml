@@ -1,0 +1,27 @@
+shannon: Shannon entropy
+combination: 'Dempster combination rule'
+conflict: Conflicting evidence fusion
+nonspecificity: Nonspecificity measure
+likelihood: Likelihood and belief function inference
+dirichlet: Dirichlet evidence modeling
+prototype: Prototype evidential network
+distance: Evidence distance
+pcr: Proportional conflict redistribution
+cautious: Cautious conjunction
+clustering: Evidential clustering
+belief-entropy: Belief entropy and Deng entropy
+edl: Evidential deep learning
+regression: Evidential regression
+multiview: Trustworthy multi-view learning
+permutation: Random permutation set
+graph: Random graph set
+dst: 'Dempster–Shafer evidence theory'
+belief: Belief function
+transferable: Transferable belief model
+reasoning: Evidential reasoning
+classification: Evidential classification
+fusion: Multi-source evidence fusion
+rule-base: Belief rule base
+brb-learning: Belief rule base learning
+assignment: Basic belief assignment
+networks: Evidential neural network

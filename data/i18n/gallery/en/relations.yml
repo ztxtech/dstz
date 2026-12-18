@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: When every focal element is a singleton, each has 1 internal state, so Deng entropy equals Shannon entropy.
+- from: hartley
+  to: deng-entropy
+  note: A single focal element contains n elements. Nonspecificity counts n choices, while the internal term of Deng entropy counts 2ⁿ−1 nonempty subsets.
+- from: deng-entropy
+  to: rps-entropy
+  note: Keep the mass-weighted self-information and replace the count of nonempty subsets with the count of nonempty permutations. With two elements, they give 3 and 4 internal states, respectively.
+- from: shannon
+  to: rps-entropy
+  note: When only permutations of length 1 are allowed, maximum random permutation set entropy reduces to maximum Shannon entropy.
+  reference: PDF page 15 · Shannon (1948), pp. 379–423
+- from: rps-entropy
+  to: rps
+  note: Both papers treat order as information. The former computes the entropy of a permutation distribution, while the latter defines how to fuse two permutation distributions.
+  reference: Crossref reference 11
+- from: rps
+  to: rgs
+  note: Permutations can represent order, and graphs can also represent branching. Replace one chain with multiple directed edges, and vertex and edge intersections can be examined separately.
+- from: deng-entropy
+  to: rgs
+  note: Moving from how many choices lie inside a focal element, ask further how relations among objects are encoded in a focal element.
+  reference: PDF page 12 · [10]
+- from: dempster
+  to: yager
+  note: Both take intersections first. Dempster normalizes over nonconflicting terms, while Yager assigns conflict to the full set. Their behavior differs under total conflict.
+  reference: Crossref reference 8
+- from: yager
+  to: dubois-prade
+  note: If A and B are disjoint, the former assigns this mass to the full set, while the latter assigns it only to the union of A and B. The difference becomes visible with at least three categories.
+  reference: Crossref reference 71
+- from: dubois-prade
+  to: pcr-five
+  note: For the same local conflict, Dubois–Prade retains the union, whereas PCR5 returns mass proportionally to the focal elements involved in the conflict.
+  reference: PDF page 40 · [7]
+- from: yager
+  to: pcr-five
+  note: This compares a whole transfer with term-by-term apportionment. PCR5 preserves the mass contributed by each pair of disjoint focal elements.
+  reference: PDF page 41 · [25]
+- from: pcr-five
+  to: pcr-six
+  note: With two sources, the equivalent forms of the two rules can be compared. With three or more sources, PCR6 processes each group of terms participating in conflict.
+  reference: PDF page 17 · [17]
+- from: dempster
+  to: cautious
+  note: Feed the same evidence twice. Ordinary conjunction may strengthen the judgment, while cautious conjunction preserves idempotence through canonical decomposition.
+  reference: Crossref reference 3
+- from: dempster
+  to: generalized-bayes
+  note: Forward combination takes intersections of focal elements, while backward inference must recover masses on sets of hypotheses from the likelihood under each hypothesis.
+- from: generalized-bayes
+  to: idm
+  note: This contrasts two sources of evidence. The generalized Bayesian theorem starts from likelihoods, whereas the imprecise Dirichlet model starts from observation counts.
+- from: jousselme
+  to: cautious
+  note: Compare the mass vectors before and after merging duplicates using the Jousselme distance. For the same evidence satisfying the conditions for cautious conjunction, the distance should be zero.
+  reference: Crossref reference 18
+- from: jousselme
+  to: ecm
+  note: The two distances act on different objects. Jousselme compares mass distributions, while ECM assigns mass based on the distance between a sample and focal-element centers.
+- from: enn
+  to: ecm
+  note: A prototype network leaves samples far from its prototypes to the full set. ECM can additionally assign support to a set formed by several candidate clusters.
+- from: idm
+  to: edl
+  note: When the prior strength is the number of classes, replace observed frequencies with nonnegative network evidence; the two representations assign the same fractional form of mass to the full set.
+- from: enn
+  to: edl
+  note: This compares two ways of generating evidence. Prototype networks use sample distances, whereas EDL constructs Dirichlet parameters from nonnegative network outputs.
+- from: edl
+  to: der
+  note: Class probabilities are modeled with a Dirichlet distribution. For continuous targets, replacing it with a normal-inverse-gamma distribution allows data variance and model variance to be computed separately.
+  reference: PDF page 11 · [42] Sensoy et al. (2018)
+- from: edl
+  to: tmc
+  note: First convert evidence in each view to Dirichlet parameters, then combine each view's belief and uncertainty.
+  reference: PDF page 11 · Sensoy et al. (2018)
+- from: dempster
+  to: tmc
+  note: The multi-view model inserts the singleton-class mass and the full-set mass into a normalized combination rule to handle conflicting judgments from different views.
+  reference: PDF page 9 · Dempster (1967)
+- from: dempster
+  to: deng-entropy
+  reference: Crossref reference 5
+- from: dempster
+  to: rps
+  reference: Crossref reference 10
+- from: deng-entropy
+  to: rps
+  reference: Crossref reference 16
+- from: dempster
+  to: dubois-prade
+  reference: Crossref reference 13
+- from: enn
+  to: cautious
+  reference: Crossref reference 5
+- from: dubois-prade
+  to: cautious
+  reference: Crossref reference 11
+- from: generalized-bayes
+  to: cautious
+  reference: Crossref reference 31
+- from: yager
+  to: cautious
+  reference: Crossref reference 40
+- from: dempster
+  to: jousselme
+  reference: Crossref reference 2
+- from: dubois-prade
+  to: generalized-bayes
+  reference: Crossref reference 12
+- from: dempster
+  to: hartley
+  reference: Crossref reference 5
+- from: generalized-bayes
+  to: pcr-five
+  reference: PDF page 41 · [19]
+- from: dempster
+  to: pcr-six
+  reference: PDF page 16 · [2]
+- from: dubois-prade
+  to: pcr-six
+  reference: PDF page 16 · [7]
+- from: generalized-bayes
+  to: pcr-six
+  reference: PDF page 17 · [21]
+- from: yager
+  to: pcr-six
+  reference: PDF page 17 · [25]
+- from: dempster
+  to: rgs
+  reference: PDF page 12 · [1] (Springer reprint, 2008)
+- from: rps-entropy
+  to: rgs
+  reference: PDF page 12 · [19] (Soft Computing, 2022)
+- from: dempster
+  to: rps-entropy
+  reference: PDF page 13 · Dempster (1967)
+- from: dempster
+  to: brb
+  note: Rule consequents distribute support according to activation weights. After conjunction, also remove the portion retained by every rule because of its weight, leaving the unresolved mass of the consequents themselves.

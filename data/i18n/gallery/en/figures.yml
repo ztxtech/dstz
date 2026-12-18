@@ -1,0 +1,64 @@
+edl:
+  label: "Figure 2"
+  caption: "After relaxing the uncertainty threshold, classification accuracy on CIFAR5 drops markedly, while accuracy on MNIST changes little."
+  credit: "Sensoy, Kaplan, and Kandemir, arXiv 1806.01768v3, Figure 2 on page 7 (labeled Figure 3 in the HTML version). The original image is hosted by arXiv and is subject to the arXiv non-exclusive distribution license."
+deng-entropy:
+  label: "Figure 4"
+  caption: "In the example, the mass assigned to A is fixed at 0.8. The more elements A contains, the higher the Deng entropy."
+  credit: "Yong Deng, Zenodo 2015 public manuscript (10.5281/zenodo.32211), Figure 4 on page 13. The figure area was cropped and converted to PNG under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); the figure number and page number follow that manuscript."
+rgs:
+  label: "Figure 7"
+  caption: "Light red marks the shortest paths in each of the two graphs. In the paper's figure, merging the paths yields the dark red shortcut. The example below illustrates another graph operation that takes the vertices and edges shared by both graphs."
+  credit: "Zhan, Li, and Deng, arXiv 2402.13058v2, page 7. The original image is hosted by arXiv and is subject to the arXiv non-exclusive distribution license."
+tmc:
+  label: "Figure 1(a)"
+  caption: "The two views provide class evidence separately. Based on this evidence, the model computes the belief and uncertainty for each view, then combines the two judgments."
+  credit: "Han, Zhang, Fu, and Zhou, arXiv 2102.02051v1, page 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Only subfigure (a) of the original figure is shown."
+ecm:
+  label: "Figure 2"
+  caption: "Point 6 lies between the two clusters, and its mass is concentrated on the union of the two clusters. Point 12 lies far from both clusters, and its mass falls mainly on the empty set."
+  credit: "Masson and Denœux, author preprint dated August 30, 2007, page 30. The redistribution license has not been confirmed; check the original work."
+der:
+  label: "Figure 3"
+  caption: "The top row shows data noise, and the bottom row shows model uncertainty. After adding a regularization term, the blue band outside the training range becomes noticeably wider in the bottom row."
+  credit: "Amini, Schwarting, Soleimany, and Rus, arXiv 1910.02600v2, page 6. The original image is hosted by arXiv and is subject to the arXiv non-exclusive distribution license."
+enn:
+  label: "Figure 2"
+  caption: "The network first computes the similarity between the input and each prototype, then converts those similarities into individual pieces of evidence, gradually combining them into the final mass assignment."
+  credit: "Denœux, IEEE 2000 journal version hosted on the author's website, page 134 (page 4 of the PDF). The redistribution license has not been confirmed; check the original work."
+dempster:
+  label: "Figure 1"
+  caption: "Each point in the triangle represents a set of probabilities. From left to right, the three shaded regions illustrate a general convex set, a set delimited by lower and upper probability bounds, and a set induced by a multivalued mapping."
+  credit: "A. P. Dempster, 1967 journal version, page 331 (page 8 of the Purdue University archived PDF). The redistribution license has not been confirmed; check the original work."
+pcr-five:
+  label: "Table 8"
+  caption: "As the mass ε assigned to B by the first piece of evidence decreases from 0.1 to 0.0001, the mass assigned to A after PCR5 combination increases from 0.613333 to approximately 0.62. Page 27 gives the limit as ε approaches zero."
+  credit: "Smarandache and Dezert, arXiv cs/0408064v3, page 26."
+pcr-six:
+  label: "Figure 1"
+  caption: "The left and right figures show simulation results for two and three experts, respectively, comparing the conflict distribution when a decision changes with the overall distribution."
+  credit: "Martin and Osswald, arXiv 0806.1797v1, page 10. The arXiv non-exclusive distribution license applies; check the original work."
+shannon:
+  label: "Figure 7"
+  caption: "When the two outcomes are equally likely, entropy reaches 1 bit. When either outcome is certain, entropy drops to 0."
+  credit: "C. E. Shannon, corrected reprint of the 1948 paper, page 11, Harvard University Department of Mathematics archive. The redistribution license has not been confirmed; check the original work."
+rps-entropy:
+  label: "Figure 2"
+  caption: "As the number of elements increases from 1 to 10, the maximum entropy of a random permutation set grows faster than the maximum Deng entropy and the maximum Shannon entropy."
+  credit: "J. Deng and Y. Deng, arXiv 2203.11941v1, page 10. The original image is hosted by arXiv and is subject to the arXiv non-exclusive distribution license."
+generalized-bayes:
+  label: "Figure 1"
+  caption: "Starting from conditional mass, the evidence is extended to the joint space."
+  credit: "Smets, author manuscript dated January 17, 2005, page 10, before §2.3. Located by its figure title."
+jousselme:
+  label: "Figure 1"
+  caption: "Compare the changes as the mass assignment gradually concentrates on the singleton solution {2}."
+  credit: "Jousselme, Grenier, and Bossé, Information Fusion, Volume 2, page 96. Located by its figure title."
+idm:
+  label: "Figure 1"
+  caption: "Set the prior strength to s = 2 and compare the lower and upper bounds of the posterior cumulative distribution for the difference in survival probabilities under two treatments."
+  credit: "Walley, 1996 journal version, page 29, §5.4. Located by its figure title."
+hartley:
+  label: "Figure 1"
+  caption: "Compare the case containing only singleton focal elements with the case where the focal elements are nested layer by layer."
+  credit: "Dubois and Prade, 1999 reprint, page 37. The figure number was located from the reprint's figure title."

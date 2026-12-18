@@ -1,0 +1,126 @@
+cnn: Convolutional Neural Networks
+gnn: Graph Neural Networks
+transformer: Transformer
+llm: Large Language Models
+contrastive: Contrastive Learning
+prototype-learning: Prototype Learning
+transfer-learning: Transfer Learning
+active-learning: Active Learning
+federated: Federated Learning
+semi-supervised: Semi-supervised Learning
+self-supervised: Self-supervised Learning
+ensemble: Ensemble Learning
+knn: k-Nearest Neighbors
+svm: Support Vector Machines
+bayesian-network: Bayesian Networks
+fuzzy-sets: Fuzzy Sets
+fuzzy-logic: Fuzzy Logic
+fcm: Fuzzy C-Means
+rough-sets: Rough Sets
+expert-system: Expert Systems
+ahp: Analytic Hierarchy Process
+monte-carlo: Monte Carlo
+kalman: Kalman Filtering
+particle-filter: Particle Filtering
+genetic: Genetic Algorithms
+pso: Particle Swarm Optimization
+discounting: Evidence Discounting
+choquet: Choquet Integral
+possibility: Possibility Theory
+pignistic: Pignistic Transformation
+graph-reasoning: Graph Reasoning
+biometrics: Biometrics
+enhancement: Image Enhancement
+faults: Fault Diagnosis
+diagnosis: Disease Diagnosis
+factuality: Fact Checking
+ood: Out-of-Distribution Detection
+anomaly: Anomaly Detection
+defects: Defect Detection
+intrusion: Intrusion Detection
+detection: Object Detection
+tracking: Object Tracking
+recognition: Pattern Recognition
+classify: Classification
+cluster: Cluster Analysis
+regress: Regression Analysis
+segment: Segmentation
+predict: Prediction
+decision: Decision Support
+risk: Risk Management
+reliability: Reliability Analysis
+safety: Safety Assessment
+performance: Performance Evaluation
+uncertainty: Uncertainty Quantification
+conflict-measure: Conflict Measurement
+combine: Information Fusion
+estimate-mass: Mass Function Estimation
+feature-selection: Feature Selection
+localization: Localization
+mapping: Environment Mapping
+search: Sponsored Search Advertising
+gathering: Information Gathering
+missing: Missing Data Handling
+association: Data Association
+ranking: Ranking
+preference: Preference Modeling
+allocation: Resource Allocation
+conditioning: Conditional Inference
+revision: Belief Revision
+approximation: Approximate Computation
+computing: Computational Efficiency
+elicitation: Expert Knowledge Acquisition
+tree: Decision Trees
+lstm: Long Short-Term Memory Networks
+denoise: Denoising
+statistical: Statistical Inference
+propagation: Belief Propagation
+represent: Uncertainty Representation
+decomposition: Belief Function Decomposition
+retrieval: Information Retrieval
+activity: Activity Recognition
+event: Event Detection
+fraud: Fraud Detection
+fake: Forgery Detection
+monitoring: Condition Monitoring
+process-control: Process Control
+audit: Auditing
+rule-extraction: Rule Extraction
+portfolio: Portfolio Selection
+named-entity: Named Entity Recognition
+emotion: Emotion Recognition
+parameter: Parameter Optimization
+conflict-handling: Conflict Handling
+lifetime: Remaining Useful Life Estimation
+uncertainty-propagation: Uncertainty Propagation
+adaptation: Domain Adaptation
+variational: Variational Inference
+drowsiness: Driver Drowsiness Detection
+logistic: Logistic Regression
+mutual-information: Mutual Information
+relative-entropy: Relative Entropy
+evidential-learning: Evidential Learning
+bayesian-evidential: Bayesian Evidential Learning
+screening: Disease Screening
+subjective-logic: Subjective Logic
+mobius: Möbius Transform
+dsmt: DSmT
+d-numbers: D Numbers
+inferential-models: Inferential Models
+dimension: Information Dimension
+possibility-measure: Possibility Measure
+multimodal: Multimodal Learning
+zero-shot: Zero-Shot Learning
+calibration: Confidence Calibration
+remote-sensing: Remote Sensing Image Analysis
+landslide: Landslide Susceptibility Assessment
+water: Groundwater Potential Assessment
+land-cover: Land Cover Classification
+supplier: Supplier Selection
+health: Health State Assessment
+sensor-selection: Sensor Selection
+navigation: Path Planning
+network-security: Network Security Assessment
+evaluation: Comprehensive Evaluation
+maximum-entropy: Maximum Entropy
+information-volume: Information Volume

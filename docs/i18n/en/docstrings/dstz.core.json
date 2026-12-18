@@ -1,0 +1,3 @@
+{
+  "dstz.core": "Use `Element` to represent focal elements and `Evidence` to record the mass assigned to each focal element."
+}

@@ -1,0 +1,294 @@
+10.1002/int.10074:
+  note: >-
+    Weighted-average summary in §V, pp. 15–16; the original paper gives this rule in an equal-weight example.
+10.1007/978-3-030-63153-6_7:
+  note: >-
+    The zeta transform used in the main text to establish a geometric representation of belief functions: the mass vector becomes a belief vector under a linear map, whose image forms the belief polytope.
+10.1007/978-3-031-17801-6_6:
+  note: >-
+    §3.1, pp. 5–6: mean and variance formulas for the output GRFN obtained after combining the GRFNs induced by each prototype.
+10.1007/978-3-032-41960-6_3:
+  note: >-
+    HAL open-access full text, §3 Eq. (3), following Algorithm 1: draw N explanations from the conditioned product measure and average the possibility functions of the fuzzy focal elements; the same equation also gives the dual estimate of the belief function.
+10.1007/978-3-319-42337-1:
+  note: >-
+    The binomial opinion representation in Chapter 2. The full book is access-restricted; this formula is a reliable restatement of the Chapter 2 definition based on the author-maintained Subjective Logic Operators Demonstration.
+10.1007/978-3-540-44792-4_11:
+  note: >-
+    §4, Theorem 5, p. 299; Pl is the plausibility function corresponding to the basic probability assignment m.
+10.1007/978-3-540-44792-4_14:
+  note: >-
+    §2.1, Eqs. (22)–(23), p. 379; first intersect the random sets, then normalize by removing the empty-set mass.
+10.1007/978-3-540-44792-4_16:
+  note: >-
+    Checked against the §2.2 “Evidence Intervals” paragraph in the AAAI-86 original of the same paper; the Shuxiang edition record corresponds to its later reprint, and that paragraph has no equation number.
+10.1007/978-3-540-44792-4_17:
+  note: >-
+    §IV, additive combination formula, p. 930; κ normalizes the total mass.
+10.1007/978-3-540-44792-4_2:
+  note: >-
+    §3, Eq. (6), p. 44; the two consistency sets collect samples compatible with some θ in Σ and samples incompatible with every θ outside Σ, respectively.
+10.1007/978-3-540-44792-4_20:
+  note: >-
+    §5 of the original, Eq. (5.2): multiply and sum local masses sent to the same projected intersection.
+10.1007/978-3-540-44792-4_21:
+  note: >-
+    §4.4, Eq. (10), p. 5; see Definition 2 in the same section for the alpha-cut decomposition.
+10.1007/978-3-540-44792-4_26:
+  note: >-
+    The hints model in the main text: a set-valued mapping Γ on the evidential hypothesis space gives the set of possible answers for each hypothesis; support and plausibility are the probabilities that the image set is wholly contained in H or intersects H, respectively.
+10.1007/978-3-540-44792-4_27:
+  note: >-
+    §5, Eqs. (6)–(8), and the combination formula immediately following, pp. 687–688.
+10.1007/978-3-540-44792-4_6:
+  note: >-
+    §4.4, Eq. (1), p. 142; the paper summarizes it as a Bernoulli rule for combining several pure arguments.
+10.1007/978-3-540-44792-4_7:
+  note: >-
+    §3, the definition and Theorem 2, pp. 187–188; gives a representation of belief functions by an intersection homomorphism and a measure on a probability algebra.
+10.1007/978-3-540-44792-4_8:
+  note: >-
+    §2.4 “The Combination of Evidence”, definition of the orthogonal sum; the paper's early implementation discussion reprints the original IJCAI paper.
+10.1007/s10489-015-0661-2:
+  note: >-
+    §3.2, Eqs. (20)–(23). The generalized combination rule retains the empty set as a proposition in the open world and separately multiplies out the combined empty-set mass.
+10.1007/s10489-019-01617-y:
+  note: >-
+    Eqs. (30)–(31) of the original, pp. 3–4; both the masses and the conflict coefficient are complex numbers.
+10.1007/s12665-015-4950-1:
+  note: >-
+    Section 2 of the original, Eq. (2), p. 6; this weight is used to compute the belief degree in Eq. (1).
+10.1016/0004-3702(87)90012-9:
+  note: >-
+    §3, Theorem 3.1, Eq. (2), p. 252; this is the conditional distribution for resampling a single variable in evidence-driven stochastic simulation.
+10.1016/0004-3702(94)90026-4:
+  note: >-
+    Secondary check: §3 of Smets's paper on decision rules for the transferable belief model gives this pignistic transformation; the 1994 original PDF was unavailable, so the original equation number is not cited.
+10.1016/0022-247x(78)90161-0:
+  note: >-
+    The original's basic definition of imprecise information using a random set X: the belief of event A is the probability that the random set is wholly contained in A, and the plausibility is the probability that it intersects A.
+10.1016/0165-0114(78)90029-5:
+  note: >-
+    Checked against §2, Eq. (2.10), of the 1977 technical-report preprint archived at the author's institution in Berkeley: the possibility distribution induced by the proposition “X is F” equals the membership function of F; the current record is the formally published journal version.
+10.1016/0167-6377(89)90010-2:
+  note: >-
+    The original was not accessed; the linear-utility representation of belief functions is reviewed in Eq. (13) of Jaffray's 1991 discussion paper, p. 229.
+10.1016/0888-613x(90)90015-t:
+  note: >-
+    The consistency-approximation upper and lower bound relations defined in the abstract; the main text further constructs a minimal outer approximation and a maximal inner approximation using nested focal elements or fuzzy sets.
+10.1016/j.artint.2006.05.002:
+  note: >-
+    §3.3, Definition 10: a pair of belief functions is defined as conflicting only when both the combined conflict mass and the maximum pignistic commitment difference exceed the tolerance threshold.
+10.1016/j.artint.2013.09.003:
+  note: >-
+    Theorem 2 of the original, Eqs. (29)–(30): adjust with evidence weights and normalize to obtain the fused belief.
+10.1016/j.cma.2006.10.049:
+  note: >-
+    Eq. (2.39) of the original, PDF p. 14; estimate the cumulative plausibility function from the sample mapping.
+10.1016/j.dss.2004.04.015:
+  note: >-
+    Reliable secondary source: the open-access PMC paper “Conflicting evidence combination based on uncertainty measure and distance of evidence” clearly describes how Deng et al. compute support from evidence distance, normalize weights, take a weighted average, and then apply the Dempster rule; the original journal full text is access-restricted, so the standard weight formula is developed here according to that method.
+10.1016/j.ejor.2005.03.034:
+  note: >-
+    The original constructs two nonlinear programs for interval belief degrees; the feasible belief-distribution set F is given by interval and normalization constraints, with the objectives yielding lower and upper bounds on expected utility.
+10.1016/j.ejor.2010.03.032:
+  note: >-
+    §2, Eq. (6): rules in the i-th belief rule base map environmental conditions to belief distributions over the transition actions of each hidden state.
+10.1016/j.ejor.2011.10.044:
+  note: >-
+    §3.2 of the original, Eq. (5), p. 566; compute rule activation weights from rule weights and normalized attribute weights.
+10.1016/j.ejor.2015.05.042:
+  note: >-
+    §3.1, Eq. (6) after Definition 4: after discussion, aggregate members' similarities weighted by the initial reliabilities of the other members.
+10.1016/j.engappai.2009.06.005:
+  note: >-
+    Eq. (4) of the original, p. 8; this is the unnormalized conjunctive rule used to pool the beliefs of local classifiers.
+10.1016/j.engfailanal.2011.06.014:
+  note: >-
+    §3.3, Eq. (21), p. 2089; take the expectation of the risk-score distribution obtained through evidence combination, and rank failure modes by expected risk priority number.
+10.1016/j.fss.2020.12.004:
+  note: >-
+    §3.1, Eq. (41) of the original, p. 17.
+10.1016/j.ijar.2005.04.001:
+  note: >-
+    §3.2, Definition 3.1, Eq. (1): compute a continuous belief function using a bivariate basic belief density on interval focal elements.
+10.1016/j.ijar.2005.06.008:
+  note: >-
+    Checked against §3, Eq. (3.3), of the author's working-paper version held by the University of Kansas institutional repository: construct a normalized probability distribution from singleton plausibility values.
+10.1016/j.ijar.2007.01.005:
+  note: >-
+    §3 of the original, Eq. (4), gives the least specific possibility distribution compatible with the pignistic probability.
+10.1016/j.ijar.2007.03.004:
+  note: >-
+    §2.6, Dempster–Shafer combination: first sum the mass pairs whose intersection is A, then remove the conflict mass and normalize.
+10.1016/j.ijar.2011.07.006:
+  note: >-
+    The review's definition of the Jousselme–Grenier–Bossé basic probability assignment distance; the intersection matrix D makes intersecting focal elements closer than disjoint ones.
+10.1016/j.ijar.2011.10.002:
+  note: >-
+    The fuzzy-cover-induced plausibility formula in §3.1, Theorem 3.1 of the repository full text; the numerator is the support cardinality of the core A, and the denominator sums over all cores in the cover.
+10.1016/j.ijar.2017.10.010:
+  note: >-
+    Section 5, Eq. (41), of the author's accepted manuscript.
+10.1016/j.ijar.2018.09.001:
+  note: >-
+    Definition 3.2, Eqs. (12)–(13) of the original, where c is defined by Eq. (13); pp. 7–8 of the local text.
+10.1016/j.ijar.2019.03.009:
+  note: >-
+    Eq. (40) of the original, p. 22; the review attributes this simplified criterion under the dominance axiom to Jaffray.
+10.1016/j.inffus.2006.04.003:
+  note: >-
+    Introduction, Eq. (1): the conjunctive mass common to various combination rules before conflict is allocated.
+10.1016/j.inffus.2006.08.001:
+  note: >-
+    §3.2, Proposition 1, Eq. (20); Eq. (21) gives the coefficient ^{\alpha}G(A,B) for contextual discounting.
+10.1016/j.inffus.2018.04.003:
+  note: >-
+    Definition 3.1 of the original, Eq. (13), gives the generalized belief Jensen–Shannon divergence for multiple pieces of evidence.
+10.1016/j.ins.2019.11.022:
+  note: >-
+    Definition 3.3, Eq. (14), in §3.3 of the author's preprint, where B is the belief divergence of Eq. (12). The formal version is not openly accessible, so this formula was checked against the author's preprint.
+10.1016/j.ins.2021.05.011:
+  note: >-
+    §3.1, Eq. (9) of the original; the objective fits transformed dissimilarities to the mass conflicts of pairs of the same objects.
+10.1016/j.knosys.2019.03.030:
+  note: >-
+    §3.2.3, Proposition 1, Eq. (31), p. 12; a classifier's output mass function is equivalent to the orthogonal sum of elementary mass functions supporting and opposing each class.
+10.1016/j.neucom.2021.03.066:
+  note: >-
+    §3.3, Eq. (15a) of the original; y_k=1 if and only if ω_k is the true class, and binary cross-entropy is computed from expected belief.
+10.1016/j.patcog.2021.108498:
+  note: >-
+    Eq. (5) of the accepted manuscript, p. 13; the three terms give disparity prediction, aleatoric uncertainty, and epistemic uncertainty, respectively.
+10.1016/j.ress.2004.03.017:
+  note: >-
+    The main text's definition of evidence propagation: input focal element A is mapped by a deterministic design model g to g(A), and output belief and plausibility are accumulated according to whether the image set is contained in or intersects the output event E.
+10.1016/j.ress.2014.12.011:
+  note: >-
+    §2, Eq. (10), p. 42; after taking the limit-state function values on each given focal element, bound structural reliability from below and above using belief and plausibility.
+10.1016/s0020-7373(89)80032-x:
+  note: >-
+    Burger 2010 (HAL hal-00458697), §II, review of Voorbraak's (1989) relative plausibility approximation.
+10.1016/s0167-9236(99)00084-6:
+  note: >-
+    Secondary check: §7 of the later review Universality and Unicity of the DSmT Fusion Rules explicitly paraphrases Murphy's statistical averaging rule; only the mass-averaging step is used here, and the original Murphy paper was not checked.
+10.1016/s0377-2217(99)00441-5:
+  note: >-
+    §2.2 of the original, Eqs. (18)–(21): place unassigned belief at the worst grade and at a grade above the worst, respectively, to obtain a utility interval for an incomplete assessment.
+10.1016/s1566-2535(02)00053-2:
+  note: >-
+    §3.1 of the original, Eqs. (16)–(18): redistribute the conflict mass back to each focal element according to weights.
+10.1021/acscentsci.1c00546:
+  note: >-
+    The unnumbered total-loss formula in the “Evidential learning methods” paragraph, right column of printed p. 1359, PDF p. 4; checked through the NLM PMC open-access full-text dataset.
+10.1080/01621459.2012.747960:
+  note: >-
+    Eq. (2.11) of the original, p. 7.
+10.1080/03081079208945033:
+  note: >-
+    Reliable secondary source: pp. 5–6, Eqs. (6)–(8) of the review Decision-Making with Belief Functions: a Review summarize Yager's OWA decision criterion; the original journal full text is access-restricted.
+10.1080/03610926.2023.2173975:
+  note: >-
+    The formal version is access-restricted; the definition of RPS entropy is checked against §2.4, Definition 2.6, Eq. (8), of the same author's open preprint arXiv:2203.11941, which explicitly attributes it to the RPS entropy introduced in this paper.
+10.1080/13658816.2011.577745:
+  note: >-
+    The multi-source decision fusion step in the original; the basic probability values of each land-cover classification map are combined layer by layer using the Dempster rule.
+10.1109/21.259681:
+  note: >-
+    §III.C of the original, Eqs. (28a)–(28d), gives the recursive evidential reasoning rule for partial combination.
+10.1109/21.376493:
+  note: >-
+    §3, Eq. (29), p. 2088; after converting neighbor distances into evidence supporting their classes, combine each neighbor's BBA by class.
+10.1109/34.55104:
+  note: >-
+    The evidence-combination axioms section of the original; TBM conjunctive combination does not normalize conflict mass, so mass on the empty set can be retained.
+10.1109/iccv48922.2021.01310:
+  note: >-
+    Appendix Eq. (14) of arXiv:2107.10161v2, summarizing the three terms: evidential deep learning, uniformity calibration, and evidential confidence debiasing.
+10.1109/icif.2007.4408007:
+  note: >-
+    Eq. (17) of the original, p. 3.
+10.1109/ific.2000.862713:
+  note: >-
+    The abstract and §1 present the Dempster combination rule as central to data fusion in the transferable belief model; the standard two-evidence form is given here.
+10.1109/mex.1986.4306979:
+  note: >-
+    The message-update formula of the local propagation algorithm on p. 49 of the original (text above Fig. 9, with no equation number): a node combines all messages except the target neighbor's with its local belief function, then projects onto the target node's partition.
+10.1109/tbme.2022.3187703:
+  note: >-
+    Eq. (14) of the accepted manuscript, p. 5; the three terms give blood glucose prediction, aleatoric uncertainty, and epistemic uncertainty, respectively.
+10.1109/tfuzz.2017.2718483:
+  note: >-
+    §III-A, Eq. (6), p. 4; learn classifier weights by minimizing the sum of Jousselme distances between the combined evidence and the training ground truth.
+10.1109/tkde.2011.201:
+  note: >-
+    §4.2, Eq. (28), of the HAL accepted manuscript, p. 6.
+10.1109/tpami.2022.3171983:
+  note: >-
+    §3, Definition 3.1, Eq. (4); the same equation gives the joint uncertainty mass.
+10.1109/tsmca.2002.802746:
+  note: >-
+    §III.G of the original, Eqs. (24a) and (24e), are the core ER formulas for recursively updating the masses of evaluation grades and handling unassigned mass.
+10.1109/tsmca.2005.853483:
+  note: >-
+    Secondary check: §2.3, Definition 4, Eq. (4), of the later paper by Zhou and Tang (Entropy 2018, 20, 864) gives this ambiguity definition and cites Jousselme et al.; BetP_m is the pignistic probability transform of a belief function, and the original Jousselme paper was not checked.
+10.1109/tsmcb.2002.806496:
+  note: >-
+    Appendix A, “Calculation of the stress function”, Eq. (39), in the author's homepage full text: C is defined by the immediately following Eq. (42); this is the stress objective used by EVCLUS to learn a credibility matrix.
+10.1109/tsmcb.2003.817056:
+  note: >-
+    The original uses TBM discounting to model sensor reliability: α is the retained channel reliability, and discounted mass moves to the full set Θ; α is then chosen from the gap between the discounted pignistic probability and observed frequency.
+10.1109/tsmcb.2006.877795:
+  note: >-
+    The conjunctive formula continuing Eq. (33) in §5.2 of the author's manuscript (unnumbered), p. 22; each case's belief mass $m^{\Omega}\{c\}[e_i]$ is given by the generalized Bayesian theorem in §5.1.
+10.1111/j.2517-6161.1968.tb00722.x:
+  note: >-
+    §1, Eqs. (1)–(2), pp. 208–209; the basic model of multivalued mappings and lower/upper probabilities, defined in the same paragraph.
+10.1142/9789814261302_0033:
+  note: >-
+    Eq. (3) on p. 87 of the original journal. Evidence is represented by the granule distribution {(A_s,p_s)}; the lower bound N(Q) is the total mass of granules wholly contained in Q, and the upper bound Π(Q) is the total mass of granules that intersect Q.
+10.1145/3503161.3547922:
+  note: >-
+    §3.2, Eq. (4) of the original, p. 4.
+10.1515/9780691214696:
+  note: >-
+    Chapter 2, “Belief Functions”, basic definition of a belief measure: the belief of event A equals the sum of the masses of all focal elements that are subsets of A.
+10.15837/ijccc.2022.1.4542:
+  note: >-
+    Eqs. (15)–(16) of the original, p. 6; RI denotes the right intersection of permutation events, and the denominator is the expansion of the same normalization coefficient.
+10.1613/jair.1026:
+  note: >-
+    §4, Eqs. (6)–(8), p. 339; the optimized reference vectors and class-independent uncertainty mass generate each classifier's BBA.
+10.2308/tar-9605305885:
+  note: >-
+    Eqs. (19)–(20) on p. 20. AR is the likelihood of material misstatement, while IR and APR are inherent risk and analytical-procedure risk, respectively; account risk AR_A is then combined across audit objectives, reflecting the tree-structured evidence.
+10.2753/mis0742-1222220405:
+  note: >-
+    Page 11 of the author's accepted manuscript, “Definition of Information Systems Security Risk”: risk is defined as the plausibility of information insecurity, and combining this with Pl(A)=1-Bel(~A) from Appendix A yields the formula.
+10.3390/math8010142:
+  note: >-
+    Eq. (18) of the original, p. 7; substitute the improved basic probability assignment divergence into Pythagorean fuzzy sets.
+10.3390/rs11131589:
+  note: >-
+    §3.2.1, Eq. (4): compute evidence ratios from pixel counts of flood points and each factor category, then normalize via Eq. (5) to get belief.
+10.3390/s110201345:
+  note: >-
+    §4.2.2, Eq. (21) of the original; fuse direct trust with indirect trust corrected by similarity.
+10.48550/arXiv.0903.0279:
+  note: >-
+    §3.1, Eq. (15) of the original.
+10.48550/arXiv.1301.6741:
+  note: >-
+    §2.3, definition of the pignistic transformation in the transferable belief model (PDF p. 3).
+10.48550/arXiv.1304.1119:
+  note: >-
+    Theorem 2.2, p. 319.
+10.48550/arXiv.1304.1122:
+  note: >-
+    §1, Definition 1 of the original; the Möbius transform determined by graph G.
+10.48550/arXiv.1405.3175:
+  note: >-
+    §3.2, Eqs. (21)–(23). First discount the D numbers by the non-exclusivity coefficient ε, then combine by intersection; k is the mass of all empty intersections.
+10.52202/079017-3424:
+  note: >-
+    Theorem 5.1, Eq. (7), p. 5.
