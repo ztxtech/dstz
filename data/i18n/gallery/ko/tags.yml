@@ -1,0 +1,126 @@
+cnn: 합성곱 신경망
+gnn: 그래프 신경망
+transformer: Transformer
+llm: 대규모 언어 모델
+contrastive: 대조 학습
+prototype-learning: 프로토타입 학습
+transfer-learning: 전이 학습
+active-learning: 능동 학습
+federated: 연합 학습
+semi-supervised: 준지도 학습
+self-supervised: 자기지도 학습
+ensemble: 앙상블 학습
+knn: K-최근접 이웃
+svm: 서포트 벡터 머신
+bayesian-network: 베이지안 네트워크
+fuzzy-sets: 퍼지 집합
+fuzzy-logic: 퍼지 논리
+fcm: 퍼지 C-평균
+rough-sets: 러프 집합
+expert-system: 전문가 시스템
+ahp: 계층 분석법
+monte-carlo: 몬테카를로
+kalman: 칼만 필터링
+particle-filter: 파티클 필터링
+genetic: 유전 알고리즘
+pso: 입자 군집 최적화
+discounting: 증거 할인
+choquet: Choquet 적분
+possibility: 가능성 이론
+pignistic: 피그니스틱 변환
+graph-reasoning: 그래프 추론
+biometrics: 생체 인식
+enhancement: 이미지 향상
+faults: 고장 진단
+diagnosis: 질병 진단
+factuality: 사실 확인
+ood: 분포 외 탐지
+anomaly: 이상 탐지
+defects: 결함 탐지
+intrusion: 침입 탐지
+detection: 객체 탐지
+tracking: 객체 추적
+recognition: 패턴 인식
+classify: 분류
+cluster: 클러스터 분석
+regress: 회귀 분석
+segment: 분할
+predict: 예측
+decision: 의사 결정 지원
+risk: 위험 관리
+reliability: 신뢰성 분석
+safety: 안전성 평가
+performance: 성능 평가
+uncertainty: 불확실성 정량화
+conflict-measure: 충돌 측정
+combine: 정보 융합
+estimate-mass: 질량 함수 추정
+feature-selection: 특징 선택
+localization: 위치 추정
+mapping: 환경 지도 작성
+search: 검색 광고 게재
+gathering: 정보 수집
+missing: 결측 데이터 처리
+association: 데이터 연관
+ranking: 순위화
+preference: 선호 모델링
+allocation: 자원 할당
+conditioning: 조건부 추론
+revision: 믿음 갱신
+approximation: 근사 계산
+computing: 계산 효율
+elicitation: 전문가 지식 획득
+tree: 결정 트리
+lstm: 장단기 메모리 네트워크
+denoise: 잡음 제거
+statistical: 통계적 추론
+propagation: 믿음 전파
+represent: 불확실성 표현
+decomposition: 믿음 함수 분해
+retrieval: 정보 검색
+activity: 행동 인식
+event: 이벤트 탐지
+fraud: 사기 탐지
+fake: 위조 탐지
+monitoring: 상태 모니터링
+process-control: 공정 제어
+audit: 감사
+rule-extraction: 규칙 추출
+portfolio: 포트폴리오 선택
+named-entity: 개체명 인식
+emotion: 감정 인식
+parameter: 매개변수 최적화
+conflict-handling: 충돌 처리
+lifetime: 잔여 수명 추정
+uncertainty-propagation: 불확실성 전파
+adaptation: 도메인 적응
+variational: 변분 추론
+drowsiness: 운전자 졸음 탐지
+logistic: 로지스틱 회귀
+mutual-information: 상호 정보량
+relative-entropy: 상대 엔트로피
+evidential-learning: 증거 학습
+bayesian-evidential: 베이즈 증거 학습
+screening: 질병 선별
+subjective-logic: 주관 논리
+mobius: Möbius 변환
+dsmt: DSmT
+d-numbers: D 수
+inferential-models: 추론 모델
+dimension: 정보 차원
+possibility-measure: 가능성 측도
+multimodal: 멀티모달 학습
+zero-shot: 제로샷 학습
+calibration: 신뢰도 보정
+remote-sensing: 원격 탐사 영상 분석
+landslide: 산사태 취약성 평가
+water: 지하수 잠재성 평가
+land-cover: 토지 피복 분류
+supplier: 공급업체 선택
+health: 건강 상태 평가
+sensor-selection: 센서 선택
+navigation: 경로 계획
+network-security: 네트워크 보안 평가
+evaluation: 종합 평가
+maximum-entropy: 최대 엔트로피
+information-volume: 정보량

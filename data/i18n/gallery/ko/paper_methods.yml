@@ -1,0 +1,131 @@
+brb-activation:
+  name: BRB 접속 결합 규칙 활성화
+  sources:
+    - 식 (6)–(7)에서 접속 결합인 경우의 규칙 활성화
+    - 상대 속성 가중치에 따라 식 (5)로 일치도 계산
+    - 식 (5)로 단일 표본에 대한 각 규칙의 활성화 강도 정규화
+brb-aggregation:
+  name: 완전한 입력에서의 BRB 후건 합성
+  sources:
+    - 식 (10) 이후의 ER 재귀 계산으로 할당되지 않은 믿음 유지
+    - 식 (8)–(9)로 각 등급과 미결량을 해석적으로 합성
+brb-numerical-training:
+  name: BRB 수치 출력 제약 학습
+  sources:
+    - §III-B, 식 (11)–(12f), 효용 예측의 평균 제곱 오차 최소화
+brb-distribution-training:
+  name: BRB 분포 출력 다목적 학습
+  sources:
+    - §III-C, 식 (13)–(18), 등급별로 오차를 계산하고 다목적 최적화 수행
+brb-hybrid-training:
+  name: BRB 혼합 출력 학습
+  sources:
+    - §III-D, 식 (19)–(22), 수치 관측과 분포 관측을 함께 이용
+brb-hierarchical-training:
+  name: 계층형 BRB 공동 학습
+  sources:
+    - §IV, 식 (30)–(34), 하위 계층의 분포를 상위 계층으로 전달하고 상위 계층 관측으로 공동 학습
+brb-sequential-learning:
+  name: BRB 온라인 순차 학습
+  sources:
+    - §3 식 (9)와 §4.4, 통계적 효용에 따라 규칙을 조정하고 매개변수를 재귀적으로 갱신
+edl-opinion:
+  name: 분류 증거에서 디리클레 의견으로의 사상
+  sources:
+    - 식 (1)–(2), 증거량으로부터 믿음, 불확실성 질량, 예측 평균 계산
+    - 식 (1)–(2), 뷰별 의견 생성
+edl-mse:
+  name: 디리클레 기대 제곱 오차
+  sources:
+    - 식 (5), 제곱 오차의 베이즈 위험을 kind=mse로 계산
+tmc-fusion:
+  name: TMC 다중 뷰 의견 합성
+  sources:
+    - 식 (3)–(6), 뷰를 차례로 합성하고 증거량 역산
+tmc-loss:
+  name: TMC 개별 뷰와 융합 뷰 공동 손실
+  sources:
+    - 식 (8)–(11), 개별 뷰 의견과 융합 의견을 공동 최적화
+der-prediction:
+  name: 정규-역감마 예측과 분산 분해
+  sources:
+    - 식 (5)와 (7), 두 분산 항과 Student t 예측
+der-loss:
+  name: 심층 증거 회귀 정규화 손실
+  sources:
+    - 식 (8)–(10), 음의 로그 우도에 증거 정규화 추가
+canonical-conjunctive-weights:
+  name: 공통도 함수에서 접속 결합 가중치 역산
+  sources:
+    - 저자 원고, 식 (25)–(27), 비독단적 질량의 정규 접속 결합 분해
+cautious-minimum:
+  name: 초점 요소별로 더 작은 접속 결합 가중치 선택
+  sources:
+    - 저자 원고 §3 정의 1과 식 (48), 최소 가중치의 접속 결합으로 재구성
+pcr5-pair:
+  name: PCR5 두 정보원 간 국소 충돌 배분
+  sources:
+    - §11.2, 식 (32), 충돌을 일으키는 두 질량에 따라 배분
+    - §3.1, 식 (15), 두 정보원 PCR5의 멱집합 경우
+pcr6-joint:
+  name: PCR6 다중 정보원 공동 충돌 배분
+  sources:
+    - 식 (18), 모든 정보원의 충돌 조합을 한 번에 열거하고 정보원별로 배분
+    - §3.1, 식 (16), 다중 정보원 PCR6의 멱집합 경우
+rps-entropy-weight:
+  name: 비어 있지 않은 부분 순열 수로 계산하는 순열 엔트로피
+  sources:
+    - §2.4 정의 2.6과 식 (8), 순열 길이가 i일 때 F(i)−1 사용
+rps-entropy-optimizer:
+  name: 최대 순열 엔트로피에 대응하는 순열 질량 분포
+  sources:
+    - 식 (18), 각 순열에 비어 있지 않은 부분 순열 수에 따라 질량 할당
+rgs-fusion:
+  name: 그래프 초점 요소 질량 곱의 병합과 정규화
+  sources:
+    - §4, 식 (21)–(22), 알고리즘 1, 본문에서 비어 있지 않은 질량의 합이 1이라는 요구에 따라 라이브러리는 1−K를 분모로 사용
+enn-prototype-mass:
+  name: 프로토타입 거리에서 단일 클래스 및 전체 집합 질량으로의 사상
+  sources:
+    - 식 (25)–(26), 네트워크의 두 번째 층이 프로토타입 클래스 소속도에 따라 지지 배분
+ecm-mass-update:
+  name: 중심 고정 시 ECM 질량 갱신
+  sources:
+    - 저자 원고, 식 (29)–(30), 거리가 양수일 때 비어 있지 않은 클러스터 집합과 공집합의 질량 갱신
+ecm-center-update:
+  name: ECM 프로토타입 중심의 동시 갱신
+  sources:
+    - 저자 원고, 식 (38), 선형 연립방정식 HV=B를 풀어 중심 갱신
+rps-entropy-maximum:
+  name: 순열 엔트로피 최댓값의 닫힌 형식
+  sources:
+    - 정리 4와 식 (23), 순열 길이별로 상태 수를 합산한 뒤 로그 취함
+conditional-envelope:
+  name: 양립 확률족의 조건부 하포락선
+  sources:
+    - 정리 2.2, 조건 사건의 믿음이 양수일 때 조건부 믿음과 가능성 계산
+commonality-transform:
+  name: 초집합 누적을 이용한 공통도 함수 고속 변환
+  sources:
+    - §5.2, 불 격자의 각 차원을 따라 초집합 질량 누적
+commonality-product:
+  name: 공통도 함수를 곱한 뒤 접속 결합 질량 역산
+  sources:
+    - §5.3, 변환 후 항별로 곱한 뒤 다시 역변환하여 정규화하지 않은 접속 결합을 구함
+open-world-mass:
+  name: 일반화 기본 확률 할당의 프레임 외 질량
+  sources:
+    - §3.1 정의 1, 프레임 밖의 후보에 질량을 할당하는 것을 허용
+d-number-integral:
+  name: 불완전 할당에서의 D 수 적분 표현
+  sources:
+    - §3.1 정의 9와 성질 2의 식 (17), 수치 단일점에서 원래 지지량에 따라 가중합 계산
+edl-log-risk:
+  name: 디리클레 예측 평균의 음의 로그 손실
+  sources:
+    - 식 (3), kind=log로 예측 평균의 음의 로그 우도 계산
+edl-expected-cross-entropy:
+  name: 디리클레 분포에서의 교차 엔트로피 기댓값
+  sources:
+    - 식 (4), kind=digamma로 교차 엔트로피의 베이즈 위험 계산
+    - §3.3, 식 (8), 각 뷰와 합성 의견에 사용하는 교차 엔트로피의 기댓값

@@ -1,0 +1,27 @@
+shannon: Shannon 엔트로피
+combination: 'Dempster 결합 규칙'
+conflict: 충돌하는 증거의 융합
+nonspecificity: 비특이성 척도
+likelihood: 우도와 믿음 함수 추론
+dirichlet: Dirichlet 증거 모델링
+prototype: 프로토타입 증거 네트워크
+distance: 증거 거리
+pcr: 비례 충돌 재분배
+cautious: 신중한 접속 결합
+clustering: 증거 군집화
+belief-entropy: 믿음 엔트로피와 Deng 엔트로피
+edl: 증거 심층 학습
+regression: 증거 회귀
+multiview: 신뢰할 수 있는 다중 뷰 학습
+permutation: 무작위 순열 집합
+graph: 무작위 그래프 집합
+dst: 'Dempster–Shafer 증거 이론'
+belief: 믿음 함수
+transferable: 전이 가능 믿음 모델
+reasoning: 증거 추론
+classification: 증거 분류
+fusion: 다중 출처 증거 융합
+rule-base: 믿음 규칙 기반
+brb-learning: 믿음 규칙 기반 학습
+assignment: 기본 믿음 할당
+networks: 증거 신경망

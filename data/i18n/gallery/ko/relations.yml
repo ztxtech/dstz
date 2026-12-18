@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: 초점 요소가 모두 단일 원소 집합이면 내부 상태 수가 모두 1이므로 Deng 엔트로피는 Shannon 엔트로피와 같다.
+- from: hartley
+  to: deng-entropy
+  note: 하나의 초점 요소에 n개의 원소가 있다. 비특이성은 n가지 선택을 세고, Deng 엔트로피의 내부 항은 2ⁿ−1개의 비어 있지 않은 부분집합을 센다.
+- from: deng-entropy
+  to: rps-entropy
+  note: 질량으로 가중한 자기 정보는 유지하고, 비어 있지 않은 부분집합의 수를 비어 있지 않은 순열의 수로 바꾼다. 두 원소에서는 각각 3개와 4개의 내부 상태가 나온다.
+- from: shannon
+  to: rps-entropy
+  note: 길이가 1인 순열만 허용하면 최대 순열 집합 엔트로피는 최대 Shannon 엔트로피로 줄어든다.
+  reference: PDF 15쪽 · Shannon (1948), pp. 379–423
+- from: rps-entropy
+  to: rps
+  note: 두 논문 모두 순서를 정보로 다룬다. 앞 논문은 하나의 순열 분포의 엔트로피를 계산하고, 뒤 논문은 두 순열 분포를 융합하는 방법을 정의한다.
+  reference: Crossref 참고 문헌 11번
+- from: rps
+  to: rgs
+  note: 순열은 선후를 나타낼 수 있고, 그래프는 분기까지 나타낼 수 있다. 하나의 사슬을 여러 유향 간선으로 바꾸면 꼭짓점과 간선의 교집합을 따로 살펴볼 수 있다.
+- from: deng-entropy
+  to: rgs
+  note: 초점 요소 안에 몇 가지 선택이 있는지에서 더 나아가, 객체 사이의 관계를 초점 요소에 어떻게 인코딩하는지 묻는다.
+  reference: PDF 12쪽 · [10]
+- from: dempster
+  to: yager
+  note: 둘 다 먼저 교집합을 취한다. Dempster는 비충돌 항으로 정규화하고, Yager는 충돌을 전체 집합에 배정한다. 완전 충돌에서는 둘의 동작이 다르다.
+  reference: Crossref 참고 문헌 8번
+- from: yager
+  to: dubois-prade
+  note: A와 B가 서로소이면 앞 규칙은 이 질량을 전체 집합에 주고, 뒤 규칙은 A와 B의 합집합에만 준다. 범주가 세 개 이상이면 차이를 볼 수 있다.
+  reference: Crossref 참고 문헌 71번
+- from: dubois-prade
+  to: pcr-five
+  note: 같은 국소 충돌에 대해 Dubois–Prade는 합집합을 보존하고, PCR5는 충돌에 참여한 초점 요소로 비례 배분해 되돌린다.
+  reference: PDF 40쪽 · [7]
+- from: yager
+  to: pcr-five
+  note: 전체를 옮기는 방식과 항별 분배를 비교한다. PCR5는 서로소인 초점 요소의 각 쌍이 기여한 질량을 보존한다.
+  reference: PDF 41쪽 · [25]
+- from: pcr-five
+  to: pcr-six
+  note: 두 정보원이면 두 규칙의 동등한 형태를 대조할 수 있다. 세 정보원 이상이면 PCR6은 충돌에 참여하는 항을 묶음별로 계산한다.
+  reference: PDF 17쪽 · [17]
+- from: dempster
+  to: cautious
+  note: 같은 증거를 두 번 입력한다. 보통의 접속 결합은 판단을 강화할 수 있지만, 신중한 접속 결합은 정준 분해를 통해 멱등성을 보존한다.
+  reference: Crossref 참고 문헌 3번
+- from: dempster
+  to: generalized-bayes
+  note: 순방향 결합은 초점 요소의 교집합을 취하고, 역추론은 각 가설 아래의 우도로부터 가설 집합 위의 질량을 복원한다.
+- from: generalized-bayes
+  to: idm
+  note: 두 증거 출처를 비교한다. 일반화 베이즈 정리는 우도에서 출발하고, 부정확 Dirichlet 모델은 관측 횟수에서 출발한다.
+- from: jousselme
+  to: cautious
+  note: 중복을 합치기 전후의 질량 벡터를 Jousselme 거리로 비교한다. 신중한 접속 결합의 조건을 만족하는 같은 증거라면 거리는 0이어야 한다.
+  reference: Crossref 참고 문헌 18번
+- from: jousselme
+  to: ecm
+  note: 두 거리는 서로 다른 대상에 작용한다. Jousselme는 질량 분포를 비교하고, ECM은 표본과 초점 요소 중심 사이의 거리에 따라 질량을 배분한다.
+- from: enn
+  to: ecm
+  note: 프로토타입 네트워크는 프로토타입에서 먼 표본을 전체 집합에 남긴다. ECM은 여러 후보 군집으로 이루어진 집합에도 지지를 배정할 수 있다.
+- from: idm
+  to: edl
+  note: 사전 강도가 클래스 수와 같을 때 관측 빈도를 음이 아닌 네트워크 증거로 바꾸면, 두 표현이 전체 집합에 할당하는 질량이 같은 분수 형태가 된다.
+- from: enn
+  to: edl
+  note: 두 증거 생성 방식을 비교한다. 프로토타입 네트워크는 표본 거리를 사용하고, EDL은 음이 아닌 네트워크 출력으로 Dirichlet 매개변수를 구성한다.
+- from: edl
+  to: der
+  note: 클래스 확률을 Dirichlet 분포로 모델링한다. 연속 목표에는 정규-역감마 분포를 대신 사용하면 데이터 분산과 모델 분산을 따로 계산할 수 있다.
+  reference: PDF 11쪽 · [42] Sensoy et al. (2018)
+- from: edl
+  to: tmc
+  note: 먼저 각 뷰의 증거를 Dirichlet 매개변수로 바꾼 다음, 각 뷰의 믿음과 불확실성을 결합한다.
+  reference: PDF 11쪽 · Sensoy et al. (2018)
+- from: dempster
+  to: tmc
+  note: 다중 뷰 모델은 단일 클래스 질량과 전체 집합 질량을 정규화 결합 규칙에 대입하여 서로 다른 뷰가 주는 충돌 판단을 처리한다.
+  reference: PDF 9쪽 · Dempster (1967)
+- from: dempster
+  to: deng-entropy
+  reference: Crossref 참고 문헌 5번
+- from: dempster
+  to: rps
+  reference: Crossref 참고 문헌 10번
+- from: deng-entropy
+  to: rps
+  reference: Crossref 참고 문헌 16번
+- from: dempster
+  to: dubois-prade
+  reference: Crossref 참고 문헌 13번
+- from: enn
+  to: cautious
+  reference: Crossref 참고 문헌 5번
+- from: dubois-prade
+  to: cautious
+  reference: Crossref 참고 문헌 11번
+- from: generalized-bayes
+  to: cautious
+  reference: Crossref 참고 문헌 31번
+- from: yager
+  to: cautious
+  reference: Crossref 참고 문헌 40번
+- from: dempster
+  to: jousselme
+  reference: Crossref 참고 문헌 2번
+- from: dubois-prade
+  to: generalized-bayes
+  reference: Crossref 참고 문헌 12번
+- from: dempster
+  to: hartley
+  reference: Crossref 참고 문헌 5번
+- from: generalized-bayes
+  to: pcr-five
+  reference: PDF 41쪽 · [19]
+- from: dempster
+  to: pcr-six
+  reference: PDF 16쪽 · [2]
+- from: dubois-prade
+  to: pcr-six
+  reference: PDF 16쪽 · [7]
+- from: generalized-bayes
+  to: pcr-six
+  reference: PDF 17쪽 · [21]
+- from: yager
+  to: pcr-six
+  reference: PDF 17쪽 · [25]
+- from: dempster
+  to: rgs
+  reference: PDF 12쪽 · [1] (Springer reprint, 2008)
+- from: rps-entropy
+  to: rgs
+  reference: PDF 12쪽 · [19] (Soft Computing, 2022)
+- from: dempster
+  to: rps-entropy
+  reference: PDF 13쪽 · Dempster (1967)
+- from: dempster
+  to: brb
+  note: 규칙 후건은 활성화 가중치에 따라 지지를 배분한다. 접속 결합 후에는 모든 규칙이 가중치 때문에 남기는 부분도 제거하여 후건 자체의 미결 질량을 남긴다.
