@@ -1053,9 +1053,9 @@ def _check_localized_pages(docs_root: Path, locales: tuple[str, ...]) -> None:
         >>> with TemporaryDirectory() as folder:
         ...     root = Path(folder)
         ...     (root / "en").mkdir()
-        ...     (root / "index.md").write_text("首页", encoding="utf-8")
-        ...     (root / "en/index.md").write_text("Home", encoding="utf-8")
-        ...     _check_localized_pages(root, ("en",))
+        ...     _ = (root / "index.md").write_text("首页", encoding="utf-8")
+        ...     _ = (root / "en/index.md").write_text("Home", encoding="utf-8")
+        ...     _ = _check_localized_pages(root, ("en",))
     """
     authored = set()
     for path in docs_root.rglob("*.md"):
@@ -1098,8 +1098,8 @@ def _copy_localized_files(source: Path, destination: Path) -> None:
         >>> with TemporaryDirectory() as folder:
         ...     root = Path(folder)
         ...     (root / "source/illustrations").mkdir(parents=True)
-        ...     (root / "source/illustrations/demo.png").write_bytes(b"png")
-        ...     _copy_localized_files(root / "source", root / "target")
+        ...     _ = (root / "source/illustrations/demo.png").write_bytes(b"png")
+        ...     _ = _copy_localized_files(root / "source", root / "target")
         ...     (root / "target/illustrations/demo.png").read_bytes()
         b'png'
     """
