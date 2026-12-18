@@ -1,0 +1,27 @@
+shannon: Shannon エントロピー
+combination: 'Dempster 結合規則'
+conflict: 衝突する証拠の融合
+nonspecificity: 非特異性尺度
+likelihood: 尤度と信念関数の推論
+dirichlet: Dirichlet 証拠モデリング
+prototype: プロトタイプ証拠ネットワーク
+distance: 証拠距離
+pcr: 比例衝突再配分
+cautious: 慎重な合接
+clustering: 証拠クラスタリング
+belief-entropy: 信念エントロピーと Deng エントロピー
+edl: 証拠深層学習
+regression: 証拠回帰
+multiview: 信頼できるマルチビュー学習
+permutation: ランダム順列集合
+graph: ランダムグラフ集合
+dst: 'Dempster–Shafer 証拠理論'
+belief: 信念関数
+transferable: 移転可能信念モデル
+reasoning: 証拠推論
+classification: 証拠分類
+fusion: 多情報源の証拠融合
+rule-base: 信念ルールベース
+brb-learning: 信念ルールベース学習
+assignment: 基本信念割当
+networks: 証拠ニューラルネットワーク

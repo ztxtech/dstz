@@ -1,0 +1,131 @@
+brb-activation:
+  name: BRB 合接型ルールの活性化
+  sources:
+    - 式 (6)–(7) の合接の場合における規則活性化
+    - 相対属性重みに基づき、式 (5) で一致度を計算
+    - 式 (5) を用いて単一サンプルに対する各規則の活性化強度を正規化
+brb-aggregation:
+  name: BRB 完全入力時の後件合成
+  sources:
+    - 式 (10) 以降の ER 再帰計算で、未割り当て信念を保持
+    - 式 (8)–(9) により、各等級と未決量を解析的に合成
+brb-numerical-training:
+  name: BRB 数値出力の制約付き訓練
+  sources:
+    - §III-B、式 (11)–(12f)、効用予測の平均二乗誤差を最小化
+brb-distribution-training:
+  name: BRB 分布出力の多目的訓練
+  sources:
+    - §III-C、式 (13)–(18)、等級ごとに誤差を計算して多目的最適化を実行
+brb-hybrid-training:
+  name: BRB 混合出力の訓練
+  sources:
+    - §III-D、式 (19)–(22)、数値観測と分布観測を共同で利用
+brb-hierarchical-training:
+  name: 階層 BRB の共同訓練
+  sources:
+    - §IV、式 (30)–(34)、下位層の分布を上位層へ渡し、上位層の観測に基づいて共同訓練
+brb-sequential-learning:
+  name: BRB オンライン逐次学習
+  sources:
+    - §3 の式 (9) と §4.4、統計効用に従って規則を調整し、パラメータを再帰的に更新
+edl-opinion:
+  name: 分類証拠からディリクレ意見への写像
+  sources:
+    - 式 (1)–(2)、証拠量から信念、不確実性質量、予測平均を求める
+    - 式 (1)–(2)、ビューごとに意見を生成
+edl-mse:
+  name: ディリクレ期待二乗誤差
+  sources:
+    - 式 (5)、二乗誤差のベイズリスクを kind=mse で計算
+tmc-fusion:
+  name: TMC マルチビュー意見の合成
+  sources:
+    - 式 (3)–(6)、ビューを順に合成し、証拠量を逆算
+tmc-loss:
+  name: TMC の個別ビューと融合ビューの共同損失
+  sources:
+    - 式 (8)–(11)、個別ビューの意見と融合ビューの意見を共同最適化
+der-prediction:
+  name: 正規逆ガンマ予測と分散分解
+  sources:
+    - 式 (5) と (7)、2 項の分散と Student t 予測
+der-loss:
+  name: 深層証拠回帰の正則化損失
+  sources:
+    - 式 (8)–(10)、負の対数尤度に証拠正則化を加える
+canonical-conjunctive-weights:
+  name: 共通度関数からの合接重みの逆算
+  sources:
+    - 著者原稿、式 (25)–(27)、非独断的質量の正準合接分解
+cautious-minimum:
+  name: 焦点要素ごとに小さい合接重みを取る
+  sources:
+    - 著者原稿 §3 の定義 1 と式 (48)、最小重みによる合接で再構成
+pcr5-pair:
+  name: PCR5 の 2 情報源間における局所衝突配分
+  sources:
+    - §11.2、式 (32)、衝突を生じさせる二つの質量に従って配分
+    - §3.1、式 (15)、2 情報源 PCR5 のべき集合の場合
+pcr6-joint:
+  name: PCR6 多情報源の共同衝突配分
+  sources:
+    - 式 (18)、全情報源の衝突組合せを一度に列挙し、情報源ごとに配分
+    - §3.1、式 (16)、多情報源 PCR6 のべき集合の場合
+rps-entropy-weight:
+  name: 非空部分順列の数から計算する順列エントロピー
+  sources:
+    - §2.4 の定義 2.6 と式 (8)、順列の長さが i のとき F(i)−1 を使用
+rps-entropy-optimizer:
+  name: 最大順列エントロピーに対応する順列質量分布
+  sources:
+    - 式 (18)、各順列に非空部分順列の数に応じて質量を割り当て
+rgs-fusion:
+  name: グラフ焦点要素上の質量の積の統合と正規化
+  sources:
+    - §4、式 (21)–(22)、アルゴリズム 1、本文の非空質量の和が 1 であるという要件に従い、ライブラリは 1−K を分母に用いる
+enn-prototype-mass:
+  name: 原型距離から単一クラスおよび全体集合の質量への写像
+  sources:
+    - 式 (25)–(26)、ネットワークの第 2 層が原型のクラス帰属度に従って支持を配分
+ecm-mass-update:
+  name: 中心固定時の ECM 質量更新
+  sources:
+    - 著者原稿、式 (29)–(30)、距離が正のとき空でないクラスタ集合と空集合の質量を更新
+ecm-center-update:
+  name: ECM 原型中心の連立更新
+  sources:
+    - 著者原稿、式 (38)、線形方程式系 HV=B を解いて中心を更新
+rps-entropy-maximum:
+  name: 順列エントロピー最大値の閉形式
+  sources:
+    - 定理 4 と式 (23)、順列の長さごとに状態数を集計してから対数を取る
+conditional-envelope:
+  name: 両立確率族の条件付き下包絡
+  sources:
+    - 定理 2.2、条件事象の信念関数の値が正のとき、条件付きの信念関数と妥当性関数を計算
+commonality-transform:
+  name: 超集合方向の累積による共通度関数の高速変換
+  sources:
+    - §5.2、ブール束の各次元に沿って超集合質量を累積
+commonality-product:
+  name: 共通度関数の積から合接質量を逆算
+  sources:
+    - §5.3、変換後に項ごとに掛け合わせてから逆変換し、未正規化の合接を得る
+open-world-mass:
+  name: 一般化基本確率割当における枠外質量
+  sources:
+    - §3.1 の定義 1、フレーム外の候補に質量を割り当てることを認める
+d-number-integral:
+  name: 不完全割当下の D 数の積分表示
+  sources:
+    - §3.1 の定義 9 と性質 2 の式 (17)、数値単点上で元の支持量に従って重み付き和を求める
+edl-log-risk:
+  name: ディリクレ予測平均の負の対数損失
+  sources:
+    - 式 (3)、kind=log を指定して予測平均の負の対数尤度を計算
+edl-expected-cross-entropy:
+  name: ディリクレ分布下の交差エントロピー期待値
+  sources:
+    - 式 (4)、kind=digamma を指定して交差エントロピーのベイズリスクを計算
+    - §3.3、式 (8)、各ビューおよび合成意見に用いる交差エントロピーの期待値

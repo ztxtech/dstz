@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: 焦点要素がすべて単一要素集合なら、内部状態数はいずれも 1 なので、Deng エントロピーは Shannon エントロピーに等しい。
+- from: hartley
+  to: deng-entropy
+  note: 一つの焦点要素に n 個の要素がある。非特異性は n 通りの選択を数え、Deng エントロピーの内部項は 2ⁿ−1 個の空でない部分集合を数える。
+- from: deng-entropy
+  to: rps-entropy
+  note: 質量で重み付けした自己情報を保ち、空でない部分集合の数え方を空でない順列の数え方に置き換える。二つの要素では、それぞれ 3 種類と 4 種類の内部状態になる。
+- from: shannon
+  to: rps-entropy
+  note: 長さ 1 の順列だけを許すとき、最大順列集合エントロピーは最大 Shannon エントロピーに退化する。
+  reference: PDF 15 ページ · Shannon (1948), pp. 379–423
+- from: rps-entropy
+  to: rps
+  note: どちらの論文も順序を情報として扱う。前者は一つの順列分布のエントロピーを計算し、後者は二つの順列分布をどう融合するかを定義する。
+  reference: Crossref 参考文献 11
+- from: rps
+  to: rgs
+  note: 順列は前後関係を表せるが、グラフは分岐も表せる。一つの鎖を複数の有向辺に置き換えると、頂点と辺の交わりをそれぞれ調べられる。
+- from: deng-entropy
+  to: rgs
+  note: 焦点要素の内部に何通りの選択があるかから進み、対象間の関係を焦点要素にどう符号化するかを問う。
+  reference: PDF 12 ページ · [10]
+- from: dempster
+  to: yager
+  note: どちらも先に交わりを取る。Dempster は非衝突項で正規化し、Yager は衝突を全体集合に割り当てる。完全衝突では両者のふるまいが異なる。
+  reference: Crossref 参考文献 8
+- from: yager
+  to: dubois-prade
+  note: A と B が互いに素なら、前者はこの質量を全体集合に与え、後者は A と B の和集合だけに与える。カテゴリが三つ以上あると差を確認できる。
+  reference: Crossref 参考文献 71
+- from: dubois-prade
+  to: pcr-five
+  note: 同じ局所的な衝突に対し、Dubois–Prade は和集合を保ち、PCR5 は衝突に関わった焦点要素へ比例配分して戻す。
+  reference: PDF 40 ページ · [7]
+- from: yager
+  to: pcr-five
+  note: 全体を移す方法と項ごとの配分を比べる。PCR5 は、互いに素な焦点要素の各対が寄与した質量を保つ。
+  reference: PDF 41 ページ · [25]
+- from: pcr-five
+  to: pcr-six
+  note: 二つの情報源では、二つの規則の等価な形式を照合できる。三つ以上の情報源では、PCR6 が衝突に関与する項を組ごとに計算する。
+  reference: PDF 17 ページ · [17]
+- from: dempster
+  to: cautious
+  note: 同じ証拠を二回入力する。通常の合接は判断を強めることがあるが、慎重な合接は正準分解によって冪等性を保つ。
+  reference: Crossref 参考文献 3
+- from: dempster
+  to: generalized-bayes
+  note: 順方向の組合せは焦点要素の交わりを取り、逆推論は各仮説の下での尤度から仮説集合上の質量を復元する。
+- from: generalized-bayes
+  to: idm
+  note: 二種類の証拠の出どころを比べる。一般化ベイズ定理は尤度から出発し、不正確 Dirichlet モデルは観測回数から出発する。
+- from: jousselme
+  to: cautious
+  note: 重複を統合する前後の質量ベクトルを Jousselme 距離で比較する。慎重な合接の条件を満たす同じ証拠については、距離はゼロになるはずである。
+  reference: Crossref 参考文献 18
+- from: jousselme
+  to: ecm
+  note: 二つの距離は異なる対象に働く。Jousselme は質量分布を比較し、ECM は標本と焦点要素の重心との距離に応じて質量を割り当てる。
+- from: enn
+  to: ecm
+  note: プロトタイプネットワークはプロトタイプから遠い標本を全体集合に残す。ECM はさらに、複数の候補クラスタからなる集合に支持を割り当てることもできる。
+- from: idm
+  to: edl
+  note: 事前強度がクラス数に等しいとき、観測度数を非負のネットワーク証拠に置き換えると、二つの表現が全体集合に割り当てる質量は同じ分数形になる。
+- from: enn
+  to: edl
+  note: 二つの証拠生成方式を比べる。プロトタイプネットワークは標本との距離を使い、EDL は非負のネットワーク出力から Dirichlet パラメータを構成する。
+- from: edl
+  to: der
+  note: クラス確率を Dirichlet 分布でモデル化する。連続目標では正規逆ガンマ分布に置き換えると、データ分散とモデル分散を別々に計算できる。
+  reference: PDF 11 ページ · [42] Sensoy et al. (2018)
+- from: edl
+  to: tmc
+  note: まず各ビューの証拠を Dirichlet パラメータに変換し、次に各ビューの信念と不確実性を組み合わせる。
+  reference: PDF 11 ページ · Sensoy et al. (2018)
+- from: dempster
+  to: tmc
+  note: マルチビューモデルは単一クラスの質量と全体集合の質量を正規化組合せ規則に代入し、異なるビューが与える衝突した判断を扱う。
+  reference: PDF 9 ページ · Dempster (1967)
+- from: dempster
+  to: deng-entropy
+  reference: Crossref 参考文献 5
+- from: dempster
+  to: rps
+  reference: Crossref 参考文献 10
+- from: deng-entropy
+  to: rps
+  reference: Crossref 参考文献 16
+- from: dempster
+  to: dubois-prade
+  reference: Crossref 参考文献 13
+- from: enn
+  to: cautious
+  reference: Crossref 参考文献 5
+- from: dubois-prade
+  to: cautious
+  reference: Crossref 参考文献 11
+- from: generalized-bayes
+  to: cautious
+  reference: Crossref 参考文献 31
+- from: yager
+  to: cautious
+  reference: Crossref 参考文献 40
+- from: dempster
+  to: jousselme
+  reference: Crossref 参考文献 2
+- from: dubois-prade
+  to: generalized-bayes
+  reference: Crossref 参考文献 12
+- from: dempster
+  to: hartley
+  reference: Crossref 参考文献 5
+- from: generalized-bayes
+  to: pcr-five
+  reference: PDF 41 ページ · [19]
+- from: dempster
+  to: pcr-six
+  reference: PDF 16 ページ · [2]
+- from: dubois-prade
+  to: pcr-six
+  reference: PDF 16 ページ · [7]
+- from: generalized-bayes
+  to: pcr-six
+  reference: PDF 17 ページ · [21]
+- from: yager
+  to: pcr-six
+  reference: PDF 17 ページ · [25]
+- from: dempster
+  to: rgs
+  reference: PDF 12 ページ · [1] (Springer reprint, 2008)
+- from: rps-entropy
+  to: rgs
+  reference: PDF 12 ページ · [19] (Soft Computing, 2022)
+- from: dempster
+  to: rps-entropy
+  reference: PDF 13 ページ · Dempster (1967)
+- from: dempster
+  to: brb
+  note: 規則の後件は活性化重みに従って支持を配分する。合接後には、すべての規則が重みのために残す部分も除き、後件自体の未決量を残す。
