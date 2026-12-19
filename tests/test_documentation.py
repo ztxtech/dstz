@@ -17,7 +17,7 @@ import pytest
 
 yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
-LOCALIZED = ("en", "ja", "ko")
+LOCALIZED = ("en", "ja", "ko", "fr", "es", "de", "pt", "ru", "it")
 
 
 def _run(project: Path, *arguments: str) -> subprocess.CompletedProcess:
@@ -36,7 +36,7 @@ def _run(project: Path, *arguments: str) -> subprocess.CompletedProcess:
     """
     return subprocess.run(
         [sys.executable, "-B", "mkgenerate/generate_docs.py", "dstz", *arguments],
-        cwd=project, capture_output=True, text=True, timeout=30, check=False,
+        cwd=project, capture_output=True, text=True, timeout=120, check=False,
     )
 
 
@@ -281,7 +281,7 @@ def test_documentation_sections() -> None:
 
 
 def test_localized_documentation() -> None:
-    """核对四种语言的网页、界面文字和 Python 文档字符串译文完整。
+    """核对各语言的网页、界面文字和 Python 文档字符串译文完整。
 
     Args:
         无。读取站点配置、手写页面和 `dstz` 语法树。
@@ -569,7 +569,7 @@ def test_localized_page_check_detects_missing_and_extra_pages(
     from mkgenerate.generate_docs import _check_localized_pages
 
     docs = tmp_path / "docs"
-    for locale in ("", "en", "ja", "ko"):
+    for locale in ("", *LOCALIZED):
         base = docs / locale
         (base / "guides").mkdir(parents=True, exist_ok=True)
         (base / "index.md").write_text("首页" if not locale else "Home", encoding="utf-8")
@@ -1126,7 +1126,7 @@ def test_readme_export(tmp_path: Path) -> None:
     assert (custom / "docs/index.md").read_bytes() == (ROOT / "README.md").read_bytes()
     build = subprocess.run(
         [sys.executable, "-B", "-m", "mkdocs", "build", "--strict", "-f", str(custom / "mkdocs.yml")],
-        cwd=ROOT, capture_output=True, text=True, timeout=90, check=False,
+        cwd=ROOT, capture_output=True, text=True, timeout=300, check=False,
     )
     assert build.returncode == 0, build.stderr
     titles, descriptions = set(), set()
@@ -1183,9 +1183,10 @@ def test_readme_export(tmp_path: Path) -> None:
         }
         assert language_links == {
             "zh": "/dstz/docs/",
-            "en": "/dstz/docs/en/",
-            "ja": "/dstz/docs/ja/",
-            "ko": "/dstz/docs/ko/",
+            **{
+                locale_code: f"/dstz/docs/{locale_code}/"
+                for locale_code in LOCALIZED
+            },
         }
         localized_search = json.loads(
             (custom / "site" / locale / "search/search_index.json").read_text(
@@ -1230,7 +1231,17 @@ def test_readme_export(tmp_path: Path) -> None:
         assert docs_strings["functions"] in edl
         assert f'aria-label="{docs_strings["member_overview"]}"' in edl
         assert f"<th>{docs_strings['members']}</th>" in edl
-        parameter_header = {"en": "Name", "ja": "名前", "ko": "이름"}[locale]
+        parameter_header = {
+            "en": "Name",
+            "ja": "名前",
+            "ko": "이름",
+            "fr": "Nom",
+            "es": "Nombre",
+            "de": "Name",
+            "pt": "Nome",
+            "ru": "Имя",
+            "it": "Nome",
+        }[locale]
         assert f"<th>{parameter_header}</th>" in edl
         assert "<th>成员</th>" not in edl
         sampling_catalog = json.loads(
@@ -1246,7 +1257,7 @@ def test_readme_export(tmp_path: Path) -> None:
             assert expected in sampling_text
     root_not_found = (custom / "site/404.html").read_text(encoding="utf-8")
     assert '<html lang="zh"' in root_not_found
-    assert 'var locales=["en", "ja", "ko"]' in root_not_found
+    assert f"var locales={json.dumps(list(LOCALIZED))}" in root_not_found
     assert "location.replace" in root_not_found
     api = custom / "site/api"
     atom = (api / "core/atom/index.html").read_text(encoding="utf-8")
