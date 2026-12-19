@@ -80,7 +80,7 @@ _DEFAULT_STRINGS = {
         "guides": "使用文档",
         "functions": "函数使用指南",
         "api": "API",
-        "scholars": "学者",
+        "papers": "论文库",
         "development": "开发文档",
         "overview": "概览",
     },
@@ -721,7 +721,7 @@ def _locale_navigation(
     nav_strings = strings["nav"]
     api_root = docs_root / "api"
     usage_root = docs_root / "guides/functions"
-    scholars_entry = _scholars_entry(config, locale, strings)
+    papers_entry = _papers_entry(config, locale, strings)
     if locale == DEFAULT_LOCALE:
         nav: list[dict] = [{nav_strings["home"]: "index.md"}]
         if config.get("tutorial_navigation"):
@@ -734,8 +734,8 @@ def _locale_navigation(
         if guides:
             nav.append({nav_strings["guides"]: guides})
         nav.append({nav_strings["api"]: build_nav_recursive(api_root, docs_root, strings)})
-        if scholars_entry:
-            nav.append(scholars_entry)
+        if papers_entry:
+            nav.append(papers_entry)
         if config.get("development_navigation"):
             nav.append({nav_strings["development"]: config["development_navigation"]})
         return nav
@@ -757,8 +757,8 @@ def _locale_navigation(
     if guides:
         nav.append({nav_strings["guides"]: guides})
     nav.append({nav_strings["api"]: build_nav_recursive(api_root, docs_root, strings)})
-    if scholars_entry:
-        nav.append(scholars_entry)
+    if papers_entry:
+        nav.append(papers_entry)
     if config.get("development_navigation"):
         nav.append({
             nav_strings["development"]: _localized_navigation(
@@ -768,36 +768,36 @@ def _locale_navigation(
     return nav
 
 
-def _scholars_entry(
+def _papers_entry(
     config: dict,
     locale: str,
     strings: dict,
 ) -> dict | None:
-    """构造跳转到项目站学者面板的多语言导航项。
+    """构造跳转到项目站论文库的多语言导航项。
 
     Args:
-        config: 已解析的站点配置；``scholars_url`` 指向项目站根地址。
+        config: 已解析的站点配置；``gallery_url`` 指向项目站根地址。
         locale: ISO 639-1 语言代码，用来选择项目站的同语言入口。
         strings: 当前语言的完整界面字符串。
 
     Returns:
-        dict | None: 配置了 ``scholars_url`` 时返回单个导航项，否则返回
+        dict | None: 配置了 ``gallery_url`` 时返回单个导航项，否则返回
         ``None``。
 
     Examples:
-        >>> _scholars_entry(
-        ...     {"scholars_url": "https://example.test/dstz/"},
+        >>> _papers_entry(
+        ...     {"gallery_url": "https://example.test/dstz/"},
         ...     "en",
-        ...     {"nav": {"scholars": "Scholars"}},
+        ...     {"nav": {"papers": "Paper library"}},
         ... )
-        {'Scholars': 'https://example.test/dstz/en/#scholars'}
+        {'Paper library': 'https://example.test/dstz/en/#papers'}
     """
-    base = config.get("scholars_url")
+    base = config.get("gallery_url")
     if not isinstance(base, str) or not base.strip():
         return None
     language_path = "" if locale == DEFAULT_LOCALE else f"{locale}/"
-    url = f"{base.rstrip('/')}/{language_path}#scholars"
-    return {strings["nav"].get("scholars", _DEFAULT_STRINGS["nav"]["scholars"]): url}
+    url = f"{base.rstrip('/')}/{language_path}#papers"
+    return {strings["nav"].get("papers", _DEFAULT_STRINGS["nav"]["papers"]): url}
 
 
 def _generate(src_path: Path, config: dict, output_path: Path) -> None:

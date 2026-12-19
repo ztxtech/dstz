@@ -267,9 +267,16 @@ def test_documentation_sections() -> None:
     # 只读取导航结构，保留 MkDocs 的 !ENV 标签参数，不读取部署环境。
     config = yaml.load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     assert config["plugins"][1]["i18n"]["fallback_to_default"] == "false"
-    home, tutorials, guides, api, scholars, development = config["nav"]
+    home, tutorials, guides, api, papers, development = config["nav"]
     assert home == {"首页": "index.md"}
-    assert scholars == {"学者": "https://ztxtech.github.io/dstz/#scholars"}
+    assert papers == {"论文库": "https://ztxtech.github.io/dstz/#papers"}
+    for language in config["plugins"][1]["i18n"]["languages"]:
+        locale = language["locale"]
+        if locale == "zh":
+            continue
+        template = ROOT / "data" / "i18n" / "gallery" / locale / "template.yml"
+        label = yaml.safe_load(template.read_text(encoding="utf-8"))["论文库"]
+        assert language["nav"][4] == {label: f"https://ztxtech.github.io/dstz/{locale}/#papers"}
     assert list(tutorials) == ["教程"]
     (course,) = tutorials["教程"]
     assert course["动手学证据理论"][0] == {"学习路线": "guides/tutorial/index.md"}
