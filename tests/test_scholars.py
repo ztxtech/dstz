@@ -1,5 +1,7 @@
 """离线验证学者快照的聚合、筛选、排序、校验与原子写盘。"""
 
+from __future__ import annotations
+
 import json
 from email.message import Message
 from pathlib import Path
