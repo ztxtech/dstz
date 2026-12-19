@@ -6,7 +6,7 @@
 
 [build-system]
 # PEP 639 的 SPDX 许可证表达式需要 setuptools>=77。
-requires = ["setuptools>=77.0.3"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
