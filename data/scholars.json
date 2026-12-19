@@ -1,0 +1,1012 @@
+{
+  "metadata": {
+    "source": "OpenAlex REST API",
+    "concept_id": "C178011137",
+    "concept_name": "Dempster–Shafer theory",
+    "concept_url": "https://openalex.org/C178011137",
+    "retrieved_at": "2026-12-19",
+    "selection_rules": "在概念范围内按 OpenAlex author ID 聚合去重作品；分别按累计引用量和去重作品数降序取前 50 名，同分时依次比较另一指标、作者显示名和 OpenAlex ID，最后取并集。",
+    "sort_rules": "按 OpenAlex display_name 做 A 到 Z 的字典序排列，忽略大小写和常见重音符号，再以原始姓名和 OpenAlex ID 稳定消歧。",
+    "top_n": 50,
+    "works_total": 4501
+  },
+  "authors": [
+    {
+      "id": "A5065818137",
+      "name": "Albena Tchamova",
+      "works": 17,
+      "citations": 374,
+      "profile_url": "https://openalex.org/A5065818137",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2018,
+      "orcid": "https://orcid.org/0000-0002-8250-0521",
+      "affiliation": "Bulgarian Academy of Sciences"
+    },
+    {
+      "id": "A5068659604",
+      "name": "Andino Maseleno",
+      "works": 11,
+      "citations": 89,
+      "profile_url": "https://openalex.org/A5068659604",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2015,
+      "orcid": "https://orcid.org/0000-0001-7922-9622",
+      "affiliation": "Chulalongkorn University"
+    },
+    {
+      "id": "A5064125213",
+      "name": "Anne-Laure Jousselme",
+      "works": 10,
+      "citations": 1262,
+      "profile_url": "https://openalex.org/A5064125213",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0002-4534-2667",
+      "affiliation": "NATO Centre for Maritime Research and Experimentation"
+    },
+    {
+      "id": "A5024678267",
+      "name": "Audun Jøsang",
+      "works": 8,
+      "citations": 1629,
+      "profile_url": "https://openalex.org/A5024678267",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2012,
+      "orcid": "https://orcid.org/0000-0001-6337-2264",
+      "affiliation": "University of Oslo"
+    },
+    {
+      "id": "A5032599820",
+      "name": "Bingyi Kang",
+      "works": 16,
+      "citations": 578,
+      "profile_url": "https://openalex.org/A5032599820",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0003-2637-4695",
+      "affiliation": "Fudan University"
+    },
+    {
+      "id": "A5059040421",
+      "name": "Biswajeet Pradhan",
+      "works": 4,
+      "citations": 681,
+      "profile_url": "https://openalex.org/A5059040421",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2018,
+      "orcid": "https://orcid.org/0000-0001-9863-2054",
+      "affiliation": "University of Technology Sydney"
+    },
+    {
+      "id": "A5010432892",
+      "name": "Catherine Kuenz Murphy",
+      "works": 1,
+      "citations": 1157,
+      "profile_url": "https://openalex.org/A5010432892",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2000,
+      "affiliation": "Pennsylvania State University"
+    },
+    {
+      "id": "A5100604573",
+      "name": "Changqing Zhang",
+      "works": 3,
+      "citations": 1086,
+      "profile_url": "https://openalex.org/A5100604573",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2022,
+      "orcid": "https://orcid.org/0000-0003-1410-6650",
+      "affiliation": "Tianjin University"
+    },
+    {
+      "id": "A5059387152",
+      "name": "Cliff Joslyn",
+      "works": 3,
+      "citations": 867,
+      "profile_url": "https://openalex.org/A5059387152",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2004,
+      "orcid": "https://orcid.org/0000-0002-5923-5547",
+      "affiliation": "Binghamton University"
+    },
+    {
+      "id": "A5101893553",
+      "name": "David A. Bell",
+      "works": 13,
+      "citations": 221,
+      "profile_url": "https://openalex.org/A5101893553",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2013,
+      "orcid": "https://orcid.org/0000-0003-3148-6691",
+      "affiliation": "Brunel University of London"
+    },
+    {
+      "id": "A5061305186",
+      "name": "David Harmanec",
+      "works": 10,
+      "citations": 418,
+      "profile_url": "https://openalex.org/A5061305186",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2013,
+      "affiliation": "Binghamton University"
+    },
+    {
+      "id": "A5024649502",
+      "name": "Deqiang Han",
+      "works": 12,
+      "citations": 125,
+      "profile_url": "https://openalex.org/A5024649502",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2021,
+      "orcid": "https://orcid.org/0000-0001-5603-796X",
+      "affiliation": "Xi'an Jiaotong University"
+    },
+    {
+      "id": "A5046223852",
+      "name": "Deyun Zhou",
+      "works": 20,
+      "citations": 634,
+      "profile_url": "https://openalex.org/A5046223852",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0002-7400-5387",
+      "affiliation": "Northwestern Polytechnical University"
+    },
+    {
+      "id": "A5018014010",
+      "name": "Didier Dubois",
+      "works": 17,
+      "citations": 1788,
+      "profile_url": "https://openalex.org/A5018014010",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2020,
+      "orcid": "https://orcid.org/0000-0002-6505-2536",
+      "affiliation": "Centre National de la Recherche Scientifique"
+    },
+    {
+      "id": "A5044835291",
+      "name": "Dominic Grenier",
+      "works": 9,
+      "citations": 1233,
+      "profile_url": "https://openalex.org/A5044835291",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2010,
+      "orcid": "https://orcid.org/0000-0002-2246-2922",
+      "affiliation": "Université Laval"
+    },
+    {
+      "id": "A5030611924",
+      "name": "Dong‐Ling Xu",
+      "works": 4,
+      "citations": 1373,
+      "profile_url": "https://openalex.org/A5030611924",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2016,
+      "orcid": "https://orcid.org/0000-0003-4480-1611",
+      "affiliation": "University of Manchester"
+    },
+    {
+      "id": "A5044704830",
+      "name": "Éloi Bossé",
+      "works": 19,
+      "citations": 1331,
+      "profile_url": "https://openalex.org/A5044704830",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2024,
+      "orcid": "https://orcid.org/0000-0001-9658-7595",
+      "affiliation": "IMT Atlantique"
+    },
+    {
+      "id": "A5031406259",
+      "name": "Ewa Straszecka",
+      "works": 11,
+      "citations": 176,
+      "profile_url": "https://openalex.org/A5031406259",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2017,
+      "orcid": "https://orcid.org/0000-0002-9304-5755",
+      "affiliation": "Silesian University of Technology"
+    },
+    {
+      "id": "A5050921806",
+      "name": "FARI SENTZ",
+      "works": 1,
+      "citations": 817,
+      "profile_url": "https://openalex.org/A5050921806",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2003,
+      "affiliation": "Binghamton University"
+    },
+    {
+      "id": "A5012703845",
+      "name": "Florentín Smarandache",
+      "works": 17,
+      "citations": 238,
+      "profile_url": "https://openalex.org/A5012703845",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2016,
+      "orcid": "https://orcid.org/0000-0002-5560-5926",
+      "affiliation": "University of Messina"
+    },
+    {
+      "id": "A5026706701",
+      "name": "Fuyuan Xiao",
+      "works": 17,
+      "citations": 490,
+      "profile_url": "https://openalex.org/A5026706701",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0002-4304-7189",
+      "affiliation": "Chongqing University"
+    },
+    {
+      "id": "A5075353851",
+      "name": "Fuyuan Xiao",
+      "works": 32,
+      "citations": 2914,
+      "profile_url": "https://openalex.org/A5075353851",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2023,
+      "orcid": "https://orcid.org/0000-0002-6303-895X",
+      "affiliation": "Chongqing University"
+    },
+    {
+      "id": "A5086694916",
+      "name": "George J. Klir",
+      "works": 28,
+      "citations": 1418,
+      "profile_url": "https://openalex.org/A5086694916",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2013,
+      "affiliation": "Binghamton University"
+    },
+    {
+      "id": "A5105842094",
+      "name": "Glenn R. Shafer",
+      "works": 11,
+      "citations": 1248,
+      "profile_url": "https://openalex.org/A5105842094",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2016,
+      "orcid": "https://orcid.org/0000-0003-2148-2451",
+      "affiliation": "Rutgers, The State University of New Jersey"
+    },
+    {
+      "id": "A5049896579",
+      "name": "Henri M. Prade",
+      "works": 14,
+      "citations": 1738,
+      "profile_url": "https://openalex.org/A5049896579",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2020,
+      "orcid": "https://orcid.org/0000-0003-4586-8527",
+      "affiliation": "Centre National de la Recherche Scientifique"
+    },
+    {
+      "id": "A5010970485",
+      "name": "Huazhu Fu",
+      "works": 3,
+      "citations": 1071,
+      "profile_url": "https://openalex.org/A5010970485",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0002-9702-5524",
+      "affiliation": "Agency for Science, Technology and Research"
+    },
+    {
+      "id": "A5088407901",
+      "name": "Isabelle Bloch",
+      "works": 8,
+      "citations": 746,
+      "profile_url": "https://openalex.org/A5088407901",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2007,
+      "orcid": "https://orcid.org/0000-0002-6984-1532",
+      "affiliation": "Télécom Paris"
+    },
+    {
+      "id": "A5001677214",
+      "name": "Ivan Kramosil",
+      "works": 11,
+      "citations": 43,
+      "profile_url": "https://openalex.org/A5001677214",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2002,
+      "affiliation": "Czech Academy of Sciences"
+    },
+    {
+      "id": "A5110860330",
+      "name": "J.C. Helton",
+      "works": 6,
+      "citations": 1151,
+      "profile_url": "https://openalex.org/A5110860330",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2011,
+      "affiliation": "Arizona State University"
+    },
+    {
+      "id": "A5082354765",
+      "name": "Jean Dezert",
+      "works": 38,
+      "citations": 886,
+      "profile_url": "https://openalex.org/A5082354765",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0003-3474-9186",
+      "affiliation": "Office National d'Études et de Recherches Aérospatiales"
+    },
+    {
+      "id": "A5054515260",
+      "name": "Jianbo Yang",
+      "works": 6,
+      "citations": 1440,
+      "profile_url": "https://openalex.org/A5054515260",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2024,
+      "orcid": "https://orcid.org/0000-0001-8953-1550",
+      "affiliation": "University of Manchester"
+    },
+    {
+      "id": "A5071123706",
+      "name": "Joaquín Abellán",
+      "works": 11,
+      "citations": 318,
+      "profile_url": "https://openalex.org/A5071123706",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0001-9018-5165",
+      "affiliation": "Universidad de Granada"
+    },
+    {
+      "id": "A5045125183",
+      "name": "Joey Tianyi Zhou",
+      "works": 1,
+      "citations": 908,
+      "profile_url": "https://openalex.org/A5045125183",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2022,
+      "orcid": "https://orcid.org/0000-0002-4675-7055",
+      "affiliation": "Agency for Science, Technology and Research"
+    },
+    {
+      "id": "A5025745794",
+      "name": "Johan Schubert",
+      "works": 12,
+      "citations": 345,
+      "profile_url": "https://openalex.org/A5025745794",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2012,
+      "orcid": "https://orcid.org/0000-0002-0262-9908",
+      "affiliation": "Swedish Defence Research Agency"
+    },
+    {
+      "id": "A5076412373",
+      "name": "José M. Merigó",
+      "works": 12,
+      "citations": 467,
+      "profile_url": "https://openalex.org/A5076412373",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2014,
+      "orcid": "https://orcid.org/0000-0002-4672-6961",
+      "affiliation": "University of Technology Sydney"
+    },
+    {
+      "id": "A5018408973",
+      "name": "Kamal Premaratne",
+      "works": 17,
+      "citations": 263,
+      "profile_url": "https://openalex.org/A5018408973",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2020,
+      "orcid": "https://orcid.org/0000-0001-5975-4403",
+      "affiliation": "University of Miami"
+    },
+    {
+      "id": "A5017661927",
+      "name": "Kari Sentz",
+      "works": 5,
+      "citations": 1427,
+      "profile_url": "https://openalex.org/A5017661927",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2024,
+      "orcid": "https://orcid.org/0000-0002-1530-1952",
+      "affiliation": "Los Alamos National Laboratory"
+    },
+    {
+      "id": "A5109803951",
+      "name": "Lev R. Ginzburg",
+      "works": 3,
+      "citations": 986,
+      "profile_url": "https://openalex.org/A5109803951",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2015,
+      "affiliation": "Stony Brook University"
+    },
+    {
+      "id": "A5083925228",
+      "name": "Liguo Fei",
+      "works": 21,
+      "citations": 604,
+      "profile_url": "https://openalex.org/A5083925228",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0001-5417-6130",
+      "affiliation": "Shandong University"
+    },
+    {
+      "id": "A5109036851",
+      "name": "Lotfi Asker Zadeh",
+      "works": 10,
+      "citations": 1148,
+      "profile_url": "https://openalex.org/A5109036851",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2013,
+      "affiliation": "University of California, Berkeley"
+    },
+    {
+      "id": "A5091709635",
+      "name": "Ludmila Dymova",
+      "works": 10,
+      "citations": 438,
+      "profile_url": "https://openalex.org/A5091709635",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2016,
+      "orcid": "https://orcid.org/0000-0002-5387-9990",
+      "affiliation": "Społeczna Akademia Nauk"
+    },
+    {
+      "id": "A5040923439",
+      "name": "Malcolm J. Beynon",
+      "works": 17,
+      "citations": 917,
+      "profile_url": "https://openalex.org/A5040923439",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2014,
+      "orcid": "https://orcid.org/0000-0002-5757-270X",
+      "affiliation": "Cardiff University"
+    },
+    {
+      "id": "A5055723513",
+      "name": "Manohar N. Murthi",
+      "works": 11,
+      "citations": 177,
+      "profile_url": "https://openalex.org/A5055723513",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2020,
+      "affiliation": "University of Miami"
+    },
+    {
+      "id": "A5069709416",
+      "name": "Michael D. Osterman",
+      "works": 1,
+      "citations": 1236,
+      "profile_url": "https://openalex.org/A5069709416",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2011,
+      "orcid": "https://orcid.org/0000-0002-8965-6801",
+      "affiliation": "University of Maryland, College Park"
+    },
+    {
+      "id": "A5013287421",
+      "name": "Michael G. Pecht",
+      "works": 1,
+      "citations": 1236,
+      "profile_url": "https://openalex.org/A5013287421",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2011,
+      "orcid": "https://orcid.org/0000-0003-1126-8662",
+      "affiliation": "City University of Hong Kong"
+    },
+    {
+      "id": "A5079111673",
+      "name": "Mieczysław A. Kłopotek",
+      "works": 18,
+      "citations": 41,
+      "profile_url": "https://openalex.org/A5079111673",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2018,
+      "orcid": "https://orcid.org/0000-0003-4685-7045",
+      "affiliation": "Institute of Computer Science"
+    },
+    {
+      "id": "A5027642333",
+      "name": "Montserrat Casanovas",
+      "works": 11,
+      "citations": 454,
+      "profile_url": "https://openalex.org/A5027642333",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2012,
+      "orcid": "https://orcid.org/0000-0001-7457-9308",
+      "affiliation": "Universitat de Barcelona"
+    },
+    {
+      "id": "A5008333840",
+      "name": "Nicholas Dane Williard",
+      "works": 1,
+      "citations": 1236,
+      "profile_url": "https://openalex.org/A5008333840",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2011,
+      "orcid": "https://orcid.org/0000-0002-3481-1843",
+      "affiliation": "University of Maryland, College Park"
+    },
+    {
+      "id": "A5031048152",
+      "name": "Otman Basir",
+      "works": 8,
+      "citations": 659,
+      "profile_url": "https://openalex.org/A5031048152",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2020,
+      "orcid": "https://orcid.org/0000-0002-6454-0538",
+      "affiliation": "University of Waterloo"
+    },
+    {
+      "id": "A5039719083",
+      "name": "Pavel V. Sevastjanov",
+      "works": 10,
+      "citations": 356,
+      "profile_url": "https://openalex.org/A5039719083",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2016,
+      "orcid": "https://orcid.org/0000-0003-0401-4525",
+      "affiliation": "Społeczna Akademia Nauk"
+    },
+    {
+      "id": "A5103382988",
+      "name": "Philippe Smets",
+      "works": 13,
+      "citations": 1283,
+      "profile_url": "https://openalex.org/A5103382988",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2013,
+      "affiliation": "Université libre de Bruxelles"
+    },
+    {
+      "id": "A5025678781",
+      "name": "Pierre Valin",
+      "works": 14,
+      "citations": 142,
+      "profile_url": "https://openalex.org/A5025678781",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2012,
+      "affiliation": "Defence Research and Development Canada"
+    },
+    {
+      "id": "A5088692281",
+      "name": "Prakash P. Shenoy",
+      "works": 32,
+      "citations": 1532,
+      "profile_url": "https://openalex.org/A5088692281",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2024,
+      "orcid": "https://orcid.org/0000-0002-8425-896X",
+      "affiliation": "University of Kansas"
+    },
+    {
+      "id": "A5108517562",
+      "name": "Quan Pan",
+      "works": 11,
+      "citations": 121,
+      "profile_url": "https://openalex.org/A5108517562",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2019,
+      "orcid": "https://orcid.org/0000-0001-8162-2896",
+      "affiliation": "University of Electronic Science and Technology of China"
+    },
+    {
+      "id": "A5024122573",
+      "name": "Radim Jiroušek",
+      "works": 15,
+      "citations": 362,
+      "profile_url": "https://openalex.org/A5024122573",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2023,
+      "orcid": "https://orcid.org/0000-0002-8982-9813",
+      "affiliation": "Czech Academy of Sciences"
+    },
+    {
+      "id": "A5101824578",
+      "name": "Rajendra Prasad Srivastava",
+      "works": 14,
+      "citations": 518,
+      "profile_url": "https://openalex.org/A5101824578",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2022,
+      "orcid": "https://orcid.org/0000-0002-6292-4087",
+      "affiliation": "University of Kansas"
+    },
+    {
+      "id": "A5021400604",
+      "name": "Rehan Sadiq",
+      "works": 12,
+      "citations": 692,
+      "profile_url": "https://openalex.org/A5021400604",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2019,
+      "orcid": "https://orcid.org/0000-0003-1474-2366",
+      "affiliation": "University of British Columbia"
+    },
+    {
+      "id": "A5060474108",
+      "name": "Rolf Haenni",
+      "works": 11,
+      "citations": 614,
+      "profile_url": "https://openalex.org/A5060474108",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2006,
+      "affiliation": "Bern University of Applied Sciences"
+    },
+    {
+      "id": "A5006022796",
+      "name": "Ronald Mahler",
+      "works": 14,
+      "citations": 256,
+      "profile_url": "https://openalex.org/A5006022796",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2011,
+      "orcid": "https://orcid.org/0000-0003-1226-1104",
+      "affiliation": "Lockheed Martin (United States)"
+    },
+    {
+      "id": "A5072431554",
+      "name": "Ronald R. Yager",
+      "works": 55,
+      "citations": 4883,
+      "profile_url": "https://openalex.org/A5072431554",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2023,
+      "orcid": "https://orcid.org/0000-0003-2938-1858",
+      "affiliation": "Iona College"
+    },
+    {
+      "id": "A5029294781",
+      "name": "Scott A. Ferson",
+      "works": 8,
+      "citations": 3109,
+      "profile_url": "https://openalex.org/A5029294781",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2015,
+      "orcid": "https://orcid.org/0000-0002-2613-0650",
+      "affiliation": "University of Liverpool"
+    },
+    {
+      "id": "A5110105167",
+      "name": "Steven F. Wojtkiewicz",
+      "works": 1,
+      "citations": 674,
+      "profile_url": "https://openalex.org/A5110105167",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2004,
+      "affiliation": "Clarkson University"
+    },
+    {
+      "id": "A5055435924",
+      "name": "Sylvie Le Hégarat‐Mascle",
+      "works": 7,
+      "citations": 601,
+      "profile_url": "https://openalex.org/A5055435924",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2006,
+      "orcid": "https://orcid.org/0000-0001-8494-2289",
+      "affiliation": "Centre National de la Recherche Scientifique"
+    },
+    {
+      "id": "A5011761326",
+      "name": "Thierry Denœux",
+      "works": 55,
+      "citations": 4556,
+      "profile_url": "https://openalex.org/A5011761326",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0002-0660-5436",
+      "affiliation": "Université de Technologie de Compiègne"
+    },
+    {
+      "id": "A5056842687",
+      "name": "Thomas Blaschke",
+      "works": 3,
+      "citations": 823,
+      "profile_url": "https://openalex.org/A5056842687",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2020,
+      "orcid": "https://orcid.org/0000-0002-1860-8458",
+      "affiliation": "University of Salzburg"
+    },
+    {
+      "id": "A5067088014",
+      "name": "Van‐Nam Huynh",
+      "works": 17,
+      "citations": 215,
+      "profile_url": "https://openalex.org/A5067088014",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0002-3860-7815",
+      "affiliation": "Japan Advanced Institute of Science and Technology"
+    },
+    {
+      "id": "A5103004605",
+      "name": "Veronique B Cherfaoui",
+      "works": 11,
+      "citations": 204,
+      "profile_url": "https://openalex.org/A5103004605",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2022,
+      "orcid": "https://orcid.org/0000-0003-2064-9838",
+      "affiliation": "Université de Technologie de Compiègne"
+    },
+    {
+      "id": "A5076324206",
+      "name": "VLADIK KREINOVICK",
+      "works": 1,
+      "citations": 817,
+      "profile_url": "https://openalex.org/A5076324206",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2003,
+      "affiliation": "Binghamton University"
+    },
+    {
+      "id": "A5002349071",
+      "name": "Weiru Liu",
+      "works": 18,
+      "citations": 248,
+      "profile_url": "https://openalex.org/A5002349071",
+      "selected_by": [
+        "works"
+      ],
+      "last_active_year": 2019,
+      "orcid": "https://orcid.org/0000-0001-8356-1361",
+      "affiliation": "Guangzhou University of Chinese Medicine"
+    },
+    {
+      "id": "A5041289658",
+      "name": "Wen Rong Jiang",
+      "works": 37,
+      "citations": 1719,
+      "profile_url": "https://openalex.org/A5041289658",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0001-5429-2748",
+      "affiliation": "Northwestern Polytechnical University"
+    },
+    {
+      "id": "A5026838770",
+      "name": "William L. Oberkampf",
+      "works": 5,
+      "citations": 1170,
+      "profile_url": "https://openalex.org/A5026838770",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2007,
+      "affiliation": "Sandia National Laboratories"
+    },
+    {
+      "id": "A5068267180",
+      "name": "Xiaoyan Su",
+      "works": 10,
+      "citations": 661,
+      "profile_url": "https://openalex.org/A5068267180",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2024,
+      "orcid": "https://orcid.org/0000-0001-6132-6969",
+      "affiliation": "Chinese University of Hong Kong"
+    },
+    {
+      "id": "A5100609329",
+      "name": "Xinyang Deng",
+      "works": 26,
+      "citations": 1230,
+      "profile_url": "https://openalex.org/A5100609329",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0001-8181-7001",
+      "affiliation": "Northwestern Polytechnical University"
+    },
+    {
+      "id": "A5100741983",
+      "name": "Yong Deng",
+      "works": 97,
+      "citations": 5221,
+      "profile_url": "https://openalex.org/A5100741983",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2026,
+      "orcid": "https://orcid.org/0000-0001-9286-2123",
+      "affiliation": "University of Electronic Science and Technology of China"
+    },
+    {
+      "id": "A5055630362",
+      "name": "Yongchuan Tang",
+      "works": 38,
+      "citations": 1191,
+      "profile_url": "https://openalex.org/A5055630362",
+      "selected_by": [
+        "citations",
+        "works"
+      ],
+      "last_active_year": 2025,
+      "orcid": "https://orcid.org/0000-0003-2568-9628",
+      "affiliation": "Northwestern Polytechnical University"
+    },
+    {
+      "id": "A5021826475",
+      "name": "Zongbo Han",
+      "works": 1,
+      "citations": 908,
+      "profile_url": "https://openalex.org/A5021826475",
+      "selected_by": [
+        "citations"
+      ],
+      "last_active_year": 2022,
+      "orcid": "https://orcid.org/0000-0001-8272-726X",
+      "affiliation": "Beijing University of Posts and Telecommunications"
+    }
+  ]
+}

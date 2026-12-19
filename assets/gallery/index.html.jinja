@@ -49,7 +49,7 @@
       <a href="#methods" aria-current="page">{{ t("论文墙") }}</a>
       <a href="#map">{{ t("论文脉络") }}</a>
       <a href="#papers">{{ t("论文库") }}</a>
-      <a class="docs" href="{{ docs_url }}">{{ t("文档") }} <span aria-hidden="true">↗</span></a>
+      <a href="#scholars">{{ t("学者") }}</a>
       <details class="language-menu">
         <summary aria-label="{{ t("语言") }}: {{ language_name }}">{{ language_name }}</summary>
         <div class="language-menu-list">
@@ -58,6 +58,7 @@
           {% endfor %}
         </div>
       </details>
+      <a class="docs" href="{{ docs_url }}">{{ t("文档") }} <span aria-hidden="true">↗</span></a>
       <a class="repo" href="https://github.com/ztxtech/dstz">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -114,6 +115,134 @@
         </select>
       </div>
     </div>
+
+    <section class="scholars" aria-labelledby="scholars-title" hidden>
+      <div class="scholar-hero">
+        <div class="scholar-hero-copy">
+          <span class="scholar-kicker">A–Z</span>
+          <h1 id="scholars-title">{{ t("证据理论学者") }}</h1>
+          <p>{{ t("追踪在证据理论及其相关方向持续发表工作的研究者，查看累计引用、论文数量与公开主页。") }}</p>
+          <div class="scholar-hero-meta">
+            <span id="scholar-count">{{ t("{count} 位学者", count=scholar_count) }}</span>
+            <span>{{ t("按姓名字典序排列，顺序不分先后。") }}</span>
+          </div>
+          <label class="scholar-search">
+            <span class="magnifier" aria-hidden="true"></span>
+            <input id="scholar-search" type="search" aria-label="{{ t("搜索姓名或机构") }}"
+                   placeholder="{{ t("搜索姓名或机构") }}" autocomplete="off">
+          </label>
+        </div>
+        <div class="scholar-orbit" aria-hidden="true">
+          <svg viewBox="0 0 440 320" role="presentation">
+            <defs>
+              <linearGradient id="scholar-line" x1="60" y1="60" x2="390" y2="270" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8ad9ff"/>
+                <stop offset=".48" stop-color="#b8c9ff"/>
+                <stop offset="1" stop-color="#7cf2d3"/>
+              </linearGradient>
+              <radialGradient id="scholar-node" cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".32" stop-color="#a9dcff"/>
+                <stop offset="1" stop-color="#5a78f4"/>
+              </radialGradient>
+              <radialGradient id="scholar-glow" cx=".55" cy=".45" r=".55">
+                <stop offset="0" stop-color="#5d8fff" stop-opacity=".56"/>
+                <stop offset=".7" stop-color="#2456d9" stop-opacity=".14"/>
+                <stop offset="1" stop-color="#2456d9" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="280" cy="166" r="136" fill="url(#scholar-glow)"/>
+            <g fill="none" stroke="#c8dcff" stroke-opacity=".19">
+              <circle cx="280" cy="166" r="116" stroke-dasharray="2 11"/>
+              <circle cx="280" cy="166" r="78"/>
+              <ellipse cx="280" cy="166" rx="154" ry="58" transform="rotate(-18 280 166)"/>
+            </g>
+            <g fill="none" stroke="url(#scholar-line)" stroke-width="1.35" stroke-linecap="round" opacity=".9">
+              <path d="M95 108 194 68 306 112 367 187 291 251 166 236 108 178Z"/>
+              <path d="M194 68 280 166 291 251M108 178 280 166 367 187M95 108 166 236 306 112"/>
+              <path d="M82 216 128 268M330 67 383 98M49 144 90 158M370 256 420 221" stroke-opacity=".45"/>
+            </g>
+            <g fill="url(#scholar-node)">
+              <circle cx="95" cy="108" r="9"/>
+              <circle cx="194" cy="68" r="14"/>
+              <circle cx="306" cy="112" r="11"/>
+              <circle cx="367" cy="187" r="16"/>
+              <circle cx="291" cy="251" r="10"/>
+              <circle cx="166" cy="236" r="13"/>
+              <circle cx="108" cy="178" r="8"/>
+              <circle cx="280" cy="166" r="7"/>
+              <circle cx="82" cy="216" r="5"/>
+              <circle cx="330" cy="67" r="5"/>
+              <circle cx="49" cy="144" r="4"/>
+              <circle cx="370" cy="256" r="5"/>
+            </g>
+            <g fill="#eaf5ff">
+              <circle cx="194" cy="68" r="3.1"/>
+              <circle cx="367" cy="187" r="4"/>
+              <circle cx="166" cy="236" r="3"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="scholar-data-note">
+        <p>{{ t("数据来自 OpenAlex，统计范围为 Dempster–Shafer theory 概念下的论文。更新于 {date}。", date=scholar_updated) }}</p>
+        <a href="{{ scholar_source_url }}" target="_blank" rel="noopener noreferrer">OpenAlex · Dempster–Shafer theory ↗</a>
+      </div>
+
+      <div class="scholar-toolbar">
+        <div class="scholar-alpha" role="navigation" aria-label="{{ t("按姓名首字母跳转") }}">
+          {% for group in scholar_groups %}
+          <button type="button" data-scholar-letter="{{ group.letter }}">{{ group.letter }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="scholar-empty" hidden>
+        <p>{{ t("没有匹配的学者") }}</p>
+        <button type="button">{{ t("清除搜索") }}</button>
+      </div>
+
+      <div class="scholar-groups">
+        {% for group in scholar_groups %}
+        <section class="scholar-group" id="scholars-{{ group.letter }}" data-scholar-group="{{ group.letter }}">
+          <div class="scholar-letter">
+            <span>{{ group.letter }}</span>
+            <i class="scholar-rule" aria-hidden="true"></i>
+            <small>{{ t("{count} 位学者", count=group.authors|length) }}</small>
+          </div>
+          <div class="scholar-grid">
+            {% for author in group.authors %}
+            <article class="scholar-card" data-scholar-card data-tone="{{ author.tone }}"
+                     data-search="{{ (author.name ~ ' ' ~ author.affiliation)|lower }}">
+              <div class="scholar-identity">
+                <span class="scholar-monogram" aria-hidden="true">{{ author.initials }}</span>
+                <div class="scholar-name">
+                  <h2>{{ author.name }}</h2>
+                  {% if author.affiliation %}<p title="{{ author.affiliation }}">{{ author.affiliation }}</p>{% endif %}
+                </div>
+              </div>
+              <dl class="scholar-metrics">
+                <div>
+                  <dt>{{ t("引用") }}</dt>
+                  <dd>{{ author.citations_text }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t("论文") }}</dt>
+                  <dd>{{ author.works }}</dd>
+                </div>
+              </dl>
+              <div class="scholar-links">
+                <a href="{{ author.profile_url }}" target="_blank" rel="noopener noreferrer">{{ t("OpenAlex 主页 ↗") }}</a>
+                {% if author.orcid_url %}<a href="{{ author.orcid_url }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a>{% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+      </div>
+    </section>
 
     {% macro sample(m, field, label, button) %}
     <div class="sample">

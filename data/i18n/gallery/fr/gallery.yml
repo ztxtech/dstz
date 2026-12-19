@@ -48,3 +48,5 @@
 "已选中内容，请手动复制": "Contenu sélectionné. Copiez-le manuellement."
 "在原文中查看图片 ↗": "Voir l'image dans la version originale ↗"
 "查看原文图号与解读 ↗": "Voir le numéro de figure et l'explication dans l'original ↗"
+"{count} 位学者": "Chercheurs : {count}"
+"显示 {shown} / {total} 位": "{shown} sur {total} affichés"

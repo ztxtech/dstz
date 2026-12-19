@@ -48,3 +48,5 @@
 "已选中内容，请手动复制": "Content selected. Copy it manually."
 "在原文中查看图片 ↗": "View image in the original ↗"
 "查看原文图号与解读 ↗": "View the original figure number and explanation ↗"
+"{count} 位学者": "Scholars: {count}"
+"显示 {shown} / {total} 位": "Showing {shown} of {total}"
