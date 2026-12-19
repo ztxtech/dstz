@@ -129,6 +129,24 @@ def test_examples(tmp_path: Path) -> None:
             assert result.stdout.strip() == method[output].strip(), key
 
 
+def test_language_menu_not_offset_by_content_details_styles() -> None:
+    """确认页头语言菜单不受正文折叠块样式的下移影响。
+
+    Args:
+        无。读取项目站 CSS 源码。
+
+    Returns:
+        None: 正文 details 规则限制在 main 内，页头语言菜单保持与导航同一行垂直居中。
+
+    Examples:
+        >>> callable(test_language_menu_not_offset_by_content_details_styles)
+        True
+    """
+    css = (gallery.ROOT / "assets/gallery/gallery.css").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^main details\s*\{", css)
+    assert not re.search(r"(?m)^details\s*\{", css)
+
+
 def test_gallery_localization(tmp_path: Path) -> None:
     """核对各语言首页的元数据、链接、正文、数据导出与脚本资源。
 
