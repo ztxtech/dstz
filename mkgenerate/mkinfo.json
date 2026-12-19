@@ -2,6 +2,7 @@
   "site_name": "DSTZ 证据理论",
   "site_description": "DSTZ 是开源的证据理论 Python 库。跟随教程学习 Dempster–Shafer 证据融合、随机排列集、随机图集和证据深度学习，查阅 API 与可运行的示例。",
   "site_url": "https://ztxtech.github.io/dstz/docs/",
+  "scholars_url": "https://ztxtech.github.io/dstz/",
   "site_templates": "docs/templates/site",
   "homepage": "docs/index.md",
   "guide_navigation": [
@@ -136,6 +137,7 @@
             "guides": "使用文档",
             "functions": "函数使用指南",
             "api": "API",
+            "scholars": "学者",
             "development": "开发文档",
             "overview": "概览"
           },
@@ -207,6 +209,7 @@
             "guides": "User Guide",
             "functions": "Function Guides",
             "api": "API",
+            "scholars": "Scholars",
             "development": "Development",
             "overview": "Overview"
           },
@@ -320,6 +323,7 @@
             "guides": "利用ガイド",
             "functions": "関数ガイド",
             "api": "API",
+            "scholars": "研究者",
             "development": "開発ガイド",
             "overview": "概要"
           },
@@ -433,6 +437,7 @@
             "guides": "사용 안내",
             "functions": "함수 안내",
             "api": "API",
+            "scholars": "학자",
             "development": "개발 안내",
             "overview": "개요"
           },
@@ -546,6 +551,7 @@
             "guides": "Guide d'utilisation",
             "functions": "Guides des fonctions",
             "api": "API",
+            "scholars": "Chercheurs",
             "development": "Développement",
             "overview": "Vue d'ensemble"
           },
@@ -659,6 +665,7 @@
             "guides": "Guía de usuario",
             "functions": "Guías de funciones",
             "api": "API",
+            "scholars": "Investigadores",
             "development": "Desarrollo",
             "overview": "Descripción general"
           },
@@ -772,6 +779,7 @@
             "guides": "Benutzerhandbuch",
             "functions": "Funktionshandbuch",
             "api": "API",
+            "scholars": "Forschende",
             "development": "Entwicklung",
             "overview": "Übersicht"
           },
@@ -885,6 +893,7 @@
             "guides": "Guia do utilizador",
             "functions": "Guias de funções",
             "api": "API",
+            "scholars": "Investigadores",
             "development": "Desenvolvimento",
             "overview": "Visão geral"
           },
@@ -998,6 +1007,7 @@
             "guides": "Руководство пользователя",
             "functions": "Справочник по функциям",
             "api": "API",
+            "scholars": "Исследователи",
             "development": "Разработка",
             "overview": "Обзор"
           },
@@ -1111,6 +1121,7 @@
             "guides": "Guida utente",
             "functions": "Guide alle funzioni",
             "api": "API",
+            "scholars": "Studiosi",
             "development": "Sviluppo",
             "overview": "Panoramica"
           },

@@ -37,6 +37,9 @@ SITE_URL = "https://ztxtech.github.io/dstz/"
 TOPICS = ("证据融合", "推理与决策", "结构化证据", "不确定性", "证据学习")
 LABELS = ROOT / "data/labels.yml"
 TAGS = ROOT / "data/tags.yml"
+SCHOLARS = ROOT / "data/scholars.json"
+OPENALEX_SCHOLAR_CONCEPT = "C178011137"
+OPENALEX_SCHOLAR_URL = f"https://openalex.org/{OPENALEX_SCHOLAR_CONCEPT}"
 RULE_PAPER_KEYS = frozenset({
     "combination", "conflict", "pcr", "cautious", "rule-base", "brb-learning",
     "rule-extraction", "conflict-handling",
@@ -48,6 +51,208 @@ TOP_TIERS = (
     (50, "top-50"),
     (200, "top-200"),
 )
+
+
+def scholar_sort_key(name: str) -> str:
+    """把姓名转换成忽略大小写和常见重音的稳定排序键。
+
+    Args:
+        name: 作者显示名，默认按名在前、姓在后的顺序书写。
+
+    Returns:
+        str: 用于 A 到 Z 排序的规范化字符串，重音符号会被移除。
+
+    Examples:
+        >>> scholar_sort_key("Sébastien Destercke")
+        'sebastien destercke'
+    """
+    decomposed = unicodedata.normalize("NFKD", name.casefold().replace("œ", "oe"))
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def scholar_initials(name: str) -> str:
+    """提取作者显示名的首字母标记。
+
+    Args:
+        name: 至少包含一个字母的作者显示名。
+
+    Returns:
+        str: 多词姓名返回首词和末词的首字母，单词姓名返回一个首字母。
+
+    Raises:
+        ValueError: 姓名为空或不含可显示字符。
+
+    Examples:
+        >>> scholar_initials("Wei Deng")
+        'WD'
+        >>> scholar_initials("Yager")
+        'Y'
+    """
+    parts = [part for part in re.split(r"[\s-]+", name.strip()) if part]
+    if not parts:
+        raise ValueError("作者姓名不能为空")
+    if len(parts) == 1:
+        return parts[0][0].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
+
+
+def _scholar_record(raw: object) -> dict:
+    """校验并整理一条学者快照记录。
+
+    Args:
+        raw: JSON 快照中的学者对象。
+
+    Returns:
+        dict: 含排序键、首字母、展示用引用数字和公开链接的页面记录。
+
+    Raises:
+        ValueError: 标识、姓名、统计量、主页或 ORCID 格式无效。
+
+    Examples:
+        >>> _scholar_record({
+        ...     "id": "A1", "name": "Ada Example", "works": 2, "citations": 3,
+        ...     "profile_url": "https://openalex.org/A1"
+        ... })["initials"]
+        'AE'
+    """
+    if not isinstance(raw, dict):
+        raise ValueError("学者记录必须是对象")
+    raw_identifier = raw.get("id")
+    identifier = (
+        raw_identifier.rstrip("/").rsplit("/", 1)[-1]
+        if isinstance(raw_identifier, str) else ""
+    )
+    name = raw.get("name")
+    works = raw.get("works")
+    citations = raw.get("citations")
+    if not re.fullmatch(r"A\d+", identifier):
+        raise ValueError("OpenAlex 作者 ID 无效")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("学者姓名无效")
+    if type(works) is not int or works <= 0:
+        raise ValueError("学者论文数无效")
+    if type(citations) is not int or citations < 0:
+        raise ValueError("学者引用量无效")
+    name = name.strip()
+    affiliation = raw.get("affiliation", "")
+    if affiliation is None:
+        affiliation = ""
+    if not isinstance(affiliation, str):
+        raise ValueError("学者机构字段无效")
+    profile_url = raw.get("profile_url") or f"https://openalex.org/{identifier}"
+    if not isinstance(profile_url, str) or not profile_url.startswith("https://openalex.org/"):
+        raise ValueError("学者 OpenAlex 主页无效")
+    orcid = raw.get("orcid") or raw.get("orcid_url") or ""
+    orcid_url = ""
+    if orcid:
+        if not isinstance(orcid, str):
+            raise ValueError("学者 ORCID 无效")
+        match = re.search(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid, re.IGNORECASE)
+        if match is None:
+            raise ValueError("学者 ORCID 无效")
+        orcid_url = "https://orcid.org/" + match.group(0).upper()
+    sort_key = scholar_sort_key(name)
+    letter = next((char.upper() for char in sort_key if char.isalnum()), "#")
+    tone = int(hashlib.sha256(identifier.encode("utf-8")).hexdigest()[:8], 16) % 5
+    return {
+        "id": identifier,
+        "name": name,
+        "works": works,
+        "citations": citations,
+        "citations_text": f"{citations:,}",
+        "profile_url": profile_url,
+        "affiliation": affiliation.strip(),
+        "orcid_url": orcid_url,
+        "initials": scholar_initials(name),
+        "sort_key": sort_key,
+        "letter": letter,
+        "tone": tone,
+    }
+
+
+def load_scholars(path: Path | None = None) -> tuple[list[dict], dict]:
+    """读取并校验学者快照，返回按姓名排列的作者和页面元数据。
+
+    Args:
+        path: 学者 JSON 快照路径；默认使用仓库中的 ``data/scholars.json``。
+
+    Returns:
+        tuple[list[dict], dict]: 第一项为按姓名排序的作者记录，第二项含
+        快照日期和 OpenAlex 证据理论概念地址。
+
+    Raises:
+        FileNotFoundError: 快照文件不存在。
+        json.JSONDecodeError: 快照不是合法 JSON。
+        ValueError: 顶层结构、概念范围、检索日期或作者字段无效，或作者为空。
+
+    Examples:
+        >>> authors, metadata = load_scholars()
+        >>> isinstance(authors, list) and metadata["source_url"].startswith("https://openalex.org/")
+        True
+    """
+    snapshot_path = path or SCHOLARS
+    data = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("学者快照必须是对象")
+    metadata = data.get("metadata")
+    raw_authors = data.get("authors")
+    if not isinstance(metadata, dict):
+        raise ValueError("学者快照缺少 metadata")
+    if not isinstance(raw_authors, list) or not raw_authors:
+        raise ValueError("学者快照缺少非空 authors")
+    concept = str(metadata.get("concept_id") or "").rstrip("/").rsplit("/", 1)[-1]
+    if concept and concept != OPENALEX_SCHOLAR_CONCEPT:
+        raise ValueError("学者快照使用了错误的 OpenAlex 概念")
+    retrieved = next(
+        (
+            metadata[key] for key in (
+                "retrieved_at", "retrieved", "updated_at", "generated_at", "date",
+            )
+            if isinstance(metadata.get(key), str) and metadata[key]
+        ),
+        "",
+    )
+    if not re.match(r"\d{4}-\d{2}-\d{2}", retrieved):
+        raise ValueError("学者快照缺少有效的检索日期")
+    source_url = (
+        metadata.get("concept_url")
+        or metadata.get("source_url")
+        or OPENALEX_SCHOLAR_URL
+    )
+    if not isinstance(source_url, str) or not source_url.startswith("https://openalex.org/"):
+        raise ValueError("学者快照的 OpenAlex 概念地址无效")
+    authors = [_scholar_record(record) for record in raw_authors]
+    authors.sort(key=lambda record: (record["sort_key"], record["name"].casefold(), record["id"]))
+    identifier_count = len({record["id"] for record in authors})
+    if identifier_count != len(authors):
+        raise ValueError("学者快照包含重复的 OpenAlex 作者 ID")
+    return authors, {"date": retrieved[:10], "source_url": source_url}
+
+
+def group_scholars(authors: list[dict]) -> list[dict]:
+    """把已排序的作者按姓名首字母分组，供页面字母导航使用。
+
+    Args:
+        authors: ``load_scholars`` 返回的作者记录，已按姓名字典序排列。
+
+    Returns:
+        list[dict]: 每项含 ``letter`` 与 ``authors``；没有作者时返回空列表。
+
+    Examples:
+        >>> groups = group_scholars([
+        ...     {"letter": "A", "name": "Ada"}, {"letter": "A", "name": "Alan"},
+        ...     {"letter": "Z", "name": "Zadeh"},
+        ... ])
+        >>> [(group["letter"], len(group["authors"])) for group in groups]
+        [('A', 2), ('Z', 1)]
+    """
+    groups: list[dict] = []
+    for author in authors:
+        letter = author["letter"]
+        if not groups or groups[-1]["letter"] != letter:
+            groups.append({"letter": letter, "authors": []})
+        groups[-1]["authors"].append(author)
+    return groups
 
 
 def paper_identifier(value: str) -> str | None:
@@ -1647,6 +1852,8 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
     used_titles = used_paper_titles()
     wall_papers, top_rank = select_home_papers(paper_index, used, used_titles=used_titles)
     visuals = load_paper_visuals(paper_index)
+    scholars, scholar_meta = load_scholars()
+    scholar_groups = group_scholars(scholars)
     environment = Environment(
         loader=FileSystemLoader(ASSETS), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
@@ -1724,6 +1931,10 @@ def build(output: Path, papers: list[dict], revision: str, updated: dict | None 
             paper_wall=wall,
             wall_data=json.dumps(wall, ensure_ascii=False, separators=(",", ":")),
             graph_index=json.dumps(graph_index, ensure_ascii=False, separators=(",", ":")),
+            scholar_count=len(scholars),
+            scholar_groups=scholar_groups,
+            scholar_updated=scholar_meta["date"],
+            scholar_source_url=scholar_meta["source_url"],
             labels=localized["labels"],
             by_id={method["id"]: method for method in localized["methods"]},
             catalog=localized["catalog"],

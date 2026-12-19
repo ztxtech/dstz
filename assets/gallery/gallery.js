@@ -3,7 +3,7 @@
 const T = window.DSTZGalleryText || ((source) => source);
 const numberLocale = window.DSTZGalleryLocale || "zh-CN";
 const {safeExternalUrl, safeVisualNodes, setHref} = window.DSTZUrl;
-const search = document.querySelector("input[type=search]");
+const search = document.querySelector(".search input[type=search]");
 const year = document.querySelector("#year");
 const paperSort = document.querySelector("#paper-sort");
 const paperLabel = document.querySelector("#paper-label");
@@ -28,6 +28,13 @@ const papers = document.querySelector(".papers");
 const paperList = papers.querySelector(".results");
 const more = papers.querySelector(".more");
 const graph = document.querySelector(".map");
+const scholarSection = document.querySelector(".scholars");
+const scholarSearch = scholarSection?.querySelector("#scholar-search");
+const scholarCount = scholarSection?.querySelector("#scholar-count");
+const scholarEmpty = scholarSection?.querySelector(".scholar-empty");
+const scholarGroups = scholarSection ? [...scholarSection.querySelectorAll("[data-scholar-group]")] : [];
+const scholarLetters = scholarSection ? [...scholarSection.querySelectorAll("[data-scholar-letter]")] : [];
+const scholarCards = scholarSection ? [...scholarSection.querySelectorAll("[data-scholar-card]")] : [];
 const methodsById = new Map();
 const lightbox = document.querySelector("#lightbox");
 const paperDialog = document.querySelector("#paper-dialog");
@@ -58,6 +65,53 @@ function titleWords(text) {
 
 function tagKey(text) {
   return normalize(text).replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+function filterScholars() {
+  if (!scholarSection || !scholarSearch) return;
+  const query = normalize(scholarSearch.value.trim());
+  const activeLetters = new Set();
+  let shown = 0;
+  for (const group of scholarGroups) {
+    let visible = 0;
+    for (const card of group.querySelectorAll("[data-scholar-card]")) {
+      const matched = !query || normalize(card.dataset.search || "").includes(query);
+      card.hidden = !matched;
+      if (matched) {
+        visible += 1;
+        shown += 1;
+      }
+    }
+    group.hidden = visible === 0;
+    if (visible) activeLetters.add(group.dataset.scholarGroup);
+  }
+  for (const button of scholarLetters) {
+    const enabled = activeLetters.has(button.dataset.scholarLetter);
+    button.disabled = !enabled;
+    button.setAttribute("aria-disabled", String(!enabled));
+  }
+  if (scholarCount) {
+    scholarCount.textContent = query
+      ? T("显示 {shown} / {total} 位", {shown, total: scholarCards.length})
+      : T("{count} 位学者", {count: scholarCards.length});
+  }
+  if (scholarEmpty) scholarEmpty.hidden = shown !== 0;
+}
+
+function clearScholarSearch() {
+  if (!scholarSearch) return;
+  scholarSearch.value = "";
+  filterScholars();
+  scholarSearch.focus();
+}
+
+function jumpToScholarLetter(letter) {
+  const group = scholarGroups.find(item => item.dataset.scholarGroup === letter);
+  if (!group || group.hidden) return;
+  group.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
 }
 
 for (const dialog of methods.querySelectorAll("dialog[id^=example-]")) {
@@ -419,22 +473,26 @@ function showSection() {
   const [section, key, tag, citation] = location.hash.split("/");
   const recent = section === "#papers";
   const map = section === "#map";
-  const active = map ? "#map" : recent ? "#papers" : "#methods";
+  const scholars = section === "#scholars";
+  const active = scholars ? "#scholars" : map ? "#map" : recent ? "#papers" : "#methods";
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   for (const link of document.querySelectorAll("nav a[href^='#']")) {
     link.setAttribute("aria-current", link.hash === active ? "page" : "false");
   }
-  methods.hidden = recent || map;
+  const hero = document.querySelector(".hero");
+  hero.hidden = scholars;
+  hero.classList.toggle("map-hero", map);
+  methods.hidden = recent || map || scholars;
   papers.hidden = !recent;
   graph.hidden = !map;
-  document.querySelector(".hero").classList.toggle("map-hero", map);
+  if (scholarSection) scholarSection.hidden = !scholars;
   paperLabel.hidden = !recent;
   paperProblem.hidden = !recent;
   paperSort.hidden = map;
   wallGroups.hidden = recent || map;
   document.querySelector(".toolbar").classList.toggle("paper-tools", recent);
-  document.querySelector(".toolbar").hidden = map;
-  document.querySelector(".search").hidden = map;
+  document.querySelector(".toolbar").hidden = map || scholars;
+  document.querySelector(".search").hidden = map || scholars;
   document.querySelector(".updated").hidden = !recent;
   empty.hidden = true;
   if (map) {
@@ -442,6 +500,10 @@ function showSection() {
     subtitle.textContent = T("整张知识图谱：拖动、缩放、搜索，或点选标签与论文查看相关工作和公式。");
     mountGraph();
     focusMap(key, tag, citation);
+    return;
+  }
+  if (scholars) {
+    filterScholars();
     return;
   }
   if (recent) loadIndex();
@@ -508,6 +570,11 @@ async function copy(button) {
 search.addEventListener("input", filter);
 year.addEventListener("change", filter);
 paperSort.addEventListener("change", filter);
+scholarSearch?.addEventListener("input", filterScholars);
+scholarSection?.querySelector(".scholar-empty button")?.addEventListener("click", clearScholarSearch);
+for (const button of scholarLetters) {
+  button.addEventListener("click", () => jumpToScholarLetter(button.dataset.scholarLetter || ""));
+}
 for (const select of [paperLabel, paperProblem]) {
   select.addEventListener("change", () => {
     const hash = `#papers/${paperLabel.value}/${paperProblem.value}`.replace(/\/+$/, "");
@@ -528,10 +595,13 @@ wallGroups.addEventListener("click", event => {
   if (event.target.matches("button")) selectWallGroup(event.target);
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "/" && graph.hidden && event.target !== search && !document.querySelector("dialog[open]")
+  const scholarActive = Boolean(scholarSection && !scholarSection.hidden);
+  const target = scholarActive ? scholarSearch : search;
+  if (event.key === "/" && graph.hidden && target && event.target !== search
+      && event.target !== scholarSearch && !document.querySelector("dialog[open]")
       && !event.metaKey && !event.ctrlKey && !event.altKey) {
     event.preventDefault();
-    search.focus();
+    target.focus();
   }
 });
 document.addEventListener("click", event => {

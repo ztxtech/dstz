@@ -70,6 +70,15 @@ def test_examples(tmp_path: Path) -> None:
     assert page.count('class="equation"') == len(methods)
     assert page.count('class="paper-card"') == 1
     assert 'id="paper-dialog"' in page and 'id="wall-data"' in page
+    scholars, scholar_meta = gallery.load_scholars()
+    assert 'href="#scholars">学者</a>' in page
+    assert page.count('data-scholar-card') == len(scholars)
+    assert f'更新于 {scholar_meta["date"]}。' in page
+    scholar_block = page.split('<section class="scholars"', 1)[1].split(
+        '<section class="methods"', 1,
+    )[0]
+    assert 'Top 50' not in scholar_block and '前 50' not in scholar_block
+    assert '按姓名字典序排列，顺序不分先后。' in scholar_block
     for tier in ("10", "20", "50", "200"):
         assert f'data-wall="top-{tier}">Top {tier}</button>' in page
     assert 'data-wall="rule">规则论文</button>' not in page
@@ -152,6 +161,7 @@ def test_gallery_localization(tmp_path: Path) -> None:
     homepage = gallery.SITE_URL
     source_labels = gallery.load_labels(methods)
     first_method = methods[0]
+    scholars, _ = gallery.load_scholars()
 
     def embedded(page: str, identifier: str):
         """读取页面中一个模板节点的 JSON 数据。
@@ -233,6 +243,9 @@ def test_gallery_localization(tmp_path: Path) -> None:
             r'<a href="([^"]+)" lang="([^"]+)"( aria-current="page")?>([^<]+)</a>', menu,
         ) == expected_links
         assert f'<a class="docs" href="{docs_url}">' in body
+        scholar_label = resources["template"].get("学者", "学者")
+        assert f'href="#scholars">{html.escape(scholar_label)}</a>' in body
+        assert page.count('data-scholar-card') == len(scholars)
         for destination in (
             "guides/tutorial/", "guides/tutorial/classics/", "guides/paper/", "api/",
         ):
@@ -270,6 +283,63 @@ def test_gallery_localization(tmp_path: Path) -> None:
             assert database.execute(
                 "SELECT name FROM tags WHERE tag_id = 'edl'",
             ).fetchone() == (expected_label,)
+
+
+def test_scholar_snapshot_and_grouping(tmp_path: Path) -> None:
+    """验证学者快照校验、姓名排序、展示字段与字母分组。
+
+    Args:
+        tmp_path: pytest 提供的临时目录，用于写入最小学者快照。
+
+    Returns:
+        None: 排序、格式化字段、ORCID 地址或分组结果不符时断言失败。
+
+    Examples:
+        ```python
+        test_scholar_snapshot_and_grouping(tmp_path)
+        ```
+    """
+    path = tmp_path / "scholars.json"
+    path.write_text(json.dumps({
+        "metadata": {
+            "concept_id": "C178011137",
+            "retrieved_at": "2026-12-19T08:00:00Z",
+            "concept_url": "https://openalex.org/C178011137",
+        },
+        "authors": [
+            {
+                "id": "A2", "name": "Émile Example", "works": 4, "citations": 1200,
+                "profile_url": "https://openalex.org/A2",
+            },
+            {
+                "id": "A1", "name": "Ada Example", "works": 9, "citations": 8,
+                "profile_url": "https://openalex.org/A1", "affiliation": "Example Lab",
+                "orcid": "https://orcid.org/0000-0002-1825-0097",
+            },
+            {
+                "id": "A3", "name": "Bruno Example", "works": 1, "citations": 40,
+                "profile_url": "https://openalex.org/A3",
+            },
+        ],
+    }), encoding="utf-8")
+    authors, metadata = gallery.load_scholars(path)
+    assert [author["name"] for author in authors] == [
+        "Ada Example", "Bruno Example", "Émile Example",
+    ]
+    assert authors[0]["initials"] == "AE"
+    assert authors[0]["citations_text"] == "8"
+    assert authors[0]["orcid_url"] == "https://orcid.org/0000-0002-1825-0097"
+    assert authors[2]["letter"] == "E"
+    assert metadata == {"date": "2026-12-19", "source_url": "https://openalex.org/C178011137"}
+    groups = gallery.group_scholars(authors)
+    assert [
+        (group["letter"], [item["name"] for item in group["authors"]])
+        for group in groups
+    ] == [
+        ("A", ["Ada Example"]),
+        ("B", ["Bruno Example"]),
+        ("E", ["Émile Example"]),
+    ]
 
 
 def test_gallery_script_translations_match_resources() -> None:
