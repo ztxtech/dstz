@@ -1,0 +1,3 @@
+{
+  "dstz.math.matrix": "Écrit les affectations de masse sous forme de vecteurs dans l'ordre des sous-ensembles et calcule par lots les transformations, combinaisons, remises en cause et spectres de l'evidence."
+}
