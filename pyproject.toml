@@ -6,7 +6,7 @@
 
 [build-system]
 # PEP 639 的 SPDX 许可证表达式需要 setuptools>=77。
-requires = ["setuptools>=77.0.3"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -59,10 +59,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-torch = ["torch>=2"]
+torch = ["torch>=2.14.1"]
 jax = ["jax>=0.8.1"]
-plot = ["matplotlib>=3.6"]
-edl = ["scipy>=1.9"]
+plot = ["matplotlib>=3.10.9"]
+edl = ["scipy>=1.15.3"]
 
 # 项目链接，显示在 PyPI 侧边栏。
 [project.urls]
