@@ -228,6 +228,31 @@ def _translation_skeleton(text: str) -> dict[str, list]:
     }
 
 
+def test_markdown_front_matter_parses() -> None:
+    """验证各语言 Markdown 页首的 YAML front matter 可以正常解析。
+
+    Args:
+        无。遍历仓库 `docs/` 下以 `---` 开头的 Markdown 文件。
+
+    Returns:
+        None: 所有 front matter 块均可由 YAML 解析。
+
+    Examples:
+        >>> callable(test_markdown_front_matter_parses)
+        True
+    """
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        if not text.startswith("---\n"):
+            continue
+        match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+        assert match is not None, path
+        try:
+            yaml.safe_load(match.group(1))
+        except yaml.YAMLError as error:
+            pytest.fail(f"{path} front matter 无法解析：{error}")
+
+
 def test_documentation_sections() -> None:
     """验证各栏的导航只包含本栏页面，每个页面恰好出现一次。
 
@@ -1220,6 +1245,11 @@ def test_readme_export(tmp_path: Path) -> None:
             canonical = urljoin("https://ztxtech.github.io/dstz/docs/", f"{locale}/{location}/")
             assert f'<link rel="canonical" href="{canonical}">' in head
             assert f">{language['strings']['page']['report_issue']}</a>" in body
+            page_strings = language["strings"]["page"]
+            assert "dstz-translation-notice" in body
+            assert page_strings["translation_notice_before"] in body
+            assert page_strings["translation_feedback"] in body
+            assert page_strings["translation_notice_after"] in body
         catalog = json.loads(
             (custom / "docs/i18n" / locale / "docstrings/dstz.edl.json").read_text(
                 encoding="utf-8"
@@ -1256,6 +1286,8 @@ def test_readme_export(tmp_path: Path) -> None:
         for identifier in ("Likelihoods", "Seed"):
             expected = sampling_catalog[f"dstz.evpiece.sampling.{identifier}"].replace("`", "")
             assert expected in sampling_text
+    root_index = (custom / "site/index.html").read_text(encoding="utf-8")
+    assert "dstz-translation-notice" not in root_index
     root_not_found = (custom / "site/404.html").read_text(encoding="utf-8")
     assert '<html lang="zh"' in root_not_found
     assert f"var locales={json.dumps(list(LOCALIZED))}" in root_not_found

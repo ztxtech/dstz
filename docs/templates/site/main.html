@@ -16,6 +16,9 @@
          target="_blank" rel="noopener noreferrer" aria-label="{{ page_strings.aria_report }}">{{ page_strings.report_issue }}</a>
     </p>
   {% endif %}
+  {% if locale != "zh" %}
+    <p class="dstz-translation-notice">{{ page_strings.translation_notice_before }}<a href="{{ config.repo_url }}/issues/new" target="_blank" rel="noopener noreferrer">{{ page_strings.translation_feedback }}</a>{{ page_strings.translation_notice_after }}</p>
+  {% endif %}
 {% endblock %}
 
 {# API 和用法共用模块路径，用当前语言的首个任务名区分同名模块。 #}

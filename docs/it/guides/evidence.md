@@ -1,6 +1,6 @@
 ---
 title: Calcolare in Python la funzione di credenza Bel, la funzione di plausibilità Pl e la probabilità pignistica BetP
-description: La stazione meteorologica dà supporto 0.42 alla pioggia: perché il limite superiore può arrivare a 0.82? Calcolare e disegnare con DSTZ l'intervallo di credenza, poi confrontare il risultato della fusione quando due previsioni sono in conflitto.
+description: "La stazione meteorologica dà supporto 0.42 alla pioggia: perché il limite superiore può arrivare a 0.82? Calcolare e disegnare con DSTZ l'intervallo di credenza, poi confrontare il risultato della fusione quando due previsioni sono in conflitto."
 image: assets/rain-bounds.png
 ---
 
