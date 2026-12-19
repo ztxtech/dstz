@@ -40,6 +40,48 @@ LOCALES = {
         "docs": "ko/",
         "og_locale": "ko_KR",
     },
+    "fr": {
+        "path": "fr/",
+        "hreflang": "fr",
+        "name": "Français",
+        "docs": "fr/",
+        "og_locale": "fr_FR",
+    },
+    "es": {
+        "path": "es/",
+        "hreflang": "es",
+        "name": "Español",
+        "docs": "es/",
+        "og_locale": "es_ES",
+    },
+    "de": {
+        "path": "de/",
+        "hreflang": "de",
+        "name": "Deutsch",
+        "docs": "de/",
+        "og_locale": "de_DE",
+    },
+    "pt": {
+        "path": "pt/",
+        "hreflang": "pt",
+        "name": "Português",
+        "docs": "pt/",
+        "og_locale": "pt_PT",
+    },
+    "ru": {
+        "path": "ru/",
+        "hreflang": "ru",
+        "name": "Русский",
+        "docs": "ru/",
+        "og_locale": "ru_RU",
+    },
+    "it": {
+        "path": "it/",
+        "hreflang": "it",
+        "name": "Italiano",
+        "docs": "it/",
+        "og_locale": "it_IT",
+    },
 }
 RESOURCE_DOMAINS = (
     "methods", "paper_methods", "labels", "tags", "relations", "visuals", "figures",

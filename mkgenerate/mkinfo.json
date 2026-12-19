@@ -5,46 +5,120 @@
   "site_templates": "docs/templates/site",
   "homepage": "docs/index.md",
   "guide_navigation": [
-    {"安装与快速上手": "guides/index.md"},
-    {"从一份预报读懂证据": "guides/evidence.md"},
-    {"Smets 的矩阵法与快速组合": "guides/matrix.md"},
-    {"集合、排列、图与数值后端": "guides/structure.md"},
-    {"多变量推理与状态预测": "guides/network.md"},
-    {"训练证据分类与回归模型": "guides/learning.md"},
-    {"用 JSON 保存和恢复证据": "guides/serialization.md"},
-    {"从其他证据库迁移": "guides/coverage.md"},
-    {"申请复现论文算法": "guides/paper.md"}
+    {
+      "安装与快速上手": "guides/index.md"
+    },
+    {
+      "从一份预报读懂证据": "guides/evidence.md"
+    },
+    {
+      "Smets 的矩阵法与快速组合": "guides/matrix.md"
+    },
+    {
+      "集合、排列、图与数值后端": "guides/structure.md"
+    },
+    {
+      "多变量推理与状态预测": "guides/network.md"
+    },
+    {
+      "训练证据分类与回归模型": "guides/learning.md"
+    },
+    {
+      "用 JSON 保存和恢复证据": "guides/serialization.md"
+    },
+    {
+      "从其他证据库迁移": "guides/coverage.md"
+    },
+    {
+      "申请复现论文算法": "guides/paper.md"
+    }
   ],
   "tutorial_navigation": [
-    {"动手学证据理论": [
-      {"学习路线": "guides/tutorial/index.md"},
-      {"研究脉络": "guides/tutorial/traditions.md"},
-      {"1　从多值映射到上下概率": "guides/tutorial/bounds.md"},
-      {"2　质量、公共函数与反演": "guides/tutorial/transforms.md"},
-      {"3　得知一个事件以后": "guides/tutorial/conditioning.md"},
-      {"4　两条消息如何合并": "guides/tutorial/combination.md"},
-      {"5　冲突、可靠性与重复来源": "guides/tutorial/conflict.md"},
-      {"6　从信念到行动": "guides/tutorial/decisions.md"},
-      {"7　可能性、似然与计数": "guides/tutorial/possibility.md"},
-      {"8　多属性评价与置信规则库（BRB）": "guides/tutorial/reasoning.md"},
-      {"9　多变量传播与状态预测": "guides/tutorial/networks.md"},
-      {"10　近邻、原型与聚类": "guides/tutorial/learning.md"},
-      {"11　证据深度学习": "guides/tutorial/deep.md"},
-      {"12　不确定性与信息量": "guides/tutorial/information.md"},
-      {"13　从集合到排列与图集": "guides/tutorial/graphset.md"},
-      {"14　规范分解、内部冲突与证据撤回": "guides/tutorial/decomposition.md"},
-      {"15　从样本推断参数": "guides/tutorial/inference.md"},
-      {"16　提示模型、认知逻辑与审计": "guides/tutorial/hints.md"},
-      {"17　层次假设与稀疏合并": "guides/tutorial/hierarchy.md"},
-      {"18　近似计算与高冲突抽样": "guides/tutorial/sampling.md"},
-      {"19　连续证据与区间交叠": "guides/tutorial/continuous.md"},
-      {"20　质量向量的两种频谱": "guides/tutorial/spectral.md"},
-      {"21　排列编码与排序决策": "guides/tutorial/ranking.md"},
-      {"22　图特征与模式推理": "guides/tutorial/patterns.md"},
-      {"综合实验　一次被转发的预报": "guides/tutorial/lab.md"},
-      {"经典选集逐章导读": "guides/tutorial/classics.md"},
-      {"按问题选论文": "guides/tutorial/papers.md"}
-    ]}
+    {
+      "动手学证据理论": [
+        {
+          "学习路线": "guides/tutorial/index.md"
+        },
+        {
+          "研究脉络": "guides/tutorial/traditions.md"
+        },
+        {
+          "1　从多值映射到上下概率": "guides/tutorial/bounds.md"
+        },
+        {
+          "2　质量、公共函数与反演": "guides/tutorial/transforms.md"
+        },
+        {
+          "3　得知一个事件以后": "guides/tutorial/conditioning.md"
+        },
+        {
+          "4　两条消息如何合并": "guides/tutorial/combination.md"
+        },
+        {
+          "5　冲突、可靠性与重复来源": "guides/tutorial/conflict.md"
+        },
+        {
+          "6　从信念到行动": "guides/tutorial/decisions.md"
+        },
+        {
+          "7　可能性、似然与计数": "guides/tutorial/possibility.md"
+        },
+        {
+          "8　多属性评价与置信规则库（BRB）": "guides/tutorial/reasoning.md"
+        },
+        {
+          "9　多变量传播与状态预测": "guides/tutorial/networks.md"
+        },
+        {
+          "10　近邻、原型与聚类": "guides/tutorial/learning.md"
+        },
+        {
+          "11　证据深度学习": "guides/tutorial/deep.md"
+        },
+        {
+          "12　不确定性与信息量": "guides/tutorial/information.md"
+        },
+        {
+          "13　从集合到排列与图集": "guides/tutorial/graphset.md"
+        },
+        {
+          "14　规范分解、内部冲突与证据撤回": "guides/tutorial/decomposition.md"
+        },
+        {
+          "15　从样本推断参数": "guides/tutorial/inference.md"
+        },
+        {
+          "16　提示模型、认知逻辑与审计": "guides/tutorial/hints.md"
+        },
+        {
+          "17　层次假设与稀疏合并": "guides/tutorial/hierarchy.md"
+        },
+        {
+          "18　近似计算与高冲突抽样": "guides/tutorial/sampling.md"
+        },
+        {
+          "19　连续证据与区间交叠": "guides/tutorial/continuous.md"
+        },
+        {
+          "20　质量向量的两种频谱": "guides/tutorial/spectral.md"
+        },
+        {
+          "21　排列编码与排序决策": "guides/tutorial/ranking.md"
+        },
+        {
+          "22　图特征与模式推理": "guides/tutorial/patterns.md"
+        },
+        {
+          "综合实验　一次被转发的预报": "guides/tutorial/lab.md"
+        },
+        {
+          "经典选集逐章导读": "guides/tutorial/classics.md"
+        },
+        {
+          "按问题选论文": "guides/tutorial/papers.md"
+        }
+      ]
+    }
   ],
   "localization": {
     "default_locale": "zh",
@@ -459,15 +533,703 @@
           "dstz.serialization": "증거 저장 및 불러오기",
           "dstz.visualization": "증거 분포 그리기"
         }
+      },
+      {
+        "locale": "fr",
+        "name": "Français",
+        "site_name": "DSTZ · Théorie de l'évidence en Python",
+        "site_description": "Bibliothèque Python open source pour la théorie de l'évidence. Découvrez la combinaison de Dempster–Shafer, les ensembles de permutations aléatoires, les ensembles de graphes aléatoires et l'apprentissage profond évidentiel à travers des tutoriels exécutables et une référence d'API complète.",
+        "strings": {
+          "nav": {
+            "home": "Accueil",
+            "tutorial": "Tutoriel",
+            "guides": "Guide d'utilisation",
+            "functions": "Guides des fonctions",
+            "api": "API",
+            "development": "Développement",
+            "overview": "Vue d'ensemble"
+          },
+          "docs": {
+            "api_index": "Index de l'API",
+            "package": "Paquet {name}",
+            "subpackage": "Sous-paquet",
+            "module": "Module",
+            "module_nav": "module",
+            "purpose": "Objet",
+            "direct_members": "Membre direct",
+            "kind": "Type",
+            "members": "Membre",
+            "attributes": "Attributs",
+            "type_aliases": "Alias de types",
+            "classes": "Classes",
+            "functions": "Fonctions",
+            "member_overview": "Aperçu des membres",
+            "direct_imports": "Membres disponibles directement depuis {module} ({count})",
+            "local_functions": "Fonctions locales",
+            "local_functions_note": "Ces fonctions ne sont disponibles qu'à l'intérieur de la fonction englobante. Les exemples les appellent par l'intermédiaire de cette fonction.",
+            "internal": "Implémentation interne",
+            "internal_note": "Ces fonctions auxiliaires sont fournies pour la lecture du code source et le débogage.",
+            "api_more": "Voir le principe et les paramètres",
+            "usage_link": "Voir l'utilisation",
+            "api_reference": "API",
+            "task_table": "Tâche",
+            "task_api": "API",
+            "usage_home": "Trouver les fonctions par tâche",
+            "usage_intro_1": "Trouvez la tâche souhaitée dans la colonne de gauche, puis ouvrez-la pour voir comment préparer les données, choisir les options et lire le résultat. Si vous connaissez déjà le nom d'une fonction, suivez le lien API dans la colonne de droite.",
+            "usage_intro_2": "Chaque exemple s'exécute de manière autonome. `>>>` et `...` sont les invites d'entrée Python, et les lignes sans invite sont la sortie attendue. Pour exécuter un exemple dans un script, copiez uniquement le code après les invites et conservez l'indentation des lignes de continuation.",
+            "usage_intro_3": "Dans l'API, commencez par la signature et le tableau `Parameters`. `required` marque les arguments que vous devez passer ; les autres peuvent être omis et prennent alors la valeur de la colonne `Default`. `Returns` décrit chaque élément retourné, `Raises` liste les conditions d'erreur et `References` renvoie à l'article ou à la source. Utilisez « Voir l'utilisation » pour revenir à l'exemple.",
+            "section_args": "Arguments",
+            "section_returns": "Retours",
+            "section_yields": "Valeurs générées",
+            "section_raises": "Exceptions",
+            "section_references": "Références",
+            "section_examples": "Exemples",
+            "section_usage": "Utilisation"
+          },
+          "page": {
+            "report_issue": "Signaler un problème sur cette page",
+            "aria_report": "Signaler un problème sur cette page (ouvre un ticket GitHub dans un nouvel onglet)",
+            "issue_title_prefix": "[Docs] ",
+            "issue_page": "Page : ",
+            "issue_source": "Fichier source : ",
+            "issue_location": "### Où se situe le problème ?",
+            "issue_location_hint": "Indiquez la section, la formule ou la ligne de code.",
+            "issue_description": "### Qu'est-ce qui ne va pas ?",
+            "issue_description_hint": "Expliquez ce qui est incorrect ou difficile à comprendre. Pour les problèmes de code, indiquez la sortie réelle et le résultat attendu.",
+            "api_index_description": "Trouvez l'API Python DSTZ par module. Consultez les signatures, les paramètres et les exemples exécutables pour la représentation des preuves, la combinaison, l'inférence et l'apprentissage profond évidentiel.",
+            "api_title": "{module} API · {task}",
+            "api_description": "{task}. Signatures Python, paramètres, valeurs de retour et exemples exécutables pour dstz.{module}.",
+            "guide_title": "{topic} · Utilisation en Python",
+            "guide_description": "{topic}. Trouvez les fonctions DSTZ, les exemples Python et la sortie attendue par tâche.",
+            "description_contents": "{topic}. Les sujets incluent {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Trouver les fonctions par tâche",
+          "dstz.clustering": "Regroupement évidentiel",
+          "dstz.core": "Représenter les preuves",
+          "dstz.core.atom": "Définir et comparer les éléments focaux",
+          "dstz.core.distribution": "Construire et mettre à jour les fonctions de masse",
+          "dstz.edl": "Entraîner des modèles de classification et de régression",
+          "dstz.element": "Construire des éléments focaux",
+          "dstz.element.adjacency": "Encoder et reconstruire des permutations avec des matrices d'adjacence",
+          "dstz.element.combination": "Générer des ensembles et des sous-ensembles",
+          "dstz.element.graph": "Construire et fusionner des graphes orientés",
+          "dstz.element.permutation": "Préserver l'ordre des candidats",
+          "dstz.enn": "Calculer les masses à partir des distances aux prototypes",
+          "dstz.evpiece": "Combiner les preuves et effectuer l'inférence",
+          "dstz.evpiece.brb": "Inférer des distributions de grades avec une base de règles de croyance",
+          "dstz.evpiece.continuous": "Représenter et combiner des preuves continues avec des intervalles",
+          "dstz.evpiece.decision": "Prendre des décisions à partir des preuves",
+          "dstz.evpiece.decomposition": "Traiter les sources en double",
+          "dstz.evpiece.dual": "Combiner des preuves d'ensembles, de permutations et de graphes",
+          "dstz.evpiece.eprm": "Utiliser des opérateurs de motifs pour fusionner des preuves et inférer des classements",
+          "dstz.evpiece.frame": "Convertir entre cadres",
+          "dstz.evpiece.fusion": "Comparer et gérer les conflits",
+          "dstz.evpiece.markov": "Prédire le pas de temps suivant",
+          "dstz.evpiece.network": "Inférer des distributions marginales à partir de relations multivariées",
+          "dstz.evpiece.rps": "Calculer le support et les classements pour les preuves de permutation",
+          "dstz.evpiece.sampling": "Générer ou échantillonner des preuves à partir d'observations",
+          "dstz.evpiece.single": "Remise (discounting) et conversion en probabilité",
+          "dstz.math": "Calcul numérique",
+          "dstz.math.backend": "Changer de backend de tableaux",
+          "dstz.math.func": "Calculer les bornes de croyance et de plausibilité",
+          "dstz.math.matrix": "Transformations matricielles et par lots",
+          "dstz.math.matrix.const": "Construire des matrices de transformation",
+          "dstz.math.matrix.dual": "Combiner et rétracter des preuves avec des matrices",
+          "dstz.math.matrix.func": "Trouver les atomes par indice",
+          "dstz.math.matrix.spectral": "Calculer et inverser les spectres de Fourier et de Walsh–Hadamard",
+          "dstz.math.matrix.transforms": "Traiter les vecteurs de masse par lots",
+          "dstz.math.stat": "Mesurer l'incertitude",
+          "dstz.math.stat.distribution": "Construire des distributions à entropie maximale",
+          "dstz.math.stat.moment": "Calculer l'entropie, le contenu informationnel et les moments",
+          "dstz.serialization": "Enregistrer et charger des preuves",
+          "dstz.visualization": "Tracer les distributions de preuves"
+        }
+      },
+      {
+        "locale": "es",
+        "name": "Español",
+        "site_name": "DSTZ · Teoría de la evidencia en Python",
+        "site_description": "Biblioteca Python de código abierto para la teoría de la evidencia. Aprenda la combinación de Dempster–Shafer, los conjuntos de permutaciones aleatorias, los conjuntos de grafos aleatorios y el aprendizaje profundo evidencial mediante tutoriales ejecutables y una referencia completa de la API.",
+        "strings": {
+          "nav": {
+            "home": "Inicio",
+            "tutorial": "Tutorial",
+            "guides": "Guía de usuario",
+            "functions": "Guías de funciones",
+            "api": "API",
+            "development": "Desarrollo",
+            "overview": "Descripción general"
+          },
+          "docs": {
+            "api_index": "Índice de la API",
+            "package": "Paquete {name}",
+            "subpackage": "Subpaquete",
+            "module": "Módulo",
+            "module_nav": "módulo",
+            "purpose": "Propósito",
+            "direct_members": "Miembro directo",
+            "kind": "Tipo",
+            "members": "Miembro",
+            "attributes": "Atributos",
+            "type_aliases": "Alias de tipo",
+            "classes": "Clases",
+            "functions": "Funciones",
+            "member_overview": "Resumen de miembros",
+            "direct_imports": "Miembros disponibles directamente en {module} ({count})",
+            "local_functions": "Funciones locales",
+            "local_functions_note": "Estas funciones solo están disponibles dentro de la función que las contiene. Los ejemplos las llaman a través de esa función.",
+            "internal": "Implementación interna",
+            "internal_note": "Estas funciones auxiliares se incluyen para leer el código fuente y depurar.",
+            "api_more": "Ver principio y parámetros",
+            "usage_link": "Ver uso",
+            "api_reference": "API",
+            "task_table": "Tarea",
+            "task_api": "API",
+            "usage_home": "Buscar funciones por tarea",
+            "usage_intro_1": "Busque la tarea que desea en la columna izquierda y ábrala para ver cómo preparar los datos, elegir opciones y leer el resultado. Si ya conoce el nombre de una función, siga el enlace a la API de la columna derecha.",
+            "usage_intro_2": "Cada ejemplo se ejecuta por sí solo. `>>>` y `...` son los indicadores de entrada de Python, y las líneas sin indicador son la salida esperada. Para ejecutar un ejemplo en un script, copie solo el código que sigue a los indicadores y conserve la sangría en las líneas de continuación.",
+            "usage_intro_3": "En la API, empiece por la firma y la tabla `Parámetros`. `obligatorio` marca los argumentos que debe pasar; los demás pueden omitirse y usan el valor de la columna `Predeterminado`. `Devuelve` describe cada elemento devuelto, `Excepciones` enumera las condiciones de error y `Referencias` señala el artículo o la fuente. Use «Ver uso» para volver al ejemplo.",
+            "section_args": "Argumentos",
+            "section_returns": "Valores devueltos",
+            "section_yields": "Valores generados",
+            "section_raises": "Excepciones",
+            "section_references": "Referencias",
+            "section_examples": "Ejemplos",
+            "section_usage": "Uso"
+          },
+          "page": {
+            "report_issue": "Informar de un problema en esta página",
+            "aria_report": "Informar de un problema en esta página (abre un issue de GitHub en una nueva pestaña)",
+            "issue_title_prefix": "[Documentación] ",
+            "issue_page": "Página: ",
+            "issue_source": "Archivo de origen: ",
+            "issue_location": "### ¿Dónde está el problema?",
+            "issue_location_hint": "Indique la sección, la fórmula o la línea de código.",
+            "issue_description": "### ¿Qué está mal?",
+            "issue_description_hint": "Explique qué es incorrecto o difícil de entender. En problemas de código, incluya la salida real y el resultado esperado.",
+            "api_index_description": "Explore la API de Python de DSTZ por módulo. Consulte firmas, parámetros y ejemplos ejecutables de representación de evidencia, combinación, inferencia y aprendizaje profundo evidencial.",
+            "api_title": "{module} API · {task}",
+            "api_description": "{task}. Firmas, parámetros, valores devueltos y ejemplos ejecutables de Python para dstz.{module}.",
+            "guide_title": "{topic} · Uso de Python",
+            "guide_description": "{topic}. Encuentre funciones de DSTZ, ejemplos de Python y salidas esperadas por tarea.",
+            "description_contents": "{topic}. Los temas incluyen {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Buscar funciones por tarea",
+          "dstz.clustering": "Agrupamiento evidencial",
+          "dstz.core": "Representar la evidencia",
+          "dstz.core.atom": "Definir y comparar elementos focales",
+          "dstz.core.distribution": "Construir y actualizar funciones de masa",
+          "dstz.edl": "Entrenar modelos de clasificación y regresión",
+          "dstz.element": "Construir elementos focales",
+          "dstz.element.adjacency": "Codificar y recuperar permutaciones con matrices de adyacencia",
+          "dstz.element.combination": "Generar conjuntos y subconjuntos",
+          "dstz.element.graph": "Construir y fusionar grafos dirigidos",
+          "dstz.element.permutation": "Conservar el orden de los candidatos",
+          "dstz.enn": "Calcular masas a partir de distancias a prototipos",
+          "dstz.evpiece": "Combinar evidencia y realizar inferencias",
+          "dstz.evpiece.brb": "Inferir distribuciones de grados con una base de reglas de creencia",
+          "dstz.evpiece.continuous": "Representar y combinar evidencia continua con intervalos",
+          "dstz.evpiece.decision": "Tomar decisiones a partir de la evidencia",
+          "dstz.evpiece.decomposition": "Manejar fuentes duplicadas",
+          "dstz.evpiece.dual": "Combinar evidencia de conjuntos, permutaciones y grafos",
+          "dstz.evpiece.eprm": "Usar operadores de patrones para fusionar evidencia e inferir ordenaciones",
+          "dstz.evpiece.frame": "Convertir entre marcos",
+          "dstz.evpiece.fusion": "Comparar y manejar el conflicto",
+          "dstz.evpiece.markov": "Predecir el siguiente paso temporal",
+          "dstz.evpiece.network": "Inferir distribuciones marginales a partir de relaciones multivariantes",
+          "dstz.evpiece.rps": "Calcular soporte y ordenaciones para evidencia de permutaciones",
+          "dstz.evpiece.sampling": "Generar o muestrear evidencia a partir de observaciones",
+          "dstz.evpiece.single": "Descuento y conversión a probabilidad",
+          "dstz.math": "Cálculo numérico",
+          "dstz.math.backend": "Cambiar el backend de matrices",
+          "dstz.math.func": "Calcular cotas de creencia y plausibilidad",
+          "dstz.math.matrix": "Transformaciones de matrices y por lotes",
+          "dstz.math.matrix.const": "Construir matrices de transformación",
+          "dstz.math.matrix.dual": "Combinar y retraer evidencia con matrices",
+          "dstz.math.matrix.func": "Encontrar átomos por índice",
+          "dstz.math.matrix.spectral": "Calcular e invertir espectros de Fourier y Walsh–Hadamard",
+          "dstz.math.matrix.transforms": "Procesar vectores de masa por lotes",
+          "dstz.math.stat": "Medir la incertidumbre",
+          "dstz.math.stat.distribution": "Construir distribuciones de máxima entropía",
+          "dstz.math.stat.moment": "Calcular entropía, contenido de información y momentos",
+          "dstz.serialization": "Guardar y cargar evidencia",
+          "dstz.visualization": "Graficar distribuciones de evidencia"
+        }
+      },
+      {
+        "locale": "de",
+        "name": "Deutsch",
+        "site_name": "DSTZ · Evidenztheorie in Python",
+        "site_description": "Open-Source-Python-Bibliothek für Evidenztheorie. Lernen Sie die Dempster–Shafer-Kombination, zufällige Permutationsmengen, zufällige Graphmengen und evidenzielles Deep Learning mit ausführbaren Tutorials und einer vollständigen API-Referenz.",
+        "strings": {
+          "nav": {
+            "home": "Startseite",
+            "tutorial": "Tutorial",
+            "guides": "Benutzerhandbuch",
+            "functions": "Funktionshandbuch",
+            "api": "API",
+            "development": "Entwicklung",
+            "overview": "Übersicht"
+          },
+          "docs": {
+            "api_index": "API-Index",
+            "package": "{name}-Paket",
+            "subpackage": "Unterpaket",
+            "module": "Modul",
+            "module_nav": "Modul",
+            "purpose": "Zweck",
+            "direct_members": "Direktes Mitglied",
+            "kind": "Typ",
+            "members": "Mitglied",
+            "attributes": "Attribute",
+            "type_aliases": "Typaliase",
+            "classes": "Klassen",
+            "functions": "Funktionen",
+            "member_overview": "Mitgliederübersicht",
+            "direct_imports": "Mitglieder, die direkt aus {module} importiert werden können ({count})",
+            "local_functions": "Lokale Funktionen",
+            "local_functions_note": "Diese Funktionen sind nur innerhalb der umgebenden Funktion verfügbar. Die Beispiele rufen sie über diese Funktion auf.",
+            "internal": "Interne Implementierung",
+            "internal_note": "Diese Hilfsfunktionen dienen zum Lesen des Quellcodes und zum Debuggen.",
+            "api_more": "Prinzip und Parameter ansehen",
+            "usage_link": "Verwendung ansehen",
+            "api_reference": "API",
+            "task_table": "Aufgabe",
+            "task_api": "API",
+            "usage_home": "Funktionen nach Aufgabe finden",
+            "usage_intro_1": "Suchen Sie die gewünschte Aufgabe in der linken Spalte und öffnen Sie sie, um zu sehen, wie Daten vorbereitet, Optionen gewählt und Ergebnisse gelesen werden. Wenn Sie bereits einen Funktionsnamen kennen, folgen Sie dem API-Link in der rechten Spalte.",
+            "usage_intro_2": "Jedes Beispiel läuft eigenständig. `>>>` und `...` sind Python-Eingabeaufforderungen, Zeilen ohne Aufforderung sind erwartete Ausgaben. Um ein Beispiel in einem Skript auszuführen, kopieren Sie nur den Code nach den Aufforderungen und behalten die Einrückung in Fortsetzungszeilen bei.",
+            "usage_intro_3": "Beginnen Sie in der API mit der Signatur und der Tabelle `Parameter`. `erforderlich` markiert Argumente, die Sie übergeben müssen; die anderen können weggelassen werden und verwenden dann den Wert in der Spalte `Standard`. `Rückgabe` beschreibt jeden Rückgabewert, `Löst aus` listet Fehlerbedingungen auf und `Referenzen` verweist auf das Paper oder die Quelle. Mit „Verwendung ansehen“ kehren Sie zum Beispiel zurück.",
+            "section_args": "Argumente",
+            "section_returns": "Rückgabe",
+            "section_yields": "Erzeugt",
+            "section_raises": "Löst aus",
+            "section_references": "Referenzen",
+            "section_examples": "Beispiele",
+            "section_usage": "Verwendung"
+          },
+          "page": {
+            "report_issue": "Problem auf dieser Seite melden",
+            "aria_report": "Problem auf dieser Seite melden (öffnet ein GitHub-Issue in einem neuen Tab)",
+            "issue_title_prefix": "[Docs] ",
+            "issue_page": "Seite: ",
+            "issue_source": "Quelldatei: ",
+            "issue_location": "### Wo liegt das Problem?",
+            "issue_location_hint": "Nennen Sie den Abschnitt, die Formel oder die Codezeile.",
+            "issue_description": "### Was ist falsch?",
+            "issue_description_hint": "Erklären Sie, was falsch oder schwer verständlich ist. Bei Codeproblemen geben Sie die tatsächliche Ausgabe und das erwartete Ergebnis an.",
+            "api_index_description": "Finden Sie die DSTZ-Python-API nach Modul. Prüfen Sie Signaturen, Parameter und ausführbare Beispiele für Evidenzrepräsentation, Kombination, Inferenz und evidenzielles Deep Learning.",
+            "api_title": "{module} API · {task}",
+            "api_description": "{task}. Python-Signaturen, Parameter, Rückgabewerte und ausführbare Beispiele für dstz.{module}.",
+            "guide_title": "{topic} · Python-Verwendung",
+            "guide_description": "{topic}. Finden Sie DSTZ-Funktionen, Python-Beispiele und erwartete Ausgaben nach Aufgabe.",
+            "description_contents": "{topic}. Themen umfassen {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Funktionen nach Aufgabe finden",
+          "dstz.clustering": "Evidenzielles Clustering",
+          "dstz.core": "Evidenz darstellen",
+          "dstz.core.atom": "Fokalelemente definieren und vergleichen",
+          "dstz.core.distribution": "Massenfunktionen erstellen und aktualisieren",
+          "dstz.edl": "Klassifikations- und Regressionsmodelle trainieren",
+          "dstz.element": "Fokalelemente konstruieren",
+          "dstz.element.adjacency": "Permutationen mit Adjazenzmatrizen kodieren und wiederherstellen",
+          "dstz.element.combination": "Mengen und Teilmengen erzeugen",
+          "dstz.element.graph": "Gerichtete Graphen erstellen und zusammenführen",
+          "dstz.element.permutation": "Kandidatenreihenfolge bewahren",
+          "dstz.enn": "Massen aus Prototypabständen berechnen",
+          "dstz.evpiece": "Evidenz kombinieren und Inferenz durchführen",
+          "dstz.evpiece.brb": "Gradverteilungen mit einer Glaubensregelbasis inferieren",
+          "dstz.evpiece.continuous": "Kontinuierliche Evidenz mit Intervallen darstellen und kombinieren",
+          "dstz.evpiece.decision": "Entscheidungen aus Evidenz treffen",
+          "dstz.evpiece.decomposition": "Doppelte Quellen behandeln",
+          "dstz.evpiece.dual": "Mengen-, Permutations- und Graphenevidenz kombinieren",
+          "dstz.evpiece.eprm": "Musteroperatoren zur Evidenzfusion und Rangfolgeinferenz verwenden",
+          "dstz.evpiece.frame": "Zwischen Rahmen wechseln",
+          "dstz.evpiece.fusion": "Konflikt vergleichen und behandeln",
+          "dstz.evpiece.markov": "Den nächsten Zeitschritt vorhersagen",
+          "dstz.evpiece.network": "Marginalverteilungen aus multivariaten Beziehungen inferieren",
+          "dstz.evpiece.rps": "Unterstützung und Rangfolge für Permutationsevidenz berechnen",
+          "dstz.evpiece.sampling": "Evidenz aus Beobachtungen erzeugen oder abtasten",
+          "dstz.evpiece.single": "Diskontierung und Wahrscheinlichkeitsumwandlung",
+          "dstz.math": "Numerische Berechnung",
+          "dstz.math.backend": "Array-Backends wechseln",
+          "dstz.math.func": "Glaubens- und Plausibilitätsgrenzen berechnen",
+          "dstz.math.matrix": "Matrix- und Stapeltransformationen",
+          "dstz.math.matrix.const": "Transformationsmatrizen konstruieren",
+          "dstz.math.matrix.dual": "Evidenz mit Matrizen kombinieren und zurückziehen",
+          "dstz.math.matrix.func": "Atome nach Index finden",
+          "dstz.math.matrix.spectral": "Fourier- und Walsh–Hadamard-Spektren berechnen und invertieren",
+          "dstz.math.matrix.transforms": "Massenvektoren in Stapeln verarbeiten",
+          "dstz.math.stat": "Unsicherheit messen",
+          "dstz.math.stat.distribution": "Maximum-Entropie-Verteilungen konstruieren",
+          "dstz.math.stat.moment": "Entropie, Informationsgehalt und Momente berechnen",
+          "dstz.serialization": "Evidenz speichern und laden",
+          "dstz.visualization": "Evidenzverteilungen darstellen"
+        }
+      },
+      {
+        "locale": "pt",
+        "name": "Português",
+        "site_name": "DSTZ · Teoria da Evidência em Python",
+        "site_description": "Biblioteca Python de código aberto para teoria da evidência. Aprenda a combinação de Dempster–Shafer, conjuntos de permutações aleatórias, conjuntos de grafos aleatórios e aprendizagem profunda evidencial através de tutoriais executáveis e de uma referência completa da API.",
+        "strings": {
+          "nav": {
+            "home": "Início",
+            "tutorial": "Tutorial",
+            "guides": "Guia do utilizador",
+            "functions": "Guias de funções",
+            "api": "API",
+            "development": "Desenvolvimento",
+            "overview": "Visão geral"
+          },
+          "docs": {
+            "api_index": "Índice da API",
+            "package": "Pacote {name}",
+            "subpackage": "Subpacote",
+            "module": "Módulo",
+            "module_nav": "módulo",
+            "purpose": "Finalidade",
+            "direct_members": "Membro direto",
+            "kind": "Tipo",
+            "members": "Membro",
+            "attributes": "Atributos",
+            "type_aliases": "Aliases de tipo",
+            "classes": "Classes",
+            "functions": "Funções",
+            "member_overview": "Visão geral dos membros",
+            "direct_imports": "Membros disponíveis diretamente em {module} ({count})",
+            "local_functions": "Funções locais",
+            "local_functions_note": "Estas funções estão disponíveis apenas dentro da função que as contém. Os exemplos chamam-nas através dessa função.",
+            "internal": "Implementação interna",
+            "internal_note": "Estas funções auxiliares são disponibilizadas para leitura do código-fonte e depuração.",
+            "api_more": "Ver princípio e parâmetros",
+            "usage_link": "Ver utilização",
+            "api_reference": "API",
+            "task_table": "Tarefa",
+            "task_api": "API",
+            "usage_home": "Encontrar funções por tarefa",
+            "usage_intro_1": "Encontre a tarefa pretendida na coluna da esquerda e abra-a para ver como preparar os dados, escolher opções e interpretar o resultado. Se já conhece o nome de uma função, siga a ligação da API na coluna da direita.",
+            "usage_intro_2": "Cada exemplo é executado de forma independente. `>>>` e `...` são os pedidos de entrada do Python, e as linhas sem pedido são a saída esperada. Para executar um exemplo num script, copie apenas o código a seguir aos pedidos e mantenha a indentação nas linhas de continuação.",
+            "usage_intro_3": "Na API, comece pela assinatura e pela tabela `Parameters`. `required` assinala os argumentos obrigatórios; os restantes podem ser omitidos e assumem então o valor da coluna `Default`. `Returns` descreve cada item devolvido, `Raises` enumera as condições de erro e `References` indica o artigo ou a fonte. Use «Ver utilização» para voltar ao exemplo.",
+            "section_args": "Argumentos",
+            "section_returns": "Retornos",
+            "section_yields": "Produz",
+            "section_raises": "Exceções",
+            "section_references": "Referências",
+            "section_examples": "Exemplos",
+            "section_usage": "Utilização"
+          },
+          "page": {
+            "report_issue": "Reportar um problema nesta página",
+            "aria_report": "Reportar um problema nesta página (abre um issue do GitHub num novo separador)",
+            "issue_title_prefix": "[Documentação] ",
+            "issue_page": "Página: ",
+            "issue_source": "Ficheiro de origem: ",
+            "issue_location": "### Onde está o problema?",
+            "issue_location_hint": "Indique a secção, a fórmula ou a linha de código.",
+            "issue_description": "### O que está errado?",
+            "issue_description_hint": "Explique o que está incorreto ou difícil de compreender. Para problemas de código, inclua a saída real e o resultado esperado.",
+            "api_index_description": "Encontre a API Python do DSTZ por módulo. Consulte assinaturas, parâmetros e exemplos executáveis de representação de evidência, combinação, inferência e aprendizagem profunda evidencial.",
+            "api_title": "API de {module} · {task}",
+            "api_description": "{task}. Assinaturas Python, parâmetros, valores de retorno e exemplos executáveis para dstz.{module}.",
+            "guide_title": "{topic} · Utilização em Python",
+            "guide_description": "{topic}. Encontre funções do DSTZ, exemplos em Python e saídas esperadas por tarefa.",
+            "description_contents": "{topic}. Os tópicos incluem {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Encontrar funções por tarefa",
+          "dstz.clustering": "Agrupamento evidencial",
+          "dstz.core": "Representar evidência",
+          "dstz.core.atom": "Definir e comparar elementos focais",
+          "dstz.core.distribution": "Construir e atualizar funções de massa",
+          "dstz.edl": "Treinar modelos de classificação e regressão",
+          "dstz.element": "Construir elementos focais",
+          "dstz.element.adjacency": "Codificar e recuperar permutações com matrizes de adjacência",
+          "dstz.element.combination": "Gerar conjuntos e subconjuntos",
+          "dstz.element.graph": "Construir e fundir grafos dirigidos",
+          "dstz.element.permutation": "Preservar a ordem dos candidatos",
+          "dstz.enn": "Calcular massas a partir de distâncias a protótipos",
+          "dstz.evpiece": "Combinar evidência e realizar inferência",
+          "dstz.evpiece.brb": "Inferir distribuições de graus com uma base de regras de crença",
+          "dstz.evpiece.continuous": "Representar e combinar evidência contínua com intervalos",
+          "dstz.evpiece.decision": "Tomar decisões a partir da evidência",
+          "dstz.evpiece.decomposition": "Tratar fontes duplicadas",
+          "dstz.evpiece.dual": "Combinar evidência de conjuntos, permutações e grafos",
+          "dstz.evpiece.eprm": "Usar operadores de padrões para fundir evidência e inferir classificações",
+          "dstz.evpiece.frame": "Converter entre quadros",
+          "dstz.evpiece.fusion": "Comparar e tratar conflitos",
+          "dstz.evpiece.markov": "Prever o passo temporal seguinte",
+          "dstz.evpiece.network": "Inferir distribuições marginais a partir de relações multivariadas",
+          "dstz.evpiece.rps": "Calcular suporte e classificações para evidência de permutações",
+          "dstz.evpiece.sampling": "Gerar ou amostrar evidência a partir de observações",
+          "dstz.evpiece.single": "Desconto e conversão em probabilidade",
+          "dstz.math": "Cálculo numérico",
+          "dstz.math.backend": "Alternar entre backends de arrays",
+          "dstz.math.func": "Calcular limites de crença e plausibilidade",
+          "dstz.math.matrix": "Transformações matriciais e por lotes",
+          "dstz.math.matrix.const": "Construir matrizes de transformação",
+          "dstz.math.matrix.dual": "Combinar e retrair evidência com matrizes",
+          "dstz.math.matrix.func": "Encontrar átomos por índice",
+          "dstz.math.matrix.spectral": "Calcular e inverter espetros de Fourier e Walsh–Hadamard",
+          "dstz.math.matrix.transforms": "Processar vetores de massa por lotes",
+          "dstz.math.stat": "Medir incerteza",
+          "dstz.math.stat.distribution": "Construir distribuições de entropia máxima",
+          "dstz.math.stat.moment": "Calcular entropia, conteúdo de informação e momentos",
+          "dstz.serialization": "Guardar e carregar evidência",
+          "dstz.visualization": "Representar distribuições de evidência"
+        }
+      },
+      {
+        "locale": "ru",
+        "name": "Русский",
+        "site_name": "DSTZ · Теория свидетельств на Python",
+        "site_description": "Открытая библиотека Python для теории свидетельств. Изучите правило комбинирования Демпстера–Шефера, случайные перестановочные множества, случайные графовые множества и эвиденциальное глубокое обучение на исполняемых учебных примерах и в полном справочнике API.",
+        "strings": {
+          "nav": {
+            "home": "Главная",
+            "tutorial": "Учебник",
+            "guides": "Руководство пользователя",
+            "functions": "Справочник по функциям",
+            "api": "API",
+            "development": "Разработка",
+            "overview": "Обзор"
+          },
+          "docs": {
+            "api_index": "Указатель API",
+            "package": "Пакет {name}",
+            "subpackage": "Подпакет",
+            "module": "Модуль",
+            "module_nav": "модуль",
+            "purpose": "Назначение",
+            "direct_members": "Прямой член",
+            "kind": "Тип",
+            "members": "Член",
+            "attributes": "Атрибуты",
+            "type_aliases": "Псевдонимы типов",
+            "classes": "Классы",
+            "functions": "Функции",
+            "member_overview": "Обзор членов",
+            "direct_imports": "Члены, доступные напрямую из {module} ({count})",
+            "local_functions": "Локальные функции",
+            "local_functions_note": "Эти функции доступны только внутри охватывающей функции. В примерах они вызываются через неё.",
+            "internal": "Внутренняя реализация",
+            "internal_note": "Эти вспомогательные функции предназначены для чтения исходного кода и отладки.",
+            "api_more": "Принцип и параметры",
+            "usage_link": "Смотреть пример использования",
+            "api_reference": "API",
+            "task_table": "Задача",
+            "task_api": "API",
+            "usage_home": "Поиск функций по задаче",
+            "usage_intro_1": "Найдите нужную задачу в левом столбце и откройте её, чтобы узнать, как подготовить данные, выбрать параметры и прочитать результат. Если имя функции уже известно, перейдите по ссылке API в правом столбце.",
+            "usage_intro_2": "Каждый пример выполняется отдельно. `>>>` и `...` — приглашения ввода Python, а строки без приглашения — ожидаемый вывод. Чтобы запустить пример в скрипте, скопируйте только код после приглашений и сохраните отступы в строках продолжения.",
+            "usage_intro_3": "В API начните с сигнатуры и таблицы параметров `Parameters`. `required` отмечает аргументы, которые нужно передать; остальные можно опустить, и тогда используется значение из столбца `Default`. `Returns` описывает каждый возвращаемый элемент, `Raises` перечисляет условия ошибок, а `References` указывает на исходную статью или источник. Ссылка «Смотреть пример использования» вернёт к примеру.",
+            "section_args": "Аргументы",
+            "section_returns": "Возвращает",
+            "section_yields": "Генерирует",
+            "section_raises": "Исключения",
+            "section_references": "Ссылки",
+            "section_examples": "Примеры",
+            "section_usage": "Использование"
+          },
+          "page": {
+            "report_issue": "Сообщить об ошибке на этой странице",
+            "aria_report": "Сообщить об ошибке на этой странице (откроет задачу на GitHub в новой вкладке)",
+            "issue_title_prefix": "[Документация] ",
+            "issue_page": "Страница: ",
+            "issue_source": "Исходный файл: ",
+            "issue_location": "### Где находится проблема?",
+            "issue_location_hint": "Укажите раздел, формулу или строку кода.",
+            "issue_description": "### Что не так?",
+            "issue_description_hint": "Объясните, что неверно или непонятно. Для проблем в коде приведите фактический и ожидаемый вывод.",
+            "api_index_description": "Найдите API DSTZ для Python по модулям. Проверьте сигнатуры, параметры и исполняемые примеры для представления свидетельств, комбинирования, вывода и эвиденциального глубокого обучения.",
+            "api_title": "{module} API · {task}",
+            "api_description": "{task}. Сигнатуры Python, параметры, возвращаемые значения и исполняемые примеры для dstz.{module}.",
+            "guide_title": "{topic} · Использование в Python",
+            "guide_description": "{topic}. Найдите функции DSTZ, примеры на Python и ожидаемый вывод по задаче.",
+            "description_contents": "{topic}. Темы: {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Поиск функций по задаче",
+          "dstz.clustering": "Эвиденциальная кластеризация",
+          "dstz.core": "Представление свидетельств",
+          "dstz.core.atom": "Определение и сравнение фокальных элементов",
+          "dstz.core.distribution": "Построение и обновление функций масс",
+          "dstz.edl": "Обучение моделей классификации и регрессии",
+          "dstz.element": "Построение фокальных элементов",
+          "dstz.element.adjacency": "Кодирование и восстановление перестановок матрицами смежности",
+          "dstz.element.combination": "Генерация множеств и подмножеств",
+          "dstz.element.graph": "Построение и объединение ориентированных графов",
+          "dstz.element.permutation": "Сохранение порядка кандидатов",
+          "dstz.enn": "Вычисление масс по расстояниям до прототипов",
+          "dstz.evpiece": "Комбинирование свидетельств и вывод",
+          "dstz.evpiece.brb": "Вывод распределений по градациям с помощью базы правил доверия",
+          "dstz.evpiece.continuous": "Представление и комбинирование непрерывных свидетельств интервалами",
+          "dstz.evpiece.decision": "Принятие решений на основе свидетельств",
+          "dstz.evpiece.decomposition": "Обработка дублирующихся источников",
+          "dstz.evpiece.dual": "Комбинирование свидетельств на множествах, перестановках и графах",
+          "dstz.evpiece.eprm": "Слияние свидетельств и ранжирование кандидатов операторами шаблонов",
+          "dstz.evpiece.frame": "Преобразование между рамками различения",
+          "dstz.evpiece.fusion": "Сравнение источников и обработка конфликтов",
+          "dstz.evpiece.markov": "Прогнозирование следующего шага времени",
+          "dstz.evpiece.network": "Вывод маргинальных распределений из многомерных зависимостей",
+          "dstz.evpiece.rps": "Вычисление поддержки и рейтингов для перестановочных свидетельств",
+          "dstz.evpiece.sampling": "Генерация свидетельств и выборка из наблюдений",
+          "dstz.evpiece.single": "Дисконтирование и преобразование в вероятности",
+          "dstz.math": "Численные вычисления",
+          "dstz.math.backend": "Переключение бэкендов массивов",
+          "dstz.math.func": "Вычисление границ доверия и правдоподобия",
+          "dstz.math.matrix": "Матричные и пакетные преобразования",
+          "dstz.math.matrix.const": "Построение матриц преобразований",
+          "dstz.math.matrix.dual": "Комбинирование и обратное извлечение свидетельств с помощью матриц",
+          "dstz.math.matrix.func": "Поиск атомов по индексу",
+          "dstz.math.matrix.spectral": "Вычисление и обращение спектров Фурье и Уолша–Адамара",
+          "dstz.math.matrix.transforms": "Пакетная обработка векторов масс",
+          "dstz.math.stat": "Измерение неопределённости",
+          "dstz.math.stat.distribution": "Построение распределений максимальной энтропии",
+          "dstz.math.stat.moment": "Вычисление энтропии, информационного содержания и моментов",
+          "dstz.serialization": "Сохранение и загрузка свидетельств",
+          "dstz.visualization": "Построение графиков распределений свидетельств"
+        }
+      },
+      {
+        "locale": "it",
+        "name": "Italiano",
+        "site_name": "DSTZ · Teoria dell'evidenza in Python",
+        "site_description": "Libreria Python open source per la teoria dell'evidenza. Impara la combinazione di Dempster–Shafer, gli insiemi a permutazione casuale, gli insiemi a grafo casuale e l'apprendimento profondo evidenziale attraverso tutorial eseguibili e una completa documentazione API.",
+        "strings": {
+          "nav": {
+            "home": "Inizio",
+            "tutorial": "Tutorial",
+            "guides": "Guida utente",
+            "functions": "Guide alle funzioni",
+            "api": "API",
+            "development": "Sviluppo",
+            "overview": "Panoramica"
+          },
+          "docs": {
+            "api_index": "Indice API",
+            "package": "Pacchetto {name}",
+            "subpackage": "Sottopacchetto",
+            "module": "Modulo",
+            "module_nav": "modulo",
+            "purpose": "Scopo",
+            "direct_members": "Membro diretto",
+            "kind": "Tipo",
+            "members": "Membro",
+            "attributes": "Attributi",
+            "type_aliases": "Alias di tipo",
+            "classes": "Classi",
+            "functions": "Funzioni",
+            "member_overview": "Panoramica dei membri",
+            "direct_imports": "Membri disponibili direttamente da {module} ({count})",
+            "local_functions": "Funzioni locali",
+            "local_functions_note": "Queste funzioni sono disponibili solo all'interno della funzione che le racchiude. Gli esempi le chiamano attraverso quella funzione.",
+            "internal": "Implementazione interna",
+            "internal_note": "Queste funzioni di supporto sono fornite per leggere il codice sorgente e per il debug.",
+            "api_more": "Vedi principio e parametri",
+            "usage_link": "Vedi utilizzo",
+            "api_reference": "API",
+            "task_table": "Attività",
+            "task_api": "API",
+            "usage_home": "Trova funzioni per attività",
+            "usage_intro_1": "Trova l'attività che desideri nella colonna di sinistra, poi aprila per vedere come preparare i dati, scegliere le opzioni e leggere il risultato. Se conosci già il nome di una funzione, segui il collegamento API nella colonna di destra.",
+            "usage_intro_2": "Ogni esempio è eseguibile da solo. `>>>` e `...` sono i prompt di input di Python, e le righe senza prompt sono l'output atteso. Per eseguire un esempio in uno script, copia solo il codice dopo i prompt e mantieni l'indentazione nelle righe di continuazione.",
+            "usage_intro_3": "Nell'API, inizia dalla firma e dalla tabella `Parameters`. `required` indica gli argomenti da passare obbligatoriamente; gli altri possono essere omessi e usano il valore nella colonna `Default`. `Returns` descrive ogni elemento restituito, `Raises` elenca le condizioni di errore e `References` rimanda al paper o alla fonte. Usa «Vedi utilizzo» per tornare all'esempio.",
+            "section_args": "Argomenti",
+            "section_returns": "Restituisce",
+            "section_yields": "Genera",
+            "section_raises": "Solleva",
+            "section_references": "Riferimenti",
+            "section_examples": "Esempi",
+            "section_usage": "Utilizzo"
+          },
+          "page": {
+            "report_issue": "Segnala un problema su questa pagina",
+            "aria_report": "Segnala un problema su questa pagina (apre una issue GitHub in una nuova scheda)",
+            "issue_title_prefix": "[Documenti] ",
+            "issue_page": "Pagina: ",
+            "issue_source": "File sorgente: ",
+            "issue_location": "### Dov'è il problema?",
+            "issue_location_hint": "Indica la sezione, la formula o la riga di codice.",
+            "issue_description": "### Cosa non va?",
+            "issue_description_hint": "Spiega cosa è errato o difficile da capire. Per problemi di codice, includi l'output effettivo e il risultato atteso.",
+            "api_index_description": "Trova l'API Python di DSTZ per modulo. Controlla firme, parametri ed esempi eseguibili per rappresentazione, combinazione e inferenza evidenziale, e apprendimento profondo evidenziale.",
+            "api_title": "{module} API · {task}",
+            "api_description": "{task}. Firme Python, parametri, valori restituiti ed esempi eseguibili per dstz.{module}.",
+            "guide_title": "{topic} · Utilizzo in Python",
+            "guide_description": "{topic}. Trova funzioni DSTZ, esempi Python e output attesi per attività.",
+            "description_contents": "{topic}. Gli argomenti includono {sections}."
+          }
+        },
+        "usage_titles": {
+          "dstz": "Trova funzioni per attività",
+          "dstz.clustering": "Clustering evidenziale",
+          "dstz.core": "Rappresenta l'evidenza",
+          "dstz.core.atom": "Definisci e confronta elementi focali",
+          "dstz.core.distribution": "Costruisci e aggiorna funzioni di massa",
+          "dstz.edl": "Addestra modelli di classificazione e regressione",
+          "dstz.element": "Costruisci elementi focali",
+          "dstz.element.adjacency": "Codifica e recupera permutazioni con matrici di adiacenza",
+          "dstz.element.combination": "Genera insiemi e sottoinsiemi",
+          "dstz.element.graph": "Costruisci e fondi grafi diretti",
+          "dstz.element.permutation": "Conserva l'ordine dei candidati",
+          "dstz.enn": "Calcola masse dalle distanze dai prototipi",
+          "dstz.evpiece": "Combina evidenza ed esegui inferenza",
+          "dstz.evpiece.brb": "Inferisci distribuzioni di gradi con una base di regole di credenza",
+          "dstz.evpiece.continuous": "Rappresenta e combina evidenza continua con intervalli",
+          "dstz.evpiece.decision": "Prendi decisioni dall'evidenza",
+          "dstz.evpiece.decomposition": "Gestisci sorgenti duplicate",
+          "dstz.evpiece.dual": "Combina evidenza di insiemi, permutazioni e grafi",
+          "dstz.evpiece.eprm": "Usa operatori di pattern per fondere evidenza e inferire classifiche",
+          "dstz.evpiece.frame": "Converti tra frame",
+          "dstz.evpiece.fusion": "Confronta e gestisci il conflitto",
+          "dstz.evpiece.markov": "Predici il passo temporale successivo",
+          "dstz.evpiece.network": "Inferisci distribuzioni marginali da relazioni multivariate",
+          "dstz.evpiece.rps": "Calcola supporto e classifiche per evidenza a permutazioni",
+          "dstz.evpiece.sampling": "Genera o campiona evidenza da osservazioni",
+          "dstz.evpiece.single": "Sconto e conversione in probabilità",
+          "dstz.math": "Calcolo numerico",
+          "dstz.math.backend": "Cambia backend di array",
+          "dstz.math.func": "Calcola limiti di credenza e plausibilità",
+          "dstz.math.matrix": "Trasformazioni di matrici e batch",
+          "dstz.math.matrix.const": "Costruisci matrici di trasformazione",
+          "dstz.math.matrix.dual": "Combina e ritrai evidenza con matrici",
+          "dstz.math.matrix.func": "Trova atomi per indice",
+          "dstz.math.matrix.spectral": "Calcola e inverti spettri di Fourier e Walsh–Hadamard",
+          "dstz.math.matrix.transforms": "Elabora vettori di massa in batch",
+          "dstz.math.stat": "Misura l'incertezza",
+          "dstz.math.stat.distribution": "Costruisci distribuzioni a massima entropia",
+          "dstz.math.stat.moment": "Calcola entropia, contenuto informativo e momenti",
+          "dstz.serialization": "Salva e carica evidenza",
+          "dstz.visualization": "Traccia distribuzioni di evidenza"
+        }
       }
     ]
   },
   "development_navigation": [
-    {"开发环境与工作流程": "development/index.md"},
-    {"复核论文生成的补丁": "development/paper.md"},
-    {"架构与扩展": "development/architecture.md"},
-    {"算法验证与复现": "development/validation.md"},
-    {"维护文档与发布": "development/documentation.md"}
+    {
+      "开发环境与工作流程": "development/index.md"
+    },
+    {
+      "复核论文生成的补丁": "development/paper.md"
+    },
+    {
+      "架构与扩展": "development/architecture.md"
+    },
+    {
+      "算法验证与复现": "development/validation.md"
+    },
+    {
+      "维护文档与发布": "development/documentation.md"
+    }
   ],
   "repo_url": "https://github.com/ztxtech/dstz",
   "repo_name": "ztxtech/dstz",
@@ -528,7 +1290,11 @@
         ]
       }
     },
-    {"pymdownx.arithmatex": {"generic": true}}
+    {
+      "pymdownx.arithmatex": {
+        "generic": true
+      }
+    }
   ],
   "extra_css": [
     "stylesheets/sidebar.css",

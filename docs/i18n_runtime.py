@@ -82,7 +82,10 @@ def on_files(files, config):
     if i18n is None:
         return files
     locale = str(getattr(i18n, "current_language", DEFAULT_LOCALE))
-    if locale == DEFAULT_LOCALE:
+    default_locale = str(
+        getattr(i18n, "default_language", DEFAULT_LOCALE) or DEFAULT_LOCALE
+    )
+    if locale == default_locale:
         return files
     docs_dir = Path(config["docs_dir"])
     locales = set(i18n.build_languages)
@@ -123,13 +126,19 @@ def _site_base(site_url: str) -> str:
     return base
 
 
-def _remember_not_found(site_dir: Path, locales: list[str], site_url: str) -> None:
+def _remember_not_found(
+    site_dir: Path,
+    locales: list[str],
+    site_url: str,
+    default_locale: str = DEFAULT_LOCALE,
+) -> None:
     """保存各语言构建刚生成的 404 页面。
 
     Args:
         site_dir: 构建输出根目录。
         locales: 站点配置中的语言代码。
         site_url: 站点完整地址，用于修正 404 页上的语言首页链接。
+        default_locale: 默认语言代码，决定首页链接是否带语言前缀。
 
     Returns:
         None: 默认语言页面存入临时缓存，其他语言页面写入各自目录。
@@ -145,12 +154,16 @@ def _remember_not_found(site_dir: Path, locales: list[str], site_url: str) -> No
     match = re.search(r'<html\b[^>]*\blang="([^"]+)"', text)
     if match is None:
         return
-    locale = match.group(1).split("-", 1)[0].lower()
-    if locale not in locales:
+    tag = match.group(1)
+    locale = next(
+        (item for item in locales if item.casefold() == tag.casefold()),
+        None,
+    )
+    if locale is None:
         return
     base = _site_base(site_url)
     for language in locales:
-        home = base + ("" if language == DEFAULT_LOCALE else f"{language}/")
+        home = base + ("" if language == default_locale else f"{language}/")
         pattern = re.compile(rf"<[^>]+\bhreflang=\"{re.escape(language)}\"[^>]*>")
         text = pattern.sub(
             lambda item, href=home: re.sub(
@@ -158,7 +171,7 @@ def _remember_not_found(site_dir: Path, locales: list[str], site_url: str) -> No
             ),
             text,
         )
-    if locale == DEFAULT_LOCALE:
+    if locale == default_locale:
         (site_dir / NOT_FOUND_CACHE).write_text(text, encoding="utf-8")
         return
     destination = site_dir / locale / "404.html"
@@ -183,10 +196,14 @@ def on_pre_build(config) -> None:
     i18n = config.plugins.get("i18n")
     if i18n is None:
         return
+    default_locale = str(
+        getattr(i18n, "default_language", DEFAULT_LOCALE) or DEFAULT_LOCALE
+    )
     _remember_not_found(
         Path(config["site_dir"]),
         list(i18n.build_languages),
         str(config.get("site_url") or "/"),
+        default_locale,
     )
 
 
@@ -248,10 +265,13 @@ def on_post_build(config, **kwargs) -> None:
         return
     site_dir = Path(config["site_dir"])
     locales = list(i18n.build_languages)
+    default_locale = str(
+        getattr(i18n, "default_language", DEFAULT_LOCALE) or DEFAULT_LOCALE
+    )
     index_path = site_dir / "search" / "search_index.json"
     if index_path.is_file():
         data = json.loads(index_path.read_text(encoding="utf-8"))
-        localized = [locale for locale in locales if locale != DEFAULT_LOCALE]
+        localized = [locale for locale in locales if locale != default_locale]
         groups = {locale: [] for locale in localized}
         default_docs = []
         for doc in data.get("docs", []):
@@ -274,7 +294,7 @@ def on_post_build(config, **kwargs) -> None:
                     ),
                     encoding="utf-8",
                 )
-            default_config = {**data["config"], "lang": [DEFAULT_LOCALE]}
+            default_config = {**data["config"], "lang": [default_locale]}
             index_path.write_text(
                 json.dumps(
                     {"config": default_config, "docs": default_docs},
@@ -283,9 +303,14 @@ def on_post_build(config, **kwargs) -> None:
                 ),
                 encoding="utf-8",
             )
-    _remember_not_found(site_dir, locales, str(config.get("site_url") or "/"))
+    _remember_not_found(
+        site_dir,
+        locales,
+        str(config.get("site_url") or "/"),
+        default_locale,
+    )
     cache = site_dir / NOT_FOUND_CACHE
-    localized = [locale for locale in locales if locale != DEFAULT_LOCALE]
+    localized = [locale for locale in locales if locale != default_locale]
     if cache.is_file() and all((site_dir / locale / "404.html").is_file() for locale in localized):
         page = cache.read_text(encoding="utf-8")
         (site_dir / "404.html").write_text(

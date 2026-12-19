@@ -88,7 +88,8 @@
     (function () {
       "use strict";
       var localized = {{ config.extra.site_strings.keys() | reject("equalto", "zh") | list | tojson }};
-      var locale = (document.documentElement.lang || "zh").split("-")[0];
+      var lang = document.documentElement.lang || "zh";
+      var locale = localized.indexOf(lang) !== -1 ? lang : lang.split("-")[0];
       if (localized.indexOf(locale) === -1) return;
       var siteBase = new URL(
         {{ (config.site_url or "/") | tojson }},
