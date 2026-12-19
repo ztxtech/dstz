@@ -1,0 +1,196 @@
+10.1002/int.10074:
+  note: Zusammenfassung des gewichteten Mittels in §V, S. 15–16; das Originalpaper gibt diese Regel in einem Beispiel mit gleichen Gewichten an.
+10.1007/978-3-030-63153-6_7:
+  note: 'Die im Haupttext verwendete Zeta-Transformation zur Begründung einer geometrischen Darstellung von Glaubensfunktionen: Der Massenvektor wird unter einer linearen Abbildung zu einem Glaubensvektor, dessen Bild das Glaubenspolytop bildet.'
+10.1007/978-3-031-17801-6_6:
+  note: '§3.1, S. 5–6: Formeln für Mittelwert und Varianz des Ausgabe-GRFN, das nach Kombination der von jedem Prototyp induzierten GRFNs erhalten wird.'
+10.1007/978-3-032-41960-6_3:
+  note: 'Volltext im offenen HAL-Archiv, §3 Gleichung (3), im Anschluss an Algorithmus 1: Ziehen Sie N Erklärungen aus dem bedingten Produktmaß und mitteln Sie die Möglichkeitsfunktionen der Fuzzy-Fokalelemente; dieselbe Gleichung liefert außerdem die duale Schätzung der Glaubensfunktion.'
+10.1007/978-3-319-42337-1:
+  note: Die binomiale Meinungsdarstellung in Kapitel 2. Das gesamte Buch ist zugriffsbeschränkt; diese Formel ist eine verlässliche Wiedergabe der Definition aus Kapitel 2 anhand der vom Autor gepflegten Subjective Logic Operators Demonstration.
+10.1007/978-3-540-44792-4_11:
+  note: §4, Theorem 5, S. 299; Pl ist die Plausibilitätsfunktion zur elementaren Wahrscheinlichkeitszuweisung m.
+10.1007/978-3-540-44792-4_14:
+  note: §2.1, Gleichungen (22)–(23), S. 379; zunächst die Zufallsmengen schneiden, dann durch Entfernen der Leermengenmasse normalisieren.
+10.1007/978-3-540-44792-4_16:
+  note: Abgeglichen mit dem Abschnitt „Evidence Intervals“ in §2.2 der AAAI-86-Originalfassung desselben Papers; der Datensatz der Shuxiang-Ausgabe entspricht ihrem späteren Nachdruck, und dieser Absatz hat keine Gleichungsnummer.
+10.1007/978-3-540-44792-4_17:
+  note: §IV, additive Kombinationsformel, S. 930; κ normalisiert die Gesamtmasse.
+10.1007/978-3-540-44792-4_2:
+  note: §3, Gleichung (6), S. 44; die beiden Konsistenzmengen sammeln jeweils Stichproben, die mit einem θ in Σ vereinbar sind, und Stichproben, die mit jedem θ außerhalb von Σ unvereinbar sind.
+10.1007/978-3-540-44792-4_20:
+  note: '§5 der Originalfassung, Gleichung (5.2): lokale Massen, die an denselben projizierten Schnitt gesendet werden, multiplizieren und summieren.'
+10.1007/978-3-540-44792-4_21:
+  note: §4.4, Gleichung (10), S. 5; siehe Definition 2 im selben Abschnitt für die Alpha-Schnitt-Zerlegung.
+10.1007/978-3-540-44792-4_26:
+  note: 'Das Hinweis-Modell im Haupttext: Eine mengenwertige Abbildung Γ auf dem evidenziellen Hypothesenraum liefert die Menge möglicher Antworten für jede Hypothese; Stütze und Plausibilität sind die Wahrscheinlichkeiten, dass die Bildmenge ganz in H enthalten ist bzw. H schneidet.'
+10.1007/978-3-540-44792-4_27:
+  note: §5, Gleichungen (6)–(8), und die unmittelbar folgende Kombinationsformel, S. 687–688.
+10.1007/978-3-540-44792-4_6:
+  note: §4.4, Gleichung (1), S. 142; das Paper fasst sie als Bernoulli-Regel zur Kombination mehrerer reiner Argumente zusammen.
+10.1007/978-3-540-44792-4_7:
+  note: §3, die Definition und Theorem 2, S. 187–188; liefert eine Darstellung von Glaubensfunktionen durch einen Schnitthomomorphismus und ein Maß auf einer Wahrscheinlichkeitsalgebra.
+10.1007/978-3-540-44792-4_8:
+  note: §2.4 „The Combination of Evidence“, Definition der orthogonalen Summe; die frühe Implementierungsdiskussion des Papers druckt das ursprüngliche IJCAI-Paper nach.
+10.1007/s10489-015-0661-2:
+  note: §3.2, Gleichungen (20)–(23). Die verallgemeinerte Kombinationsregel behält die leere Menge als Aussage in der offenen Welt bei und multipliziert die kombinierte Leermengenmasse getrennt aus.
+10.1007/s10489-019-01617-y:
+  note: Gleichungen (30)–(31) der Originalfassung, S. 3–4; sowohl die Massen als auch der Konfliktkoeffizient sind komplexe Zahlen.
+10.1007/s12665-015-4950-1:
+  note: Abschnitt 2 der Originalfassung, Gleichung (2), S. 6; dieses Gewicht wird verwendet, um den Glaubensgrad in Gleichung (1) zu berechnen.
+10.1016/0004-3702(87)90012-9:
+  note: §3, Theorem 3.1, Gleichung (2), S. 252; dies ist die bedingte Verteilung zum erneuten Ziehen einer einzelnen Variablen in der evidenzgetriebenen stochastischen Simulation.
+10.1016/0004-3702(94)90026-4:
+  note: 'Sekundärprüfung: §3 von Smets'' Paper über Entscheidungsregeln für das transferierbare Glaubensmodell gibt diese pignistische Transformation an; das Original-PDF von 1994 war nicht verfügbar, daher wird die ursprüngliche Gleichungsnummer nicht zitiert.'
+10.1016/0022-247x(78)90161-0:
+  note: 'Die grundlegende Definition unpräziser Information in der Originalfassung mit einer Zufallsmenge X: Der Glaube an ein Ereignis A ist die Wahrscheinlichkeit, dass die Zufallsmenge ganz in A enthalten ist, und die Plausibilität ist die Wahrscheinlichkeit, dass sie A schneidet.'
+10.1016/0165-0114(78)90029-5:
+  note: 'Abgeglichen mit §2, Gleichung (2.10), des 1977 am Institut des Autors in Berkeley archivierten Technischen Berichts: Die durch die Aussage „X ist F“ induzierte Möglichkeitsverteilung entspricht der Zugehörigkeitsfunktion von F; der aktuelle Datensatz ist die formell veröffentlichte Zeitschriftenversion.'
+10.1016/0167-6377(89)90010-2:
+  note: Die Originalfassung war nicht zugänglich; die Linearnutzen-Darstellung von Glaubensfunktionen wird in Gleichung (13) von Jaffrays Diskussionspapier von 1991, S. 229, besprochen.
+10.1016/0888-613x(90)90015-t:
+  note: Die im Abstract definierten Beziehungen für obere und untere Grenzen der Konsistenzapproximation; der Haupttext konstruiert außerdem eine minimale äußere Approximation und eine maximale innere Approximation mit verschachtelten Fokalelementen oder Fuzzy-Mengen.
+10.1016/j.artint.2006.05.002:
+  note: '§3.3, Definition 10: Ein Paar von Glaubensfunktionen gilt nur dann als widersprüchlich, wenn sowohl die kombinierte Konfliktmasse als auch die maximale pignistische Festlegungsdifferenz die Toleranzschwelle überschreiten.'
+10.1016/j.artint.2013.09.003:
+  note: 'Theorem 2 der Originalfassung, Gleichungen (29)–(30): mit Evidenzgewichten anpassen und normalisieren, um den fusionierten Glauben zu erhalten.'
+10.1016/j.cma.2006.10.049:
+  note: Gleichung (2.39) der Originalfassung, PDF S. 14; die kumulative Plausibilitätsfunktion aus der Stichprobenabbildung schätzen.
+10.1016/j.dss.2004.04.015:
+  note: 'Verlässliche Sekundärquelle: Das frei zugängliche PMC-Paper „Conflicting evidence combination based on uncertainty measure and distance of evidence“ beschreibt klar, wie Deng et al. die Stütze aus der Evidenzdistanz berechnen, Gewichte normalisieren, ein gewichtetes Mittel bilden und dann die Dempster-Regel anwenden; der Volltext der Originalzeitschrift ist zugriffsbeschränkt, daher wird die Standardgewichtungsformel hier nach dieser Methode hergeleitet.'
+10.1016/j.ejor.2005.03.034:
+  note: Die Originalfassung konstruiert zwei nichtlineare Programme für Intervall-Glaubensgrade; die zulässige Glaubensverteilungsmenge F ist durch Intervall- und Normalisierungsbedingungen gegeben, wobei die Zielfunktionen untere und obere Grenzen des erwarteten Nutzens liefern.
+10.1016/j.ejor.2010.03.032:
+  note: '§2, Gleichung (6): Regeln in der i-ten Glaubensregelbasis bilden Umgebungsbedingungen auf Glaubensverteilungen über die Übergangsaktionen jedes verborgenen Zustands ab.'
+10.1016/j.ejor.2011.10.044:
+  note: §3.2 der Originalfassung, Gleichung (5), S. 566; Regelaktivierungsgewichte aus Regelgewichten und normalisierten Attributgewichten berechnen.
+10.1016/j.ejor.2015.05.042:
+  note: '§3.1, Gleichung (6) nach Definition 4: nach der Diskussion die Ähnlichkeiten der Mitglieder gewichtet mit den anfänglichen Zuverlässigkeiten der anderen Mitglieder aggregieren.'
+10.1016/j.engappai.2009.06.005:
+  note: Gleichung (4) der Originalfassung, S. 8; dies ist die unnormalisierte konjunktive Regel zur Zusammenführung der Glaubensfunktionen lokaler Klassifikatoren.
+10.1016/j.engfailanal.2011.06.014:
+  note: §3.3, Gleichung (21), S. 2089; den Erwartungswert der durch Evidenzkombination erhaltenen Risikobewertungsverteilung bilden und Versagensarten nach der erwarteten Risikoprioritätszahl ordnen.
+10.1016/j.fss.2020.12.004:
+  note: §3.1, Gleichung (41) der Originalfassung, S. 17.
+10.1016/j.ijar.2005.04.001:
+  note: '§3.2, Definition 3.1, Gleichung (1): eine kontinuierliche Glaubensfunktion mit einer bivariaten elementaren Glaubensdichte auf Intervall-Fokalelementen berechnen.'
+10.1016/j.ijar.2005.06.008:
+  note: 'Abgeglichen mit §3, Gleichung (3.3), der Arbeitspapierfassung des Autors im institutionellen Repositorium der University of Kansas: eine normalisierte Wahrscheinlichkeitsverteilung aus Singleton-Plausibilitätswerten konstruieren.'
+10.1016/j.ijar.2007.01.005:
+  note: §3 der Originalfassung, Gleichung (4), gibt die am wenigsten spezifische Möglichkeitsverteilung an, die mit der pignistischen Wahrscheinlichkeit vereinbar ist.
+10.1016/j.ijar.2007.03.004:
+  note: '§2.6, Dempster–Shafer-Kombination: zunächst die Massenpaare summieren, deren Schnitt A ist, dann die Konfliktmasse entfernen und normalisieren.'
+10.1016/j.ijar.2011.07.006:
+  note: Die Definition der Übersichtsarbeit für die Distanz elementarer Wahrscheinlichkeitszuweisungen nach Jousselme–Grenier–Bossé; die Schnittmatrix D macht sich schneidende Fokalelemente näher als disjunkte.
+10.1016/j.ijar.2011.10.002:
+  note: Die durch Fuzzy-Überdeckung induzierte Plausibilitätsformel in §3.1, Theorem 3.1 des Volltexts im Repositorium; der Zähler ist die Trägermächtigkeit des Kerns A, und der Nenner summiert über alle Kerne in der Überdeckung.
+10.1016/j.ijar.2017.10.010:
+  note: Abschnitt 5, Gleichung (41), des akzeptierten Manuskripts des Autors.
+10.1016/j.ijar.2018.09.001:
+  note: Definition 3.2, Gleichungen (12)–(13) der Originalfassung, wobei c durch Gleichung (13) definiert ist; S. 7–8 des lokalen Texts.
+10.1016/j.ijar.2019.03.009:
+  note: Gleichung (40) der Originalfassung, S. 22; die Übersichtsarbeit schreibt dieses vereinfachte Kriterium unter dem Dominanzaxiom Jaffray zu.
+10.1016/j.inffus.2006.04.003:
+  note: 'Einleitung, Gleichung (1): die konjunktive Masse, die verschiedenen Kombinationsregeln gemeinsam ist, bevor der Konflikt zugeteilt wird.'
+10.1016/j.inffus.2006.08.001:
+  note: §3.2, Proposition 1, Gleichung (20); Gleichung (21) gibt den Koeffizienten ^{\alpha}G(A,B) für die kontextuelle Diskontierung an.
+10.1016/j.inffus.2018.04.003:
+  note: Definition 3.1 der Originalfassung, Gleichung (13), gibt die verallgemeinerte Jensen–Shannon-Divergenz des Glaubens für mehrere Evidenzstücke an.
+10.1016/j.ins.2019.11.022:
+  note: Definition 3.3, Gleichung (14), in §3.3 des Preprints des Autors, wobei B die Glaubensdivergenz aus Gleichung (12) ist. Die formelle Version ist nicht frei zugänglich, daher wurde diese Formel mit dem Preprint des Autors abgeglichen.
+10.1016/j.ins.2021.05.011:
+  note: §3.1, Gleichung (9) der Originalfassung; die Zielfunktion passt transformierte Unähnlichkeiten an die Massenkonflikte von Paaren derselben Objekte an.
+10.1016/j.knosys.2019.03.030:
+  note: §3.2.3, Proposition 1, Gleichung (31), S. 12; die Ausgabemassenfunktion eines Klassifikators ist äquivalent zur orthogonalen Summe elementarer Massenfunktionen, die jede Klasse stützen und ihr widersprechen.
+10.1016/j.neucom.2021.03.066:
+  note: §3.3, Gleichung (15a) der Originalfassung; y_k=1 genau dann, wenn ω_k die wahre Klasse ist, und die binäre Kreuzentropie wird aus dem erwarteten Glauben berechnet.
+10.1016/j.patcog.2021.108498:
+  note: Gleichung (5) des akzeptierten Manuskripts, S. 13; die drei Terme geben jeweils die Disparitätsvorhersage, die aleatorische Unsicherheit und die epistemische Unsicherheit an.
+10.1016/j.ress.2004.03.017:
+  note: 'Die Definition der Evidenzfortpflanzung im Haupttext: Das Eingabe-Fokalelement A wird durch ein deterministisches Entwurfsmodell g auf g(A) abgebildet, und Ausgabe-Glaube und -Plausibilität werden akkumuliert, je nachdem, ob die Bildmenge im Ausgabeereignis E enthalten ist oder es schneidet.'
+10.1016/j.ress.2014.12.011:
+  note: §2, Gleichung (10), S. 42; nach Auswertung der Grenzzustandsfunktion auf jedem gegebenen Fokalelement die strukturelle Zuverlässigkeit mit Glauben und Plausibilität nach unten und oben begrenzen.
+10.1016/s0020-7373(89)80032-x:
+  note: Burger 2010 (HAL hal-00458697), §II, Besprechung der relativen Plausibilitätsapproximation von Voorbraak (1989).
+10.1016/s0167-9236(99)00084-6:
+  note: 'Sekundärprüfung: §7 der späteren Übersichtsarbeit Universality and Unicity of the DSmT Fusion Rules paraphrasiert ausdrücklich Murphys statistische Mittelungsregel; hier wird nur der Massenmittelungsschritt verwendet, und das Originalpaper von Murphy wurde nicht geprüft.'
+10.1016/s0377-2217(99)00441-5:
+  note: '§2.2 der Originalfassung, Gleichungen (18)–(21): den nicht zugewiesenen Glauben jeweils auf den schlechtesten Grad und auf einen Grad über dem schlechtesten setzen, um ein Nutzenintervall für eine unvollständige Bewertung zu erhalten.'
+10.1016/s1566-2535(02)00053-2:
+  note: '§3.1 der Originalfassung, Gleichungen (16)–(18): die Konfliktmasse nach Gewichten auf jedes Fokalelement zurückverteilen.'
+10.1021/acscentsci.1c00546:
+  note: Die unnummerierte Gesamtverlustformel im Absatz „Evidential learning methods“, rechte Spalte der gedruckten S. 1359, PDF S. 4; über den frei zugänglichen Volltext-Datensatz der NLM PMC geprüft.
+10.1080/01621459.2012.747960:
+  note: Gleichung (2.11) der Originalfassung, S. 7.
+10.1080/03081079208945033:
+  note: 'Verlässliche Sekundärquelle: S. 5–6, Gleichungen (6)–(8) der Übersichtsarbeit Decision-Making with Belief Functions: a Review fassen Yagers OWA-Entscheidungskriterium zusammen; der Volltext der Originalzeitschrift ist zugriffsbeschränkt.'
+10.1080/03610926.2023.2173975:
+  note: Die formelle Version ist zugriffsbeschränkt; die Definition der RPS-Entropie wird mit §2.4, Definition 2.6, Gleichung (8), des offenen Preprints arXiv:2203.11941 desselben Autors abgeglichen, der sie ausdrücklich der in diesem Paper eingeführten RPS-Entropie zuschreibt.
+10.1080/13658816.2011.577745:
+  note: Der Schritt der Mehrquellen-Entscheidungsfusion in der Originalfassung; die elementaren Wahrscheinlichkeitswerte jeder Landbedeckungsklassifikationskarte werden Schicht für Schicht mit der Dempster-Regel kombiniert.
+10.1109/21.259681:
+  note: §III.C der Originalfassung, Gleichungen (28a)–(28d), gibt die rekursive evidenzbasierte Schlussregel für die partielle Kombination an.
+10.1109/21.376493:
+  note: §3, Gleichung (29), S. 2088; nach Umwandlung der Nachbarabstände in Evidenz für ihre Klassen die BBA jedes Nachbarn klassenweise kombinieren.
+10.1109/34.55104:
+  note: Der Abschnitt zu den Axiomen der Evidenzkombination in der Originalfassung; die konjunktive Kombination des TBM normalisiert die Konfliktmasse nicht, sodass Masse auf der leeren Menge erhalten bleiben kann.
+10.1109/iccv48922.2021.01310:
+  note: 'Anhang Gleichung (14) von arXiv:2107.10161v2, die drei Terme zusammenfassend: evidenzielles Deep Learning, Gleichmäßigkeitskalibrierung und evidenzielle Konfidenzentzerrung.'
+10.1109/icif.2007.4408007:
+  note: Gleichung (17) der Originalfassung, S. 3.
+10.1109/ific.2000.862713:
+  note: Abstract und §1 stellen die Dempster-Kombinationsregel als zentral für die Datenfusion im transferierbaren Glaubensmodell dar; hier wird die Standardform mit zwei Evidenzen angegeben.
+10.1109/mex.1986.4306979:
+  note: 'Die Nachrichtenaktualisierungsformel des lokalen Propagationsalgorithmus auf S. 49 der Originalfassung (Text oberhalb von Abb. 9, ohne Gleichungsnummer): Ein Knoten kombiniert alle Nachrichten außer der des Zielnachbarn mit seiner lokalen Glaubensfunktion und projiziert dann auf die Partition des Zielknotens.'
+10.1109/tbme.2022.3187703:
+  note: Gleichung (14) des akzeptierten Manuskripts, S. 5; die drei Terme geben jeweils die Blutzuckervorhersage, die aleatorische Unsicherheit und die epistemische Unsicherheit an.
+10.1109/tfuzz.2017.2718483:
+  note: §III-A, Gleichung (6), S. 4; Klassifikatorgewichte lernen, indem die Summe der Jousselme-Abstände zwischen der kombinierten Evidenz und dem Trainings-Ground-Truth minimiert wird.
+10.1109/tkde.2011.201:
+  note: §4.2, Gleichung (28), des akzeptierten HAL-Manuskripts, S. 6.
+10.1109/tpami.2022.3171983:
+  note: §3, Definition 3.1, Gleichung (4); dieselbe Gleichung liefert die gemeinsame Unsicherheitsmasse.
+10.1109/tsmca.2002.802746:
+  note: §III.G der Originalfassung, Gleichungen (24a) und (24e), sind die zentralen ER-Formeln zur rekursiven Aktualisierung der Massen von Bewertungsgraden und zur Behandlung nicht zugewiesener Masse.
+10.1109/tsmca.2005.853483:
+  note: 'Sekundärprüfung: §2.3, Definition 4, Gleichung (4), des späteren Papers von Zhou und Tang (Entropy 2018, 20, 864) gibt diese Ambiguitätsdefinition an und zitiert Jousselme et al.; BetP_m ist die pignistische Wahrscheinlichkeitstransformation einer Glaubensfunktion, und das Originalpaper von Jousselme wurde nicht geprüft.'
+10.1109/tsmcb.2002.806496:
+  note: 'Anhang A, „Calculation of the stress function“, Gleichung (39), im Volltext auf der Homepage des Autors: C wird durch die unmittelbar folgende Gleichung (42) definiert; dies ist das Stress-Zielfunktional, das EVCLUS lernt, um eine Glaubwürdigkeitsmatrix zu ermitteln.'
+10.1109/tsmcb.2003.817056:
+  note: 'Die Originalfassung verwendet TBM-Diskontierung zur Modellierung der Sensorzuverlässigkeit: α ist die beibehaltene Kanalzuverlässigkeit, und diskontierte Masse wandert zur Gesamtmenge Θ; α wird dann aus der Lücke zwischen der diskontierten pignistischen Wahrscheinlichkeit und der beobachteten Häufigkeit gewählt.'
+10.1109/tsmcb.2006.877795:
+  note: Die konjunktive Formel im Anschluss an Gleichung (33) in §5.2 des Manuskripts des Autors (unnummeriert), S. 22; die Glaubensmasse $m^{\Omega}\{c\}[e_i]$ jedes Falls ist durch das verallgemeinerte Bayes-Theorem in §5.1 gegeben.
+10.1111/j.2517-6161.1968.tb00722.x:
+  note: §1, Gleichungen (1)–(2), S. 208–209; das Grundmodell mehrwertiger Abbildungen und unterer/oberer Wahrscheinlichkeiten, im selben Absatz definiert.
+10.1142/9789814261302_0033:
+  note: Gleichung (3) auf S. 87 der Originalzeitschrift. Evidenz wird durch die Granularverteilung {(A_s,p_s)} dargestellt; die untere Grenze N(Q) ist die Gesamtmasse der Granula, die ganz in Q enthalten sind, und die obere Grenze Π(Q) ist die Gesamtmasse der Granula, die Q schneiden.
+10.1145/3503161.3547922:
+  note: §3.2, Gleichung (4) der Originalfassung, S. 4.
+10.1515/9780691214696:
+  note: 'Kapitel 2, „Belief Functions“, grundlegende Definition eines Glaubensmaßes: Der Glaube an ein Ereignis A entspricht der Summe der Massen aller Fokalelemente, die Teilmengen von A sind.'
+10.15837/ijccc.2022.1.4542:
+  note: Gleichungen (15)–(16) der Originalfassung, S. 6; RI bezeichnet den rechten Schnitt von Permutationsereignissen, und der Nenner ist die Entwicklung desselben Normalisierungskoeffizienten.
+10.1613/jair.1026:
+  note: §4, Gleichungen (6)–(8), S. 339; die optimierten Referenzvektoren und die klassenunabhängige Unsicherheitsmasse erzeugen die BBA jedes Klassifikators.
+10.2308/tar-9605305885:
+  note: Gleichungen (19)–(20) auf S. 20. AR ist die Wahrscheinlichkeit einer wesentlichen Fehlaussage, während IR und APR das inhärente Risiko bzw. das Risiko der analytischen Prüfungshandlungen sind; das Kontorisiko AR_A wird dann über Prüfungsziele kombiniert, was die baumartig strukturierte Evidenz widerspiegelt.
+10.2753/mis0742-1222220405:
+  note: 'Seite 11 des akzeptierten Manuskripts des Autors, „Definition of Information Systems Security Risk“: Risiko ist definiert als die Plausibilität der Informationsunsicherheit, und die Kombination mit Pl(A)=1-Bel(~A) aus Anhang A ergibt die Formel.'
+10.3390/math8010142:
+  note: Gleichung (18) der Originalfassung, S. 7; die verbesserte Divergenz elementarer Wahrscheinlichkeitszuweisungen in pythagoreische Fuzzy-Mengen einsetzen.
+10.3390/rs11131589:
+  note: '§3.2.1, Gleichung (4): Evidenzverhältnisse aus Pixelzählungen von Überschwemmungspunkten und jeder Faktorkategorie berechnen, dann mit Gleichung (5) normieren, um den Glauben zu erhalten.'
+10.3390/s110201345:
+  note: §4.2.2, Gleichung (21) der Originalfassung; direktes Vertrauen mit durch Ähnlichkeit korrigiertem indirektem Vertrauen fusionieren.
+10.48550/arXiv.0903.0279:
+  note: §3.1, Gleichung (15) der Originalfassung.
+10.48550/arXiv.1301.6741:
+  note: §2.3, Definition der pignistischen Transformation im transferierbaren Glaubensmodell (PDF S. 3).
+10.48550/arXiv.1304.1119:
+  note: Theorem 2.2, S. 319.
+10.48550/arXiv.1304.1122:
+  note: §1, Definition 1 der Originalfassung; die durch den Graphen G bestimmte Möbius-Transformation.
+10.48550/arXiv.1405.3175:
+  note: §3.2, Gleichungen (21)–(23). Zunächst die D-Zahlen mit dem Nichtausschließlichkeitskoeffizienten ε diskontieren, dann durch Schnitt kombinieren; k ist die Masse aller leeren Schnitte.
+10.52202/079017-3424:
+  note: Theorem 5.1, Gleichung (7), S. 5.

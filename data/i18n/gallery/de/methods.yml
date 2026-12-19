@@ -1,0 +1,168 @@
+edl:
+  topic: Evidenzielles Lernen
+  name: Evidenzielle Deep-Learning-Klassifikation
+  summary: Wandelt die Evidenzmenge für jede Klasse in eine Vorhersagewahrscheinlichkeit um und schätzt zugleich die Unsicherheit des Modells über das Klassifikationsergebnis.
+  authors: Sensoy et al.
+  intuition: Für K sich gegenseitig ausschließende und erschöpfende Klassen liefert das Modell nichtnegative Evidenz eₖ. Bei gleichmäßiger Basisrate wird der Dirichlet-Mittelwert pₖ zur Vorhersage verwendet, während die Masse u der Gesamtmenge die Unterstützung darstellt, die noch keiner bestimmten Klasse zugewiesen wurde.
+  derivation: Nach Gleichung (1) des Papers wird die Evidenz mit einer Prior-Einheit pro Klasse kombiniert, woraus eine Gesamtsumme S entsteht. Bei der Bildung des prädiktiven Mittelwerts erhält jede Klasse ein K-tel von u. Wenn die Evidenz beider Klassen jeweils von 0 auf 4 steigt, bleiben die Vorhersagen gleichmäßig aufgeteilt, aber u sinkt von 1 auf 1/5. Die Bibliothek gibt beide Größen zurück.
+  test_case: Vergleichen Sie die beiden ausgewogenen Evidenzvektoren [0, 0] und [4, 4] und prüfen Sie, dass die Wahrscheinlichkeit der ersten Klasse in beiden Fällen 0,5 beträgt, während die nicht zugewiesene Masse 1 bzw. 0,2 ist.
+deng-entropy:
+  topic: Unsicherheit
+  name: Deng-Entropie
+  summary: Misst, wie stark die Evidenz verteilt ist, und berücksichtigt dabei auch, wie viele Möglichkeiten jedes Fokalelement enthält.
+  authors: Deng
+  intuition: Sei m eine normierte Massenfunktion auf nichtleeren Mengen und A ein Fokalelement mit positiver Masse. Die Deng-Entropie zählt sowohl die Unsicherheit bei der Auswahl von A als auch die Anzahl unterscheidbarer nichtleerer Teilmengen innerhalb von A zum Informationsgehalt.
+  derivation: Jedes Element kann enthalten oder nicht enthalten sein; ohne die leere Auswahl bleiben 2^{|A|}−1. Verteilt man die Masse eines Fokalelements gleichmäßig auf diese inneren Zustände und mittelt deren Selbstinformation, erhält man die Formel. Die Bibliothek verwendet Bits. Selbst wenn sich alle Masse auf einer Menge aus drei Elementen konzentriert, gibt es darin noch 7 Möglichkeiten.
+  test_case: Weisen Sie Masse 1 nur einer Menge aus drei Elementen zu und prüfen Sie, dass die Entropie log₂7, also ungefähr 2,807355 Bit, beträgt.
+rgs:
+  topic: Strukturierte Evidenz
+  name: Zufällige Graphmenge
+  summary: Stellt Beziehungen zwischen Objekten durch Graphen dar; die Standard-Kombinationsregel behält die Ecken und gerichteten Kanten bei, die beiden Evidenzstücken gemeinsam sind.
+  authors: Zhan et al.
+  intuition: Eine zufällige Graphmenge ordnet Graphen Masse zu. Nehmen wir an, zwei Quellen sind unabhängig und die Graphen G und H haben Eckenmengen V bzw. gerichtete Kantenmengen E. Hier behalten wir die Ecken und Beziehungen, die von beiden Graphen gemeinsam gestützt werden.
+  derivation: Das Paper erlaubt die Wahl der Graphenoperation. Standardmäßig schneidet die Bibliothek Ecken und Kanten getrennt und summiert die Produktmassen von Paaren, die denselben Graphen erzeugen. Konflikt wird nur gezählt, wenn die Eckenmenge leer ist, und die Standardnormalisierung verlangt, dass der Konflikt kleiner als 1 ist. Haben die beiden Graphen entgegengesetzt gerichtete Kanten, können ihre gemeinsamen Ecken dennoch erhalten bleiben. Wenn zusätzlich 1/4 der Masse keine Ecke mit der anderen Quelle teilt, entfällt vor der Normalisierung 3/4 auf den kantenlosen Graphen.
+  test_case: Geben Sie den beiden Graphen die Kanten 1→2 bzw. 2→1 und ordnen Sie der isolierten Ecke 3 die Masse 0,25 aus der ersten Quelle zu. Deaktivieren Sie die Normalisierung und prüfen Sie, dass der kantenlose Graph mit zwei Ecken und der leere Graph die Massen 0,75 bzw. 0,25 erhalten.
+rps:
+  topic: Strukturierte Evidenz
+  name: Orthogonale Summe für zufällige Permutationsmengen
+  summary: Kombiniert zwei Ordnungen und teilt, wenn mehrere Kandidatenordnungen entstehen, die entsprechende Evidenzmasse gleichmäßig auf sie auf.
+  authors: Wang et al.
+  intuition: Zwei Permutations-Fokalelemente U und V ordnen jeweils eine Menge verschiedener Elemente. Die orthogonale Summe nach Wang kombiniert die Ordnungen über Positionscodes. Sei r der Rang und C die Menge der auf beiden Seiten gemeinsamen Elemente; Ziel ist es, den Kandidatenpermutationen Masse zuzuweisen.
+  derivation: Nach dem Verfahren der Bibliothek wird zunächst der spätere Rang jedes gemeinsamen Elements genommen, dann wird aus jeder nichtleeren Gruppe in aufsteigender Rangfolge ein Element ausgewählt, um das kartesische Produkt T zu bilden. Jedes Paar von Fokalelementen teilt seine Produktmasse gleichmäßig auf die Kandidaten auf; schließlich wird die leere Permutation ausgeschlossen und das Ergebnis mit der verbleibenden Gesamtmasse normalisiert. Bei 123 und 132 beginnen beide mit 1, und die beiden anderen Elemente liegen beide an dritter Position, sodass nur 12 und 13 erzeugt werden.
+  test_case: Lassen Sie die beiden Quellen die Ordnungen 123 bzw. 132 angeben und prüfen Sie, dass das gemeinsame erste Element erhalten bleibt und jeder der beiden Kandidaten die Hälfte der Masse erhält.
+tmc:
+  topic: Evidenzielles Lernen
+  name: Vertrauenswürdige Multi-View-Klassifikation
+  summary: Kombiniert die Klassifikationsevidenz, die mehrere Ansichten für dieselbe Stichprobe liefern, zu einer Evidenzgruppe.
+  authors: Han et al.
+  intuition: Zwei Ansichten liefern nichtnegative Evidenz für dieselben K Klassen in derselben Reihenfolge. Bei gleichmäßiger Basisrate stellt bₖ die Masse der Klasse k und u die Masse der Gesamtmenge dar. Nach der Kombination der unabhängigen Evidenz berechnen wir die neue Evidenz eₖ für jede Klasse.
+  derivation: Nach der TMC-Kombinationsregel erhält eine Klasse Masse aus Fällen, in denen beide Ansichten übereinstimmen, und aus Fällen, in denen nur eine Ansicht sie unterstützt, während die Gesamtmenge nur den Anteil erhält, den keine der Ansichten zuweist. Teilt man die Masse eines Singletons durch die Masse der Gesamtmenge, kürzt sich der Normalisierungsfaktor des Konflikts heraus. Die Bibliothek wendet direkt die durch den rechten Ausdruck gegebene Rekursion an. Wenn die beiden Ansichten der ersten Klasse 3 bzw. 2 zuweisen, erhält sie zusätzlich 3×2/3, also insgesamt 7.
+  test_case: Nehmen Sie für drei Klassen die Evidenzvektoren [3, 1, 0], [2, 0, 4] und eine Nullansicht; prüfen Sie, dass nur die erste Klasse zusätzliche Unterstützung erhält und sich [7, 1, 4] ergibt.
+ecm:
+  topic: Evidenzielles Lernen
+  name: Evidenzielles C-Means-Clustering
+  summary: Liegt eine Stichprobe zwischen zwei Clustern, kann ihre Masse der Menge aus diesen beiden Clustern zugewiesen werden.
+  authors: Masson und Denœux
+  intuition: Eine Stichprobe xᵢ kann zu einer Teilmenge A von Clustern gehören oder als Ausreißer der leeren Menge zugewiesen werden. Jede Zeile enthält nichtnegative Massen, die sich zu 1 summieren. Stellen Sie A durch den Mittelwert v̄ₐ der Zentren in der Teilmenge dar und aktualisieren Sie abwechselnd die Massen und Clusterzentren, um die Gesamtkosten J zu minimieren.
+  derivation: α steuert die Strafe für mehrere Cluster, β steuert, wie verteilt die Massen sind, und δ ist der Ausreißerabstand. Bei festen Zentren liefert die Differentiation jeder Zeile unter der Summenbedingung Massen proportional zu den Kosten hoch −1/(β−1), sofern alle Kosten positiv sind. Bei mehreren Termen mit Kosten null weist die Bibliothek gleiche Masse zu. Ist das Einzelclusterzentrum 0, die Stichprobe ±2, δ=1 und β=3, so betragen die Kosten der leeren Menge und des Singleclusters 1 bzw. 4, also steht ihr Massenverhältnis 2 zu 1. Die Symmetrie verhindert eine Bewegung des Zentrums, und jede Stichprobe trägt 8/27 plus 4/27 zu den Kosten bei.
+  test_case: Starten Sie beim Zentrum 0, clustern Sie die symmetrischen Stichproben ±2 und prüfen Sie, dass beide Ausreißermassen 2/3 und die Gesamtkosten 8/9 betragen.
+der:
+  topic: Evidenzielles Lernen
+  name: Tiefe evidenzielle Regression
+  summary: Berechnet aus den Parametern einer Normal-Inverse-Gamma-Verteilung einen prädiktiven Mittelwert und schätzt getrennt die Varianz durch Datenrauschen und Modellunsicherheit.
+  authors: Amini et al.
+  intuition: Der Mittelwert μ und die Rauschvarianz σ² der normalen Regression folgen einem Normal-Inverse-Gamma-Prior. γ ist die Mittellage, ν die relative Präzision und α und β sind Form- und Skalenparameter der Inverse-Gamma-Verteilung. Verlangen Sie, dass ν und β positiv und α größer als 1 sind, und berechnen Sie den prädiktiven Mittelwert sowie die beiden Varianzkomponenten.
+  derivation: Gegeben σ², ist der bedingte Mittelwert von μ auf γ festgelegt und die bedingte Varianz σ²/ν. Bildet man den Erwartungswert des Letzteren und setzt den Inverse-Gamma-Mittelwert ein, erhält man Gleichung (5) des Papers. Die Bibliothek gibt die Rauschvarianz und die Varianz des Mittelwerts getrennt zurück. Bei festem α=4 und β=6 lässt eine Erhöhung von ν von 1 auf 4 die Rauschvarianz bei 2 und senkt die Varianz des Mittelwerts von 2 auf 0,5.
+  test_case: Verwenden Sie zwei Zeilen von Parametern, die sich nur in ν unterscheiden; prüfen Sie, dass beide prädiktiven Mittelwerte −3 sind, die Rauschvarianzen gleich sind und die Varianz des Mittelwerts auf ein Viertel schrumpft.
+enn:
+  topic: Evidenzielles Lernen
+  name: Prototypisches Evidenznetzwerk
+  summary: Weist jeder Klasse Evidenz entsprechend dem Abstand zwischen einer Stichprobe und ihren Prototypen zu und belässt die restliche Masse bei der Gesamtmenge.
+  authors: Denœux
+  intuition: Jeder Prototyp pᵢ liefert eine Stütze sᵢ aufgrund seines Abstands zur Eingabe x. Die Zuverlässigkeit aᵢ liegt zwischen 0 und 1, der Abklingkoeffizient λᵢ ist nichtnegativ und die Klassenzugehörigkeit uᵢₖ ist nichtnegativ mit zeilenweiser Summe 1. Ziel ist es, die Stützen der Prototypen für jede Klasse und für die Gesamtmenge Ω zu kombinieren.
+  derivation: Jeder Prototyp teilt zunächst seine Stütze entsprechend der Klassenzugehörigkeit auf und weist die restliche Masse der Gesamtmenge zu; die Ergebnisse werden dann mit der Dempster-Regel kombiniert. Der Präzisionsparameter der Bibliothek multipliziert den quadrierten Abstand direkt, und die letzte Spalte entspricht der Gesamtmenge. Zwei Prototypen mit Zuverlässigkeit 1 haben jeweils Abstand 1 zur Eingabe; ist der Koeffizient ln 2, stützt jeder die Hälfte der Masse. Zeigen sie auf verschiedene Klassen, beträgt der Konflikt 1/4, sodass für die beiden Klassen und die Gesamtmenge jeweils 1/4 bleibt und nach der Normalisierung jede 1/3 erhält.
+  test_case: Setzen Sie Prototypen für entgegengesetzte Klassen auf −1 und 1 und verwenden Sie die Eingabe 0; prüfen Sie, dass alle drei Massen 1/3 betragen.
+dempster:
+  topic: Evidenzfusion
+  name: Dempster-Kombinationsregel
+  summary: Schneidet Beurteilungen unabhängiger Quellen, entfernt Konflikte und verteilt die verbleibende Masse proportional.
+  authors: Dempster
+  intuition: Unabhängige Quellen liefern normierte Massenfunktionen m₁ und m₂ auf derselben endlichen Gesamtmenge. Wenn zufällig ausgewählte Mengen A und B beide zutreffen, liegt die mögliche Antwort in ihrem Schnitt. Sei κ die Wahrscheinlichkeit eines leeren Schnitts; gesucht wird die Masse jeder nichtleeren Menge C unter der Bedingung der Vereinbarkeit.
+  derivation: Unabhängigkeit ergibt die Produktwahrscheinlichkeit für jedes Mengenpaar. Die Bibliothek summiert die Wahrscheinlichkeiten, die denselben Schnitt ergeben, und bedingt dann auf einen nichtleeren Schnitt. Weist eine Quelle {1,2} und {3} gleiche Masse zu und die andere {2,3} und {1}, so ist von den vier Paaren nur das Paar {3} und {1} widersprüchlich. Die anderen drei Paare haben jeweils 1/4; nach Division durch 3/4 haben sie jeweils 1/3.
+  test_case: Geben Sie jeder Quelle zwei massengleiche Fokalelemente, von denen nur ein Paar im Konflikt steht, und prüfen Sie, dass nach der Normalisierung nur drei gleichmäßige Singletons verbleiben.
+yager:
+  topic: Evidenzfusion
+  name: Yager-Regel
+  summary: Überträgt widersprüchliche Masse auf die Gesamtmenge und bewahrt alle möglichen Interpretationen.
+  authors: Yager
+  intuition: Sei Ω die bekannte Gesamtmenge und q die durch Schnittbildung aus zwei Evidenzkörpern unter geschlossener Weltannahme akkumulierte Produktmasse. Die Yager-Regel behandelt Unterstützung, die nicht gleichzeitig gelten kann, als unbestimmte Antwort und weist den Konflikt der Gesamtmenge zu.
+  derivation: Behalten Sie die ursprünglichen Anteile aller nichtleeren Schnitte bei und addieren Sie den Leermengenterm zur vorhandenen Masse der Gesamtmenge. Die Bibliothek akzeptiert ein explizites Ω. Weisen beide Quellen jedem eine Hälfte ihrer Masse verschiedenen Singletons und die Hälfte der Gesamtmenge zu, trägt der Schnitt der beiden Gesamtmengen 1/4 bei und der Konflikt weitere 1/4, sodass die Gesamtmenge am Ende die Hälfte der Masse erhält.
+  test_case: Geben Sie auf einer Gesamtmenge mit drei Elementen jeder Quelle 0,5 für ein jeweils anderes Singleton und den Rest der Gesamtmenge; prüfen Sie, dass die Gesamtmenge Masse 0,5 und jedes Singleton Masse 0,25 hat.
+dubois-prade:
+  topic: Evidenzfusion
+  name: Dubois–Prade-Regel
+  summary: Sind zwei Beurteilungen unvereinbar, weist sie diesen Masseanteil ihrer Vereinigung zu.
+  authors: Dubois und Prade
+  intuition: Zwei Quellen liefern Massenfunktionen unter geschlossener Weltannahme auf einer gemeinsamen Gesamtmenge. Für jedes Paar von Fokalelementen A und B wird der gemeinsame Teil behalten, wenn sie vereinbar sind; andernfalls wird nur die Beurteilung behalten, dass mindestens eines von ihnen zutreffen kann. Sei F die Zielmenge für dieses Paar.
+  derivation: Die Bibliothek prüft Paar für Paar, ob der Schnitt leer ist, weist jeden Masseanteil nur einmal zu und erfordert keine globale Neuskalierung. Nehmen wir an, die erste Quelle ist sicher auf {1,2}, während die andere ein Viertel auf {2,3} und drei Viertel auf {3} entfallen lässt. Die erstere behält den Schnitt {2}, während die letztere ihre Masse auf die Vereinigung {1,2,3} überträgt. Gibt es noch eine vierte Option, erhält sie aus diesem Konflikt keine Unterstützung.
+  test_case: Lassen Sie die erste Quelle {1,2} und die zweite Quelle {2,3} und {3} stützen; prüfen Sie, dass die kompatible Komponente 0,25 an das Singleton und die konfliktbehaftete Komponente 0,75 an die Vereinigung geht.
+pcr-five:
+  topic: Evidenzfusion
+  name: PCR5
+  summary: Bei Konflikt zweier Fokalelemente verteilt sie die Konfliktmasse proportional zu ihren ursprünglichen Massen.
+  authors: Smarandache und Dezert
+  intuition: Für zwei Quellen unter geschlossener Weltannahme seien die positiven Massen der Fokalelemente A und B x bzw. y. PCR5 weist vereinbare Produkte dem Schnitt zu und gibt widersprüchliche Produkte nur an die beiden an diesem Konflikt beteiligten Fokalelemente zurück.
+  derivation: Die gesamte Konfliktmasse xy wird im Verhältnis x zu y aufgeteilt, sodass die beiden Anteile zusammen genau xy ergeben. Die Bibliothek akkumuliert paarweise. Geben die beiden Quellen unvereinbaren Singletons 3/4 bzw. 1/4 und weisen den Rest der Gesamtmenge zu, wird der Konflikt 3/16 im Verhältnis 3 zu 1 in 9/64 und 3/64 aufgeteilt. Addiert man die kompatiblen Anteile 36/64 und 4/64, erhalten die beiden Singletons schließlich 45/64 und 7/64.
+  test_case: Bei Stützen 0,75 und 0,25 für zwei unvereinbare Singletons prüfen Sie die endgültigen Massen der beiden Singletons und die 3/16, die der Gesamtmenge verbleiben.
+pcr-six:
+  topic: Evidenzfusion
+  name: PCR6
+  summary: Verarbeitet mehrere Quellen zugleich und verteilt jede Gruppe von Konfliktmasse proportional unter den am Konflikt beteiligten Fokalelementen.
+  authors: Martin und Osswald
+  intuition: Wählen Sie aus mindestens zwei Quellen unter geschlossener Weltannahme jeweils ein Fokalelement Aᵢ mit positiver Masse xᵢ. Sei I ihr gemeinsamer Schnitt und P die Produktmasse. Ist die ganze Gruppe im Konflikt, verteilt PCR6 P entsprechend dem Beitrag jeder Quelle.
+  derivation: Nach Gleichung (18) des Papers erhält jeder Beteiligte einen Anteil proportional zu seiner eigenen Masse geteilt durch die Gesamtsumme; Anteile für doppelte Fokalelemente werden anschließend addiert. Die Bibliothek verarbeitet alle Quellen zugleich. Sind die ersten beiden Quellen sicher auf 1 bzw. 2 und weist die dritte 1 und 3 gleiche Masse zu, so betragen die beiden Produkte jeweils 1/2. Jede Gruppe wird im Verhältnis 2 zu 2 zu 1 aufgeteilt; in der ersten Gruppe entfallen zwei Anteile auf 1, woraus insgesamt 0,5, 0,4 und 0,1 entstehen.
+  test_case: Kombinieren Sie zwei sichere, aber unvereinbare Quellen mit einer Quelle, die ihre Masse gleichmäßig aufteilt; prüfen Sie, dass die drei Singletons der Reihe nach 0,5, 0,4 und 0,1 erhalten.
+cautious:
+  topic: Evidenzfusion
+  name: Vorsichtige konjunktive Kombination
+  summary: Überlappen zwei Evidenzkörper, vermeidet sie es, dieselbe Evidenz doppelt zu zählen, indem sie Gewichte nach der Zerlegung vergleicht.
+  authors: Denœux
+  intuition: Wenn die beiden Quellen Informationen teilen könnten, vermeidet die vorsichtige Konjunktion, sie doppelt zu verstärken. Nehmen wir an, beide Quellen weisen der Gesamtmenge Ω positive Masse zu. Für jede echte Teilmenge A stellt das kanonische Gewicht wᵢ(A) den Koeffizienten dar, den die entsprechende verallgemeinerte einfache Stützfunktion der Gesamtmenge zuweist.
+  derivation: Die Konjunktion multipliziert die Gemeinsamkeitsfunktionen Q; nach dem Logarithmieren trennt Inklusion–Exklusion die Faktoren. Für jeden Faktor sind die Koeffizienten auf A und der Gesamtmenge 1−w bzw. w. Die Bibliothek nimmt Term für Term das kleinere Gewicht, rekonstruiert die Konjunktion und bewahrt den Leermengenkonflikt. Stützen beide Quellen nur dasselbe Singleton und die Gesamtmenge, mit Singletonmassen 0,25 und 0,625, nimmt sie das kleinere der Gesamtmengengewichte 0,75 und 0,375; die Singletonmasse bleibt 0,625.
+  test_case: Kombinieren Sie stärkere und schwächere einfache Stützen für dasselbe Singleton; prüfen Sie, dass die stärkere erhalten bleibt und die Gesamtmengenmasse 0,375 beträgt.
+jousselme:
+  topic: Evidenzfusion
+  name: Jousselme-Distanz
+  summary: Misst mit dem Schnitt-über-Vereinigung-Verhältnis zwischen Fokalelementen, wie nahe zwei Evidenzkörper beieinanderliegen.
+  authors: Jousselme et al.
+  intuition: Vergleichen Sie zwei Massenfunktionen unter geschlossener Weltannahme auf derselben endlichen Gesamtmenge. Sei Δ die nach Fokalelementen ausgerichtete Massendifferenz, und verwenden Sie das Schnitt-über-Vereinigung-Verhältnis D, um die Ähnlichkeit zwischen nichtleeren Fokalelementen A und B zu messen, sodass sich teilweise überlappende Mengen näher sind als disjunkte.
+  derivation: Konzentrieren sich die beiden Massenfunktionen jeweils auf eine andere Menge, ist der Differenzvektor (1,−1). Die Entwicklung der quadratischen Form ergibt zwei diagonale Terme minus zweimal das Schnitt-über-Vereinigung-Verhältnis, sodass der quadrierte Abstand 1 minus dieses Verhältnis ist. Die Bibliothek muss nur über Fokalelemente iterieren, die in mindestens einer Quelle vorkommen. {1,2} und {2,3} haben 1 Element im Schnitt und 3 in der Vereinigung, woraus ein Abstand von √(2/3) folgt.
+  test_case: Vergleichen Sie zwei sich teilweise überlappende Zwei-Element-Mengen; prüfen Sie, dass der quadrierte Abstand 2/3 beträgt und das Vertauschen der Eingaben den Abstand unverändert lässt.
+generalized-bayes:
+  topic: Inferenz und Entscheidung
+  name: Verallgemeinertes Bayes-Theorem
+  summary: Weist aufgrund der Likelihood jeder Beobachtung unter jeder Hypothese Evidenzmasse einzelnen Hypothesen und Hypothesenmengen zu.
+  authors: Smets
+  intuition: Sei ℓᵢ die bedingte Likelihood der Beobachtung unter Hypothese i mit Werten zwischen 0 und 1. Behandeln Sie die Vereinbarkeit jeder Hypothese mit der Beobachtung als unabhängiges Enthaltensein-Ereignis und berechnen Sie die Masse q(A), die genau die Kandidatenmenge A behält.
+  derivation: Hypothesen innerhalb der Menge müssen enthalten und jene außerhalb ausgeschlossen sein, sodass jeder Term mit der entsprechenden Likelihood oder ihrem Komplement multipliziert wird. Standardmäßig bedingt die Bibliothek darauf, dass mindestens ein Kandidat vereinbar ist, die Normalisierung kann aber auch deaktiviert werden. Sind beide Likelihoods 1/2, erhalten die leere Menge, die beiden Singletons und die Gesamtmenge jeweils 1/4. Nach Ausschluss der leeren Menge erhalten die verbleibenden drei Mengen jeweils 1/3.
+  test_case: Prüfen Sie bei beiden Likelihoods gleich 0,5, dass die rohe Leermengenmasse 0,25 beträgt und das Standardergebnis nur drei Mengen mit jeweils Masse 1/3 enthält.
+idm:
+  topic: Inferenz und Entscheidung
+  name: Unpräzises Dirichlet-Modell
+  summary: Schätzt Evidenzmasse aus den Zählungen jeder Klasse; weniger Stichproben lassen mehr Masse für die Gesamtmenge.
+  authors: Walley
+  intuition: Bei multinomialer Stichprobenziehung enthält Ω alle sich gegenseitig ausschließenden Klassen, nᵢ ist eine nichtnegative ganzzahlige Zählung, N die Gesamtzahl und s eine positive Priorstärke. Das unpräzise Dirichlet-Modell lässt die Prioranteile frei variieren und liefert Grenzen für die Wahrscheinlichkeit, dass die nächste Beobachtung in eine nichtleere echte Teilmenge A fällt.
+  derivation: Weist man alle s Prior-Einheiten außerhalb oder innerhalb von A zu, erhält man die beiden Endpunkte. Die Bibliothek stellt den determinierten Teil durch Singletonmassen nᵢ/(N+s) dar und lässt die Differenz bei der Gesamtmenge. Wurde Rot 3-mal und Blau 0-mal mit s=1 beobachtet, beträgt die Untergrenze für Blau 0 und die Obergrenze weiterhin 1/4. Die Bibliothek erlaubt auch s=0, wenn N positiv ist, um empirische Häufigkeiten zu erhalten.
+  test_case: Geben Sie 3 Rot und 0 Blau mit Stärke 1 ein und prüfen Sie, dass Blau trotz Zählung null weiterhin in der Gesamtmenge repräsentiert ist und den Wahrscheinlichkeitsbereich [0, 0.25] hat.
+shannon:
+  topic: Unsicherheit
+  name: Shannon-Entropie
+  summary: Misst mit dem durchschnittlichen Informationsgehalt, wie schwer das Ergebnis eines Zufallsexperiments vorherzusagen ist.
+  authors: Shannon
+  intuition: Für eine diskrete Verteilung, deren Wahrscheinlichkeiten sich zu 1 summieren, ist pᵢ die Wahrscheinlichkeit des i-ten Ergebnisses. Die Shannon-Entropie misst, wie viele Bits Information im Mittel gewonnen werden, wenn ein Ergebnis bekannt wird. Die Bibliothek behandelt jedes Fokalelement als Ergebnis.
+  derivation: Unabhängige Ergebnisse haben Wahrscheinlichkeiten, die sich multiplizieren, und nach dem Logarithmieren addiert sich ihr Informationsgehalt. Gewichten Sie jeden Wert der Selbstinformation mit seiner Auftretenswahrscheinlichkeit; Terme mit Wahrscheinlichkeit null tragen im Grenzwert 0 bei. Hat ein Ergebnis Wahrscheinlichkeit 1/2 und die anderen vier jeweils 1/8, erhält man in der Hälfte der Fälle 1 Bit und in der anderen Hälfte 3 Bits, also im Mittel 2 Bits.
+  test_case: Weisen Sie fünf Ergebnissen mit positiver Wahrscheinlichkeit die Wahrscheinlichkeiten 1/2 und viermal 1/8 zu, fügen Sie dann ein Ergebnis mit Wahrscheinlichkeit null hinzu und prüfen Sie, dass die Entropie 2 Bits bleibt.
+hartley:
+  topic: Unsicherheit
+  name: Gewichtete Hartley-Nichtspezifität
+  summary: Gewichtet den Logarithmus der Größe jedes Fokalelements mit seiner Masse, um zu messen, wie viel Wahlfreiheit die Evidenz lässt.
+  authors: Dubois und Prade
+  intuition: Sei A ein nichtleeres Fokalelement und m(A) die Wahrscheinlichkeit seiner Auswahl. Die Hartley-Nichtspezifität misst nur, wie viele Kandidaten nach Bekanntwerden von A verbleiben, ausgedrückt als Informationsmenge, die zu ihrer Unterscheidung nötig ist.
+  derivation: Die Unterscheidung zwischen k möglichen Optionen erfordert log₂k Bits. Mitteln Sie über verschiedene Fokalelemente mit ihren Massen; Singletons tragen null bei. Die Bibliothek misst die Größe an der Anzahl verschiedener Atome. Enthalten beide Fokalelemente zwei Atome, bleibt der Mittelwert 1 Bit, unabhängig davon, wie die Masse zwischen ihnen verschoben wird.
+  test_case: Verschieben Sie die Masse zwischen zwei Zwei-Element-Fokalelementen von einem Verhältnis 1 zu 3 auf 1 zu 1 und prüfen Sie, dass die Nichtspezifität in beiden Fällen 1 Bit beträgt.
+rps-entropy:
+  topic: Unsicherheit
+  name: Entropie zufälliger Permutationsmengen
+  summary: Misst die Unsicherheit von Ordnungsevidenz und berücksichtigt zugleich, wie viele nichtleere Permutationen die Elemente in jedem Fokalelement bilden können.
+  authors: J. Deng und Y. Deng
+  intuition: Ein Permutations-Fokalelement π enthält k verschiedene Elemente und hat Masse M(π). Die Permutationsentropie berücksichtigt sowohl die Unsicherheit bei der Auswahl eines Fokalelements als auch die Unsicherheit der Reihenfolge darin. N(k) zählt die nichtleeren Ergebnisse, die man erhält, wenn man eine beliebige Teilmenge dieser k Elemente wählt und neu anordnet.
+  derivation: Das F(k) in Gleichung (8) des Papers enthält die leere Permutation; Subtraktion von 1 ergibt N(k). Für Länge 3 gibt es 3 Ein-Element-, 6 Zwei-Element- und 6 Drei-Element-Ergebnisse, insgesamt 15. Erhalten zwei entgegengesetzte Permutationen jeweils die Hälfte der Masse, fügt die Wahl der Reihenfolge ein weiteres Bit hinzu, für eine Gesamtentropie von log₂30. Die Bibliothek berechnet die Entropie einer gegebenen Verteilung, ohne anzunehmen, dass die maximale Entropie erreicht ist.
+  test_case: Weisen Sie 123 und 321 jeweils die Hälfte der Masse zu und prüfen Sie, dass die Entropie nach getrennter Gewichtung der beiden Ordnungen log₂30 beträgt.
+brb:
+  topic: Inferenz und Entscheidung
+  name: Inferenz mit einer Glaubensregelbasis (BRB)
+  summary: Kombiniert die Regelzuverlässigkeit für jeden Grad entsprechend der Güte, mit der die Eingabe zu jeder Regel passt.
+  authors: Yang et al.
+  intuition: Jede Regelzeile liefert Zuverlässigkeiten für verschiedene Grade. Das Aktivierungsgewicht beschreibt, wie gut die Regel zur Eingabe passt, und die nicht zugewiesene Zuverlässigkeit in der Konklusion repräsentiert den Teil, der selbst bei passender Regel keinen Grad bestimmen kann.
+  derivation: Multiplizieren Sie für Regel k das Regelgewicht θ mit dem gewichteten Produkt der Attributübereinstimmungsgrade α, wobei die Attributexponenten durch das maximale Gewicht δ normiert werden. Nach der Normierung zum Aktivierungsgewicht w multiplizieren Sie die Zuverlässigkeit jedes Grades mit w. Die Konjunktion behält kompatible Terme; schließlich entfernt man Masse, an der keine Regel beteiligt ist, und normalisiert die verbleibenden Terme.
+  test_case: Bei nur einer aktivierten Regel erhalten zwei Grade 0,25 bzw. 0,5; der endgültige Term sollte die ungelösten 0,25 behalten.

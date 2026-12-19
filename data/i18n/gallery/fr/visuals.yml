@@ -1,0 +1,196 @@
+"10.1002/int.10074":
+  note: "Résumé par moyenne pondérée au §V, p. 15–16 ; l'article original donne cette règle dans un exemple à poids égaux."
+"10.1007/978-3-030-63153-6_7":
+  note: "La transformée zêta utilisée dans le texte principal pour établir une représentation géométrique des fonctions de croyance : le vecteur de masse devient un vecteur de croyance sous une application linéaire, dont l'image forme le polytope des croyances."
+"10.1007/978-3-031-17801-6_6":
+  note: "§3.1, p. 5–6 : formules de moyenne et de variance de la sortie GRFN obtenue après combinaison des GRFN induits par chaque prototype."
+"10.1007/978-3-032-41960-6_3":
+  note: "Texte intégral en accès libre sur HAL, §3 éq. (3), suivant l'algorithme 1 : tirer N explications à partir de la mesure produit conditionnée et moyenner les fonctions de possibilité des éléments focaux flous ; la même équation donne aussi l'estimation duale de la fonction de croyance."
+"10.1007/978-3-319-42337-1":
+  note: "La représentation d'opinion binomiale au chapitre 2. Le livre complet est à accès restreint ; cette formule est une reformulation fiable de la définition du chapitre 2 fondée sur la démonstration des opérateurs de logique subjective maintenue par l'auteur."
+"10.1007/978-3-540-44792-4_11":
+  note: "§4, théorème 5, p. 299 ; Pl est la fonction de plausibilité correspondant à l'affectation de probabilité de base m."
+"10.1007/978-3-540-44792-4_14":
+  note: "§2.1, éq. (22)–(23), p. 379 ; intersectez d'abord les ensembles aléatoires, puis normalisez en retirant la masse de l'ensemble vide."
+"10.1007/978-3-540-44792-4_16":
+  note: "Vérifié par rapport au paragraphe « Evidence Intervals » du §2.2 dans l'original AAAI-86 du même article ; l'entrée de l'édition Shuxiang correspond à sa réimpression ultérieure, et ce paragraphe ne porte pas de numéro d'équation."
+"10.1007/978-3-540-44792-4_17":
+  note: "§IV, formule de combinaison additive, p. 930 ; κ normalise la masse totale."
+"10.1007/978-3-540-44792-4_2":
+  note: "§3, éq. (6), p. 44 ; les deux ensembles de cohérence recueillent respectivement les échantillons compatibles avec un certain θ de Σ et les échantillons incompatibles avec tout θ extérieur à Σ."
+"10.1007/978-3-540-44792-4_20":
+  note: "§5 de l'original, éq. (5.2) : multipliez et sommez les masses locales envoyées à la même intersection projetée."
+"10.1007/978-3-540-44792-4_21":
+  note: "§4.4, éq. (10), p. 5 ; voir la définition 2 dans la même section pour la décomposition par alpha-coupes."
+"10.1007/978-3-540-44792-4_26":
+  note: "Le modèle d'indices du texte principal : une application à valeurs d'ensembles Γ sur l'espace des hypothèses évidentielles donne l'ensemble des réponses possibles pour chaque hypothèse ; le support et la plausibilité sont les probabilités que l'ensemble image soit entièrement contenu dans H ou qu'il intersecte H, respectivement."
+"10.1007/978-3-540-44792-4_27":
+  note: "§5, éq. (6)–(8), et la formule de combinaison qui suit immédiatement, p. 687–688."
+"10.1007/978-3-540-44792-4_6":
+  note: "§4.4, éq. (1), p. 142 ; l'article la résume comme une règle de Bernoulli pour combiner plusieurs arguments purs."
+"10.1007/978-3-540-44792-4_7":
+  note: "§3, la définition et le théorème 2, p. 187–188 ; donne une représentation des fonctions de croyance par un homomorphisme d'intersection et une mesure sur une algèbre de probabilité."
+"10.1007/978-3-540-44792-4_8":
+  note: "§2.4 « The Combination of Evidence », définition de la somme orthogonale ; la discussion de mise en œuvre précoce de l'article réimprime l'article IJCAI original."
+"10.1007/s10489-015-0661-2":
+  note: "§3.2, éq. (20)–(23). La règle de combinaison généralisée conserve l'ensemble vide comme proposition dans le monde ouvert et multiplie séparément la masse combinée de l'ensemble vide."
+"10.1007/s10489-019-01617-y":
+  note: "Éq. (30)–(31) de l'original, p. 3–4 ; les masses et le coefficient de conflit sont tous des nombres complexes."
+"10.1007/s12665-015-4950-1":
+  note: "Section 2 de l'original, éq. (2), p. 6 ; ce poids sert à calculer le degré de croyance dans l'éq. (1)."
+"10.1016/0004-3702(87)90012-9":
+  note: "§3, théorème 3.1, éq. (2), p. 252 ; c'est la distribution conditionnelle pour rééchantillonner une seule variable dans une simulation stochastique guidée par les preuves."
+"10.1016/0004-3702(94)90026-4":
+  note: "Vérification secondaire : le §3 de l'article de Smets sur les règles de décision pour le modèle de croyance transférable donne cette transformation pignistique ; le PDF original de 1994 était indisponible, donc le numéro d'équation d'origine n'est pas cité."
+"10.1016/0022-247x(78)90161-0":
+  note: "Définition de base de l'information imprécise dans l'original à l'aide d'un ensemble aléatoire X : la croyance de l'événement A est la probabilité que l'ensemble aléatoire soit entièrement contenu dans A, et la plausibilité est la probabilité qu'il intersecte A."
+"10.1016/0165-0114(78)90029-5":
+  note: "Vérifié par rapport au §2, éq. (2.10), de la prépublication technique de 1977 archivée à l'institution de l'auteur à Berkeley : la distribution de possibilité induite par la proposition « X is F » égale la fonction d'appartenance de F ; l'entrée actuelle est la version journal publiée officiellement."
+"10.1016/0167-6377(89)90010-2":
+  note: "L'original n'a pas été consulté ; la représentation en utilité linéaire des fonctions de croyance est examinée dans l'éq. (13) du document de discussion de Jaffray de 1991, p. 229."
+"10.1016/0888-613x(90)90015-t":
+  note: "Les relations de bornes supérieure et inférieure de l'approximation par cohérence définies dans le résumé ; le texte principal construit en outre une approximation externe minimale et une approximation interne maximale à l'aide d'éléments focaux emboîtés ou d'ensembles flous."
+"10.1016/j.artint.2006.05.002":
+  note: "§3.3, définition 10 : une paire de fonctions de croyance est dite en conflit seulement lorsque la masse de conflit combinée et la différence maximale d'engagement pignistique dépassent toutes deux le seuil de tolérance."
+"10.1016/j.artint.2013.09.003":
+  note: "Théorème 2 de l'original, éq. (29)–(30) : ajustez avec les poids des preuves et normalisez pour obtenir la croyance fusionnée."
+"10.1016/j.cma.2006.10.049":
+  note: "Éq. (2.39) de l'original, page PDF 14 ; estimez la fonction de plausibilité cumulative à partir de l'application d'échantillonnage."
+"10.1016/j.dss.2004.04.015":
+  note: "Source secondaire fiable : l'article en accès libre PMC « Conflicting evidence combination based on uncertainty measure and distance of evidence » décrit clairement comment Deng et al. calculent le support à partir de la distance entre preuves, normalisent les poids, prennent une moyenne pondérée puis appliquent la règle de Dempster ; le texte intégral de la revue originale est à accès restreint, donc la formule de poids standard est développée ici selon cette méthode."
+"10.1016/j.ejor.2005.03.034":
+  note: "L'original construit deux programmes non linéaires pour les degrés de croyance d'intervalle ; l'ensemble faisable de distributions de croyance F est donné par des contraintes d'intervalle et de normalisation, les objectifs donnant des bornes inférieure et supérieure sur l'utilité attendue."
+"10.1016/j.ejor.2010.03.032":
+  note: "§2, éq. (6) : les règles de la i-ème base de règles de croyance associent les conditions environnementales à des distributions de croyance sur les actions de transition de chaque état caché."
+"10.1016/j.ejor.2011.10.044":
+  note: "§3.2 de l'original, éq. (5), p. 566 ; calculez les poids d'activation des règles à partir des poids des règles et des poids d'attributs normalisés."
+"10.1016/j.ejor.2015.05.042":
+  note: "§3.1, éq. (6) après la définition 4 : après discussion, agrégez les similarités des membres pondérées par les fiabilités initiales des autres membres."
+"10.1016/j.engappai.2009.06.005":
+  note: "Éq. (4) de l'original, p. 8 ; c'est la règle conjonctive non normalisée utilisée pour mettre en commun les croyances des classifieurs locaux."
+"10.1016/j.engfailanal.2011.06.014":
+  note: "§3.3, éq. (21), p. 2089 ; prenez l'espérance de la distribution des scores de risque obtenue par combinaison de preuves, et classez les modes de défaillance par nombre de priorité de risque attendu."
+"10.1016/j.fss.2020.12.004":
+  note: "§3.1, éq. (41) de l'original, p. 17."
+"10.1016/j.ijar.2005.04.001":
+  note: "§3.2, définition 3.1, éq. (1) : calculez une fonction de croyance continue à l'aide d'une densité de croyance de base bivariée sur des éléments focaux d'intervalle."
+"10.1016/j.ijar.2005.06.008":
+  note: "Vérifié par rapport au §3, éq. (3.3), de la version document de travail de l'auteur déposée dans le dépôt institutionnel de l'université du Kansas : construisez une distribution de probabilité normalisée à partir des valeurs de plausibilité des singletons."
+"10.1016/j.ijar.2007.01.005":
+  note: "§3 de l'original, éq. (4), donne la distribution de possibilité la moins spécifique compatible avec la probabilité pignistique."
+"10.1016/j.ijar.2007.03.004":
+  note: "§2.6, combinaison de Dempster–Shafer : sommez d'abord les paires de masses dont l'intersection est A, puis retirez la masse de conflit et normalisez."
+"10.1016/j.ijar.2011.07.006":
+  note: "La définition, par la revue, de la distance entre affectations de probabilité de base de Jousselme–Grenier–Bossé ; la matrice d'intersection D rend les éléments focaux qui s'intersectent plus proches que les éléments disjoints."
+"10.1016/j.ijar.2011.10.002":
+  note: "Formule de plausibilité induite par une couverture floue au §3.1, théorème 3.1 du texte intégral du dépôt ; le numérateur est la cardinalité du support du cœur A, et le dénominateur somme sur tous les cœurs de la couverture."
+"10.1016/j.ijar.2017.10.010":
+  note: "Section 5, éq. (41), du manuscrit accepté de l'auteur."
+"10.1016/j.ijar.2018.09.001":
+  note: "Définition 3.2, éq. (12)–(13) de l'original, où c est défini par l'éq. (13) ; p. 7–8 du texte local."
+"10.1016/j.ijar.2019.03.009":
+  note: "Éq. (40) de l'original, p. 22 ; la revue attribue ce critère simplifié sous l'axiome de dominance à Jaffray."
+"10.1016/j.inffus.2006.04.003":
+  note: "Introduction, éq. (1) : la masse conjonctive commune à diverses règles de combinaison avant que le conflit ne soit réparti."
+"10.1016/j.inffus.2006.08.001":
+  note: "§3.2, proposition 1, éq. (20) ; l'éq. (21) donne le coefficient ^{\\alpha}G(A,B) pour la remise contextuelle."
+"10.1016/j.inffus.2018.04.003":
+  note: "Définition 3.1 de l'original, éq. (13), donne la divergence de Jensen–Shannon de croyance généralisée pour plusieurs preuves."
+"10.1016/j.ins.2019.11.022":
+  note: "Définition 3.3, éq. (14), au §3.3 de la prépublication de l'auteur, où B est la divergence de croyance de l'éq. (12). La version formelle n'est pas accessible librement, donc cette formule a été vérifiée par rapport à la prépublication de l'auteur."
+"10.1016/j.ins.2021.05.011":
+  note: "§3.1, éq. (9) de l'original ; l'objectif ajuste des dissimilarités transformées aux conflits de masse des paires des mêmes objets."
+"10.1016/j.knosys.2019.03.030":
+  note: "§3.2.3, proposition 1, éq. (31), p. 12 ; la fonction de masse de sortie d'un classifieur équivaut à la somme orthogonale des fonctions de masse élémentaires soutenant et contredisant chaque classe."
+"10.1016/j.neucom.2021.03.066":
+  note: "§3.3, éq. (15a) de l'original ; y_k=1 si et seulement si ω_k est la classe réelle, et l'entropie croisée binaire est calculée à partir de la croyance attendue."
+"10.1016/j.patcog.2021.108498":
+  note: "Éq. (5) du manuscrit accepté, p. 13 ; les trois termes donnent respectivement la prédiction de disparité, l'incertitude aléatoire et l'incertitude épistémique."
+"10.1016/j.ress.2004.03.017":
+  note: "Définition de la propagation des preuves dans le texte principal : l'élément focal d'entrée A est envoyé par un modèle de conception déterministe g vers g(A), et la croyance et la plausibilité de sortie sont accumulées selon que l'ensemble image est contenu dans l'événement de sortie E ou l'intersecte."
+"10.1016/j.ress.2014.12.011":
+  note: "§2, éq. (10), p. 42 ; après avoir pris les valeurs de la fonction d'état limite sur chaque élément focal donné, encadrez la fiabilité structurale par le bas et par le haut à l'aide de la croyance et de la plausibilité."
+"10.1016/s0020-7373(89)80032-x":
+  note: "Burger 2010 (HAL hal-00458697), §II, revue de l'approximation de plausibilité relative de Voorbraak (1989)."
+"10.1016/s0167-9236(99)00084-6":
+  note: "Vérification secondaire : le §7 de la revue ultérieure Universality and Unicity of the DSmT Fusion Rules paraphrase explicitement la règle de moyenne statistique de Murphy ; seule l'étape de moyenne des masses est utilisée ici, et l'article original de Murphy n'a pas été vérifié."
+"10.1016/s0377-2217(99)00441-5":
+  note: "§2.2 de l'original, éq. (18)–(21) : placez la croyance non assignée au grade le plus mauvais et à un grade au-dessus du plus mauvais, respectivement, pour obtenir un intervalle d'utilité pour une évaluation incomplète."
+"10.1016/s1566-2535(02)00053-2":
+  note: "§3.1 de l'original, éq. (16)–(18) : redistribuez la masse de conflit vers chaque élément focal selon des poids."
+"10.1021/acscentsci.1c00546":
+  note: "La formule de perte totale non numérotée du paragraphe « Evidential learning methods », colonne de droite de la page imprimée 1359, page PDF 4 ; vérifiée via le jeu de données en texte intégral en accès libre NLM PMC."
+"10.1080/01621459.2012.747960":
+  note: "Éq. (2.11) de l'original, p. 7."
+"10.1080/03081079208945033":
+  note: "Source secondaire fiable : p. 5–6, éq. (6)–(8) de la revue Decision-Making with Belief Functions: a Review résument le critère de décision OWA de Yager ; le texte intégral de la revue originale est à accès restreint."
+"10.1080/03610926.2023.2173975":
+  note: "La version formelle est à accès restreint ; la définition de l'entropie RPS est vérifiée par rapport au §2.4, définition 2.6, éq. (8), de la prépublication en accès libre du même auteur arXiv:2203.11941, qui l'attribue explicitement à l'entropie RPS introduite dans cet article."
+"10.1080/13658816.2011.577745":
+  note: "L'étape de fusion de décisions multi-sources dans l'original ; les valeurs de probabilité de base de chaque carte de classification de l'occupation des sols sont combinées couche par couche à l'aide de la règle de Dempster."
+"10.1109/21.259681":
+  note: "§III.C de l'original, éq. (28a)–(28d), donne la règle récursive de raisonnement évidentiel pour la combinaison partielle."
+"10.1109/21.376493":
+  note: "§3, éq. (29), p. 2088 ; après conversion des distances aux voisins en preuves soutenant leurs classes, combinez la BBA de chaque voisin par classe."
+"10.1109/34.55104":
+  note: "La section des axiomes de combinaison de preuves de l'original ; la combinaison conjonctive TBM ne normalise pas la masse de conflit, si bien que la masse sur l'ensemble vide peut être conservée."
+"10.1109/iccv48922.2021.01310":
+  note: "Annexe éq. (14) de arXiv:2107.10161v2, résumant les trois termes : apprentissage profond évidentiel, calibration d'uniformité et débiaisage de la confiance évidentielle."
+"10.1109/icif.2007.4408007":
+  note: "Éq. (17) de l'original, p. 3."
+"10.1109/ific.2000.862713":
+  note: "Le résumé et le §1 présentent la règle de combinaison de Dempster comme centrale pour la fusion de données dans le modèle de croyance transférable ; la forme standard à deux preuves est donnée ici."
+"10.1109/mex.1986.4306979":
+  note: "La formule de mise à jour des messages de l'algorithme de propagation local p. 49 de l'original (texte au-dessus de la figure 9, sans numéro d'équation) : un nœud combine tous les messages sauf celui du voisin cible avec sa fonction de croyance locale, puis projette sur la partition du nœud cible."
+"10.1109/tbme.2022.3187703":
+  note: "Éq. (14) du manuscrit accepté, p. 5 ; les trois termes donnent respectivement la prédiction de la glycémie, l'incertitude aléatoire et l'incertitude épistémique."
+"10.1109/tfuzz.2017.2718483":
+  note: "§III-A, éq. (6), p. 4 ; apprenez les poids des classifieurs en minimisant la somme des distances de Jousselme entre les preuves combinées et la vérité de référence d'entraînement."
+"10.1109/tkde.2011.201":
+  note: "§4.2, éq. (28), du manuscrit accepté sur HAL, p. 6."
+"10.1109/tpami.2022.3171983":
+  note: "§3, définition 3.1, éq. (4) ; la même équation donne la masse d'incertitude conjointe."
+"10.1109/tsmca.2002.802746":
+  note: "§III.G de l'original, éq. (24a) et (24e), sont les formules ER centrales pour mettre à jour récursivement les masses des grades d'évaluation et traiter la masse non assignée."
+"10.1109/tsmca.2005.853483":
+  note: "Vérification secondaire : §2.3, définition 4, éq. (4), de l'article ultérieur de Zhou et Tang (Entropy 2018, 20, 864) donne cette définition d'ambiguïté et cite Jousselme et al. ; BetP_m est la transformée en probabilité pignistique d'une fonction de croyance, et l'article original de Jousselme n'a pas été vérifié."
+"10.1109/tsmcb.2002.806496":
+  note: "Annexe A, « Calculation of the stress function », éq. (39), dans le texte intégral de la page d'accueil de l'auteur : C est défini par l'éq. (42) immédiatement suivante ; c'est l'objectif de contrainte utilisé par EVCLUS pour apprendre une matrice de crédibilité."
+"10.1109/tsmcb.2003.817056":
+  note: "L'original utilise la remise TBM pour modéliser la fiabilité des capteurs : α est la fiabilité conservée du canal, et la masse remisée passe à l'ensemble complet Θ ; α est ensuite choisi à partir de l'écart entre la probabilité pignistique remisée et la fréquence observée."
+"10.1109/tsmcb.2006.877795":
+  note: "La formule conjonctive qui prolonge l'éq. (33) au §5.2 du manuscrit de l'auteur (non numéroté), p. 22 ; la masse de croyance $m^{\\Omega}\\{c\\}[e_i]$ de chaque cas est donnée par le théorème bayésien généralisé au §5.1."
+"10.1111/j.2517-6161.1968.tb00722.x":
+  note: "§1, éq. (1)–(2), p. 208–209 ; le modèle de base des applications multivoques et des probabilités inférieure/supérieure, défini dans le même paragraphe."
+"10.1142/9789814261302_0033":
+  note: "Éq. (3) p. 87 de la revue originale. La preuve est représentée par la distribution de granules {(A_s,p_s)} ; la borne inférieure N(Q) est la masse totale des granules entièrement contenus dans Q, et la borne supérieure Π(Q) est la masse totale des granules qui intersectent Q."
+"10.1145/3503161.3547922":
+  note: "§3.2, éq. (4) de l'original, p. 4."
+"10.1515/9780691214696":
+  note: "Chapitre 2, « Belief Functions », définition de base d'une mesure de croyance : la croyance de l'événement A égale la somme des masses de tous les éléments focaux qui sont des sous-ensembles de A."
+"10.15837/ijccc.2022.1.4542":
+  note: "Éq. (15)–(16) de l'original, p. 6 ; RI désigne l'intersection droite des événements de permutation, et le dénominateur est le développement du même coefficient de normalisation."
+"10.1613/jair.1026":
+  note: "§4, éq. (6)–(8), p. 339 ; les vecteurs de référence optimisés et la masse d'incertitude indépendante de la classe génèrent la BBA de chaque classifieur."
+"10.2308/tar-9605305885":
+  note: "Éq. (19)–(20) p. 20. AR est la vraisemblance d'anomalie significative, tandis que IR et APR sont respectivement le risque inhérent et le risque de procédures analytiques ; le risque du compte AR_A est ensuite combiné entre les objectifs d'audit, reflétant les preuves arborescentes."
+"10.2753/mis0742-1222220405":
+  note: "Page 11 du manuscrit accepté de l'auteur, « Definition of Information Systems Security Risk » : le risque est défini comme la plausibilité de l'insécurité de l'information, et sa combinaison avec Pl(A)=1-Bel(~A) de l'annexe A donne la formule."
+"10.3390/math8010142":
+  note: "Éq. (18) de l'original, p. 7 ; substituez la divergence améliorée des affectations de probabilité de base dans les ensembles flous pythagoriciens."
+"10.3390/rs11131589":
+  note: "§3.2.1, éq. (4) : calculez les rapports de preuves à partir du nombre de pixels des points d'inondation et de chaque catégorie de facteur, puis normalisez via l'éq. (5) pour obtenir la croyance."
+"10.3390/s110201345":
+  note: "§4.2.2, éq. (21) de l'original ; fusionnez la confiance directe avec la confiance indirecte corrigée par similarité."
+"10.48550/arXiv.0903.0279":
+  note: "§3.1, éq. (15) de l'original."
+"10.48550/arXiv.1301.6741":
+  note: "§2.3, définition de la transformation pignistique dans le modèle de croyance transférable (page PDF 3)."
+"10.48550/arXiv.1304.1119":
+  note: "Théorème 2.2, p. 319."
+"10.48550/arXiv.1304.1122":
+  note: "§1, définition 1 de l'original ; la transformée de Möbius déterminée par le graphe G."
+"10.48550/arXiv.1405.3175":
+  note: "§3.2, éq. (21)–(23). Remisez d'abord les nombres D par le coefficient de non-exclusivité ε, puis combinez par intersection ; k est la masse de toutes les intersections vides."
+"10.52202/079017-3424":
+  note: "Théorème 5.1, éq. (7), p. 5."

@@ -1,0 +1,64 @@
+edl:
+  label: "Figura 2"
+  caption: "Depois de flexibilizar o limiar de incerteza, a precisão da classificação em CIFAR5 cai acentuadamente, enquanto a precisão em MNIST quase não se altera."
+  credit: "Sensoy, Kaplan e Kandemir, arXiv 1806.01768v3, Figura 2 na página 7 (indicada como Figura 3 na versão HTML). A imagem original está alojada no arXiv e está sujeita à licença de distribuição não exclusiva do arXiv."
+deng-entropy:
+  label: "Figura 4"
+  caption: "No exemplo, a massa atribuída a A está fixada em 0,8. Quanto mais elementos A contiver, maior a entropia de Deng."
+  credit: "Yong Deng, manuscrito público do Zenodo de 2015 (10.5281/zenodo.32211), Figura 4 na página 13. A área da figura foi recortada e convertida para PNG ao abrigo da CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); o número da figura e o número da página seguem esse manuscrito."
+rgs:
+  label: "Figura 7"
+  caption: "O vermelho-claro assinala os caminhos mais curtos em cada um dos dois grafos. Na figura do artigo, a fusão dos caminhos produz o atalho em vermelho-escuro. O exemplo abaixo ilustra outra operação de grafos, que toma os vértices e as arestas comuns aos dois grafos."
+  credit: "Zhan, Li e Deng, arXiv 2402.13058v2, página 7. A imagem original está alojada no arXiv e está sujeita à licença de distribuição não exclusiva do arXiv."
+tmc:
+  label: "Figura 1(a)"
+  caption: "As duas vistas fornecem evidência de classe separadamente. Com base nessa evidência, o modelo calcula a crença e a incerteza de cada vista e combina depois os dois juízos."
+  credit: "Han, Zhang, Fu e Zhou, arXiv 2102.02051v1, página 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Mostra-se apenas a subfigura (a) da figura original."
+ecm:
+  label: "Figura 2"
+  caption: "O ponto 6 situa-se entre os dois agrupamentos e a sua massa concentra-se na união dos dois agrupamentos. O ponto 12 está afastado de ambos os agrupamentos e a sua massa recai sobretudo no conjunto vazio."
+  credit: "Masson e Denœux, pré-publicação do autor datada de 30 de agosto de 2007, página 30. A licença de redistribuição não foi confirmada; consulte o trabalho original."
+der:
+  label: "Figura 3"
+  caption: "A linha superior mostra o ruído dos dados e a linha inferior mostra a incerteza do modelo. Após acrescentar um termo de regularização, a faixa azul fora do intervalo de treino torna-se visivelmente mais larga na linha inferior."
+  credit: "Amini, Schwarting, Soleimany e Rus, arXiv 1910.02600v2, página 6. A imagem original está alojada no arXiv e está sujeita à licença de distribuição não exclusiva do arXiv."
+enn:
+  label: "Figura 2"
+  caption: "A rede calcula primeiro a semelhança entre a entrada e cada protótipo, converte depois essas semelhanças em evidências individuais e combina-as gradualmente até obter a atribuição de massa final."
+  credit: "Denœux, versão do artigo no IEEE de 2000 alojada no sítio do autor, página 134 (página 4 do PDF). A licença de redistribuição não foi confirmada; consulte o trabalho original."
+dempster:
+  label: "Figura 1"
+  caption: "Cada ponto do triângulo representa um conjunto de probabilidades. Da esquerda para a direita, as três regiões sombreadas ilustram um conjunto convexo geral, um conjunto delimitado por limites inferior e superior de probabilidade e um conjunto induzido por uma aplicação multivalente."
+  credit: "A. P. Dempster, versão de 1967 em revista, página 331 (página 8 do PDF arquivado na Purdue University). A licença de redistribuição não foi confirmada; consulte o trabalho original."
+pcr-five:
+  label: "Tabela 8"
+  caption: "À medida que a massa ε atribuída a B pela primeira evidência diminui de 0,1 para 0,0001, a massa atribuída a A após a combinação PCR5 aumenta de 0,613333 para aproximadamente 0,62. A página 27 indica o limite quando ε tende para zero."
+  credit: "Smarandache e Dezert, arXiv cs/0408064v3, página 26."
+pcr-six:
+  label: "Figura 1"
+  caption: "As figuras da esquerda e da direita mostram resultados de simulação para dois e três especialistas, respetivamente, comparando a distribuição do conflito quando uma decisão muda com a distribuição global."
+  credit: "Martin e Osswald, arXiv 0806.1797v1, página 10. Aplica-se a licença de distribuição não exclusiva do arXiv; consulte o trabalho original."
+shannon:
+  label: "Figura 7"
+  caption: "Quando os dois resultados têm igual probabilidade, a entropia atinge 1 bit. Quando um dos resultados é certo, a entropia desce a 0."
+  credit: "C. E. Shannon, reimpressão corrigida do artigo de 1948, página 11, arquivo do Departamento de Matemática da Harvard University. A licença de redistribuição não foi confirmada; consulte o trabalho original."
+rps-entropy:
+  label: "Figura 2"
+  caption: "À medida que o número de elementos aumenta de 1 para 10, a entropia máxima de um conjunto de permutações aleatórias cresce mais depressa do que a entropia máxima de Deng e a entropia máxima de Shannon."
+  credit: "J. Deng e Y. Deng, arXiv 2203.11941v1, página 10. A imagem original está alojada no arXiv e está sujeita à licença de distribuição não exclusiva do arXiv."
+generalized-bayes:
+  label: "Figura 1"
+  caption: "Partindo da massa condicional, a evidência é estendida ao espaço conjunto."
+  credit: "Smets, manuscrito do autor datado de 17 de janeiro de 2005, página 10, antes da §2.3. Localizada pelo título da figura."
+jousselme:
+  label: "Figura 1"
+  caption: "Compare a evolução à medida que a atribuição de massa se concentra gradualmente na solução singleton {2}."
+  credit: "Jousselme, Grenier e Bossé, Information Fusion, Volume 2, página 96. Localizada pelo título da figura."
+idm:
+  label: "Figura 1"
+  caption: "Fixar a força das priori em s = 2 e comparar os limites inferior e superior da função de distribuição posterior acumulada para a diferença de probabilidades de sobrevivência em dois tratamentos."
+  credit: "Walley, versão de 1996 em revista, página 29, §5.4. Localizada pelo título da figura."
+hartley:
+  label: "Figura 1"
+  caption: "Comparar o caso com apenas elementos focais singleton com o caso em que os elementos focais estão aninhados camada a camada."
+  credit: "Dubois e Prade, reimpressão de 1999, página 37. O número da figura foi localizado a partir do título da figura na reimpressão."

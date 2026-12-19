@@ -1,0 +1,64 @@
+edl:
+  label: "Figura 2"
+  caption: "Dopo aver allentato la soglia di incertezza, l'accuratezza di classificazione su CIFAR5 cala marcatamente, mentre l'accuratezza su MNIST cambia poco."
+  credit: "Sensoy, Kaplan e Kandemir, arXiv 1806.01768v3, Figura 2 a pagina 7 (etichetta Figura 3 nella versione HTML). L'immagine originale è ospitata da arXiv ed è soggetta alla licenza di distribuzione non esclusiva di arXiv."
+deng-entropy:
+  label: "Figura 4"
+  caption: "Nell'esempio, la massa assegnata ad A è fissata a 0,8. Più elementi contiene A, maggiore è l'entropia di Deng."
+  credit: "Yong Deng, manoscritto pubblico Zenodo 2015 (10.5281/zenodo.32211), Figura 4 a pagina 13. L'area della figura è stata ritagliata e convertita in PNG con licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); il numero di figura e il numero di pagina seguono quel manoscritto."
+rgs:
+  label: "Figura 7"
+  caption: "Il rosso chiaro segna i percorsi più brevi in ciascuno dei due grafi. Nella figura del paper, la fusione dei percorsi produce la scorciatoia rosso scuro. L'esempio seguente illustra un'altra operazione sui grafi che prende i vertici e gli archi condivisi da entrambi i grafi."
+  credit: "Zhan, Li e Deng, arXiv 2402.13058v2, pagina 7. L'immagine originale è ospitata da arXiv ed è soggetta alla licenza di distribuzione non esclusiva di arXiv."
+tmc:
+  label: "Figura 1(a)"
+  caption: "Le due viste forniscono separatamente l'evidenza di classe. In base a questa evidenza, il modello calcola la credenza e l'incertezza per ogni vista, poi combina i due giudizi."
+  credit: "Han, Zhang, Fu e Zhou, arXiv 2102.02051v1, pagina 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). È mostrata solo la sottofigura (a) della figura originale."
+ecm:
+  label: "Figura 2"
+  caption: "Il punto 6 si trova tra i due cluster e la sua massa è concentrata sull'unione dei due cluster. Il punto 12 è lontano da entrambi i cluster e la sua massa cade principalmente sull'insieme vuoto."
+  credit: "Masson e Denœux, preprint dell'autore datato 30 agosto 2007, pagina 30. La licenza di ridistribuzione non è stata confermata; verifica l'opera originale."
+der:
+  label: "Figura 3"
+  caption: "La riga superiore mostra il rumore dei dati, quella inferiore l'incertezza del modello. Dopo aver aggiunto un termine di regolarizzazione, la banda blu fuori dall'intervallo di addestramento diventa notevolmente più ampia nella riga inferiore."
+  credit: "Amini, Schwarting, Soleimany e Rus, arXiv 1910.02600v2, pagina 6. L'immagine originale è ospitata da arXiv ed è soggetta alla licenza di distribuzione non esclusiva di arXiv."
+enn:
+  label: "Figura 2"
+  caption: "La rete calcola prima la somiglianza tra l'input e ciascun prototipo, poi converte tali somiglianze in singole porzioni di evidenza, combinandole gradualmente nell'assegnazione finale delle masse."
+  credit: "Denœux, versione di rivista IEEE 2000 ospitata sul sito dell'autore, pagina 134 (pagina 4 del PDF). La licenza di ridistribuzione non è stata confermata; verifica l'opera originale."
+dempster:
+  label: "Figura 1"
+  caption: "Ogni punto del triangolo rappresenta un insieme di probabilità. Da sinistra a destra, le tre regioni ombreggiate illustrano un insieme convesso generale, un insieme delimitato da limiti di probabilità inferiore e superiore e un insieme indotto da una mappatura multivalore."
+  credit: "A. P. Dempster, versione di rivista 1967, pagina 331 (pagina 8 del PDF archiviato dalla Purdue University). La licenza di ridistribuzione non è stata confermata; verifica l'opera originale."
+pcr-five:
+  label: "Tabella 8"
+  caption: "Mentre la massa ε assegnata a B dalla prima fonte di evidenza diminuisce da 0,1 a 0,0001, la massa assegnata ad A dopo la combinazione PCR5 aumenta da 0,613333 a circa 0,62. A pagina 27 è dato il limite per ε che tende a zero."
+  credit: "Smarandache e Dezert, arXiv cs/0408064v3, pagina 26."
+pcr-six:
+  label: "Figura 1"
+  caption: "Le figure sinistra e destra mostrano i risultati di simulazione rispettivamente per due e tre esperti, confrontando la distribuzione del conflitto quando una decisione cambia con la distribuzione complessiva."
+  credit: "Martin e Osswald, arXiv 0806.1797v1, pagina 10. Si applica la licenza di distribuzione non esclusiva di arXiv; verifica l'opera originale."
+shannon:
+  label: "Figura 7"
+  caption: "Quando i due esiti sono ugualmente probabili, l'entropia raggiunge 1 bit. Quando uno dei due esiti è certo, l'entropia scende a 0."
+  credit: "C. E. Shannon, ristampa corretta del paper del 1948, pagina 11, archivio del Dipartimento di Matematica della Harvard University. La licenza di ridistribuzione non è stata confermata; verifica l'opera originale."
+rps-entropy:
+  label: "Figura 2"
+  caption: "Quando il numero di elementi cresce da 1 a 10, l'entropia massima di un insieme a permutazione casuale cresce più rapidamente dell'entropia massima di Deng e dell'entropia massima di Shannon."
+  credit: "J. Deng e Y. Deng, arXiv 2203.11941v1, pagina 10. L'immagine originale è ospitata da arXiv ed è soggetta alla licenza di distribuzione non esclusiva di arXiv."
+generalized-bayes:
+  label: "Figura 1"
+  caption: "Partendo da una massa condizionale, l'evidenza viene estesa allo spazio congiunto."
+  credit: "Smets, manoscritto dell'autore datato 17 gennaio 2005, pagina 10, prima di §2.3. Individuato dal titolo della figura."
+jousselme:
+  label: "Figura 1"
+  caption: "Confronta i cambiamenti mentre l'assegnazione di massa si concentra gradualmente sulla soluzione singoletta {2}."
+  credit: "Jousselme, Grenier e Bossé, Information Fusion, Volume 2, pagina 96. Individuato dal titolo della figura."
+idm:
+  label: "Figura 1"
+  caption: "Imposta la forza del prior a s = 2 e confronta i limiti inferiore e superiore della distribuzione cumulativa a posteriori per la differenza nelle probabilità di sopravvivenza sotto due trattamenti."
+  credit: "Walley, versione di rivista 1996, pagina 29, §5.4. Individuato dal titolo della figura."
+hartley:
+  label: "Figura 1"
+  caption: "Confronta il caso contenente solo elementi focali singoletti con il caso in cui gli elementi focali sono annidati strato per strato."
+  credit: "Dubois e Prade, ristampa 1999, pagina 37. Il numero di figura è stato individuato dal titolo della figura della ristampa."

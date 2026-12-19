@@ -1,0 +1,64 @@
+edl:
+  label: "Figure 2"
+  caption: "Après avoir assoupli le seuil d'incertitude, la précision de classification sur CIFAR5 chute nettement, tandis que la précision sur MNIST change peu."
+  credit: "Sensoy, Kaplan et Kandemir, arXiv 1806.01768v3, figure 2 page 7 (libellée figure 3 dans la version HTML). L'image originale est hébergée par arXiv et soumise à la licence de distribution non exclusive d'arXiv."
+deng-entropy:
+  label: "Figure 4"
+  caption: "Dans l'exemple, la masse attribuée à A est fixée à 0,8. Plus A contient d'éléments, plus l'entropie de Deng est élevée."
+  credit: "Yong Deng, manuscrit public Zenodo 2015 (10.5281/zenodo.32211), figure 4 page 13. La zone de la figure a été recadrée et convertie en PNG sous CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ; le numéro de figure et le numéro de page suivent ce manuscrit."
+rgs:
+  label: "Figure 7"
+  caption: "Le rouge clair marque les chemins les plus courts dans chacun des deux graphes. Dans la figure de l'article, la fusion des chemins donne le raccourci rouge foncé. L'exemple ci-dessous illustre une autre opération sur les graphes, qui prend les sommets et les arêtes partagés par les deux graphes."
+  credit: "Zhan, Li et Deng, arXiv 2402.13058v2, page 7. L'image originale est hébergée par arXiv et soumise à la licence de distribution non exclusive d'arXiv."
+tmc:
+  label: "Figure 1(a)"
+  caption: "Les deux vues fournissent séparément des preuves de classe. À partir de ces preuves, le modèle calcule la croyance et l'incertitude pour chaque vue, puis combine les deux jugements."
+  credit: "Han, Zhang, Fu et Zhou, arXiv 2102.02051v1, page 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Seule la sous-figure (a) de la figure originale est montrée."
+ecm:
+  label: "Figure 2"
+  caption: "Le point 6 se situe entre les deux amas, et sa masse est concentrée sur l'union des deux amas. Le point 12 est éloigné des deux amas, et sa masse repose principalement sur l'ensemble vide."
+  credit: "Masson et Denœux, prépublication des auteurs datée du 30 août 2007, page 30. La licence de redistribution n'a pas été confirmée ; consultez le travail original."
+der:
+  label: "Figure 3"
+  caption: "La ligne du haut montre le bruit des données, et celle du bas l'incertitude du modèle. Après l'ajout d'un terme de régularisation, la bande bleue hors de la plage d'entraînement devient nettement plus large sur la ligne du bas."
+  credit: "Amini, Schwarting, Soleimany et Rus, arXiv 1910.02600v2, page 6. L'image originale est hébergée par arXiv et soumise à la licence de distribution non exclusive d'arXiv."
+enn:
+  label: "Figure 2"
+  caption: "Le réseau calcule d'abord la similarité entre l'entrée et chaque prototype, puis convertit ces similarités en preuves individuelles, en les combinant progressivement jusqu'à l'affectation de masse finale."
+  credit: "Denœux, version journal IEEE 2000 hébergée sur le site de l'auteur, page 134 (page 4 du PDF). La licence de redistribution n'a pas été confirmée ; consultez le travail original."
+dempster:
+  label: "Figure 1"
+  caption: "Chaque point du triangle représente un ensemble de probabilités. De gauche à droite, les trois régions ombrées illustrent un ensemble convexe général, un ensemble délimité par des bornes inférieure et supérieure de probabilité, et un ensemble induit par une application multivoque."
+  credit: "A. P. Dempster, version journal de 1967, page 331 (page 8 du PDF archivé par l'université Purdue). La licence de redistribution n'a pas été confirmée ; consultez le travail original."
+pcr-five:
+  label: "Tableau 8"
+  caption: "À mesure que la masse ε attribuée à B par la première preuve diminue de 0,1 à 0,0001, la masse attribuée à A après combinaison PCR5 augmente de 0,613333 à environ 0,62. La page 27 donne la limite lorsque ε tend vers zéro."
+  credit: "Smarandache et Dezert, arXiv cs/0408064v3, page 26."
+pcr-six:
+  label: "Figure 1"
+  caption: "Les figures de gauche et de droite montrent respectivement les résultats de simulation pour deux et trois experts, en comparant la distribution du conflit lorsqu'une décision change avec la distribution globale."
+  credit: "Martin et Osswald, arXiv 0806.1797v1, page 10. La licence de distribution non exclusive d'arXiv s'applique ; consultez le travail original."
+shannon:
+  label: "Figure 7"
+  caption: "Lorsque les deux issues sont équiprobables, l'entropie atteint 1 bit. Lorsque l'une des issues est certaine, l'entropie tombe à 0."
+  credit: "C. E. Shannon, réimpression corrigée de l'article de 1948, page 11, archives du département de mathématiques de l'université Harvard. La licence de redistribution n'a pas été confirmée ; consultez le travail original."
+rps-entropy:
+  label: "Figure 2"
+  caption: "À mesure que le nombre d'éléments augmente de 1 à 10, l'entropie maximale d'un ensemble de permutations aléatoires croît plus vite que l'entropie maximale de Deng et l'entropie maximale de Shannon."
+  credit: "J. Deng et Y. Deng, arXiv 2203.11941v1, page 10. L'image originale est hébergée par arXiv et soumise à la licence de distribution non exclusive d'arXiv."
+generalized-bayes:
+  label: "Figure 1"
+  caption: "À partir de masses conditionnelles, la preuve est étendue à l'espace conjoint."
+  credit: "Smets, manuscrit de l'auteur daté du 17 janvier 2005, page 10, avant le §2.3. Localisé grâce au titre de la figure."
+jousselme:
+  label: "Figure 1"
+  caption: "Comparez les changements lorsque l'affectation de masse se concentre progressivement sur la solution singleton {2}."
+  credit: "Jousselme, Grenier et Bossé, Information Fusion, volume 2, page 96. Localisé grâce au titre de la figure."
+idm:
+  label: "Figure 1"
+  caption: "Fixez la force du prior à s = 2 et comparez les bornes inférieure et supérieure de la distribution cumulative postérieure pour la différence des probabilités de survie sous deux traitements."
+  credit: "Walley, version journal de 1996, page 29, §5.4. Localisé grâce au titre de la figure."
+hartley:
+  label: "Figure 1"
+  caption: "Comparez le cas ne contenant que des éléments focaux singletons avec le cas où les éléments focaux sont emboîtés couche par couche."
+  credit: "Dubois et Prade, réimpression de 1999, page 37. Le numéro de figure a été localisé à partir du titre de la figure de la réimpression."

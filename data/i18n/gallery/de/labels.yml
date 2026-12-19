@@ -1,0 +1,27 @@
+shannon: Shannon-Entropie
+combination: Dempster-Kombinationsregel
+conflict: Fusion widersprüchlicher Evidenz
+nonspecificity: Nichtspezifitätsmaß
+likelihood: Likelihood und Inferenz mit Glaubensfunktionen
+dirichlet: Dirichlet-Evidenzmodellierung
+prototype: Prototypisches Evidenznetzwerk
+distance: Evidenzdistanz
+pcr: Proportionale Konfliktumverteilung
+cautious: Vorsichtige Konjunktion
+clustering: Evidenzielles Clustering
+belief-entropy: Glaubensentropie und Deng-Entropie
+edl: Evidenzielles Deep Learning
+regression: Evidenzielle Regression
+multiview: Vertrauenswürdiges Multi-View-Lernen
+permutation: Zufällige Permutationsmenge
+graph: Zufällige Graphmenge
+dst: Dempster–Shafer-Evidenztheorie
+belief: Glaubensfunktion
+transferable: Transferierbares Glaubensmodell
+reasoning: Evidenzbasiertes Schließen
+classification: Evidenzielle Klassifikation
+fusion: Mehrquellen-Evidenzfusion
+rule-base: Glaubensregelbasis
+brb-learning: Lernen einer Glaubensregelbasis
+assignment: Basis-Glaubenszuweisung
+networks: Evidenzielles neuronales Netz

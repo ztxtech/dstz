@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: Wenn jedes Fokalelement ein Singleton ist, hat jedes 1 inneren Zustand, sodass die Deng-Entropie gleich der Shannon-Entropie ist.
+- from: hartley
+  to: deng-entropy
+  note: Ein einzelnes Fokalelement enthält n Elemente. Die Nichtspezifität zählt n Wahlmöglichkeiten, während der interne Term der Deng-Entropie 2ⁿ−1 nichtleere Teilmengen zählt.
+- from: deng-entropy
+  to: rps-entropy
+  note: Behalten Sie die massengewichtete Selbstinformation bei und ersetzen Sie die Anzahl nichtleerer Teilmengen durch die Anzahl nichtleerer Permutationen. Bei zwei Elementen ergeben sich 3 bzw. 4 innere Zustände.
+- from: shannon
+  to: rps-entropy
+  note: Wenn nur Permutationen der Länge 1 zugelassen sind, reduziert sich die maximale Entropie einer zufälligen Permutationsmenge auf die maximale Shannon-Entropie.
+  reference: PDF-Seite 15 · Shannon (1948), S. 379–423
+- from: rps-entropy
+  to: rps
+  note: Beide Arbeiten behandeln die Reihenfolge als Information. Erstere berechnet die Entropie einer Permutationsverteilung, Letztere definiert, wie zwei Permutationsverteilungen fusioniert werden.
+  reference: Crossref-Referenz 11
+- from: rps
+  to: rgs
+  note: Permutationen können Ordnung darstellen, Graphen können auch Verzweigungen darstellen. Ersetzen Sie eine Kette durch mehrere gerichtete Kanten, und Ecken- und Kantenschnitte können getrennt untersucht werden.
+- from: deng-entropy
+  to: rgs
+  note: Ausgehend von der Frage, wie viele Wahlmöglichkeiten in einem Fokalelement liegen, fragen Sie weiter, wie Beziehungen zwischen Objekten in einem Fokalelement kodiert sind.
+  reference: PDF-Seite 12 · [10]
+- from: dempster
+  to: yager
+  note: Beide bilden zunächst Schnitte. Dempster normalisiert über konfliktfreie Terme, während Yager den Konflikt der Gesamtmenge zuweist. Ihr Verhalten unterscheidet sich bei vollständigem Konflikt.
+  reference: Crossref-Referenz 8
+- from: yager
+  to: dubois-prade
+  note: Sind A und B disjunkt, weist Erstere diese Masse der Gesamtmenge zu, während Letztere sie nur der Vereinigung von A und B zuweist. Der Unterschied wird bei mindestens drei Kategorien sichtbar.
+  reference: Crossref-Referenz 71
+- from: dubois-prade
+  to: pcr-five
+  note: Bei demselben lokalen Konflikt behält Dubois–Prade die Vereinigung, während PCR5 die Masse proportional zu den am Konflikt beteiligten Fokalelementen zurückgibt.
+  reference: PDF-Seite 40 · [7]
+- from: yager
+  to: pcr-five
+  note: Hier wird eine vollständige Übertragung mit einer termweisen Aufteilung verglichen. PCR5 bewahrt die Masse, die jedes Paar disjunkter Fokalelemente beiträgt.
+  reference: PDF-Seite 41 · [25]
+- from: pcr-five
+  to: pcr-six
+  note: Bei zwei Quellen lassen sich die äquivalenten Formen der beiden Regeln vergleichen. Bei drei oder mehr Quellen verarbeitet PCR6 jede Gruppe von Termen, die am Konflikt beteiligt ist.
+  reference: PDF-Seite 17 · [17]
+- from: dempster
+  to: cautious
+  note: Geben Sie dieselbe Evidenz zweimal ein. Die gewöhnliche Konjunktion kann die Beurteilung verstärken, während die vorsichtige Konjunktion durch kanonische Zerlegung die Idempotenz bewahrt.
+  reference: Crossref-Referenz 3
+- from: dempster
+  to: generalized-bayes
+  note: Die Vorwärtskombination bildet Schnitte von Fokalelementen, während die Rückwärtsinferenz Massen auf Hypothesenmengen aus der Likelihood unter jeder Hypothese gewinnen muss.
+- from: generalized-bayes
+  to: idm
+  note: Hier werden zwei Evidenzquellen gegenübergestellt. Das verallgemeinerte Bayes-Theorem geht von Likelihoods aus, während das unpräzise Dirichlet-Modell von Beobachtungszählungen ausgeht.
+- from: jousselme
+  to: cautious
+  note: Vergleichen Sie die Massenvektoren vor und nach dem Zusammenführen von Duplikaten mit der Jousselme-Distanz. Bei derselben Evidenz, die die Bedingungen für die vorsichtige Konjunktion erfüllt, sollte der Abstand null sein.
+  reference: Crossref-Referenz 18
+- from: jousselme
+  to: ecm
+  note: Die beiden Abstände wirken auf unterschiedliche Objekte. Jousselme vergleicht Massenverteilungen, während ECM Masse aufgrund des Abstands zwischen einer Stichprobe und Fokalelementzentren zuweist.
+- from: enn
+  to: ecm
+  note: Ein Prototypnetzwerk überlässt Stichproben, die weit von seinen Prototypen entfernt sind, der Gesamtmenge. ECM kann zusätzlich einer Menge aus mehreren Kandidatenclustern Stütze zuweisen.
+- from: idm
+  to: edl
+  note: Wenn die Priorstärke der Anzahl der Klassen entspricht, ersetzen Sie beobachtete Häufigkeiten durch nichtnegative Netzwerkevidenz; die beiden Darstellungen weisen der Gesamtmenge dieselbe gebrochene Form von Masse zu.
+- from: enn
+  to: edl
+  note: Hier werden zwei Arten der Evidenzerzeugung verglichen. Prototypnetzwerke verwenden Stichprobenabstände, während EDL Dirichlet-Parameter aus nichtnegativen Netzwerkausgaben konstruiert.
+- from: edl
+  to: der
+  note: Klassenwahrscheinlichkeiten werden mit einer Dirichlet-Verteilung modelliert. Bei kontinuierlichen Zielwerten ermöglicht der Ersatz durch eine Normal-Inverse-Gamma-Verteilung, Datenvarianz und Modellvarianz getrennt zu berechnen.
+  reference: PDF-Seite 11 · [42] Sensoy et al. (2018)
+- from: edl
+  to: tmc
+  note: Wandeln Sie zunächst die Evidenz in jeder Ansicht in Dirichlet-Parameter um und kombinieren Sie dann Glauben und Unsicherheit jeder Ansicht.
+  reference: PDF-Seite 11 · Sensoy et al. (2018)
+- from: dempster
+  to: tmc
+  note: Das Multi-View-Modell setzt die Singleton-Klassenmasse und die Gesamtmengenmasse in eine normierte Kombinationsregel ein, um widersprüchliche Beurteilungen verschiedener Ansichten zu behandeln.
+  reference: PDF-Seite 9 · Dempster (1967)
+- from: dempster
+  to: deng-entropy
+  reference: Crossref-Referenz 5
+- from: dempster
+  to: rps
+  reference: Crossref-Referenz 10
+- from: deng-entropy
+  to: rps
+  reference: Crossref-Referenz 16
+- from: dempster
+  to: dubois-prade
+  reference: Crossref-Referenz 13
+- from: enn
+  to: cautious
+  reference: Crossref-Referenz 5
+- from: dubois-prade
+  to: cautious
+  reference: Crossref-Referenz 11
+- from: generalized-bayes
+  to: cautious
+  reference: Crossref-Referenz 31
+- from: yager
+  to: cautious
+  reference: Crossref-Referenz 40
+- from: dempster
+  to: jousselme
+  reference: Crossref-Referenz 2
+- from: dubois-prade
+  to: generalized-bayes
+  reference: Crossref-Referenz 12
+- from: dempster
+  to: hartley
+  reference: Crossref-Referenz 5
+- from: generalized-bayes
+  to: pcr-five
+  reference: PDF-Seite 41 · [19]
+- from: dempster
+  to: pcr-six
+  reference: PDF-Seite 16 · [2]
+- from: dubois-prade
+  to: pcr-six
+  reference: PDF-Seite 16 · [7]
+- from: generalized-bayes
+  to: pcr-six
+  reference: PDF-Seite 17 · [21]
+- from: yager
+  to: pcr-six
+  reference: PDF-Seite 17 · [25]
+- from: dempster
+  to: rgs
+  reference: PDF-Seite 12 · [1] (Springer-Nachdruck, 2008)
+- from: rps-entropy
+  to: rgs
+  reference: PDF-Seite 12 · [19] (Soft Computing, 2022)
+- from: dempster
+  to: rps-entropy
+  reference: PDF-Seite 13 · Dempster (1967)
+- from: dempster
+  to: brb
+  note: Regelkonklusionen verteilen Stütze entsprechend den Aktivierungsgewichten. Nach der Konjunktion entfernt man außerdem den Anteil, der von jeder Regel wegen ihres Gewichts behalten wird, sodass die ungelöste Masse der Konklusionen selbst übrig bleibt.

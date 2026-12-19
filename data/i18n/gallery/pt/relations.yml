@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: Quando todos os elementos focais são singletons, cada um tem 1 estado interno, pelo que a entropia de Deng iguala a entropia de Shannon.
+- from: hartley
+  to: deng-entropy
+  note: Um único elemento focal contém n elementos. A não especificidade conta n escolhas, enquanto o termo interno da entropia de Deng conta 2ⁿ−1 subconjuntos não vazios.
+- from: deng-entropy
+  to: rps-entropy
+  note: Mantenha a auto-informação ponderada pela massa e substitua a contagem de subconjuntos não vazios pela contagem de permutações não vazias. Com dois elementos, obtêm-se 3 e 4 estados internos, respetivamente.
+- from: shannon
+  to: rps-entropy
+  note: Quando só são permitidas permutações de comprimento 1, a entropia máxima de um conjunto de permutações aleatórias reduz-se à entropia máxima de Shannon.
+  reference: PDF página 15 · Shannon (1948), pp. 379–423
+- from: rps-entropy
+  to: rps
+  note: Ambos os artigos tratam a ordem como informação. O primeiro calcula a entropia de uma distribuição de permutações, enquanto o segundo define como fundir duas distribuições de permutações.
+  reference: Referência Crossref 11
+- from: rps
+  to: rgs
+  note: As permutações podem representar ordem e os grafos também podem representar ramificação. Substitua uma cadeia por várias arestas dirigidas; a interseção de vértices e a de arestas podem ser analisadas em separado.
+- from: deng-entropy
+  to: rgs
+  note: Partindo de quantas escolhas existem dentro de um elemento focal, pergunte ainda como as relações entre objetos são codificadas num elemento focal.
+  reference: PDF página 12 · [10]
+- from: dempster
+  to: yager
+  note: Ambos tomam primeiro as interseções. Dempster normaliza sobre os termos sem conflito, enquanto Yager atribui o conflito ao conjunto completo. O comportamento difere em caso de conflito total.
+  reference: Referência Crossref 8
+- from: yager
+  to: dubois-prade
+  note: Se A e B forem disjuntos, o primeiro atribui essa massa ao conjunto completo, enquanto o segundo a atribui apenas à união de A e B. A diferença torna-se visível com pelo menos três categorias.
+  reference: Referência Crossref 71
+- from: dubois-prade
+  to: pcr-five
+  note: Para o mesmo conflito local, Dubois–Prade retém a união, enquanto o PCR5 devolve a massa proporcionalmente aos elementos focais envolvidos no conflito.
+  reference: PDF página 40 · [7]
+- from: yager
+  to: pcr-five
+  note: Compara uma transferência global com uma repartição termo a termo. O PCR5 preserva a massa contribuída por cada par de elementos focais disjuntos.
+  reference: PDF página 41 · [25]
+- from: pcr-five
+  to: pcr-six
+  note: Com duas fontes, podem comparar-se as formas equivalentes das duas regras. Com três ou mais fontes, o PCR6 trata cada grupo de termos que participa no conflito.
+  reference: PDF página 17 · [17]
+- from: dempster
+  to: cautious
+  note: Forneça a mesma evidência duas vezes. A conjunção comum pode reforçar o juízo, enquanto a conjunção cautelosa preserva a idempotência através da decomposição canónica.
+  reference: Referência Crossref 3
+- from: dempster
+  to: generalized-bayes
+  note: A combinação direta toma interseções de elementos focais, enquanto a inferência inversa tem de recuperar massas sobre conjuntos de hipóteses a partir da verosimilhança de cada hipótese.
+- from: generalized-bayes
+  to: idm
+  note: Contrastam-se duas fontes de evidência. O teorema de Bayes generalizado parte de verosimilhanças, enquanto o modelo de Dirichlet impreciso parte de contagens de observações.
+- from: jousselme
+  to: cautious
+  note: Compare os vetores de massa antes e depois de reunir duplicados com a distância de Jousselme. Para a mesma evidência que satisfaz as condições da conjunção cautelosa, a distância deve ser zero.
+  reference: Referência Crossref 18
+- from: jousselme
+  to: ecm
+  note: As duas distâncias atuam sobre objetos diferentes. Jousselme compara distribuições de massa, enquanto o ECM atribui massa com base na distância entre uma amostra e os centros dos elementos focais.
+- from: enn
+  to: ecm
+  note: Uma rede de protótipos deixa no conjunto completo as amostras distantes dos seus protótipos. O ECM pode ainda atribuir suporte a um conjunto formado por vários agrupamentos candidatos.
+- from: idm
+  to: edl
+  note: Quando a força das priori é o número de classes, substitua as frequências observadas por evidência não negativa da rede; as duas representações atribuem ao conjunto completo a mesma forma fracionária de massa.
+- from: enn
+  to: edl
+  note: Compara duas formas de gerar evidência. As redes de protótipos usam distâncias das amostras, enquanto a EDL constrói parâmetros de Dirichlet a partir de saídas não negativas da rede.
+- from: edl
+  to: der
+  note: As probabilidades de classe modelam-se com uma distribuição de Dirichlet. Para alvos contínuos, substituí-la por uma distribuição normal-gama inversa permite calcular separadamente a variância dos dados e a variância do modelo.
+  reference: PDF página 11 · [42] Sensoy et al. (2018)
+- from: edl
+  to: tmc
+  note: Converta primeiro a evidência de cada vista em parâmetros de Dirichlet e combine depois a crença e a incerteza de cada vista.
+  reference: PDF página 11 · Sensoy et al. (2018)
+- from: dempster
+  to: tmc
+  note: O modelo de múltiplas vistas insere a massa dos singletons e a massa do conjunto completo numa regra de combinação normalizada para tratar juízos em conflito de vistas diferentes.
+  reference: PDF página 9 · Dempster (1967)
+- from: dempster
+  to: deng-entropy
+  reference: Referência Crossref 5
+- from: dempster
+  to: rps
+  reference: Referência Crossref 10
+- from: deng-entropy
+  to: rps
+  reference: Referência Crossref 16
+- from: dempster
+  to: dubois-prade
+  reference: Referência Crossref 13
+- from: enn
+  to: cautious
+  reference: Referência Crossref 5
+- from: dubois-prade
+  to: cautious
+  reference: Referência Crossref 11
+- from: generalized-bayes
+  to: cautious
+  reference: Referência Crossref 31
+- from: yager
+  to: cautious
+  reference: Referência Crossref 40
+- from: dempster
+  to: jousselme
+  reference: Referência Crossref 2
+- from: dubois-prade
+  to: generalized-bayes
+  reference: Referência Crossref 12
+- from: dempster
+  to: hartley
+  reference: Referência Crossref 5
+- from: generalized-bayes
+  to: pcr-five
+  reference: PDF página 41 · [19]
+- from: dempster
+  to: pcr-six
+  reference: PDF página 16 · [2]
+- from: dubois-prade
+  to: pcr-six
+  reference: PDF página 16 · [7]
+- from: generalized-bayes
+  to: pcr-six
+  reference: PDF página 17 · [21]
+- from: yager
+  to: pcr-six
+  reference: PDF página 17 · [25]
+- from: dempster
+  to: rgs
+  reference: PDF página 12 · [1] (reimpressão Springer, 2008)
+- from: rps-entropy
+  to: rgs
+  reference: PDF página 12 · [19] (Soft Computing, 2022)
+- from: dempster
+  to: rps-entropy
+  reference: PDF página 13 · Dempster (1967)
+- from: dempster
+  to: brb
+  note: Os consequentes das regras distribuem o suporte de acordo com os pesos de ativação. Após a conjunção, remova também a parte retida por todas as regras devido ao seu peso, deixando a massa não resolvida dos próprios consequentes.

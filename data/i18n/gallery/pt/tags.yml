@@ -1,0 +1,126 @@
+cnn: Redes neuronais convolucionais
+gnn: Redes neuronais com grafos
+transformer: Transformer
+llm: Grandes modelos de linguagem
+contrastive: Aprendizagem contrastiva
+prototype-learning: Aprendizagem de protótipos
+transfer-learning: Aprendizagem por transferência
+active-learning: Aprendizagem ativa
+federated: Aprendizagem federada
+semi-supervised: Aprendizagem semissupervisionada
+self-supervised: Aprendizagem autossupervisionada
+ensemble: Aprendizagem por comité
+knn: k vizinhos mais próximos
+svm: Máquinas de vetores de suporte
+bayesian-network: Redes bayesianas
+fuzzy-sets: Conjuntos difusos
+fuzzy-logic: Lógica difusa
+fcm: C-means difuso
+rough-sets: Conjuntos aproximados
+expert-system: Sistemas especialistas
+ahp: Processo de hierarquia analítica
+monte-carlo: Monte Carlo
+kalman: Filtragem de Kalman
+particle-filter: Filtragem por partículas
+genetic: Algoritmos genéticos
+pso: Otimização por enxame de partículas
+discounting: Desconto de evidência
+choquet: Integral de Choquet
+possibility: Teoria da possibilidade
+pignistic: Transformação pignística
+graph-reasoning: Raciocínio sobre grafos
+biometrics: Biometria
+enhancement: Melhoria de imagem
+faults: Diagnóstico de avarias
+diagnosis: Diagnóstico de doenças
+factuality: Verificação de factos
+ood: Deteção de valores fora da distribuição
+anomaly: Deteção de anomalias
+defects: Deteção de defeitos
+intrusion: Deteção de intrusões
+detection: Deteção de objetos
+tracking: Seguimento de objetos
+recognition: Reconhecimento de padrões
+classify: Classificação
+cluster: Análise de agrupamentos
+regress: Análise de regressão
+segment: Segmentação
+predict: Previsão
+decision: Apoio à decisão
+risk: Gestão de risco
+reliability: Análise de fiabilidade
+safety: Avaliação de segurança
+performance: Avaliação de desempenho
+uncertainty: Quantificação da incerteza
+conflict-measure: Medição de conflito
+combine: Fusão de informação
+estimate-mass: Estimação de funções de massa
+feature-selection: Seleção de características
+localization: Localização
+mapping: Mapeamento do ambiente
+search: Publicidade em pesquisa patrocinada
+gathering: Recolha de informação
+missing: Tratamento de dados em falta
+association: Associação de dados
+ranking: Ordenação
+preference: Modelação de preferências
+allocation: Alocação de recursos
+conditioning: Inferência condicional
+revision: Revisão de crenças
+approximation: Cálculo aproximado
+computing: Eficiência computacional
+elicitation: Aquisição de conhecimento de especialistas
+tree: Árvores de decisão
+lstm: Redes de memória de curto e longo prazo
+denoise: Redução de ruído
+statistical: Inferência estatística
+propagation: Propagação de crenças
+represent: Representação da incerteza
+decomposition: Decomposição de funções de crença
+retrieval: Recuperação de informação
+activity: Reconhecimento de atividades
+event: Deteção de eventos
+fraud: Deteção de fraude
+fake: Deteção de falsificações
+monitoring: Monitorização de estados
+process-control: Controlo de processos
+audit: Auditoria
+rule-extraction: Extração de regras
+portfolio: Seleção de carteiras
+named-entity: Reconhecimento de entidades nomeadas
+emotion: Reconhecimento de emoções
+parameter: Otimização de parâmetros
+conflict-handling: Tratamento de conflitos
+lifetime: Estimação da vida útil restante
+uncertainty-propagation: Propagação da incerteza
+adaptation: Adaptação de domínio
+variational: Inferência variacional
+drowsiness: Deteção de sonolência ao volante
+logistic: Regressão logística
+mutual-information: Informação mútua
+relative-entropy: Entropia relativa
+evidential-learning: Aprendizagem evidencial
+bayesian-evidential: Aprendizagem evidencial bayesiana
+screening: Rastreio de doenças
+subjective-logic: Lógica subjetiva
+mobius: Transformada de Möbius
+dsmt: DSmT
+d-numbers: Números D
+inferential-models: Modelos inferenciais
+dimension: Dimensão de informação
+possibility-measure: Medida de possibilidade
+multimodal: Aprendizagem multimodal
+zero-shot: Aprendizagem sem exemplos
+calibration: Calibração de confiança
+remote-sensing: Análise de imagens de deteção remota
+landslide: Avaliação da suscetibilidade a deslizamentos
+water: Avaliação do potencial de águas subterrâneas
+land-cover: Classificação de coberturas do solo
+supplier: Seleção de fornecedores
+health: Avaliação do estado de saúde
+sensor-selection: Seleção de sensores
+navigation: Planeamento de trajetos
+network-security: Avaliação de segurança de redes
+evaluation: Avaliação integrada
+maximum-entropy: Entropia máxima
+information-volume: Volume de informação

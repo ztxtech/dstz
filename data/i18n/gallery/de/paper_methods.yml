@@ -1,0 +1,131 @@
+brb-activation:
+  name: Aktivierung der konjunktiven BRB-Regel
+  sources:
+  - Regelaktivierung für den konjunktiven Fall in den Gleichungen (6)–(7)
+  - Berechnung der Übereinstimmungsstärke aus relativen Attributgewichten mit Gleichung (5)
+  - Normierung der Aktivierungsstärke jeder Regel für eine einzelne Stichprobe mit Gleichung (5)
+brb-aggregation:
+  name: Aggregation der BRB-Konklusion bei vollständigen Eingaben
+  sources:
+  - ER-Rekursion nach Gleichung (10) unter Beibehaltung des nicht zugewiesenen Glaubens
+  - Analytische Kombination der Grade und des unentschiedenen Teils mit den Gleichungen (8)–(9)
+brb-numerical-training:
+  name: Beschränktes Training der numerischen BRB-Ausgabe
+  sources:
+  - Abschnitt III-B, Gleichungen (11)–(12f), Minimierung des mittleren quadratischen Fehlers der Nutzenvorhersagen
+brb-distribution-training:
+  name: Mehrzieltraining von BRB für Verteilungsausgaben
+  sources:
+  - Abschnitt III-C, Gleichungen (13)–(18), Berechnung der Fehler je Grad und Mehrzieloptimierung
+brb-hybrid-training:
+  name: BRB-Training für Hybridausgaben
+  sources:
+  - Abschnitt III-D, Gleichungen (19)–(22), gemeinsame Nutzung numerischer und verteilungsbasierter Beobachtungen
+brb-hierarchical-training:
+  name: Gemeinsames Training hierarchischer BRBs
+  sources:
+  - Abschnitt IV, Gleichungen (30)–(34), Weitergabe von Verteilungen unterer Ebenen an obere Ebenen und gemeinsames Training mit Beobachtungen der oberen Ebene
+brb-sequential-learning:
+  name: Online-sequenzielles Lernen von BRB
+  sources:
+  - §3, Gleichung (9), und §4.4, Anpassung der Regeln anhand des statistischen Nutzens und rekursive Parameteraktualisierung
+edl-opinion:
+  name: Abbildung von Klassifikationsevidenz auf Dirichlet-Meinungen
+  sources:
+  - Gleichungen (1)–(2), Gewinnung von Glauben, Unsicherheitsmasse und prädiktivem Mittelwert aus der Evidenz
+  - Gleichungen (1)–(2), Erzeugung einer Meinung für jede Ansicht
+edl-mse:
+  name: Erwarteter quadrierter Fehler der Dirichlet-Verteilung
+  sources:
+  - Gleichung (5), Bayes-Risiko des quadrierten Fehlers mit kind=mse
+tmc-fusion:
+  name: TMC-Multi-View-Meinungsfusion
+  sources:
+  - Gleichungen (3)–(6), sukzessive Kombination der Ansichten und Rückgewinnung der Evidenz
+tmc-loss:
+  name: Gemeinsames Verlustmaß für einzelne und fusionierte Ansichten in TMC
+  sources:
+  - Gleichungen (8)–(11), gemeinsame Optimierung der Einzelansichts- und Fusionsmeinungen
+der-prediction:
+  name: Normal-Inverse-Gamma-Vorhersage und Varianzzerlegung
+  sources:
+  - Gleichungen (5) und (7), die beiden Varianzterme und die Student-t-Vorhersage
+der-loss:
+  name: Regularisiertes Verlustmaß der tiefen evidenziellen Regression
+  sources:
+  - Gleichungen (8)–(10), negative Log-Likelihood plus Evidenzregularisierung
+canonical-conjunctive-weights:
+  name: Ableitung konjunktiver Gewichte aus einer Gemeinsamkeitsfunktion
+  sources:
+  - Autorenmanuskript, Gleichungen (25)–(27), kanonische konjunktive Zerlegung nichtdogmatischer Massen
+cautious-minimum:
+  name: Auswahl des kleineren konjunktiven Gewichts je Fokalelement
+  sources:
+  - Autorenmanuskript, §3, Definition 1, und Gleichung (48), Rekonstruktion über konjunktive Kombination mit den Minimalgewichten
+pcr5-pair:
+  name: Lokale Konfliktzuteilung von PCR5 zwischen zwei Quellen
+  sources:
+  - §11.2, Gleichung (32), Zuteilung entsprechend den beiden Massen, die den Konflikt erzeugen
+  - §3.1, Gleichung (15), der Potenzmengenfall von PCR5 mit zwei Quellen
+pcr6-joint:
+  name: Gemeinsame Konfliktzuteilung von PCR6 über mehrere Quellen
+  sources:
+  - Gleichung (18), gleichzeitige Aufzählung der Konfliktkombinationen aller Quellen und Zuteilung Quelle für Quelle
+  - §3.1, Gleichung (16), der Potenzmengenfall von PCR6 mit mehreren Quellen
+rps-entropy-weight:
+  name: Permutationsentropie aus der Anzahl nichtleerer Teilpermutationen
+  sources:
+  - §2.4, Definition 2.6, und Gleichung (8), Verwendung von F(i)−1 bei Permutationslänge i
+rps-entropy-optimizer:
+  name: Massenverteilung über Permutationen bei maximaler Permutationsentropie
+  sources:
+  - Gleichung (18), Zuweisung von Masse an jede Permutation entsprechend der Anzahl ihrer nichtleeren Teilpermutationen
+rgs-fusion:
+  name: Zusammenführung und Normierung von Produkten der Massen von Graphen-Fokalelementen
+  sources:
+  - §4, Gleichungen (21)–(22), und Algorithmus 1; die Bibliothek verwendet 1−K als Nenner, um die Forderung des Papers zu erfüllen, dass die nichtleeren Massen sich zu 1 summieren
+enn-prototype-mass:
+  name: Abbildung von Prototypabständen auf Singleton-Klassen- und Gesamtmengenmassen
+  sources:
+  - Gleichungen (25)–(26), die zweite Schicht des Netzwerks weist Stütze entsprechend der Klassenzugehörigkeit des Prototyps zu
+ecm-mass-update:
+  name: ECM-Massenaktualisierung bei festen Zentren
+  sources:
+  - Autorenmanuskript, Gleichungen (29)–(30), Aktualisierung der Massen nichtleerer Clustermengen und der leeren Menge bei positivem Abstand
+ecm-center-update:
+  name: Gleichzeitige Aktualisierung der ECM-Prototypzentren
+  sources:
+  - Autorenmanuskript, Gleichung (38), Aktualisierung der Zentren durch Lösen des linearen Systems HV=B
+rps-entropy-maximum:
+  name: Geschlossene Form für die maximale Permutationsentropie
+  sources:
+  - Theorem 4 und Gleichung (23), Summierung der Zustandszählungen nach Permutationslänge und anschließende Logarithmierung
+conditional-envelope:
+  name: Bedingte untere Einhüllende einer kompatiblen Wahrscheinlichkeitsfamilie
+  sources:
+  - Theorem 2.2, Berechnung von bedingtem Glauben und Plausibilität bei positivem Glauben im Konditionierungsereignis
+commonality-transform:
+  name: Schnelle Gemeinsamkeitstransformation durch Akkumulation über Obermengen
+  sources:
+  - §5.2, Akkumulation von Obermengenmassen entlang jeder Dimension des booleschen Verbandes
+commonality-product:
+  name: Invertierung konjunktiver Massen nach Multiplikation der Gemeinsamkeitsfunktionen
+  sources:
+  - §5.3, termweise Multiplikation nach der Transformation und anschließende Invertierung zur unnormalisierten konjunktiven Kombination
+open-world-mass:
+  name: Masse außerhalb des Rahmens in verallgemeinerten elementaren Wahrscheinlichkeitszuweisungen
+  sources:
+  - §3.1, Definition 1, Zulassung von Masse für Kandidaten außerhalb des Rahmens
+d-number-integral:
+  name: Integraldarstellung von D-Zahlen bei unvollständigen Zuweisungen
+  sources:
+  - §3.1, Definition 9, und Gleichung (17) von Eigenschaft 2, gewichtete Summe über die ursprünglichen Stützanteile an numerischen Singletons
+edl-log-risk:
+  name: Negativer Log-Verlust des prädiktiven Dirichlet-Mittelwerts
+  sources:
+  - Gleichung (3), Berechnung der negativen Log-Likelihood des prädiktiven Mittelwerts mit kind=log
+edl-expected-cross-entropy:
+  name: Erwartete Kreuzentropie unter einer Dirichlet-Verteilung
+  sources:
+  - Gleichung (4), Berechnung des Bayes-Risikos der Kreuzentropie mit kind=digamma
+  - §3.3, Gleichung (8), erwartete Kreuzentropie für jede Ansicht und die kombinierte Meinung

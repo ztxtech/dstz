@@ -1,0 +1,131 @@
+brb-activation:
+  name: "Activation de la règle conjonctive BRB"
+  sources:
+    - "Activation des règles dans le cas conjonctif, éq. (6)–(7)"
+    - "Force de correspondance calculée à partir des poids relatifs des attributs avec l'éq. (5)"
+    - "Normalisation de la force d'activation de chaque règle pour un échantillon unique avec l'éq. (5)"
+brb-aggregation:
+  name: "Agrégation des conséquents BRB avec entrées complètes"
+  sources:
+    - "Récurrence ER après l'éq. (10), en conservant la croyance non assignée"
+    - "Combinaison analytique des grades et de la partie indécise avec les éq. (8)–(9)"
+brb-numerical-training:
+  name: "Entraînement BRB à sortie numérique contraint"
+  sources:
+    - "§III-B, éq. (11)–(12f), minimisation de l'erreur quadratique moyenne des prédictions d'utilité"
+brb-distribution-training:
+  name: "Entraînement BRB multi-objectif pour sorties de distribution"
+  sources:
+    - "§III-C, éq. (13)–(18), calcul des erreurs par grade et optimisation multi-objectif"
+brb-hybrid-training:
+  name: "Entraînement BRB à sortie hybride"
+  sources:
+    - "§III-D, éq. (19)–(22), utilisation conjointe d'observations numériques et distributionnelles"
+brb-hierarchical-training:
+  name: "Entraînement conjoint de BRB hiérarchiques"
+  sources:
+    - "§IV, éq. (30)–(34), transmission des distributions des niveaux inférieurs aux niveaux supérieurs et entraînement conjoint sur les observations des niveaux supérieurs"
+brb-sequential-learning:
+  name: "Apprentissage séquentiel en ligne BRB"
+  sources:
+    - "§3, éq. (9), et §4.4, ajustement des règles par utilité statistique et mise à jour récursive des paramètres"
+edl-opinion:
+  name: "Mise en correspondance des preuves de classification avec les opinions de Dirichlet"
+  sources:
+    - "Éq. (1)–(2), obtention de la croyance, de la masse d'incertitude et de la moyenne prédictive à partir des preuves"
+    - "Éq. (1)–(2), génération d'une opinion pour chaque vue"
+edl-mse:
+  name: "Erreur quadratique moyenne attendue de Dirichlet"
+  sources:
+    - "Éq. (5), risque bayésien de l'erreur quadratique avec kind=mse"
+tmc-fusion:
+  name: "Fusion d'opinions multi-vues TMC"
+  sources:
+    - "Éq. (3)–(6), combinaison successive des vues et récupération des preuves"
+tmc-loss:
+  name: "Perte conjointe pour les vues individuelles et la vue fusionnée dans TMC"
+  sources:
+    - "Éq. (8)–(11), optimisation conjointe des opinions individuelles et fusionnées"
+der-prediction:
+  name: "Prédiction normale-inverse-gamma et décomposition de la variance"
+  sources:
+    - "Éq. (5) et (7), les deux termes de variance et la prédiction Student t"
+der-loss:
+  name: "Perte de régression profonde évidentielle régularisée"
+  sources:
+    - "Éq. (8)–(10), log-vraisemblance négative plus régularisation des preuves"
+canonical-conjunctive-weights:
+  name: "Inférence des poids conjonctifs à partir d'une fonction de communalité"
+  sources:
+    - "Manuscrit de l'auteur, éq. (25)–(27), décomposition conjonctive canonique des masses non dogmatiques"
+cautious-minimum:
+  name: "Prise du plus petit poids conjonctif pour chaque élément focal"
+  sources:
+    - "Manuscrit de l'auteur, §3, définition 1, et éq. (48), reconstruction par combinaison conjonctive avec les poids minimaux"
+pcr5-pair:
+  name: "Allocation locale du conflit PCR5 entre deux sources"
+  sources:
+    - "§11.2, éq. (32), allocation selon les deux masses qui produisent le conflit"
+    - "§3.1, éq. (15), cas de l'ensemble des parties pour PCR5 à deux sources"
+pcr6-joint:
+  name: "Allocation conjointe du conflit PCR6 sur plusieurs sources"
+  sources:
+    - "Éq. (18), énumération des combinaisons en conflit de toutes les sources à la fois et allocation source par source"
+    - "§3.1, éq. (16), cas de l'ensemble des parties pour PCR6 multi-sources"
+rps-entropy-weight:
+  name: "Entropie de permutation à partir du nombre de sous-permutations non vides"
+  sources:
+    - "§2.4, définition 2.6, et éq. (8), utilisation de F(i)−1 lorsque la longueur de permutation vaut i"
+rps-entropy-optimizer:
+  name: "Distribution de masses de permutations correspondant à l'entropie de permutation maximale"
+  sources:
+    - "Éq. (18), attribution d'une masse à chaque permutation selon son nombre de sous-permutations non vides"
+rgs-fusion:
+  name: "Fusion et normalisation des produits de masses d'éléments focaux de graphes"
+  sources:
+    - "§4, éq. (21)–(22), et algorithme 1 ; la bibliothèque utilise 1−K comme dénominateur pour satisfaire l'exigence de l'article que les masses non vides somment à 1"
+enn-prototype-mass:
+  name: "Mise en correspondance des distances aux prototypes avec les masses de classe singleton et d'ensemble complet"
+  sources:
+    - "Éq. (25)–(26), la deuxième couche du réseau alloue le support selon l'appartenance de classe du prototype"
+ecm-mass-update:
+  name: "Mise à jour des masses ECM à centres fixes"
+  sources:
+    - "Manuscrit de l'auteur, éq. (29)–(30), mise à jour des masses des ensembles d'amas non vides et de l'ensemble vide lorsque la distance est positive"
+ecm-center-update:
+  name: "Mise à jour simultanée des centres prototypes ECM"
+  sources:
+    - "Manuscrit de l'auteur, éq. (38), mise à jour des centres en résolvant le système linéaire HV=B"
+rps-entropy-maximum:
+  name: "Forme fermée de l'entropie de permutation maximale"
+  sources:
+    - "Théorème 4 et éq. (23), somme des nombres d'états par longueur de permutation puis logarithme"
+conditional-envelope:
+  name: "Enveloppe inférieure conditionnelle d'une famille de probabilités compatibles"
+  sources:
+    - "Théorème 2.2, calcul de la croyance et de la plausibilité conditionnelles lorsque la croyance dans l'événement conditionnant est positive"
+commonality-transform:
+  name: "Transformée de communalité rapide par accumulation sur les sur-ensembles"
+  sources:
+    - "§5.2, accumulation des masses des sur-ensembles le long de chaque dimension du treillis booléen"
+commonality-product:
+  name: "Inversion des masses conjonctives après multiplication des fonctions de communalité"
+  sources:
+    - "§5.3, multiplication terme par terme après la transformée puis inversion pour obtenir la combinaison conjonctive non normalisée"
+open-world-mass:
+  name: "Masse hors du cadre dans les affectations de probabilité de base généralisées"
+  sources:
+    - "§3.1, définition 1, permettant d'attribuer une masse à des candidats hors du cadre"
+d-number-integral:
+  name: "Représentation intégrale des nombres D sous affectations incomplètes"
+  sources:
+    - "§3.1, définition 9, et éq. (17) de la propriété 2, somme pondérée sur les montants de support d'origine aux singletons numériques"
+edl-log-risk:
+  name: "Perte logarithmique négative de la moyenne prédictive de Dirichlet"
+  sources:
+    - "Éq. (3), calcul de la log-vraisemblance négative de la moyenne prédictive avec kind=log"
+edl-expected-cross-entropy:
+  name: "Entropie croisée attendue sous une distribution de Dirichlet"
+  sources:
+    - "Éq. (4), calcul du risque bayésien de l'entropie croisée avec kind=digamma"
+    - "§3.3, éq. (8), entropie croisée attendue utilisée pour chaque vue et pour l'opinion combinée"

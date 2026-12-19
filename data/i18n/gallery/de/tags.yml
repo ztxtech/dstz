@@ -1,0 +1,126 @@
+cnn: Faltungsneuronale Netze
+gnn: Graphneuronale Netze
+transformer: Transformer
+llm: Große Sprachmodelle
+contrastive: Kontrastives Lernen
+prototype-learning: Prototypenbasiertes Lernen
+transfer-learning: Transferlernen
+active-learning: Aktives Lernen
+federated: Föderiertes Lernen
+semi-supervised: Halbüberwachtes Lernen
+self-supervised: Selbstüberwachtes Lernen
+ensemble: Ensemble-Lernen
+knn: k-nächste Nachbarn
+svm: Stützvektormaschinen
+bayesian-network: Bayes-Netze
+fuzzy-sets: Fuzzy-Mengen
+fuzzy-logic: Fuzzy-Logik
+fcm: Fuzzy C-Means
+rough-sets: Rough-Mengen
+expert-system: Expertensysteme
+ahp: Analytischer Hierarchieprozess
+monte-carlo: Monte-Carlo
+kalman: Kalman-Filterung
+particle-filter: Partikelfilterung
+genetic: Genetische Algorithmen
+pso: Partikelschwarmoptimierung
+discounting: Evidenzdiskontierung
+choquet: Choquet-Integral
+possibility: Möglichkeitstheorie
+pignistic: Pignistische Transformation
+graph-reasoning: Graphbasiertes Schließen
+biometrics: Biometrie
+enhancement: Bildverbesserung
+faults: Fehlerdiagnose
+diagnosis: Krankheitsdiagnose
+factuality: Faktenprüfung
+ood: Erkennung außerhalb der Verteilung
+anomaly: Anomalieerkennung
+defects: Defekterkennung
+intrusion: Einbruchserkennung
+detection: Objekterkennung
+tracking: Objektverfolgung
+recognition: Mustererkennung
+classify: Klassifikation
+cluster: Clusteranalyse
+regress: Regressionsanalyse
+segment: Segmentierung
+predict: Vorhersage
+decision: Entscheidungsunterstützung
+risk: Risikomanagement
+reliability: Zuverlässigkeitsanalyse
+safety: Sicherheitsbewertung
+performance: Leistungsbewertung
+uncertainty: Unsicherheitsquantifizierung
+conflict-measure: Konfliktmessung
+combine: Informationsfusion
+estimate-mass: Schätzung von Massenfunktionen
+feature-selection: Merkmalsauswahl
+localization: Lokalisierung
+mapping: Umgebungskartierung
+search: Gesponserte Suchanzeigen
+gathering: Informationsbeschaffung
+missing: Umgang mit fehlenden Daten
+association: Datenassoziation
+ranking: Rangfolge
+preference: Präferenzmodellierung
+allocation: Ressourcenzuweisung
+conditioning: Konditionale Inferenz
+revision: Glaubensrevision
+approximation: Näherungsberechnung
+computing: Recheneffizienz
+elicitation: Erfassung von Expertenwissen
+tree: Entscheidungsbäume
+lstm: Long Short-Term Memory-Netze
+denoise: Rauschunterdrückung
+statistical: Statistische Inferenz
+propagation: Glaubenspropagation
+represent: Unsicherheitsrepräsentation
+decomposition: Zerlegung von Glaubensfunktionen
+retrieval: Informationsretrieval
+activity: Aktivitätserkennung
+event: Ereigniserkennung
+fraud: Betrugserkennung
+fake: Fälschungserkennung
+monitoring: Zustandsüberwachung
+process-control: Prozesskontrolle
+audit: Auditierung
+rule-extraction: Regelextraktion
+portfolio: Portfolioauswahl
+named-entity: Erkennung benannter Entitäten
+emotion: Emotionserkennung
+parameter: Parameteroptimierung
+conflict-handling: Konfliktbehandlung
+lifetime: Schätzung der Restlebensdauer
+uncertainty-propagation: Unsicherheitsfortpflanzung
+adaptation: Domänenanpassung
+variational: Variationelle Inferenz
+drowsiness: Fahrerschläfrigkeitserkennung
+logistic: Logistische Regression
+mutual-information: Gegenseitige Information
+relative-entropy: Relative Entropie
+evidential-learning: Evidenzielles Lernen
+bayesian-evidential: Bayessches evidenzielles Lernen
+screening: Krankheitsscreening
+subjective-logic: Subjektive Logik
+mobius: Möbius-Transformation
+dsmt: DSmT
+d-numbers: D-Zahlen
+inferential-models: Inferentielle Modelle
+dimension: Informationsdimension
+possibility-measure: Möglichkeitsmaß
+multimodal: Multimodales Lernen
+zero-shot: Zero-Shot-Lernen
+calibration: Konfidenzkalibrierung
+remote-sensing: Fernerkundungsbildanalyse
+landslide: Erdrutsch-Anfälligkeitsbewertung
+water: Grundwasserpotenzialbewertung
+land-cover: Landbedeckungsklassifikation
+supplier: Lieferantenauswahl
+health: Gesundheitszustandsbewertung
+sensor-selection: Sensorauswahl
+navigation: Pfadplanung
+network-security: Netzwerksicherheitsbewertung
+evaluation: Umfassende Bewertung
+maximum-entropy: Maximale Entropie
+information-volume: Informationsvolumen

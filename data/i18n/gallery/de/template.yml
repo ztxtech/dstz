@@ -1,0 +1,96 @@
+DSTZ 证据理论 Python 库 | Dempster–Shafer 证据融合与证据深度学习: DSTZ Evidenztheorie-Python-Bibliothek | Dempster–Shafer-Evidenzfusion und evidenzielles Deep Learning
+DSTZ 是开源的证据理论 Python 库。对照原论文和可运行的示例，比较 Dempster–Shafer 证据融合规则，计算 Deng 熵，用证据深度学习（Evidential Deep Learning）估计预测不确定性。: DSTZ ist eine Open-Source-Python-Bibliothek für Evidenztheorie. Vergleichen Sie Dempster–Shafer-Regeln zur Evidenzfusion anhand der Originalpapers und ausführbarer Beispiele, berechnen Sie die Deng-Entropie und schätzen Sie die prädiktive Unsicherheit mit evidenziellem Deep Learning (Evidential Deep Learning).
+主导航: Hauptnavigation
+论文墙: Paperwand
+论文脉络: Paper-Zusammenhänge
+论文库: Paperbibliothek
+文档: Dokumentation
+语言: Sprache
+证据理论论文墙: Paperwand zur Evidenztheorie
+从高引用论文与教程用过的原文出发，沿着方法、公式和图回到证据理论。: Gehen Sie von hochzitierten Papers und den im Tutorial verwendeten Originalarbeiten aus und folgen Sie Methoden, Formeln und Abbildungen zurück zur Evidenztheorie.
+搜索: Suchen
+搜索论文、作者、刊物、标签或引用键: Papers, Autoren, Publikationen, Labels oder Zitierschlüssel suchen
+按引用排名和视觉类型筛选: Nach Zitierrang und Visualisierungstyp filtern
+全部: Alle
+有原图: Mit Originalabbildung
+有公式: Mit Formel
+'{source} 检索于 {stamp}': '{source}, abgerufen am {stamp}'
+下载 SQLite: SQLite herunterladen
+'{count} 篇论文': '{count} Papers'
+技术: Techniken
+研究问题: Forschungsfragen
+全部{title}: Alle {title}
+发表年份: Erscheinungsjahr
+全部年份: Alle Jahre
+论文排序: Papers sortieren
+引用量从高到低: Zitierzahl, absteigend
+发表时间从新到旧: Erscheinungsdatum, neueste zuerst
+复制{button}: '{button} kopieren'
+查看{title}详情: Details zu {title} ansehen
+引用 {count}: 'Zitierungen: {count}'
+论文原文: Originalpaper
+方法详情: Methodendetails
+论文详情: Paperdetails
+复制 {label}: '{label} kopieren'
+论文与原理: Paper und Prinzip
+代码: Code
+测试: Test
+关联论文: Verwandte Papers
+关闭: Schließen
+放大{label}: '{label} vergrößern'
+放大查看: Vergrößern
+'{title}原文{label}': '{title}: Original-{label}'
+原文{label}: Original-{label}
+数学基础: Mathematische Grundlagen
+运行示例: Ausführbares Beispiel
+预期输出: Erwartete Ausgabe
+安装示例对应的 DSTZ 版本: Die zum Beispiel passende DSTZ-Version installieren
+复制命令: Befehl kopieren
+查看 DSTZ 函数实现: DSTZ-Funktionsimplementierung ansehen
+以下代码依赖所在模块的导入和辅助函数。: Der folgende Code hängt von Importen und Hilfsfunktionen seines Moduls ab.
+完整源码: Vollständiger Quellcode
+实现: Implementierung
+测试用例: Testfall
+Python · 独立运行: Python · eigenständig
+测试输出: Testausgabe
+展开论文脉络: Paper-Zusammenhänge ausklappen
+论文标签: Paper-Labels
+本文标签: Labels in diesem Paper
+引用与方法对照（{count}）: Zitierungen und Methodenverweise ({count})
+本文引用: Von diesem Paper zitiert
+引用本文: Zitiert dieses Paper
+方法对照: Methodenverweis
+'{count} 篇': '{count} Papers'
+'{label}的前序和后续标签': Vorgänger- und Nachfolger-Labels für {label}
+前序标签: Vorgänger-Labels
+当前标签: Aktuelles Label
+后续标签: Nachfolger-Labels
+相似方向: Ähnliche Richtungen
+以此标签展开: Von diesem Label aus expandieren
+查看全部 {count} 篇: Alle Papers ansehen ({count})
+经典论文: Klassisches Paper
+原理、代码与测试: Prinzip, Code und Test
+库内最新: Neuestes in der Bibliothek
+这个标签目前只收录了这篇经典论文。: Dieses Label enthält derzeit nur dieses klassische Paper.
+库内日期最近的也是这篇经典论文。: Das jüngste Paper in der Bibliothek ist ebenfalls dieses klassische Paper.
+'{name} 等': '{name} et al.'
+论文脉络图: Forschungswissensgraph
+累计论文库: Vollständige Paperbibliothek
+显示更多论文: Weitere Papers anzeigen
+没有匹配的结果: Keine passenden Ergebnisse
+清除筛选: Filter zurücksetzen
+请启用 JavaScript 以筛选方法、查看和复制示例。: Bitte JavaScript aktivieren, um Methoden zu filtern, Beispiele anzusehen und zu kopieren.
+动手学证据理论: Evidenztheorie zum Mitmachen
+经典选集导读: Leitfaden zur klassischen Sammlung
+申请复现论文算法: Reproduktion eines Paper-Algorithmus anfordern
+API 文档: API-Dokumentation
+论文原图: Originalabbildung aus dem Paper
+关闭原图: Originalabbildung schließen
+作者信息待补: Autoreninformationen ausstehend
+引用数待统计: Zitierzahl ausstehend
+原文图: Originalabbildung
+核心公式: Kernformel
+'{title}的论文封面': Titelbild von {title}
+自动封面: Automatisch erzeugtes Titelbild
+原文公式: Originalformel
+引用键: Zitierschlüssel

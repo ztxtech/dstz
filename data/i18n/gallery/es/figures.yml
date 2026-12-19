@@ -1,0 +1,64 @@
+edl:
+  label: "Figura 2"
+  caption: "Tras relajar el umbral de incertidumbre, la exactitud de clasificación en CIFAR5 se reduce notablemente, mientras que la exactitud en MNIST cambia poco."
+  credit: "Sensoy, Kaplan y Kandemir, arXiv 1806.01768v3, Figura 2 en la página 7 (etiquetada como Figura 3 en la versión HTML). La imagen original está alojada en arXiv y está sujeta a la licencia de distribución no exclusiva de arXiv."
+deng-entropy:
+  label: "Figura 4"
+  caption: "En el ejemplo, la masa asignada a A está fijada en 0,8. Cuantos más elementos contenga A, mayor será la entropía de Deng."
+  credit: "Yong Deng, manuscrito público en Zenodo de 2015 (10.5281/zenodo.32211), Figura 4 en la página 13. El área de la figura se recortó y se convirtió a PNG bajo CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); el número de figura y la página siguen a ese manuscrito."
+rgs:
+  label: "Figura 7"
+  caption: "El rojo claro marca las rutas más cortas en cada uno de los dos grafos. En la figura del artículo, al fusionar las rutas se obtiene el atajo en rojo oscuro. El ejemplo siguiente ilustra otra operación de grafos que toma los vértices y aristas compartidos por ambos grafos."
+  credit: "Zhan, Li y Deng, arXiv 2402.13058v2, página 7. La imagen original está alojada en arXiv y está sujeta a la licencia de distribución no exclusiva de arXiv."
+tmc:
+  label: "Figura 1(a)"
+  caption: "Las dos vistas proporcionan evidencia de clase por separado. A partir de esta evidencia, el modelo calcula la creencia y la incertidumbre de cada vista y luego combina ambos juicios."
+  credit: "Han, Zhang, Fu y Zhou, arXiv 2102.02051v1, página 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Solo se muestra la subfigura (a) de la figura original."
+ecm:
+  label: "Figura 2"
+  caption: "El punto 6 se encuentra entre los dos grupos, y su masa se concentra en la unión de los dos grupos. El punto 12 está lejos de ambos grupos y su masa recae principalmente en el conjunto vacío."
+  credit: "Masson y Denœux, preimpresión del autor fechada el 30 de agosto de 2007, página 30. No se ha confirmado la licencia de redistribución; consulte la obra original."
+der:
+  label: "Figura 3"
+  caption: "La fila superior muestra el ruido de los datos y la inferior la incertidumbre del modelo. Tras añadir un término de regularización, la banda azul fuera del intervalo de entrenamiento se vuelve notablemente más ancha en la fila inferior."
+  credit: "Amini, Schwarting, Soleimany y Rus, arXiv 1910.02600v2, página 6. La imagen original está alojada en arXiv y está sujeta a la licencia de distribución no exclusiva de arXiv."
+enn:
+  label: "Figura 2"
+  caption: "La red calcula primero la similitud entre la entrada y cada prototipo, luego convierte esas similitudes en piezas individuales de evidencia y las combina gradualmente en la asignación final de masa."
+  credit: "Denœux, versión de revista de IEEE de 2000 alojada en el sitio web del autor, página 134 (página 4 del PDF). No se ha confirmado la licencia de redistribución; consulte la obra original."
+dempster:
+  label: "Figura 1"
+  caption: "Cada punto del triángulo representa un conjunto de probabilidades. De izquierda a derecha, las tres regiones sombreadas ilustran un conjunto convexo general, un conjunto delimitado por cotas inferior y superior de probabilidad, y un conjunto inducido por un mapeo multivaluado."
+  credit: "A. P. Dempster, versión de revista de 1967, página 331 (página 8 del PDF archivado de Purdue University). No se ha confirmado la licencia de redistribución; consulte la obra original."
+pcr-five:
+  label: "Tabla 8"
+  caption: "A medida que la masa ε asignada a B por la primera pieza de evidencia disminuye de 0,1 a 0,0001, la masa asignada a A tras la combinación PCR5 aumenta de 0,613333 a aproximadamente 0,62. La página 27 da el límite cuando ε tiende a cero."
+  credit: "Smarandache y Dezert, arXiv cs/0408064v3, página 26."
+pcr-six:
+  label: "Figura 1"
+  caption: "Las figuras izquierda y derecha muestran resultados de simulación para dos y tres expertos, respectivamente, comparando la distribución del conflicto cuando una decisión cambia con la distribución global."
+  credit: "Martin y Osswald, arXiv 0806.1797v1, página 10. Se aplica la licencia de distribución no exclusiva de arXiv; consulte la obra original."
+shannon:
+  label: "Figura 7"
+  caption: "Cuando los dos resultados son equiprobables, la entropía alcanza 1 bit. Cuando cualquiera de los resultados es seguro, la entropía cae a 0."
+  credit: "C. E. Shannon, reimpresión corregida del artículo de 1948, página 11, archivo del Departamento de Matemáticas de la Universidad de Harvard. No se ha confirmado la licencia de redistribución; consulte la obra original."
+rps-entropy:
+  label: "Figura 2"
+  caption: "A medida que el número de elementos aumenta de 1 a 10, la entropía máxima de un conjunto de permutaciones aleatorias crece más rápido que la entropía máxima de Deng y la entropía máxima de Shannon."
+  credit: "J. Deng y Y. Deng, arXiv 2203.11941v1, página 10. La imagen original está alojada en arXiv y está sujeta a la licencia de distribución no exclusiva de arXiv."
+generalized-bayes:
+  label: "Figura 1"
+  caption: "Partiendo de una masa condicional, la evidencia se extiende al espacio conjunto."
+  credit: "Smets, manuscrito del autor fechado el 17 de enero de 2005, página 10, antes de la §2.3. Localizado por el título de la figura."
+jousselme:
+  label: "Figura 1"
+  caption: "Compare los cambios a medida que la asignación de masa se concentra gradualmente en la solución unitaria {2}."
+  credit: "Jousselme, Grenier y Bossé, Information Fusion, volumen 2, página 96. Localizado por el título de la figura."
+idm:
+  label: "Figura 1"
+  caption: "Fije la fuerza previa en s = 2 y compare las cotas inferior y superior de la distribución acumulada posterior para la diferencia de probabilidades de supervivencia bajo dos tratamientos."
+  credit: "Walley, versión de revista de 1996, página 29, §5.4. Localizado por el título de la figura."
+hartley:
+  label: "Figura 1"
+  caption: "Compare el caso que contiene solo elementos focales unitarios con el caso en el que los elementos focales están anidados capa por capa."
+  credit: "Dubois y Prade, reimpresión de 1999, página 37. El número de figura se localizó a partir del título de la figura de la reimpresión."

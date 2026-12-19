@@ -1,0 +1,131 @@
+brb-activation:
+  name: Activación de reglas conjuntivas BRB
+  sources:
+    - Activación de reglas para el caso conjuntivo en las ecs. (6)–(7)
+    - Fuerza de coincidencia calculada a partir de pesos relativos de atributos mediante la ec. (5)
+    - Normalización de la fuerza de activación de cada regla para una muestra mediante la ec. (5)
+brb-aggregation:
+  name: Agregación de consecuentes BRB con entradas completas
+  sources:
+    - Recursión ER después de la ec. (10), conservando la creencia no asignada
+    - Combinación analítica de los grados y la parte indecisa mediante las ecs. (8)–(9)
+brb-numerical-training:
+  name: Entrenamiento restringido de salida numérica BRB
+  sources:
+    - §III-B, ecs. (11)–(12f), minimizando el error cuadrático medio de las predicciones de utilidad
+brb-distribution-training:
+  name: Entrenamiento multiobjetivo BRB para salidas de distribución
+  sources:
+    - §III-C, ecs. (13)–(18), calculando errores por grado y realizando optimización multiobjetivo
+brb-hybrid-training:
+  name: Entrenamiento BRB con salida híbrida
+  sources:
+    - §III-D, ecs. (19)–(22), usando conjuntamente observaciones numéricas y de distribución
+brb-hierarchical-training:
+  name: Entrenamiento conjunto de BRB jerárquicas
+  sources:
+    - §IV, ecs. (30)–(34), pasando distribuciones de niveles inferiores a superiores y entrenando conjuntamente con observaciones de nivel superior
+brb-sequential-learning:
+  name: Aprendizaje secuencial en línea de BRB
+  sources:
+    - §3, ec. (9), y §4.4, ajustando reglas por utilidad estadística y actualizando parámetros recursivamente
+edl-opinion:
+  name: Asignación de evidencia de clasificación a opiniones de Dirichlet
+  sources:
+    - Ecs. (1)–(2), obteniendo creencia, masa de incertidumbre y media predictiva a partir de la evidencia
+    - Ecs. (1)–(2), generando una opinión para cada vista
+edl-mse:
+  name: Error cuadrático esperado de Dirichlet
+  sources:
+    - Ec. (5), riesgo bayesiano de error cuadrático con kind=mse
+tmc-fusion:
+  name: Fusión de opiniones multivista TMC
+  sources:
+    - Ecs. (3)–(6), combinando sucesivamente las vistas y recuperando la evidencia
+tmc-loss:
+  name: Pérdida conjunta para vistas individuales y fusionadas en TMC
+  sources:
+    - Ecs. (8)–(11), optimizando conjuntamente las opiniones individuales y fusionadas
+der-prediction:
+  name: Predicción normal-inversa-gamma y descomposición de la varianza
+  sources:
+    - Ecs. (5) y (7), los dos términos de varianza y la predicción de Student t
+der-loss:
+  name: Pérdida regularizada de regresión profunda evidencial
+  sources:
+    - Ecs. (8)–(10), logaritmo negativo de la verosimilitud más regularización de evidencia
+canonical-conjunctive-weights:
+  name: Inferencia de pesos conjuntivos a partir de una función de comunalidad
+  sources:
+    - Manuscrito del autor, ecs. (25)–(27), descomposición conjuntiva canónica de masas no dogmáticas
+cautious-minimum:
+  name: Toma del menor peso conjuntivo para cada elemento focal
+  sources:
+    - Manuscrito del autor, §3, definición 1 y ec. (48), reconstruyendo mediante combinación conjuntiva con los pesos mínimos
+pcr5-pair:
+  name: Asignación local del conflicto PCR5 entre dos fuentes
+  sources:
+    - §11.2, ec. (32), asignando según las dos masas que producen el conflicto
+    - §3.1, ec. (15), el caso del conjunto potencia de PCR5 con dos fuentes
+pcr6-joint:
+  name: Asignación conjunta del conflicto PCR6 entre múltiples fuentes
+  sources:
+    - Ec. (18), enumerando combinaciones de conflicto de todas las fuentes a la vez y asignándolas fuente por fuente
+    - §3.1, ec. (16), el caso del conjunto potencia de PCR6 con múltiples fuentes
+rps-entropy-weight:
+  name: Entropía de permutaciones a partir del número de subpermutaciones no vacías
+  sources:
+    - §2.4, definición 2.6 y ec. (8), usando F(i)−1 cuando la longitud de la permutación es i
+rps-entropy-optimizer:
+  name: Distribución de masas de permutaciones correspondiente a la máxima entropía de permutaciones
+  sources:
+    - Ec. (18), asignando masa a cada permutación según su número de subpermutaciones no vacías
+rgs-fusion:
+  name: Fusión y normalización de productos de masas de elementos focales de grafos
+  sources:
+    - §4, ecs. (21)–(22) y algoritmo 1; la biblioteca usa 1−K como denominador para cumplir el requisito del artículo de que las masas no vacías sumen 1
+enn-prototype-mass:
+  name: Asignación de distancias a prototipos a masas de clase unitaria y del conjunto completo
+  sources:
+    - Ecs. (25)–(26), la segunda capa de la red asigna el apoyo según la pertenencia de clase del prototipo
+ecm-mass-update:
+  name: Actualización de masa ECM con centros fijos
+  sources:
+    - Manuscrito del autor, ecs. (29)–(30), actualizando las masas de los conjuntos de grupos no vacíos y del conjunto vacío cuando la distancia es positiva
+ecm-center-update:
+  name: Actualización simultánea de los centros de prototipos ECM
+  sources:
+    - Manuscrito del autor, ec. (38), actualizando los centros resolviendo el sistema lineal HV=B
+rps-entropy-maximum:
+  name: Forma cerrada de la máxima entropía de permutaciones
+  sources:
+    - Teorema 4 y ec. (23), sumando recuentos de estados por longitud de permutación y tomando después el logaritmo
+conditional-envelope:
+  name: Envolvente inferior condicional de una familia de probabilidades compatible
+  sources:
+    - Teorema 2.2, calculando creencia y plausibilidad condicionales cuando la creencia en el evento condicionante es positiva
+commonality-transform:
+  name: Transformación rápida de comunalidad mediante acumulación sobre superconjuntos
+  sources:
+    - §5.2, acumulando masas de superconjuntos a lo largo de cada dimensión del retículo booleano
+commonality-product:
+  name: Inversión de masas conjuntivas tras multiplicar funciones de comunalidad
+  sources:
+    - §5.3, multiplicando término a término tras la transformación e invirtiendo después para obtener la combinación conjuntiva sin normalizar
+open-world-mass:
+  name: Masa fuera del marco en asignaciones básicas de probabilidad generalizadas
+  sources:
+    - §3.1, definición 1, permitiendo asignar masa a candidatos fuera del marco
+d-number-integral:
+  name: Representación integral de números D con asignaciones incompletas
+  sources:
+    - §3.1, definición 9 y ec. (17) de la propiedad 2, tomando una suma ponderada sobre las cantidades de apoyo originales en los singletons numéricos
+edl-log-risk:
+  name: Pérdida logarítmica negativa de la media predictiva de Dirichlet
+  sources:
+    - Ec. (3), calculando el logaritmo negativo de la verosimilitud de la media predictiva con kind=log
+edl-expected-cross-entropy:
+  name: Entropía cruzada esperada bajo una distribución de Dirichlet
+  sources:
+    - Ec. (4), calculando el riesgo bayesiano de la entropía cruzada con kind=digamma
+    - §3.3, ec. (8), entropía cruzada esperada usada para cada vista y para la opinión combinada

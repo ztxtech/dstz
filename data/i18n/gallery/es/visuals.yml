@@ -1,0 +1,294 @@
+10.1002/int.10074:
+  note: >-
+    Resumen de promedio ponderado en la §V, pp. 15–16; el artículo original presenta esta regla en un ejemplo con pesos iguales.
+10.1007/978-3-030-63153-6_7:
+  note: >-
+    La transformada zeta usada en el texto principal para establecer una representación geométrica de las funciones de creencia: el vector de masa se convierte en un vector de creencia mediante una aplicación lineal, cuya imagen forma el politopo de creencias.
+10.1007/978-3-031-17801-6_6:
+  note: >-
+    §3.1, pp. 5–6: fórmulas de media y varianza para el GRFN de salida obtenido tras combinar los GRFN inducidos por cada prototipo.
+10.1007/978-3-032-41960-6_3:
+  note: >-
+    Texto completo de acceso abierto en HAL, §3 ec. (3), tras el algoritmo 1: extraiga N explicaciones de la medida producto condicionada y promedie las funciones de posibilidad de los elementos focales difusos; la misma ecuación también da la estimación dual de la función de creencia.
+10.1007/978-3-319-42337-1:
+  note: >-
+    La representación de opinión binomial del capítulo 2. El libro completo tiene acceso restringido; esta fórmula es una reformulación fiable de la definición del capítulo 2 basada en la demostración de operadores de lógica subjetiva mantenida por el autor.
+10.1007/978-3-540-44792-4_11:
+  note: >-
+    §4, teorema 5, p. 299; Pl es la función de plausibilidad correspondiente a la asignación básica de probabilidad m.
+10.1007/978-3-540-44792-4_14:
+  note: >-
+    §2.1, ecs. (22)–(23), p. 379; primero interseque los conjuntos aleatorios y después normalice eliminando la masa del conjunto vacío.
+10.1007/978-3-540-44792-4_16:
+  note: >-
+    Comprobado con el párrafo «Evidence Intervals» de la §2.2 del original de AAAI-86 del mismo artículo; el registro de la edición de Shuxiang corresponde a su reimpresión posterior, y ese párrafo no tiene número de ecuación.
+10.1007/978-3-540-44792-4_17:
+  note: >-
+    §IV, fórmula de combinación aditiva, p. 930; κ normaliza la masa total.
+10.1007/978-3-540-44792-4_2:
+  note: >-
+    §3, ec. (6), p. 44; los dos conjuntos de consistencia reúnen, respectivamente, muestras compatibles con algún θ en Σ y muestras incompatibles con todo θ fuera de Σ.
+10.1007/978-3-540-44792-4_20:
+  note: >-
+    §5 del original, ec. (5.2): multiplique y sume las masas locales enviadas a la misma intersección proyectada.
+10.1007/978-3-540-44792-4_21:
+  note: >-
+    §4.4, ec. (10), p. 5; véase la definición 2 de la misma sección para la descomposición en cortes alfa.
+10.1007/978-3-540-44792-4_26:
+  note: >-
+    El modelo de indicios del texto principal: una aplicación multivaluada Γ sobre el espacio de hipótesis evidencial da el conjunto de respuestas posibles para cada hipótesis; el soporte y la plausibilidad son las probabilidades de que el conjunto imagen esté totalmente contenido en H o intersecte H, respectivamente.
+10.1007/978-3-540-44792-4_27:
+  note: >-
+    §5, ecs. (6)–(8), y la fórmula de combinación inmediatamente posterior, pp. 687–688.
+10.1007/978-3-540-44792-4_6:
+  note: >-
+    §4.4, ec. (1), p. 142; el artículo lo resume como una regla de Bernoulli para combinar varios argumentos puros.
+10.1007/978-3-540-44792-4_7:
+  note: >-
+    §3, la definición y el teorema 2, pp. 187–188; da una representación de las funciones de creencia mediante un homomorfismo de intersección y una medida sobre un álgebra de probabilidad.
+10.1007/978-3-540-44792-4_8:
+  note: >-
+    §2.4 «The Combination of Evidence», definición de la suma ortogonal; la discusión temprana de implementación del artículo reimprime el artículo original de IJCAI.
+10.1007/s10489-015-0661-2:
+  note: >-
+    §3.2, ecs. (20)–(23). La regla de combinación generalizada retiene el conjunto vacío como proposición en el mundo abierto y multiplica por separado la masa combinada del conjunto vacío.
+10.1007/s10489-019-01617-y:
+  note: >-
+    Ecs. (30)–(31) del original, pp. 3–4; tanto las masas como el coeficiente de conflicto son números complejos.
+10.1007/s12665-015-4950-1:
+  note: >-
+    Sección 2 del original, ec. (2), p. 6; este peso se usa para calcular el grado de creencia en la ec. (1).
+10.1016/0004-3702(87)90012-9:
+  note: >-
+    §3, teorema 3.1, ec. (2), p. 252; esta es la distribución condicional para remuestrear una sola variable en simulación estocástica guiada por evidencia.
+10.1016/0004-3702(94)90026-4:
+  note: >-
+    Comprobación secundaria: la §3 del artículo de Smets sobre reglas de decisión para el modelo de creencia transferible da esta transformación pignística; el PDF original de 1994 no estaba disponible, por lo que no se cita el número de ecuación original.
+10.1016/0022-247x(78)90161-0:
+  note: >-
+    La definición básica original de información imprecisa mediante un conjunto aleatorio X: la creencia del evento A es la probabilidad de que el conjunto aleatorio esté totalmente contenido en A, y la plausibilidad es la probabilidad de que lo intersecte.
+10.1016/0165-0114(78)90029-5:
+  note: >-
+    Comprobado con la §2, ec. (2.10), de la preimpresión como informe técnico de 1977 archivada en la institución del autor en Berkeley: la distribución de posibilidad inducida por la proposición «X es F» es igual a la función de pertenencia de F; el registro actual es la versión de revista publicada formalmente.
+10.1016/0167-6377(89)90010-2:
+  note: >-
+    No se accedió al original; la representación por utilidad lineal de las funciones de creencia se revisa en la ec. (13) del documento de discusión de Jaffray de 1991, p. 229.
+10.1016/0888-613x(90)90015-t:
+  note: >-
+    Las relaciones de cotas superior e inferior de aproximación por consistencia definidas en el resumen; el texto principal construye además una aproximación exterior mínima y una aproximación interior máxima usando elementos focales anidados o conjuntos difusos.
+10.1016/j.artint.2006.05.002:
+  note: >-
+    §3.3, definición 10: un par de funciones de creencia se define como conflictivo solo cuando tanto la masa de conflicto combinada como la diferencia máxima de compromiso pignístico superan el umbral de tolerancia.
+10.1016/j.artint.2013.09.003:
+  note: >-
+    Teorema 2 del original, ecs. (29)–(30): ajuste con pesos de evidencia y normalice para obtener la creencia fusionada.
+10.1016/j.cma.2006.10.049:
+  note: >-
+    Ec. (2.39) del original, p. 14 del PDF; estime la función de plausibilidad acumulada a partir del mapeo de muestras.
+10.1016/j.dss.2004.04.015:
+  note: >-
+    Fuente secundaria fiable: el artículo de acceso abierto en PMC «Conflicting evidence combination based on uncertainty measure and distance of evidence» describe con claridad cómo Deng et al. calculan el soporte a partir de la distancia entre evidencias, normalizan los pesos, toman una media ponderada y después aplican la regla de Dempster; el texto completo de la revista original tiene acceso restringido, por lo que la fórmula estándar de pesos se desarrolla aquí según ese método.
+10.1016/j.ejor.2005.03.034:
+  note: >-
+    El original construye dos programas no lineales para grados de creencia interválicos; el conjunto factible de distribuciones de creencia F viene dado por restricciones de intervalo y de normalización, con objetivos que dan cotas inferior y superior de la utilidad esperada.
+10.1016/j.ejor.2010.03.032:
+  note: >-
+    §2, ec. (6): las reglas de la i-ésima base de reglas de creencia asignan condiciones ambientales a distribuciones de creencia sobre las acciones de transición de cada estado oculto.
+10.1016/j.ejor.2011.10.044:
+  note: >-
+    §3.2 del original, ec. (5), p. 566; calcule los pesos de activación de las reglas a partir de los pesos de regla y los pesos de atributo normalizados.
+10.1016/j.ejor.2015.05.042:
+  note: >-
+    §3.1, ec. (6) tras la definición 4: tras la discusión, agregue las similitudes de los miembros ponderadas por las fiabilidades iniciales de los demás miembros.
+10.1016/j.engappai.2009.06.005:
+  note: >-
+    Ec. (4) del original, p. 8; esta es la regla conjuntiva sin normalizar usada para agrupar las creencias de clasificadores locales.
+10.1016/j.engfailanal.2011.06.014:
+  note: >-
+    §3.3, ec. (21), p. 2089; tome la esperanza de la distribución de puntuaciones de riesgo obtenida mediante combinación de evidencia y ordene los modos de fallo por número de prioridad de riesgo esperado.
+10.1016/j.fss.2020.12.004:
+  note: >-
+    §3.1, ec. (41) del original, p. 17.
+10.1016/j.ijar.2005.04.001:
+  note: >-
+    §3.2, definición 3.1, ec. (1): calcule una función de creencia continua usando una densidad básica de creencia bivariada sobre elementos focales interválicos.
+10.1016/j.ijar.2005.06.008:
+  note: >-
+    Comprobado con la §3, ec. (3.3), de la versión de documento de trabajo del autor conservada en el repositorio institucional de la University of Kansas: construya una distribución de probabilidad normalizada a partir de valores de plausibilidad de singletons.
+10.1016/j.ijar.2007.01.005:
+  note: >-
+    La §3 del original, ec. (4), da la distribución de posibilidad menos específica compatible con la probabilidad pignística.
+10.1016/j.ijar.2007.03.004:
+  note: >-
+    §2.6, combinación de Dempster–Shafer: primero sume los pares de masas cuya intersección es A, luego elimine la masa de conflicto y normalice.
+10.1016/j.ijar.2011.07.006:
+  note: >-
+    La definición de la revisión de la distancia entre asignaciones básicas de probabilidad de Jousselme–Grenier–Bossé; la matriz de intersección D hace que los elementos focales que se intersectan estén más cerca que los disjuntos.
+10.1016/j.ijar.2011.10.002:
+  note: >-
+    La fórmula de plausibilidad inducida por cobertura difusa en la §3.1, teorema 3.1 del texto completo del repositorio; el numerador es la cardinalidad del soporte del núcleo A y el denominador suma sobre todos los núcleos de la cobertura.
+10.1016/j.ijar.2017.10.010:
+  note: >-
+    Sección 5, ec. (41), del manuscrito aceptado por el autor.
+10.1016/j.ijar.2018.09.001:
+  note: >-
+    Definición 3.2, ecs. (12)–(13) del original, donde c se define mediante la ec. (13); pp. 7–8 del texto local.
+10.1016/j.ijar.2019.03.009:
+  note: >-
+    Ec. (40) del original, p. 22; la revisión atribuye este criterio simplificado bajo el axioma de dominancia a Jaffray.
+10.1016/j.inffus.2006.04.003:
+  note: >-
+    Introducción, ec. (1): la masa conjuntiva común a varias reglas de combinación antes de asignar el conflicto.
+10.1016/j.inffus.2006.08.001:
+  note: >-
+    §3.2, proposición 1, ec. (20); la ec. (21) da el coeficiente ^{\alpha}G(A,B) para el descuento contextual.
+10.1016/j.inffus.2018.04.003:
+  note: >-
+    La definición 3.1 del original, ec. (13), da la divergencia de Jensen–Shannon de creencia generalizada para múltiples piezas de evidencia.
+10.1016/j.ins.2019.11.022:
+  note: >-
+    Definición 3.3, ec. (14), en la §3.3 de la preimpresión del autor, donde B es la divergencia de creencia de la ec. (12). La versión formal no es de acceso abierto, por lo que esta fórmula se comprobó con la preimpresión del autor.
+10.1016/j.ins.2021.05.011:
+  note: >-
+    §3.1, ec. (9) del original; el objetivo ajusta disimilitudes transformadas a los conflictos de masa de pares de los mismos objetos.
+10.1016/j.knosys.2019.03.030:
+  note: >-
+    §3.2.3, proposición 1, ec. (31), p. 12; la función de masa de salida de un clasificador equivale a la suma ortogonal de funciones de masa elementales que apoyan y se oponen a cada clase.
+10.1016/j.neucom.2021.03.066:
+  note: >-
+    §3.3, ec. (15a) del original; y_k=1 si y solo si ω_k es la clase verdadera, y la entropía cruzada binaria se calcula a partir de la creencia esperada.
+10.1016/j.patcog.2021.108498:
+  note: >-
+    Ec. (5) del manuscrito aceptado, p. 13; los tres términos dan la predicción de disparidad, la incertidumbre aleatoria y la incertidumbre epistémica, respectivamente.
+10.1016/j.ress.2004.03.017:
+  note: >-
+    La definición del texto principal de propagación de evidencia: el elemento focal de entrada A se asigna mediante un modelo de diseño determinista g a g(A), y la creencia y la plausibilidad de salida se acumulan según si el conjunto imagen está contenido en el evento de salida E o lo intersecta.
+10.1016/j.ress.2014.12.011:
+  note: >-
+    §2, ec. (10), p. 42; tras tomar los valores de la función de estado límite en cada elemento focal dado, acote la fiabilidad estructural por abajo y por arriba usando creencia y plausibilidad.
+10.1016/s0020-7373(89)80032-x:
+  note: >-
+    Burger 2010 (HAL hal-00458697), §II, revisión de la aproximación de plausibilidad relativa de Voorbraak (1989).
+10.1016/s0167-9236(99)00084-6:
+  note: >-
+    Comprobación secundaria: la §7 de la revisión posterior Universality and Unicity of the DSmT Fusion Rules parafrasea explícitamente la regla de promedio estadístico de Murphy; aquí solo se usa el paso de promedio de masas y no se comprobó el artículo original de Murphy.
+10.1016/s0377-2217(99)00441-5:
+  note: >-
+    §2.2 del original, ecs. (18)–(21): sitúe la creencia no asignada en el peor grado y en un grado por encima del peor, respectivamente, para obtener un intervalo de utilidad de una evaluación incompleta.
+10.1016/s1566-2535(02)00053-2:
+  note: >-
+    §3.1 del original, ecs. (16)–(18): redistribuya la masa de conflicto de vuelta a cada elemento focal según pesos.
+10.1021/acscentsci.1c00546:
+  note: >-
+    La fórmula de pérdida total sin numerar del párrafo «Evidential learning methods», columna derecha de la p. 1359 impresa, p. 4 del PDF; comprobada mediante el conjunto de datos de texto completo de acceso abierto de NLM PMC.
+10.1080/01621459.2012.747960:
+  note: >-
+    Ec. (2.11) del original, p. 7.
+10.1080/03081079208945033:
+  note: >-
+    Fuente secundaria fiable: pp. 5–6, ecs. (6)–(8) de la revisión Decision-Making with Belief Functions: a Review resumen el criterio de decisión OWA de Yager; el texto completo de la revista original tiene acceso restringido.
+10.1080/03610926.2023.2173975:
+  note: >-
+    La versión formal tiene acceso restringido; la definición de entropía RPS se comprueba con la §2.4, definición 2.6, ec. (8), de la preimpresión abierta del mismo autor arXiv:2203.11941, que la atribuye explícitamente a la entropía RPS introducida en este artículo.
+10.1080/13658816.2011.577745:
+  note: >-
+    El paso de fusión de decisiones de múltiples fuentes del original; los valores de probabilidad básica de cada mapa de clasificación de cobertura terrestre se combinan capa por capa con la regla de Dempster.
+10.1109/21.259681:
+  note: >-
+    §III.C del original, ecs. (28a)–(28d), da la regla de razonamiento evidencial recursiva para la combinación parcial.
+10.1109/21.376493:
+  note: >-
+    §3, ec. (29), p. 2088; tras convertir las distancias de los vecinos en evidencia que apoya sus clases, combine la BBA de cada vecino por clase.
+10.1109/34.55104:
+  note: >-
+    La sección de axiomas de combinación de evidencia del original; la combinación conjuntiva TBM no normaliza la masa de conflicto, por lo que puede retenerse masa en el conjunto vacío.
+10.1109/iccv48922.2021.01310:
+  note: >-
+    Ec. (14) del apéndice de arXiv:2107.10161v2, que resume los tres términos: aprendizaje profundo evidencial, calibración de uniformidad y eliminación del sesgo de confianza evidencial.
+10.1109/icif.2007.4408007:
+  note: >-
+    Ec. (17) del original, p. 3.
+10.1109/ific.2000.862713:
+  note: >-
+    El resumen y la §1 presentan la regla de combinación de Dempster como central en la fusión de datos en el modelo de creencia transferible; aquí se da la forma estándar de dos evidencias.
+10.1109/mex.1986.4306979:
+  note: >-
+    La fórmula de actualización de mensajes del algoritmo de propagación local en la p. 49 del original (texto sobre la Fig. 9, sin número de ecuación): un nodo combina todos los mensajes excepto el del vecino destino con su función de creencia local y después proyecta sobre la partición del nodo destino.
+10.1109/tbme.2022.3187703:
+  note: >-
+    Ec. (14) del manuscrito aceptado, p. 5; los tres términos dan la predicción de glucosa en sangre, la incertidumbre aleatoria y la incertidumbre epistémica, respectivamente.
+10.1109/tfuzz.2017.2718483:
+  note: >-
+    §III-A, ec. (6), p. 4; aprenda los pesos del clasificador minimizando la suma de distancias de Jousselme entre la evidencia combinada y la verdad de referencia de entrenamiento.
+10.1109/tkde.2011.201:
+  note: >-
+    §4.2, ec. (28), del manuscrito aceptado en HAL, p. 6.
+10.1109/tpami.2022.3171983:
+  note: >-
+    §3, definición 3.1, ec. (4); la misma ecuación da la masa de incertidumbre conjunta.
+10.1109/tsmca.2002.802746:
+  note: >-
+    §III.G del original, las ecs. (24a) y (24e) son las fórmulas ER centrales para actualizar recursivamente las masas de los grados de evaluación y manejar la masa no asignada.
+10.1109/tsmca.2005.853483:
+  note: >-
+    Comprobación secundaria: la §2.3, definición 4, ec. (4), del artículo posterior de Zhou y Tang (Entropy 2018, 20, 864) da esta definición de ambigüedad y cita a Jousselme et al.; BetP_m es la transformación de probabilidad pignística de una función de creencia, y no se comprobó el artículo original de Jousselme.
+10.1109/tsmcb.2002.806496:
+  note: >-
+    Apéndice A, «Calculation of the stress function», ec. (39), en el texto completo de la página del autor: C se define mediante la ec. (42) inmediatamente posterior; este es el objetivo de tensión que usa EVCLUS para aprender una matriz de credibilidad.
+10.1109/tsmcb.2003.817056:
+  note: >-
+    El original usa el descuento TBM para modelar la fiabilidad de los sensores: α es la fiabilidad retenida del canal y la masa descontada se traslada al conjunto completo Θ; α se elige entonces a partir de la brecha entre la probabilidad pignística descontada y la frecuencia observada.
+10.1109/tsmcb.2006.877795:
+  note: >-
+    La fórmula conjuntiva que continúa la ec. (33) en la §5.2 del manuscrito del autor (sin numerar), p. 22; la masa de creencia de cada caso $m^{\Omega}\{c\}[e_i]$ viene dada por el teorema bayesiano generalizado en la §5.1.
+10.1111/j.2517-6161.1968.tb00722.x:
+  note: >-
+    §1, ecs. (1)–(2), pp. 208–209; el modelo básico de aplicaciones multivaluadas y probabilidades inferior/superior, definido en el mismo párrafo.
+10.1142/9789814261302_0033:
+  note: >-
+    Ec. (3) en la p. 87 de la revista original. La evidencia se representa mediante la distribución de gránulos {(A_s,p_s)}; la cota inferior N(Q) es la masa total de gránulos totalmente contenidos en Q, y la cota superior Π(Q) es la masa total de gránulos que intersectan Q.
+10.1145/3503161.3547922:
+  note: >-
+    §3.2, ec. (4) del original, p. 4.
+10.1515/9780691214696:
+  note: >-
+    Capítulo 2, «Belief Functions», definición básica de medida de creencia: la creencia del evento A es igual a la suma de las masas de todos los elementos focales que son subconjuntos de A.
+10.15837/ijccc.2022.1.4542:
+  note: >-
+    Ecs. (15)–(16) del original, p. 6; RI denota la intersección derecha de eventos de permutación, y el denominador es la expansión del mismo coeficiente de normalización.
+10.1613/jair.1026:
+  note: >-
+    §4, ecs. (6)–(8), p. 339; los vectores de referencia optimizados y la masa de incertidumbre independiente de la clase generan la BBA de cada clasificador.
+10.2308/tar-9605305885:
+  note: >-
+    Ecs. (19)–(20) en la p. 20. AR es la verosimilitud de declaración errónea material, mientras que IR y APR son el riesgo inherente y el riesgo de procedimientos analíticos, respectivamente; el riesgo de cuenta AR_A se combina después entre objetivos de auditoría, lo que refleja la evidencia con estructura de árbol.
+10.2753/mis0742-1222220405:
+  note: >-
+    Página 11 del manuscrito aceptado por el autor, «Definition of Information Systems Security Risk»: el riesgo se define como la plausibilidad de la inseguridad de la información, y combinarla con Pl(A)=1-Bel(~A) del apéndice A da la fórmula.
+10.3390/math8010142:
+  note: >-
+    Ec. (18) del original, p. 7; sustituya la divergencia mejorada de asignación básica de probabilidad en conjuntos difusos pitagóricos.
+10.3390/rs11131589:
+  note: >-
+    §3.2.1, ec. (4): calcule razones de evidencia a partir de recuentos de píxeles de puntos de inundación y de cada categoría de factor, y normalice mediante la ec. (5) para obtener la creencia.
+10.3390/s110201345:
+  note: >-
+    §4.2.2, ec. (21) del original; fusione la confianza directa con la confianza indirecta corregida por similitud.
+10.48550/arXiv.0903.0279:
+  note: >-
+    §3.1, ec. (15) del original.
+10.48550/arXiv.1301.6741:
+  note: >-
+    §2.3, definición de la transformación pignística en el modelo de creencia transferible (p. 3 del PDF).
+10.48550/arXiv.1304.1119:
+  note: >-
+    Teorema 2.2, p. 319.
+10.48550/arXiv.1304.1122:
+  note: >-
+    §1, definición 1 del original; la transformación de Möbius determinada por el grafo G.
+10.48550/arXiv.1405.3175:
+  note: >-
+    §3.2, ecs. (21)–(23). Primero descuente los números D por el coeficiente de no exclusividad ε, luego combine por intersección; k es la masa de todas las intersecciones vacías.
+10.52202/079017-3424:
+  note: >-
+    Teorema 5.1, ec. (7), p. 5.

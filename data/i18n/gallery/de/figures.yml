@@ -1,0 +1,64 @@
+edl:
+  label: Abbildung 2
+  caption: Nach Lockerung der Unsicherheitsschwelle sinkt die Klassifikationsgenauigkeit auf CIFAR5 deutlich, während sich die Genauigkeit auf MNIST kaum ändert.
+  credit: Sensoy, Kaplan und Kandemir, arXiv 1806.01768v3, Abbildung 2 auf Seite 7 (in der HTML-Version als Abbildung 3 bezeichnet). Das Originalbild wird von arXiv gehostet und unterliegt der nichtexklusiven Distributionslizenz von arXiv.
+deng-entropy:
+  label: Abbildung 4
+  caption: Im Beispiel ist die A zugewiesene Masse auf 0,8 festgelegt. Je mehr Elemente A enthält, desto höher ist die Deng-Entropie.
+  credit: Yong Deng, öffentliches Manuskript auf Zenodo (2015) (10.5281/zenodo.32211), Abbildung 4 auf Seite 13. Der Bildbereich wurde zugeschnitten und unter CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) in PNG umgewandelt; Nummer und Seite der Abbildung folgen diesem Manuskript.
+rgs:
+  label: Abbildung 7
+  caption: Hellrot markiert die kürzesten Pfade in jedem der beiden Graphen. In der Abbildung des Papers ergibt die Zusammenführung der Pfade die dunkelrote Abkürzung. Das Beispiel unten veranschaulicht eine andere Graphenoperation, die die gemeinsamen Ecken und Kanten beider Graphen verwendet.
+  credit: Zhan, Li und Deng, arXiv 2402.13058v2, Seite 7. Das Originalbild wird von arXiv gehostet und unterliegt der nichtexklusiven Distributionslizenz von arXiv.
+tmc:
+  label: Abbildung 1(a)
+  caption: Die beiden Ansichten liefern getrennt Klassenevidenz. Auf dieser Grundlage berechnet das Modell Glauben und Unsicherheit für jede Ansicht und kombiniert dann die beiden Beurteilungen.
+  credit: Han, Zhang, Fu und Zhou, arXiv 2102.02051v1, Seite 3, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Es wird nur Teilabbildung (a) der Originalabbildung gezeigt.
+ecm:
+  label: Abbildung 2
+  caption: Punkt 6 liegt zwischen den beiden Clustern, und seine Masse konzentriert sich auf der Vereinigung der beiden Cluster. Punkt 12 liegt weit von beiden Clustern entfernt, und seine Masse fällt hauptsächlich auf die leere Menge.
+  credit: Masson und Denœux, Autoren-Preprint vom 30. August 2007, Seite 30. Die Weiterverbreitungslizenz ist nicht bestätigt; prüfen Sie die Originalarbeit.
+der:
+  label: Abbildung 3
+  caption: Die obere Zeile zeigt Datenrauschen, die untere Zeile die Modellunsicherheit. Nach Hinzufügen eines Regularisierungsterms wird das blaue Band außerhalb des Trainingsbereichs in der unteren Zeile deutlich breiter.
+  credit: Amini, Schwarting, Soleimany und Rus, arXiv 1910.02600v2, Seite 6. Das Originalbild wird von arXiv gehostet und unterliegt der nichtexklusiven Distributionslizenz von arXiv.
+enn:
+  label: Abbildung 2
+  caption: Das Netzwerk berechnet zunächst die Ähnlichkeit zwischen der Eingabe und jedem Prototyp, wandelt diese Ähnlichkeiten dann in einzelne Evidenzstücke um und kombiniert sie schrittweise zur endgültigen Massenzuweisung.
+  credit: Denœux, IEEE-Zeitschriftenversion von 2000 auf der Website des Autors, Seite 134 (Seite 4 des PDFs). Die Weiterverbreitungslizenz ist nicht bestätigt; prüfen Sie die Originalarbeit.
+dempster:
+  label: Abbildung 1
+  caption: Jeder Punkt im Dreieck repräsentiert eine Menge von Wahrscheinlichkeiten. Von links nach rechts zeigen die drei schattierten Bereiche eine allgemeine konvexe Menge, eine durch untere und obere Wahrscheinlichkeitsgrenzen begrenzte Menge und eine durch eine mehrwertige Abbildung induzierte Menge.
+  credit: A. P. Dempster, Zeitschriftenversion von 1967, Seite 331 (Seite 8 des archivierten PDFs der Purdue University). Die Weiterverbreitungslizenz ist nicht bestätigt; prüfen Sie die Originalarbeit.
+pcr-five:
+  label: Tabelle 8
+  caption: Während die B von der ersten Evidenz zugewiesene Masse ε von 0,1 auf 0,0001 sinkt, steigt die A nach der PCR5-Kombination zugewiesene Masse von 0,613333 auf ungefähr 0,62. Seite 27 gibt den Grenzwert für ε gegen null an.
+  credit: Smarandache und Dezert, arXiv cs/0408064v3, Seite 26.
+pcr-six:
+  label: Abbildung 1
+  caption: Die linke und die rechte Abbildung zeigen Simulationsergebnisse für zwei bzw. drei Experten und vergleichen die Konfliktverteilung beim Wechsel einer Entscheidung mit der Gesamtverteilung.
+  credit: Martin und Osswald, arXiv 0806.1797v1, Seite 10. Es gilt die nichtexklusive Distributionslizenz von arXiv; prüfen Sie die Originalarbeit.
+shannon:
+  label: Abbildung 7
+  caption: Wenn die beiden Ergebnisse gleich wahrscheinlich sind, erreicht die Entropie 1 Bit. Wenn eines der Ergebnisse sicher ist, sinkt die Entropie auf 0.
+  credit: C. E. Shannon, korrigierter Nachdruck des Papers von 1948, Seite 11, Archiv des Department of Mathematics der Harvard University. Die Weiterverbreitungslizenz ist nicht bestätigt; prüfen Sie die Originalarbeit.
+rps-entropy:
+  label: Abbildung 2
+  caption: Wenn die Anzahl der Elemente von 1 auf 10 steigt, wächst die maximale Entropie einer zufälligen Permutationsmenge schneller als die maximale Deng-Entropie und die maximale Shannon-Entropie.
+  credit: J. Deng und Y. Deng, arXiv 2203.11941v1, Seite 10. Das Originalbild wird von arXiv gehostet und unterliegt der nichtexklusiven Distributionslizenz von arXiv.
+generalized-bayes:
+  label: Abbildung 1
+  caption: Ausgehend von bedingter Masse wird die Evidenz auf den gemeinsamen Raum erweitert.
+  credit: Smets, Autorenmanuskript vom 17. Januar 2005, Seite 10, vor §2.3. Anhand des Abbildungstitels lokalisiert.
+jousselme:
+  label: Abbildung 1
+  caption: Vergleichen Sie die Änderungen, während sich die Massenzuweisung allmählich auf die Einelementlösung {2} konzentriert.
+  credit: Jousselme, Grenier und Bossé, Information Fusion, Band 2, Seite 96. Anhand des Abbildungstitels lokalisiert.
+idm:
+  label: Abbildung 1
+  caption: Setzen Sie die Priorstärke auf s = 2 und vergleichen Sie die unteren und oberen Grenzen der posterioren kumulativen Verteilung für den Unterschied der Überlebenswahrscheinlichkeiten unter zwei Behandlungen.
+  credit: Walley, Zeitschriftenversion von 1996, Seite 29, §5.4. Anhand des Abbildungstitels lokalisiert.
+hartley:
+  label: Abbildung 1
+  caption: Vergleichen Sie den Fall, der nur einelementige Fokalelemente enthält, mit dem Fall, in dem die Fokalelemente schichtweise verschachtelt sind.
+  credit: Dubois und Prade, Nachdruck von 1999, Seite 37. Die Abbildungsnummer wurde anhand des Abbildungstitels des Nachdrucks lokalisiert.

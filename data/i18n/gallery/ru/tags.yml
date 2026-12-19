@@ -1,0 +1,126 @@
+cnn: Свёрточные нейронные сети
+gnn: Графовые нейронные сети
+transformer: Трансформер
+llm: Большие языковые модели
+contrastive: Контрастивное обучение
+prototype-learning: Обучение на прототипах
+transfer-learning: Перенос обучения
+active-learning: Активное обучение
+federated: Федеративное обучение
+semi-supervised: Полуконтролируемое обучение
+self-supervised: Самоконтролируемое обучение
+ensemble: Ансамблевое обучение
+knn: Метод k ближайших соседей
+svm: Методы опорных векторов
+bayesian-network: Байесовские сети
+fuzzy-sets: Нечёткие множества
+fuzzy-logic: Нечёткая логика
+fcm: Нечёткий алгоритм C-средних
+rough-sets: Грубые множества
+expert-system: Экспертные системы
+ahp: Метод анализа иерархий
+monte-carlo: Метод Монте-Карло
+kalman: Фильтрация Калмана
+particle-filter: Фильтрация частицами
+genetic: Генетические алгоритмы
+pso: Оптимизация роем частиц
+discounting: Дисконтирование свидетельств
+choquet: Интеграл Шоке
+possibility: Теория возможностей
+pignistic: Пигнистическое преобразование
+graph-reasoning: Вывод на графах
+biometrics: Биометрия
+enhancement: Улучшение изображений
+faults: Диагностика неисправностей
+diagnosis: Диагностика заболеваний
+factuality: Проверка фактов
+ood: Обнаружение вне распределения
+anomaly: Обнаружение аномалий
+defects: Обнаружение дефектов
+intrusion: Обнаружение вторжений
+detection: Обнаружение объектов
+tracking: Отслеживание объектов
+recognition: Распознавание образов
+classify: Классификация
+cluster: Кластерный анализ
+regress: Регрессионный анализ
+segment: Сегментация
+predict: Прогнозирование
+decision: Поддержка принятия решений
+risk: Управление рисками
+reliability: Анализ надёжности
+safety: Оценка безопасности
+performance: Оценка производительности
+uncertainty: Количественная оценка неопределённости
+conflict-measure: Измерение конфликта
+combine: Слияние информации
+estimate-mass: Оценка функций масс
+feature-selection: Отбор признаков
+localization: Локализация
+mapping: Картографирование среды
+search: Спонсируемая поисковая реклама
+gathering: Сбор информации
+missing: Обработка пропущенных данных
+association: Сопоставление данных
+ranking: Ранжирование
+preference: Моделирование предпочтений
+allocation: Распределение ресурсов
+conditioning: Условный вывод
+revision: Пересмотр доверия
+approximation: Приближённые вычисления
+computing: Вычислительная эффективность
+elicitation: Получение экспертных знаний
+tree: Деревья решений
+lstm: Долгая краткосрочная память
+denoise: Подавление шума
+statistical: Статистический вывод
+propagation: Распространение доверия
+represent: Представление неопределённости
+decomposition: Декомпозиция функции доверия
+retrieval: Поиск информации
+activity: Распознавание активности
+event: Обнаружение событий
+fraud: Обнаружение мошенничества
+fake: Обнаружение подделок
+monitoring: Мониторинг состояния
+process-control: Управление процессами
+audit: Аудит
+rule-extraction: Извлечение правил
+portfolio: Выбор портфеля
+named-entity: Распознавание именованных сущностей
+emotion: Распознавание эмоций
+parameter: Оптимизация параметров
+conflict-handling: Урегулирование конфликтов
+lifetime: Оценка остаточного ресурса
+uncertainty-propagation: Распространение неопределённости
+adaptation: Адаптация домена
+variational: Вариационный вывод
+drowsiness: Обнаружение сонливости водителя
+logistic: Логистическая регрессия
+mutual-information: Взаимная информация
+relative-entropy: Относительная энтропия
+evidential-learning: Эвиденциальное обучение
+bayesian-evidential: Байесовское эвиденциальное обучение
+screening: Скрининг заболеваний
+subjective-logic: Субъективная логика
+mobius: Преобразование Мёбиуса
+dsmt: DSmT
+d-numbers: D-числа
+inferential-models: Инференциальные модели
+dimension: Информационная размерность
+possibility-measure: Мера возможностей
+multimodal: Мультимодальное обучение
+zero-shot: Обучение без примеров (zero-shot)
+calibration: Калибровка уверенности
+remote-sensing: Анализ изображений дистанционного зондирования
+landslide: Оценка опасности оползней
+water: Оценка потенциала подземных вод
+land-cover: Классификация земного покрова
+supplier: Выбор поставщика
+health: Оценка технического состояния
+sensor-selection: Выбор датчиков
+navigation: Планирование пути
+network-security: Оценка сетевой безопасности
+evaluation: Комплексная оценка
+maximum-entropy: Максимальная энтропия
+information-volume: Информационный объём

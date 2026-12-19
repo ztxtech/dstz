@@ -1,0 +1,142 @@
+- from: shannon
+  to: deng-entropy
+  note: "Quando ogni elemento focale è un singoletto, ciascuno ha 1 stato interno, quindi l'entropia di Deng coincide con l'entropia di Shannon."
+- from: hartley
+  to: deng-entropy
+  note: "Un singolo elemento focale contiene n elementi. L'aspecificità conta n scelte, mentre il termine interno dell'entropia di Deng conta 2ⁿ−1 sottoinsiemi non vuoti."
+- from: deng-entropy
+  to: rps-entropy
+  note: "Mantieni l'auto-informazione ponderata per la massa e sostituisci il conteggio dei sottoinsiemi non vuoti con il conteggio delle permutazioni non vuote. Con due elementi, essi danno rispettivamente 3 e 4 stati interni."
+- from: shannon
+  to: rps-entropy
+  note: "Quando sono ammesse solo permutazioni di lunghezza 1, la massima entropia dell'insieme a permutazione casuale si riduce alla massima entropia di Shannon."
+  reference: "Pagina PDF 15 · Shannon (1948), pp. 379–423"
+- from: rps-entropy
+  to: rps
+  note: "Entrambi i paper trattano l'ordine come informazione. Il primo calcola l'entropia di una distribuzione di permutazioni, mentre il secondo definisce come fondere due distribuzioni di permutazioni."
+  reference: "Riferimento Crossref 11"
+- from: rps
+  to: rgs
+  note: "Le permutazioni possono rappresentare l'ordine e i grafi possono rappresentare anche diramazioni. Sostituisci una catena con più archi orientati e si possono esaminare separatamente le intersezioni di vertici e archi."
+- from: deng-entropy
+  to: rgs
+  note: "Passando da quante scelte si trovano all'interno di un elemento focale, chiediti inoltre come le relazioni tra oggetti sono codificate in un elemento focale."
+  reference: "Pagina PDF 12 · [10]"
+- from: dempster
+  to: yager
+  note: "Entrambe prendono prima le intersezioni. Dempster normalizza sui termini non in conflitto, mentre Yager assegna il conflitto all'insieme completo. Il loro comportamento differisce in caso di conflitto totale."
+  reference: "Riferimento Crossref 8"
+- from: yager
+  to: dubois-prade
+  note: "Se A e B sono disgiunti, la prima assegna questa massa all'insieme completo, mentre la seconda la assegna solo all'unione di A e B. La differenza diventa visibile con almeno tre categorie."
+  reference: "Riferimento Crossref 71"
+- from: dubois-prade
+  to: pcr-five
+  note: "Per lo stesso conflitto locale, Dubois–Prade conserva l'unione, mentre PCR5 restituisce massa in proporzione agli elementi focali coinvolti nel conflitto."
+  reference: "Pagina PDF 40 · [7]"
+- from: yager
+  to: pcr-five
+  note: "Questo confronta un trasferimento complessivo con una ripartizione termine per termine. PCR5 preserva la massa contribuita da ogni coppia di elementi focali disgiunti."
+  reference: "Pagina PDF 41 · [25]"
+- from: pcr-five
+  to: pcr-six
+  note: "Con due fonti si possono confrontare le forme equivalenti delle due regole. Con tre o più fonti, PCR6 elabora ogni gruppo di termini che partecipano al conflitto."
+  reference: "Pagina PDF 17 · [17]"
+- from: dempster
+  to: cautious
+  note: "Fornisci due volte la stessa evidenza. La congiunzione ordinaria può rafforzare il giudizio, mentre la congiunzione cauta preserva l'idempotenza tramite la decomposizione canonica."
+  reference: "Riferimento Crossref 3"
+- from: dempster
+  to: generalized-bayes
+  note: "La combinazione in avanti prende intersezioni di elementi focali, mentre l'inferenza all'indietro deve recuperare masse su insiemi di ipotesi dalla verosimiglianza sotto ogni ipotesi."
+- from: generalized-bayes
+  to: idm
+  note: "Questo contrasta due fonti di evidenza. Il teorema bayesiano generalizzato parte dalle verosimiglianze, mentre il modello di Dirichlet impreciso parte dai conteggi delle osservazioni."
+- from: jousselme
+  to: cautious
+  note: "Confronta i vettori di massa prima e dopo la fusione dei duplicati usando la distanza di Jousselme. Per la stessa evidenza che soddisfa le condizioni della congiunzione cauta, la distanza dovrebbe essere zero."
+  reference: "Riferimento Crossref 18"
+- from: jousselme
+  to: ecm
+  note: "Le due distanze agiscono su oggetti diversi. Jousselme confronta distribuzioni di massa, mentre ECM assegna massa in base alla distanza tra un campione e i centri degli elementi focali."
+- from: enn
+  to: ecm
+  note: "Una rete a prototipi lascia all'insieme completo i campioni lontani dai suoi prototipi. ECM può inoltre assegnare supporto a un insieme formato da più cluster candidati."
+- from: idm
+  to: edl
+  note: "Quando la forza del prior è il numero di classi, sostituisci le frequenze osservate con l'evidenza non negativa della rete; le due rappresentazioni assegnano la stessa forma frazionaria di massa all'insieme completo."
+- from: enn
+  to: edl
+  note: "Questo confronta due modi di generare evidenza. Le reti a prototipi usano le distanze dei campioni, mentre EDL costruisce parametri di Dirichlet da output non negativi della rete."
+- from: edl
+  to: der
+  note: "Le probabilità delle classi sono modellate con una distribuzione di Dirichlet. Per obiettivi continui, sostituirla con una distribuzione normale-inversa-gamma consente di calcolare separatamente la varianza dei dati e quella del modello."
+  reference: "Pagina PDF 11 · [42] Sensoy et al. (2018)"
+- from: edl
+  to: tmc
+  note: "Converti prima l'evidenza in ogni vista in parametri di Dirichlet, poi combina credenza e incertezza di ogni vista."
+  reference: "Pagina PDF 11 · Sensoy et al. (2018)"
+- from: dempster
+  to: tmc
+  note: "Il modello multi-vista inserisce la massa di classe singoletta e la massa dell'insieme completo in una regola di combinazione normalizzata per gestire giudizi in conflitto da viste diverse."
+  reference: "Pagina PDF 9 · Dempster (1967)"
+- from: dempster
+  to: deng-entropy
+  reference: "Riferimento Crossref 5"
+- from: dempster
+  to: rps
+  reference: "Riferimento Crossref 10"
+- from: deng-entropy
+  to: rps
+  reference: "Riferimento Crossref 16"
+- from: dempster
+  to: dubois-prade
+  reference: "Riferimento Crossref 13"
+- from: enn
+  to: cautious
+  reference: "Riferimento Crossref 5"
+- from: dubois-prade
+  to: cautious
+  reference: "Riferimento Crossref 11"
+- from: generalized-bayes
+  to: cautious
+  reference: "Riferimento Crossref 31"
+- from: yager
+  to: cautious
+  reference: "Riferimento Crossref 40"
+- from: dempster
+  to: jousselme
+  reference: "Riferimento Crossref 2"
+- from: dubois-prade
+  to: generalized-bayes
+  reference: "Riferimento Crossref 12"
+- from: dempster
+  to: hartley
+  reference: "Riferimento Crossref 5"
+- from: generalized-bayes
+  to: pcr-five
+  reference: "Pagina PDF 41 · [19]"
+- from: dempster
+  to: pcr-six
+  reference: "Pagina PDF 16 · [2]"
+- from: dubois-prade
+  to: pcr-six
+  reference: "Pagina PDF 16 · [7]"
+- from: generalized-bayes
+  to: pcr-six
+  reference: "Pagina PDF 17 · [21]"
+- from: yager
+  to: pcr-six
+  reference: "Pagina PDF 17 · [25]"
+- from: dempster
+  to: rgs
+  reference: "Pagina PDF 12 · [1] (ristampa Springer, 2008)"
+- from: rps-entropy
+  to: rgs
+  reference: "Pagina PDF 12 · [19] (Soft Computing, 2022)"
+- from: dempster
+  to: rps-entropy
+  reference: "Pagina PDF 13 · Dempster (1967)"
+- from: dempster
+  to: brb
+  note: "I conseguenti delle regole distribuiscono il supporto in base ai pesi di attivazione. Dopo la congiunzione, rimuovi anche la porzione conservata da ogni regola a causa del suo peso, lasciando la massa irrisolta dei conseguenti stessi."

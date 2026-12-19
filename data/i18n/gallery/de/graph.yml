@@ -1,0 +1,162 @@
+、: ', '
+作者未注明: Autor nicht angegeben
+未命名论文: Unbenanntes Paper
+未归类论文: Nicht klassifizierte Papers
+DSTZGraph.mount 需要一个有效的容器元素。: DSTZGraph.mount benötigt ein gültiges Container-Element.
+研究知识图谱: Forschungswissensgraph
+从方向、论文和连线出发，查看整个研究脉络。: Folgen Sie Richtungen, Papers und Verbindungen, um die gesamte Forschungslandschaft zu erkunden.
+图谱视图: Graphansicht
+全图: Gesamtgraph
+标签年表: Label-Chronologie
+搜索标签或论文: Labels oder Papers suchen
+搜索标签、题名、作者或关键词: Labels, Titel, Autoren oder Stichwörter suchen
+清空搜索: Suche leeren
+清除: Löschen
+节点列表: Knotenliste
+图谱筛选与布局: Graphfilter und Layout
+布局: Layout
+图谱布局: Graphlayout
+关系聚类: Beziehungsclustering
+年代排列: Chronologisch
+显示论文: Papers anzeigen
+引用排名: Zitierrangfolge
+全部论文: Alle Papers
+显示哪些连线: Anzuzeigende Kanten
+前序: Vorgänger
+后续: Nachfolger
+相似: Ähnlich
+论文归属: Paperzuordnung
+只看相邻节点: Nur benachbarte Knoten
+研究知识图谱。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。: Forschungswissensgraph. Pfeiltasten wechseln zwischen Knoten, Enter öffnet, Plus und Minus zoomen, 0 passt den gesamten Graphen ein und Esc hebt die Auswahl auf.
+视图工具: Ansichtswerkzeuge
+放大: Vergrößern
+缩小: Verkleinern
+适配全图: Gesamtgraphen einpassen
+重置节点位置与视图: Knotenpositionen und Ansicht zurücksetzen
+图例: Legende
+其他论文: Andere Papers
+前后继: Vorgänger/Nachfolger
+相似方向: Ähnliche Richtungen
+滚轮缩放 · 拖动平移或移动节点: Mausrad zoomen · ziehen zum Verschieben der Ansicht oder von Knoten
+节点详情: Knotendetails
+研究标签年表: Chronologie der Forschungs-Labels
+浏览全部节点: Alle Knoten durchsuchen
+关闭节点列表: Knotenliste schließen
+在节点列表中筛选: Knotenliste filtern
+筛选当前图谱中的节点: Knoten im aktuellen Graphen filtern
+'{count} 篇': '{count} Papers'
+尚未归入研究方向: Keiner Forschungsrichtung zugeordnet
+未归类 · {count} 篇: 'Nicht klassifiziert: {count} Papers'
+研究方向: Forschungsrichtung
+'{year} · {count} 篇 · {topics}': '{year} · {count} Papers · {topics}'
+'{count} 篇 · {topics}': '{count} Papers · {topics}'
+'{count} 篇论文未归入现有研究方向': '{count} Papers sind keiner bestehenden Forschungsrichtung zugeordnet'
+'{authors} · {year} · {citations} 次引用': '{authors} · {year} · {citations} Zitierungen'
+'{authors} · {citations} 次引用': '{authors} · {citations} Zitierungen'
+当前筛选没有节点: Keine Knoten entsprechen den aktuellen Filtern
+调整论文类型或清空筛选，即可重新显示图谱。: Passen Sie die Zitierrangfolge an oder setzen Sie die Filter zurück, um den Graphen wieder anzuzeigen.
+研究知识图谱，显示 {labels} 个标签和 {papers} 篇论文，其中无研究方向论文集中到一个未归类分组。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。: 'Forschungswissensgraph. Forschungsrichtungen: {labels}; Papers: {papers}. Papers ohne Forschungsrichtung werden in einer nicht klassifizierten Gruppe zusammengefasst. Pfeiltasten wechseln zwischen Knoten, Enter öffnet, Plus und Minus zoomen, 0 passt den gesamten Graphen ein und Esc hebt die Auswahl auf.'
+研究知识图谱，显示 {labels} 个标签和 {papers} 篇论文。使用方向键切换节点，Enter 打开，加减号缩放，0 适配全图，Esc 清除选择。: 'Forschungswissensgraph. Forschungsrichtungen: {labels}; Papers: {papers}. Pfeiltasten wechseln zwischen Knoten, Enter öffnet, Plus und Minus zoomen, 0 passt den gesamten Graphen ein und Esc hebt die Auswahl auf.'
+已选择研究方向：{name}: 'Forschungsrichtung ausgewählt: {name}'
+已选择未归类论文，共 {count} 篇: 'Nicht klassifizierte Papers ausgewählt: {count}'
+已选择论文：{title}: 'Paper ausgewählt: {title}'
+已清除选择，显示完整图谱。: Auswahl aufgehoben. Der gesamte Graph wird angezeigt.
+标签年表，共 {count} 个研究方向。: 'Label-Chronologie. Forschungsrichtungen: {count}.'
+已显示完整研究图谱。: Der vollständige Forschungsgraph wird angezeigt.
+链接中的节点不在当前图谱数据中。: Der Knoten aus diesem Link ist nicht in den aktuellen Graphdaten enthalten.
+全站知识图谱: Siteweiter Wissensgraph
+不用先选论文: Ohne Auswahl eines Papers starten
+每个研究方向是一张卡片，论文以圆点连接到一个或多个方向。点击节点查看方法、经典工作和库内论文；搜索可以直接定位任意节点。: Jede Forschungsrichtung ist eine Karte, und Papers sind Punkte, die mit einer oder mehreren Richtungen verbunden sind. Wählen Sie einen Knoten aus, um Methoden, klassische Arbeiten und Papers in der Bibliothek anzusehen; die Suche kann direkt zu jedem Knoten springen.
+第一面论文: Papers auf der Paperwand
+可见关系: Sichtbare Beziehungen
+'{count} 篇论文尚未归入研究方向': '{count} Papers ohne Forschungsrichtung'
+它们在图中集中为一个虚线卡片，不计入研究方向统计；打开分组可以逐篇查看。: Sie erscheinen im Graphen als eine gestrichelte Karte und werden nicht zu den Forschungsrichtungszählungen gerechnet; öffnen Sie die Gruppe, um sie einzeln anzusehen.
+查看未归类论文: Nicht klassifizierte Papers ansehen
+浏览节点: Knoten durchsuchen
+图谱数据中还没有研究方向。: In den Graphdaten gibt es noch keine Forschungsrichtungen.
+研究方向列表: Liste der Forschungsrichtungen
+按创立年份浏览: Nach Gründungsjahr durchsuchen
+'{count} 个方向': 'Richtungen: {count}'
+按经典论文出现的年份排列研究方向。选择一个方向即可返回图谱，查看其论文、前序工作和后续发展。: Forschungsrichtungen sind nach dem Jahr geordnet, in dem ihre klassischen Papers erschienen sind. Wählen Sie eine Richtung aus, um zum Graphen zurückzukehren und ihre Papers, früheren Arbeiten und späteren Entwicklungen anzusehen.
+数据中还没有研究方向。: In den Daten gibt es noch keine Forschungsrichtungen.
+年份未注明: Jahr nicht angegeben
+经典论文: Klassisches Paper
+'{title} · {authors}': '{title} · {authors}'
+尚未标注经典论文: Noch kein klassisches Paper angegeben
+尚未标注: Nicht angegeben
+出处未注明: Quelle nicht angegeben
+打开方法与实现: Methode und Implementierung öffnen
+计算方法: Rechenmethode
+组合规则: Kombinationsregel
+基础理论: Grundlagentheorie
+度量方法: Maß
+应用方向: Anwendungsbereich
+模型: Modell
+这个方向从 {year} 年的经典工作出发，在论文库中收录了 {count} 篇论文。点击相邻方向可以继续比较，或只保留与它相连的节点。: Diese Richtung geht von einer klassischen Arbeit aus dem Jahr {year} aus. In der Paperbibliothek sind für diese Richtung {count} Papers erfasst. Wählen Sie eine benachbarte Richtung zum Vergleichen aus oder behalten Sie nur die mit ihr verbundenen Knoten.
+这个方向从 未注明 年的经典工作出发，在论文库中收录了 {count} 篇论文。点击相邻方向可以继续比较，或只保留与它相连的节点。: Diese Richtung geht von einer klassischen Arbeit aus einem nicht angegebenen Jahr aus. In der Paperbibliothek sind für diese Richtung {count} Papers erfasst. Wählen Sie eine benachbarte Richtung zum Vergleichen aus oder behalten Sie nur die mit ihr verbundenen Knoten.
+正在只看“{name}”的论文: Es werden nur Papers in „{name}“ angezeigt
+清除图谱筛选: Graphfilter zurücksetzen
+研究方法: Forschungsmethoden
+方法：{name}: 'Methode: {name}'
+这个方向暂无单独的方法入口。: Für diese Richtung gibt es noch keinen eigenen Methodeneintrag.
+前序方向: Frühere Richtungen
+没有标注更早的方向。: Keine früheren Richtungen angegeben.
+后续方向: Spätere Richtungen
+没有标注后续方向。: Keine späteren Richtungen angegeben.
+没有标注相似方向。: Keine ähnlichen Richtungen angegeben.
+库内最新: Neuestes in der Bibliothek
+库内其他论文: Weitere Papers in der Bibliothek
+'{count} 篇，按引用量排列': '{count} Papers, nach Zitierzahl sortiert'
+除经典与最新论文外，当前第一面数据没有其他同方向论文。: Abgesehen vom klassischen und neuesten Paper enthält die aktuelle Datenlage der Paperwand keine weiteren Papers in dieser Richtung.
+收起论文列表: Paperliste einklappen
+展开其余 {count} 篇: '{count} weitere anzeigen'
+打开方法详情: Methodendetails öffnen
+在论文库查看全部 {count} 篇: Alle {count} Papers in der Paperbibliothek ansehen
+聚焦这个方向: Auf diese Richtung fokussieren
+返回该方向全图: Zurück zum Gesamtgraphen dieser Richtung
+只显示这个方向的论文: Nur Papers dieser Richtung anzeigen
+图内分组，不计入研究方向: Gruppe im Graphen, nicht zu den Forschungsrichtungen gezählt
+这里集中了 {papers} 篇尚未归入现有研究方向的论文。它们保留在总论文数中，但不增加“{labels} 个研究方向”的统计；点击论文即可继续查看它的图示、摘要和原文。: Diese Gruppe enthält {papers} Papers, die noch keiner bestehenden Forschungsrichtung zugeordnet sind. Sie bleiben in der Gesamtzahl der Papers enthalten, erhöhen aber nicht die Zahl der {labels} Forschungsrichtungen; wählen Sie ein Paper aus, um seine Abbildung, Zusammenfassung und Originalarbeit anzusehen.
+当前数据没有未归类论文。: Die aktuellen Daten enthalten keine nicht klassifizierten Papers.
+聚焦这个分组: Auf diese Gruppe fokussieren
+返回全图: Zum Gesamtgraphen zurückkehren
+只显示未归类分组和其中的论文。: Es werden nur die nicht klassifizierte Gruppe und ihre Papers angezeigt.
+已恢复全图。: Der Gesamtgraph wurde wiederhergestellt.
+这篇论文暂无可预览的图或公式。: Für dieses Paper gibt es keine Abbildung und keine Formel zur Vorschau.
+公式无法显示，请查看论文原文。: Die Formel konnte nicht angezeigt werden. Bitte die Originalarbeit ansehen.
+论文图示: Paperabbildung
+图片无法加载，请查看论文原文。: Das Bild konnte nicht geladen werden. Bitte die Originalarbeit ansehen.
+这篇论文暂无封面图。: Dieses Paper hat noch kein Titelbild.
+这篇论文暂无图示。: Dieses Paper hat noch keine Abbildung.
+来源：{credit}: 'Quelle: {credit}'
+已复制：{value}: 'Kopiert: {value}'
+浏览器没有允许复制，请手动选择引用键。: Der Browser hat das Kopieren verweigert. Bitte die auf dem Button angezeigte DOI oder den Zitierschlüssel manuell auswählen.
+论文节点: Paperknoten
+引用量: Zitierzahl
+这篇论文尚未归入研究方向。: Dieses Paper ist noch keiner Forschungsrichtung zugeordnet.
+论文说明: Paperbeschreibung
+关键词: Schlüsselwörter
+相关论文: Verwandte Papers
+共享方向越多，排得越前: Papers mit mehr gemeinsamen Richtungen erscheinen zuerst
+'{count} 个共同方向': 'Gemeinsame Richtungen: {count}'
+没有找到共享研究方向的论文。: Keine Papers mit gemeinsamer Forschungsrichtung gefunden.
+查看论文详情: Paperdetails ansehen
+查看原文 ↗: Original ansehen ↗
+复制 DOI：{citation}: 'DOI kopieren: {citation}'
+复制引用键：{citation}: 'Zitierschlüssel kopieren: {citation}'
+在论文库筛选“{name}”: Paperbibliothek nach „{name}“ filtern
+聚焦所属方向: Auf die zugeordnete Richtung fokussieren
+方: R
+组: G
+文: P
+'{count} 个匹配': 'Treffer: {count}'
+'{labels} 个标签 · {papers} 篇论文': 'Forschungsrichtungen: {labels} · Papers: {papers}'
+'{year} · {count} 篇': '{year} · {count} Papers'
+'{count} 篇未归入现有研究方向': 'Nicht zugeordnete Papers: {count}'
+没有找到匹配的标签或论文。: Keine passenden Labels oder Papers gefunden.
+在节点列表中查看全部 {count} 项: Alle {count} Treffer in der Knotenliste ansehen
+当前图谱里没有符合条件的节点。: Im aktuellen Graphen entsprechen keine Knoten den Kriterien.
+已按创立年份排列研究方向。: Forschungsrichtungen nach Gründungsjahr geordnet.
+已按关联关系排列研究方向。: Forschungsrichtungen nach Beziehungen geordnet.
+只显示选中节点和直接相邻节点。: Es werden nur der ausgewählte Knoten und seine direkten Nachbarn angezeigt.
+已重置移动过的节点和视图。: Verschobene Knoten und die Ansicht wurden zurückgesetzt.

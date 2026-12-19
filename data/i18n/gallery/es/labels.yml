@@ -1,0 +1,27 @@
+shannon: Entropía de Shannon
+combination: Regla de combinación de Dempster
+conflict: Fusión de evidencia conflictiva
+nonspecificity: Medida de no especificidad
+likelihood: Inferencia por verosimilitud y función de creencia
+dirichlet: Modelado de evidencia de Dirichlet
+prototype: Red evidencial de prototipos
+distance: Distancia entre evidencias
+pcr: Redistribución proporcional del conflicto
+cautious: Conjunción cautelosa
+clustering: Agrupamiento evidencial
+belief-entropy: Entropía de la creencia y entropía de Deng
+edl: Aprendizaje profundo evidencial
+regression: Regresión evidencial
+multiview: Aprendizaje multivista confiable
+permutation: Conjunto de permutaciones aleatorias
+graph: Conjunto de grafos aleatorios
+dst: Teoría de la evidencia de Dempster–Shafer
+belief: Función de creencia
+transferable: Modelo de creencia transferible
+reasoning: Razonamiento evidencial
+classification: Clasificación evidencial
+fusion: Fusión de evidencia de múltiples fuentes
+rule-base: Base de reglas de creencia
+brb-learning: Aprendizaje de bases de reglas de creencia
+assignment: Asignación básica de creencia
+networks: Red neuronal evidencial
