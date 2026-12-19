@@ -61,7 +61,7 @@ dependencies = [
 [project.optional-dependencies]
 torch = ["torch>=2.14.1"]
 jax = ["jax>=0.8.1"]
-plot = ["matplotlib>=3.6"]
+plot = ["matplotlib>=3.10.9"]
 edl = ["scipy>=1.15.3"]
 
 # 项目链接，显示在 PyPI 侧边栏。
