@@ -160,7 +160,7 @@ nav:
       - moment: api/math/stat/moment.md
   - serialization: api/serialization.md
   - visualization: api/visualization.md
-- 学者: https://ztxtech.github.io/dstz/#scholars
+- 论文库: https://ztxtech.github.io/dstz/#papers
 - 开发文档:
   - 开发环境与工作流程: development/index.md
   - 复核论文生成的补丁: development/paper.md
@@ -192,7 +192,7 @@ extra:
         guides: 使用文档
         functions: 函数使用指南
         api: API
-        scholars: 学者
+        papers: 论文库
         development: 开发文档
         overview: 概览
       docs:
@@ -258,7 +258,7 @@ extra:
         guides: User Guide
         functions: Function Guides
         api: API
-        scholars: Scholars
+        papers: Paper library
         development: Development
         overview: Overview
       docs:
@@ -340,7 +340,7 @@ extra:
         guides: 利用ガイド
         functions: 関数ガイド
         api: API
-        scholars: 研究者
+        papers: 論文ライブラリ
         development: 開発ガイド
         overview: 概要
       docs:
@@ -407,7 +407,7 @@ extra:
         guides: 사용 안내
         functions: 함수 안내
         api: API
-        scholars: 학자
+        papers: 논문 라이브러리
         development: 개발 안내
         overview: 개요
       docs:
@@ -479,7 +479,7 @@ extra:
         guides: Guide d'utilisation
         functions: Guides des fonctions
         api: API
-        scholars: Chercheurs
+        papers: Bibliothèque d'articles
         development: Développement
         overview: Vue d'ensemble
       docs:
@@ -566,7 +566,7 @@ extra:
         guides: Guía de usuario
         functions: Guías de funciones
         api: API
-        scholars: Investigadores
+        papers: Biblioteca de artículos
         development: Desarrollo
         overview: Descripción general
       docs:
@@ -650,7 +650,7 @@ extra:
         guides: Benutzerhandbuch
         functions: Funktionshandbuch
         api: API
-        scholars: Forschende
+        papers: Paperbibliothek
         development: Entwicklung
         overview: Übersicht
       docs:
@@ -737,7 +737,7 @@ extra:
         guides: Guia do utilizador
         functions: Guias de funções
         api: API
-        scholars: Investigadores
+        papers: Biblioteca de artigos
         development: Desenvolvimento
         overview: Visão geral
       docs:
@@ -820,7 +820,7 @@ extra:
         guides: Руководство пользователя
         functions: Справочник по функциям
         api: API
-        scholars: Исследователи
+        papers: Библиотека статей
         development: Разработка
         overview: Обзор
       docs:
@@ -904,7 +904,7 @@ extra:
         guides: Guida utente
         functions: Guide alle funzioni
         api: API
-        scholars: Studiosi
+        papers: Biblioteca dei paper
         development: Sviluppo
         overview: Panoramica
       docs:
@@ -1142,7 +1142,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Scholars: https://ztxtech.github.io/dstz/en/#scholars
+      - Paper library: https://ztxtech.github.io/dstz/en/#papers
       - Development:
         - Development Environment and Workflow: development/index.md
         - Reviewing patches generated from papers: development/paper.md
@@ -1289,7 +1289,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - 研究者: https://ztxtech.github.io/dstz/ja/#scholars
+      - 論文ライブラリ: https://ztxtech.github.io/dstz/ja/#papers
       - 開発ガイド:
         - 開発環境とワークフロー: development/index.md
         - 論文から生成されたパッチを確認する: development/paper.md
@@ -1437,7 +1437,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - 학자: https://ztxtech.github.io/dstz/ko/#scholars
+      - 논문 라이브러리: https://ztxtech.github.io/dstz/ko/#papers
       - 개발 안내:
         - 개발 환경과 워크플로: development/index.md
         - 논문에서 생성한 패치 검토하기: development/paper.md
@@ -1587,7 +1587,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Chercheurs: https://ztxtech.github.io/dstz/fr/#scholars
+      - Bibliothèque d'articles: https://ztxtech.github.io/dstz/fr/#papers
       - Développement:
         - Environnement de développement et flux de travail: development/index.md
         - Réviser les correctifs générés à partir d'articles: development/paper.md
@@ -1737,7 +1737,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Investigadores: https://ztxtech.github.io/dstz/es/#scholars
+      - Biblioteca de artículos: https://ztxtech.github.io/dstz/es/#papers
       - Desarrollo:
         - Entorno de desarrollo y flujo de trabajo: development/index.md
         - Revisar los parches generados a partir de papers: development/paper.md
@@ -1887,7 +1887,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Forschende: https://ztxtech.github.io/dstz/de/#scholars
+      - Paperbibliothek: https://ztxtech.github.io/dstz/de/#papers
       - Entwicklung:
         - Entwicklungsumgebung und Arbeitsablauf: development/index.md
         - Von Aufsätzen erzeugte Patches prüfen: development/paper.md
@@ -2037,7 +2037,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Investigadores: https://ztxtech.github.io/dstz/pt/#scholars
+      - Biblioteca de artigos: https://ztxtech.github.io/dstz/pt/#papers
       - Desenvolvimento:
         - Ambiente de desenvolvimento e fluxo de trabalho: development/index.md
         - Rever os patches gerados a partir de artigos: development/paper.md
@@ -2187,7 +2187,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Исследователи: https://ztxtech.github.io/dstz/ru/#scholars
+      - Библиотека статей: https://ztxtech.github.io/dstz/ru/#papers
       - Разработка:
         - Среда разработки и рабочий процесс: development/index.md
         - Проверка патчей, сгенерированных по статье: development/paper.md
@@ -2337,7 +2337,7 @@ plugins:
             - moment: api/math/stat/moment.md
         - serialization: api/serialization.md
         - visualization: api/visualization.md
-      - Studiosi: https://ztxtech.github.io/dstz/it/#scholars
+      - Biblioteca dei paper: https://ztxtech.github.io/dstz/it/#papers
       - Sviluppo:
         - Ambiente di sviluppo e flusso di lavoro: development/index.md
         - Rivedere le patch generate dai paper: development/paper.md
