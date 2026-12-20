@@ -248,6 +248,9 @@ extra:
         guide_title: '{topic} · Python 用法'
         guide_description: '{topic}。按任务查找 DSTZ 函数、Python 示例和预期输出。'
         description_contents: '{topic}。内容包括{sections}。'
+        translation_notice_before: 该版本文档由大语言模型自动翻译，如有问题请
+        translation_feedback: 在 GitHub 提交反馈
+        translation_notice_after: 。
     en:
       nav:
         home: Home
@@ -326,6 +329,10 @@ extra:
         guide_description: '{topic}. Find DSTZ functions, Python examples, and expected
           output by task.'
         description_contents: '{topic}. Topics include {sections}.'
+        translation_notice_before: 'This version of the documentation was automatically
+          translated by a large language model. If you find any problems, please '
+        translation_feedback: report them on GitHub
+        translation_notice_after: .
     ja:
       nav:
         home: ホーム
@@ -390,6 +397,9 @@ extra:
         guide_title: '{topic} · Python での使い方'
         guide_description: '{topic}。目的別に DSTZ の関数、Python の例、期待される出力を探せます。'
         description_contents: '{topic}。{sections} を扱います。'
+        translation_notice_before: このバージョンのドキュメントは大規模言語モデルによって自動翻訳されています。問題がある場合は、
+        translation_feedback: GitHub で報告してください
+        translation_notice_after: 。
     ko:
       nav:
         home: 홈
@@ -459,6 +469,9 @@ extra:
         guide_title: '{topic} · Python 사용법'
         guide_description: '{topic}. 작업별로 DSTZ 함수, Python 예제, 예상 출력을 찾아보세요.'
         description_contents: '{topic}. 다루는 내용은 {sections}입니다.'
+        translation_notice_before: '이 버전의 문서는 대규모 언어 모델을 통해 자동으로 번역되었습니다. 문제가 있으면 '
+        translation_feedback: GitHub에 알려 주세요
+        translation_notice_after: .
     fr:
       nav:
         home: Accueil
@@ -541,6 +554,11 @@ extra:
         guide_description: '{topic}. Trouvez les fonctions DSTZ, les exemples Python
           et la sortie attendue par tâche.'
         description_contents: '{topic}. Les sujets incluent {sections}.'
+        translation_notice_before: 'Cette version de la documentation a été traduite
+          automatiquement par un grand modèle de langage. En cas de problème, merci
+          de '
+        translation_feedback: le signaler sur GitHub
+        translation_notice_after: .
     es:
       nav:
         home: Inicio
@@ -621,6 +639,10 @@ extra:
         guide_description: '{topic}. Encuentre funciones de DSTZ, ejemplos de Python
           y salidas esperadas por tarea.'
         description_contents: '{topic}. Los temas incluyen {sections}.'
+        translation_notice_before: 'Esta versión de la documentación fue traducida
+          automáticamente por un modelo de lenguaje grande. Si encuentras algún problema, '
+        translation_feedback: infórmalo en GitHub
+        translation_notice_after: .
     de:
       nav:
         home: Startseite
@@ -704,6 +726,10 @@ extra:
         guide_description: '{topic}. Finden Sie DSTZ-Funktionen, Python-Beispiele
           und erwartete Ausgaben nach Aufgabe.'
         description_contents: '{topic}. Themen umfassen {sections}.'
+        translation_notice_before: 'Diese Version der Dokumentation wurde automatisch
+          von einem großen Sprachmodell übersetzt. Wenn Ihnen Probleme auffallen, '
+        translation_feedback: melden Sie sie bitte auf GitHub
+        translation_notice_after: .
     pt:
       nav:
         home: Início
@@ -783,6 +809,10 @@ extra:
         guide_description: '{topic}. Encontre funções do DSTZ, exemplos em Python
           e saídas esperadas por tarefa.'
         description_contents: '{topic}. Os tópicos incluem {sections}.'
+        translation_notice_before: 'Esta versão da documentação foi traduzida automaticamente
+          por um grande modelo de linguagem. Se encontrar problemas, '
+        translation_feedback: comunique-os no GitHub
+        translation_notice_after: .
     ru:
       nav:
         home: Главная
@@ -863,6 +893,10 @@ extra:
         guide_description: '{topic}. Найдите функции DSTZ, примеры на Python и ожидаемый
           вывод по задаче.'
         description_contents: '{topic}. Темы: {sections}.'
+        translation_notice_before: 'Эта версия документации была автоматически переведена
+          большой языковой моделью. Если вы заметили проблемы, '
+        translation_feedback: сообщите о них на GitHub
+        translation_notice_after: .
     it:
       nav:
         home: Inizio
@@ -944,6 +978,11 @@ extra:
         guide_description: '{topic}. Trova funzioni DSTZ, esempi Python e output attesi
           per attività.'
         description_contents: '{topic}. Gli argomenti includono {sections}.'
+        translation_notice_before: 'Questa versione della documentazione è stata tradotta
+          automaticamente da un modello linguistico di grandi dimensioni. Se riscontri
+          problemi, '
+        translation_feedback: segnalali su GitHub
+        translation_notice_after: .
 validation:
   nav:
     omitted_files: warn

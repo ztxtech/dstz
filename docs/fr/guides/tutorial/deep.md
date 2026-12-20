@@ -1,6 +1,6 @@
 ---
 title: Apprentissage profond évidentiel (Evidential Deep Learning) et estimation de l'incertitude
-description: Deux classificateurs donnent les mêmes probabilités : comment juger lequel s'appuie sur une preuve plus solide ? Avec DSTZ, construire une loi de Dirichlet à partir des sorties du réseau et comparer les fonctions de perte EDL, la fusion multi-vues et la régression évidentielle.
+description: "Deux classificateurs donnent les mêmes probabilités : comment juger lequel s'appuie sur une preuve plus solide ? Avec DSTZ, construire une loi de Dirichlet à partir des sorties du réseau et comparer les fonctions de perte EDL, la fusion multi-vues et la régression évidentielle."
 image: assets/dirichlet.png
 ---
 

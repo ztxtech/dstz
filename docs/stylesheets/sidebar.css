@@ -25,3 +25,11 @@
   transform: none;
   animation: none;
 }
+
+.md-typeset .dstz-translation-notice {
+  margin-top: 1.5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  color: var(--md-default-fg-color--light);
+  font-size: .75rem;
+}

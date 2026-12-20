@@ -332,7 +332,7 @@ pre { padding: 17px 18px; overflow: auto; }
 .panel h3 { margin: 27px 0 8px; font-size: 20px; }
 .panel h4 { margin: 0; font-size: 14px; }
 .output { margin: 8px 0 16px; background: #f1f4f9; border-radius: 10px; }
-details { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+main details { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 summary { cursor: pointer; font-size: 14px; }
 .command { margin-top: 12px; gap: 12px; }
 .command code { font-size: 13px; }

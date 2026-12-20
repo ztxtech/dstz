@@ -1,5 +1,5 @@
 ---
-title: Python-Bibliothek: Dokumentation und Tutorien
+title: "Python-Bibliothek: Dokumentation und Tutorien"
 image: assets/weather.png
 ---
 
