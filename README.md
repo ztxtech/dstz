@@ -30,28 +30,11 @@
 </p>
 
 <p align="center">
-  <a href="#中文">中文</a> ·
+  <a href="https://github.com/ztxtech/dstz/blob/main/README_zh-CN.md">中文</a> ·
   <a href="#research-workflow">Research workflow</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Documentation</a>
 </p>
-
-## 中文
-
-**dstz** 是一个面向证据理论研究与应用的 Python 库。它把不确定性保留在证据结构中，让读者可以区分“支持某个命题”和“暂时无法区分多个命题”，再用可复算的规则完成融合、推理和决策。
-
-项目覆盖经典的 Dempster–Shafer 框架，也支持随机排列集、随机图集、连续区间证据和证据深度学习。方法库为每个算法保留公式、论文出处、实现入口、运行示例与测试结果，适合研究复现、教学演示和工程原型。
-
-### 项目特点
-
-| 方向 | 内容 |
-| --- | --- |
-| 证据表示 | 集合焦元、排列焦元、有向图焦元、区间焦元，以及每个焦元独立的判断特征 |
-| 证据融合 | 合取规则、Dempster 规则、冲突质量、信任函数、似然函数和概率转换 |
-| 结构化推理 | 随机排列集、随机图集、模式推理、网络传播和状态预测 |
-| 证据学习 | 证据分类、回归、聚类、Dirichlet 参数化和不确定性分解 |
-| 研究复现 | 论文题录、研究脉络图、公式标注、独立算例、API 文档和回归测试 |
-| 数值后端 | NumPy，另可选 PyTorch 与 JAX，保留张量计算和自动求导 |
 
 ## Research workflow
 
@@ -111,11 +94,11 @@ For this deliberately conflicting example, one third of the mass stays on the fu
 | [Paper library](https://ztxtech.github.io/dstz/#papers) | A searchable, regularly updated catalogue with JSON and SQLite snapshots |
 | [Developer guide](https://github.com/ztxtech/dstz/blob/main/docs/development/index.md) | Architecture, backend extensions, validation, reproduction, and documentation maintenance |
 
-## 多语言文档
+## Language versions
 
-文档站提供简体中文、English、日本語、한국어、Français、Español、Deutsch、Português、Русский和Italiano版本。界面、教程和 API 页面的语言入口如下。
+The documentation site provides Simplified Chinese, English, Japanese, Korean, French, Spanish, German, Portuguese, Russian, and Italian versions. Use the links below to choose a language for the interface, tutorials, and API pages.
 
-| 简体中文 | [English](https://github.com/ztxtech/dstz/blob/main/docs/en/index.md) | [日本語](https://github.com/ztxtech/dstz/blob/main/docs/ja/index.md) | [한국어](https://github.com/ztxtech/dstz/blob/main/docs/ko/index.md) | [Français](https://github.com/ztxtech/dstz/blob/main/docs/fr/index.md) |
+| [简体中文](https://github.com/ztxtech/dstz/blob/main/README_zh-CN.md) | English | [日本語](https://github.com/ztxtech/dstz/blob/main/docs/ja/index.md) | [한국어](https://github.com/ztxtech/dstz/blob/main/docs/ko/index.md) | [Français](https://github.com/ztxtech/dstz/blob/main/docs/fr/index.md) |
 | --- | --- | --- | --- | --- |
 | [Español](https://github.com/ztxtech/dstz/blob/main/docs/es/index.md) | [Deutsch](https://github.com/ztxtech/dstz/blob/main/docs/de/index.md) | [Português](https://github.com/ztxtech/dstz/blob/main/docs/pt/index.md) | [Русский](https://github.com/ztxtech/dstz/blob/main/docs/ru/index.md) | [Italiano](https://github.com/ztxtech/dstz/blob/main/docs/it/index.md) |
 
