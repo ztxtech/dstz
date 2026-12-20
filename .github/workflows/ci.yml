@@ -35,13 +35,36 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: 安装依赖
+      - name: 安装项目与测试依赖
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pytest
+          python -m pip install -e . pytest
 
       - name: 运行测试
         run: python -m pytest
+
+      - name: 验证 Python 3.9 可选依赖解析
+        if: matrix.python-version == '3.9'
+        run: |
+          for extra in plot edl torch; do
+            python -m pip install --dry-run --only-binary=:all: --ignore-installed -e ".[$extra]"
+          done
+
+      - name: 验证最低 Python 版本的构建与安装
+        if: matrix.python-version == '3.9'
+        run: |
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/dstz-dist"
+
+          python -m venv "$RUNNER_TEMP/dstz-wheel"
+          "$RUNNER_TEMP/dstz-wheel/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/dstz-wheel/bin/python" -m pip install "$RUNNER_TEMP"/dstz-dist/*.whl
+          (cd /tmp && "$RUNNER_TEMP/dstz-wheel/bin/python" -c "import dstz; print(dstz.__file__)")
+
+          python -m venv "$RUNNER_TEMP/dstz-sdist"
+          "$RUNNER_TEMP/dstz-sdist/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/dstz-sdist/bin/python" -m pip install "$RUNNER_TEMP"/dstz-dist/*.tar.gz
+          (cd /tmp && "$RUNNER_TEMP/dstz-sdist/bin/python" -c "import dstz; print(dstz.__file__)")
 
   numerical:
     name: 三后端、参考实现与教程

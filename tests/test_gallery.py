@@ -513,6 +513,339 @@ assert.equal(en.link.value, "./?view=full#papers");
     assert result.returncode == 0, result.stderr
 
 
+def test_scholar_search_normalizes_non_decomposing_latin_letters() -> None:
+    """验证画廊浏览器脚本能折叠不可分解拉丁字符并完整维护筛选状态。
+
+    Args:
+        无。
+
+    Returns:
+        None: 实际执行 ``gallery.js`` 后，ASCII 查询、机构字段、字母分组、
+            数量、空结果与清空搜索均符合页面契约。
+
+    Examples:
+        >>> callable(test_scholar_search_normalizes_non_decomposing_latin_letters)
+        True
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("需要 Node.js 运行画廊搜索行为检查")
+    authors, _ = gallery.load_scholars()
+    josang = next(author for author in authors if "Jøsang" in author["name"])
+    klopotek = next(author for author in authors if "Kłopotek" in author["name"])
+    denoeux = next(author for author in authors if "Denœux" in author["name"])
+    spoleczna = [author for author in authors if "Społeczna" in author["affiliation"]]
+    other = next(
+        author for author in authors
+        if author["name"].isascii() and author["affiliation"].isascii()
+    )
+    assert any("ø" in author["name"] for author in authors)
+    assert any("ł" in author["name"] for author in authors)
+    assert spoleczna
+    records = [
+        {
+            "name": author["name"],
+            "affiliation": author["affiliation"],
+            "letter": author["letter"],
+        }
+        for author in authors
+    ]
+    records.append({
+        "name": "Sébastien Exemple",
+        "affiliation": "Laboratoire d'Essai",
+        "letter": "S",
+    })
+    other_affiliation_matches = [
+        author for author in records
+        if other["affiliation"].lower()
+        in f'{author["name"]} {author["affiliation"]}'.lower()
+    ]
+    payload = {
+        "records": records,
+        "queries": [
+            {
+                "query": "Josang",
+                "names": [josang["name"]],
+                "letters": [josang["letter"]],
+            },
+            {
+                "query": "Klopotek",
+                "names": [klopotek["name"]],
+                "letters": [klopotek["letter"]],
+            },
+            {
+                "query": "Denoeux",
+                "names": [denoeux["name"]],
+                "letters": [denoeux["letter"]],
+            },
+            {
+                "query": "Sebastien",
+                "names": ["Sébastien Exemple"],
+                "letters": ["S"],
+            },
+            {
+                "query": "Spoleczna",
+                "names": [author["name"] for author in spoleczna],
+                "letters": sorted({author["letter"] for author in spoleczna}),
+            },
+            {
+                "query": other["name"],
+                "names": [other["name"]],
+                "letters": [other["letter"]],
+            },
+            {
+                "query": other["affiliation"],
+                "names": [author["name"] for author in other_affiliation_matches],
+                "letters": sorted({
+                    author["letter"] for author in other_affiliation_matches
+                }),
+            },
+        ],
+    }
+    script = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const payload = JSON.parse(fs.readFileSync(0, "utf8"));
+const code = fs.readFileSync(process.argv[1], "utf8");
+
+class Element {
+  constructor() {
+    this.children = [];
+    this.dataset = {};
+    this.hidden = false;
+    this.disabled = false;
+    this.value = "";
+    this.textContent = "";
+    this.placeholder = "";
+    this.attributes = new Map();
+    this.listeners = new Map();
+    this.classList = {toggle() {}, contains() { return false; }};
+    this.content = {textContent: "[]", cloneNode() { return new Element(); }};
+  }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = [...nodes]; }
+  addEventListener(type, listener) {
+    const listeners = this.listeners.get(type) || [];
+    listeners.push(listener);
+    this.listeners.set(type, listeners);
+  }
+  dispatch(type) {
+    for (const listener of this.listeners.get(type) || []) {
+      listener({target: this, preventDefault() {}});
+    }
+  }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name); }
+  hasAttribute(name) { return this.attributes.has(name); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
+  focus() {}
+  scrollIntoView() {}
+}
+
+class Card extends Element {
+  constructor(record) {
+    super();
+    this.dataset = {
+      scholarCard: "",
+      search: `${record.name} ${record.affiliation}`.toLowerCase(),
+    };
+    this.name = record.name;
+  }
+}
+
+class Group extends Element {
+  constructor(letter, cards) {
+    super();
+    this.dataset = {scholarGroup: letter};
+    this.cards = cards;
+  }
+  querySelectorAll(selector) {
+    return selector === "[data-scholar-card]" ? this.cards : [];
+  }
+}
+
+class ScholarSection extends Element {
+  constructor(groups, letters, cards, search, count, empty, clear) {
+    super();
+    this.groups = groups;
+    this.letters = letters;
+    this.cards = cards;
+    this.search = search;
+    this.count = count;
+    this.empty = empty;
+    this.clear = clear;
+  }
+  querySelector(selector) {
+    if (selector === "#scholar-search") return this.search;
+    if (selector === "#scholar-count") return this.count;
+    if (selector === ".scholar-empty") return this.empty;
+    if (selector === ".scholar-empty button") return this.clear;
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector === "[data-scholar-group]") return this.groups;
+    if (selector === "[data-scholar-letter]") return this.letters;
+    if (selector === "[data-scholar-card]") return this.cards;
+    return [];
+  }
+}
+
+const cards = payload.records.map(record => new Card(record));
+const grouped = new Map();
+for (const [index, record] of payload.records.entries()) {
+  if (!grouped.has(record.letter)) grouped.set(record.letter, []);
+  grouped.get(record.letter).push(cards[index]);
+}
+const groups = [...grouped].map(([letter, members]) => new Group(letter, members));
+const letters = [...grouped.keys()].map(letter => {
+  const button = new Element();
+  button.dataset = {scholarLetter: letter};
+  return button;
+});
+const scholarSearch = new Element();
+const scholarCount = new Element();
+const scholarEmpty = new Element();
+const clearButton = new Element();
+const scholarSection = new ScholarSection(
+  groups, letters, cards, scholarSearch, scholarCount, scholarEmpty, clearButton,
+);
+
+const search = new Element();
+const year = new Element();
+const paperSort = new Element();
+const paperLabel = new Element();
+const paperProblem = new Element();
+const methods = new Element();
+const wallGrid = new Element();
+const wallGroups = new Element();
+const papers = new Element();
+const paperList = new Element();
+const more = new Element();
+const empty = new Element();
+const emptyButton = new Element();
+empty.querySelector = selector => selector === "button" ? emptyButton : null;
+methods.querySelector = selector => {
+  if (selector === ".paper-wall") return wallGrid;
+  if (selector === ".wall-groups") return wallGroups;
+  return null;
+};
+papers.querySelector = selector => {
+  if (selector === ".results") return paperList;
+  if (selector === ".more") return more;
+  return null;
+};
+const wallData = new Element();
+const subtitle = new Element();
+const hero = new Element();
+const toolbar = new Element();
+const updated = new Element();
+const heading = new Element();
+const paperDialog = new Element();
+const searchWrapper = new Element();
+const lightbox = new Element();
+const graph = new Element();
+const elements = new Map([
+  [".search input[type=search]", search],
+  [".search", searchWrapper],
+  ["#year", year],
+  ["#paper-sort", paperSort],
+  ["#paper-label", paperLabel],
+  ["#paper-problem", paperProblem],
+  [".methods", methods],
+  [".wall-groups", wallGroups],
+  [".papers", papers],
+  [".map", graph],
+  [".scholars", scholarSection],
+  ["#lightbox", lightbox],
+  ["#paper-dialog", paperDialog],
+  ["#wall-data", wallData],
+  [".empty", empty],
+  ["#subtitle", subtitle],
+  [".hero", hero],
+  [".toolbar", toolbar],
+  [".updated", updated],
+  ["h1", heading],
+]);
+const document = {
+  documentElement: {scrollTop: 0},
+  querySelector(selector) { return elements.get(selector) || null; },
+  querySelectorAll() { return []; },
+  createElement() { return new Element(); },
+  addEventListener() {},
+};
+const location = {hash: "#scholars"};
+const history = {replaceState() {}};
+const window = {
+  location,
+  history,
+  addEventListener() {},
+  DSTZGalleryText(source, values = {}) {
+    return source.replace(/\{(\w+)\}/g, (placeholder, key) =>
+      key in values ? String(values[key]) : placeholder);
+  },
+  DSTZUrl: {
+    safeExternalUrl() { return ""; },
+    safeVisualNodes() { return []; },
+    setHref() {},
+  },
+};
+vm.runInNewContext(code, {window, document, location, history, console});
+
+const visibleNames = () =>
+  cards.filter(card => !card.hidden).map(card => card.name).sort();
+const visibleGroups = () =>
+  groups.filter(group => !group.hidden)
+    .map(group => group.dataset.scholarGroup).sort();
+const enabledLetters = () =>
+  letters.filter(letter => !letter.disabled)
+    .map(letter => letter.dataset.scholarLetter).sort();
+const searchFor = query => {
+  scholarSearch.value = query;
+  scholarSearch.dispatch("input");
+};
+const assertFullList = () => {
+  assert.equal(visibleNames().length, payload.records.length);
+  assert.equal(groups.some(group => group.hidden), false);
+  assert.equal(letters.some(letter => letter.disabled), false);
+  assert.equal(scholarCount.textContent, `${payload.records.length} 位学者`);
+  assert.equal(scholarEmpty.hidden, true);
+};
+
+assertFullList();
+for (const query of payload.queries) {
+  searchFor(query.query);
+  assert.deepEqual(visibleNames(), [...query.names].sort());
+  assert.deepEqual(visibleGroups(), [...query.letters].sort());
+  assert.deepEqual(enabledLetters(), [...query.letters].sort());
+  assert.equal(
+    scholarCount.textContent,
+    `显示 ${query.names.length} / ${payload.records.length} 位`,
+  );
+  assert.equal(scholarEmpty.hidden, query.names.length !== 0);
+}
+
+searchFor("no-such-scholar");
+assert.deepEqual(visibleNames(), []);
+assert.deepEqual(visibleGroups(), []);
+assert.deepEqual(enabledLetters(), []);
+assert.equal(scholarCount.textContent, `显示 0 / ${payload.records.length} 位`);
+assert.equal(scholarEmpty.hidden, false);
+clearButton.dispatch("click");
+assert.equal(scholarSearch.value, "");
+assertFullList();
+"""
+    result = subprocess.run(
+        [node, "-e", script, str(gallery.ASSETS / "gallery.js")],
+        input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_research_labels(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """核对研究标签的时间顺序、多标签命中、最新论文与错误配置。
 

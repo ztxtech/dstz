@@ -56,7 +56,12 @@ function replaceLocation(hash) {
 
 function normalize(text) {
   return text.toLowerCase().normalize("NFKD")
-    .replace(/\p{M}/gu, "").replaceAll("œ", "oe").replace(/[-‐–—_]/g, " ");
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ø", "o").replaceAll("ł", "l")
+    .replaceAll("đ", "d").replaceAll("ð", "d")
+    .replaceAll("þ", "th").replaceAll("æ", "ae")
+    .replaceAll("œ", "oe").replaceAll("ı", "i")
+    .replace(/[-‐–—_]/g, " ");
 }
 
 function titleWords(text) {

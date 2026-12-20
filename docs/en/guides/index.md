@@ -18,15 +18,15 @@ cd dstz
 python -m pip install -e .
 ```
 
-The base package requires Python 3.9 or later and NumPy. To run all tutorials, we recommend Python 3.12, and install the extras as needed.
+The base package requires Python 3.9 or later and NumPy. The `plot`, `edl`, and `torch` extras also support Python 3.9 or later; the `jax` extra installs JAX 0.8.1 or later, which requires Python 3.11 or later. To run all tutorials, we recommend Python 3.12, and install the extras as needed.
 
-| Purpose | Install command |
-| --- | --- |
-| Draw and export evidence plots | `python -m pip install -e '.[plot]'` |
-| Compute losses with special functions using NumPy | `python -m pip install -e '.[edl]'` |
-| PyTorch training and reading six-view MAT data | `python -m pip install -e '.[torch,edl]'` |
-| JAX arrays and automatic differentiation | `python -m pip install -e '.[jax]'` |
-| Run all examples in this section | `python -m pip install -e '.[plot,edl,torch,jax]'` |
+| Purpose | Minimum Python | Install command |
+| --- | --- | --- |
+| Draw and export evidence plots | 3.9 | `python -m pip install -e '.[plot]'` |
+| Compute losses with special functions using NumPy | 3.9 | `python -m pip install -e '.[edl]'` |
+| PyTorch training and reading six-view MAT data | 3.9 | `python -m pip install -e '.[torch,edl]'` |
+| JAX arrays and automatic differentiation | 3.11 | `python -m pip install -e '.[jax]'` |
+| Run all examples in this section | 3.11 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
 
 ## First fusion
 

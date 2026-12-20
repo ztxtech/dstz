@@ -18,15 +18,15 @@ cd dstz
 python -m pip install -e .
 ```
 
-基本パッケージには Python 3.9 以上と NumPy が必要です。すべてのチュートリアルを実行するには Python 3.12 を推奨します。拡張機能は必要に応じてインストールしてください。
+基本パッケージには Python 3.9 以上と NumPy が必要です。`plot`、`edl`、`torch` 拡張も Python 3.9 以上に対応しています。`jax` 拡張は JAX 0.8.1 以上をインストールし、Python 3.11 以上が必要です。すべてのチュートリアルを実行するには Python 3.12 を推奨します。拡張機能は必要に応じてインストールしてください。
 
-| 用途 | インストールコマンド |
-| --- | --- |
-| 証拠の図を描いて書き出す | `python -m pip install -e '.[plot]'` |
-| NumPy で特殊関数を含む損失を計算する | `python -m pip install -e '.[edl]'` |
-| PyTorch で訓練し、6 ビューの MAT データを読み込む | `python -m pip install -e '.[torch,edl]'` |
-| JAX の配列と自動微分 | `python -m pip install -e '.[jax]'` |
-| この欄のすべての例を実行する | `python -m pip install -e '.[plot,edl,torch,jax]'` |
+| 用途 | 最低 Python | インストールコマンド |
+| --- | --- | --- |
+| 証拠の図を描いて書き出す | 3.9 | `python -m pip install -e '.[plot]'` |
+| NumPy で特殊関数を含む損失を計算する | 3.9 | `python -m pip install -e '.[edl]'` |
+| PyTorch で訓練し、6 ビューの MAT データを読み込む | 3.9 | `python -m pip install -e '.[torch,edl]'` |
+| JAX の配列と自動微分 | 3.11 | `python -m pip install -e '.[jax]'` |
+| この欄のすべての例を実行する | 3.11 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
 
 ## 最初の融合
 
