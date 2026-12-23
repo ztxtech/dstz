@@ -19,15 +19,15 @@ cd dstz
 python -m pip install -e .
 ```
 
-基础包需要 Python 3.9 及以上版本和 NumPy。要运行全部教程，建议使用 Python 3.12，再按需安装扩展。
+基础包需要 Python 3.9 及以上版本和 NumPy。`plot`、`edl` 和 `torch` 扩展也支持 Python 3.9 及以上；`jax` 扩展安装 JAX 0.8.1 及以上版本，需要 Python 3.11 及以上。要运行全部教程，建议使用 Python 3.12，再按需安装扩展。
 
-| 用途 | 安装命令 |
-| --- | --- |
-| 绘制并导出证据图 | `python -m pip install -e '.[plot]'` |
-| 用 NumPy 计算含特殊函数的损失 | `python -m pip install -e '.[edl]'` |
-| PyTorch 训练和读取六视图 MAT 数据 | `python -m pip install -e '.[torch,edl]'` |
-| JAX 数组与自动求导 | `python -m pip install -e '.[jax]'` |
-| 运行本栏所有示例 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
+| 用途 | 最低 Python | 安装命令 |
+| --- | --- | --- |
+| 绘制并导出证据图 | 3.9 | `python -m pip install -e '.[plot]'` |
+| 用 NumPy 计算含特殊函数的损失 | 3.9 | `python -m pip install -e '.[edl]'` |
+| PyTorch 训练和读取六视图 MAT 数据 | 3.9 | `python -m pip install -e '.[torch,edl]'` |
+| JAX 数组与自动求导 | 3.11 | `python -m pip install -e '.[jax]'` |
+| 运行本栏所有示例 | 3.11 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
 
 ## 第一次融合
 

@@ -18,15 +18,15 @@ cd dstz
 python -m pip install -e .
 ```
 
-Le paquet de base demande Python 3.9 ou plus et NumPy. Pour suivre tout le tutoriel, Python 3.12 est recommandé, avec les extensions installées selon les besoins.
+Le paquet de base demande Python 3.9 ou plus et NumPy. Les extensions `plot`, `edl` et `torch` prennent aussi en charge Python 3.9 ou plus ; l'extension `jax` installe JAX 0.8.1 ou plus, qui exige Python 3.11 ou plus. Pour suivre tout le tutoriel, Python 3.12 est recommandé, avec les extensions installées selon les besoins.
 
-| Usage | Commande d'installation |
-| --- | --- |
-| Tracer et exporter des graphiques d'évidence | `python -m pip install -e '.[plot]'` |
-| Calculer avec NumPy des pertes à fonctions spéciales | `python -m pip install -e '.[edl]'` |
-| Entraînement PyTorch et lecture des données MAT à six vues | `python -m pip install -e '.[torch,edl]'` |
-| Tableaux JAX et différentiation automatique | `python -m pip install -e '.[jax]'` |
-| Exécuter tous les exemples de cette rubrique | `python -m pip install -e '.[plot,edl,torch,jax]'` |
+| Usage | Python minimum | Commande d'installation |
+| --- | --- | --- |
+| Tracer et exporter des graphiques d'évidence | 3.9 | `python -m pip install -e '.[plot]'` |
+| Calculer avec NumPy des pertes à fonctions spéciales | 3.9 | `python -m pip install -e '.[edl]'` |
+| Entraînement PyTorch et lecture des données MAT à six vues | 3.9 | `python -m pip install -e '.[torch,edl]'` |
+| Tableaux JAX et différentiation automatique | 3.11 | `python -m pip install -e '.[jax]'` |
+| Exécuter tous les exemples de cette rubrique | 3.11 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
 
 ## Première fusion
 

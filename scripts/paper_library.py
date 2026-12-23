@@ -368,10 +368,12 @@ def merge(*batches: list[dict]) -> list[dict]:
                 index = min(matches)
                 for match in sorted(matches):
                     paper = _combine(rows.pop(match), paper)
-                    if match != index:
-                        titles = {k: index if v == match else v for k, v in titles.items()}
+                identifiers = {code: index if target in matches else target
+                               for code, target in identifiers.items()}
+                titles = {key: index if target in matches else target
+                          for key, target in titles.items()}
             else:
-                index = len(rows)
+                index = max(rows, default=-1) + 1
             rows[index] = paper
             for code in (paper["doi"].lower(), paper["arxiv"], link):
                 if code:

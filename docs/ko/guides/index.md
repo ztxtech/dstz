@@ -18,15 +18,15 @@ cd dstz
 python -m pip install -e .
 ```
 
-기본 패키지는 Python 3.9 이상과 NumPy가 필요합니다. 모든 튜토리얼을 실행하려면 Python 3.12를 권장하며, 확장은 필요에 따라 설치하세요.
+기본 패키지는 Python 3.9 이상과 NumPy가 필요합니다. `plot`, `edl`, `torch` 확장도 Python 3.9 이상을 지원합니다. `jax` 확장은 JAX 0.8.1 이상을 설치하며 Python 3.11 이상이 필요합니다. 모든 튜토리얼을 실행하려면 Python 3.12를 권장하며, 확장은 필요에 따라 설치하세요.
 
-| 용도 | 설치 명령 |
-| --- | --- |
-| 증거 그림을 그려 내보내기 | `python -m pip install -e '.[plot]'` |
-| NumPy로 특수 함수가 포함된 손실 계산하기 | `python -m pip install -e '.[edl]'` |
-| PyTorch 학습과 6뷰 MAT 데이터 읽기 | `python -m pip install -e '.[torch,edl]'` |
-| JAX 배열과 자동 미분 | `python -m pip install -e '.[jax]'` |
-| 이 섹션의 모든 예제 실행하기 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
+| 용도 | 최소 Python | 설치 명령 |
+| --- | --- | --- |
+| 증거 그림을 그려 내보내기 | 3.9 | `python -m pip install -e '.[plot]'` |
+| NumPy로 특수 함수가 포함된 손실 계산하기 | 3.9 | `python -m pip install -e '.[edl]'` |
+| PyTorch 학습과 6뷰 MAT 데이터 읽기 | 3.9 | `python -m pip install -e '.[torch,edl]'` |
+| JAX 배열과 자동 미분 | 3.11 | `python -m pip install -e '.[jax]'` |
+| 이 섹션의 모든 예제 실행하기 | 3.11 | `python -m pip install -e '.[plot,edl,torch,jax]'` |
 
 ## 첫 번째 융합
 

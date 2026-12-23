@@ -294,17 +294,31 @@ def paper_identifiers(paper: dict) -> set[str]:
     """取得一条合并题录拥有的全部论文标识。
 
     Args:
-        paper: 题录，可同时含正式 DOI 和 arXiv 预印本编号。
+        paper: 题录，主记录与 ``versions`` 中的每个版本都可含 DOI、arXiv
+            编号或可解析的论文链接。
 
     Returns:
-        set[str]: 至少一项可比较标识；同时有两种编号时全部返回。
+        set[str]: 去重后的可比较标识；无法解析或为空的字段不参与结果。
 
     Examples:
         >>> sorted(paper_identifiers({"doi": "10.1000/a", "arxiv": "1201.0001"}))
         ['arxiv:1201.0001', 'doi:10.1000/a']
+        >>> sorted(paper_identifiers({
+        ...     "doi": "10.1000/a",
+        ...     "versions": [{"doi": "10.1000/b", "link": "https://arxiv.org/abs/2402.13058v3"}],
+        ... }))
+        ['arxiv:2402.13058', 'doi:10.1000/a', 'doi:10.1000/b']
     """
-    values = [paper.get("doi", ""), paper.get("arxiv", "")]
-    identifiers = {paper_identifier(str(value)) for value in values if value}
+    records = [paper, *(paper.get("versions") or [])]
+    values = [
+        record.get(field)
+        for record in records if isinstance(record, dict)
+        for field in ("doi", "arxiv", "link")
+    ]
+    identifiers = {
+        paper_identifier(value) for value in values
+        if isinstance(value, str) and value.strip()
+    }
     identifiers.discard(None)
     return identifiers
 
@@ -322,7 +336,10 @@ def _paper_urls(text: str) -> list[str]:
         >>> _paper_urls("[文](https://doi.org/10.1/a(2))，另见下文")
         ['https://doi.org/10.1/a(2)']
     """
-    starts = re.compile(r"https?://(?:doi\.org/|arxiv\.org/abs/)", re.IGNORECASE)
+    starts = re.compile(
+        r"https?://(?:(?:dx\.)?doi\.org/|arxiv\.org/(?:abs|pdf)/)",
+        re.IGNORECASE,
+    )
     urls = []
     for match in starts.finditer(text):
         depth = 0
@@ -578,12 +595,20 @@ def load_paper_visuals(
                 known.update(paper_identifiers(json.loads(line)))
     result = {}
     seen = set()
+    seen_citations = {}
     assets_root = assets.resolve()
     for raw_key, record in data.items():
         identifier = paper_identifier(raw_key)
         if identifier is None or identifier not in known or identifier in seen:
             raise ValueError(f"paper_visuals 的键无效或重复：{raw_key}")
         seen.add(identifier)
+        citation = aliases.get(identifier)
+        if citation is not None:
+            if citation in seen_citations:
+                raise ValueError(
+                    f"paper_visuals 的键重复指向同一论文：{seen_citations[citation]} 与 {raw_key}"
+                )
+            seen_citations[citation] = raw_key
         if not isinstance(record, dict) or record.keys() - PAPER_VISUAL_FIELDS:
             raise ValueError(f"paper_visuals 的记录格式无效：{raw_key}")
         item = dict(record)
